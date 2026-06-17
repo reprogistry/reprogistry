@@ -15,6 +15,16 @@ const {
 	values,
 } = await pargs(import.meta.filename, {
 	allowPositionals: true,
+	description: {
+		examples: [
+			'reprogistry lodash@4.17.21',
+			'reprogistry lodash@latest',
+			'reprogistry -p pkg:npm/lodash@4.17.21',
+			'reprogistry -j express@4.18.2',
+		],
+		summary: 'reprogistry - Check npm package reproducibility',
+	},
+	minPositionals: 1,
 	options: {
 		json: {
 			description: 'Output as JSON',
@@ -27,14 +37,10 @@ const {
 			type: 'boolean',
 		},
 	},
+	positionals: [{ description: 'an npm package specifier, or a PURL (with -p)', name: 'spec' }],
 });
 
 await help();
-
-if (positionals.length === 0) {
-	console.error('Error: A package specifier or PURL is required');
-	process.exit(1);
-}
 
 const input = positionals[0];
 let spec;
