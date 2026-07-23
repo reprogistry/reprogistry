@@ -39,4 +39,10 @@ export default [
 			'no-extra-parens': 'off',
 		},
 	},
+	{
+		files: ['release.mjs'],
+		rules: {
+			'array-bracket-newline': 'off',
+		},
+	},
 ];
