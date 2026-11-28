@@ -1,0 +1,59 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-28T18:45:53.707Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "omggif@1.0.9",
+			"name": "omggif",
+			"version": "1.0.9",
+			"location": "https://registry.npmjs.org/omggif/-/omggif-1.0.9.tgz",
+			"integrity": "sha512-VYAQRSZo7qoBcwB5G29YqVPLnxvDkWulE3x35kwH3bq4GdH/ZkHrcPPhxVfaOGYGZ5KV2/55UpcjcyNIO1qZoQ==",
+			"publishedAt": "2017-12-20T23:51:40.344Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.3"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/deanm/omggif",
+			"spec": "github:deanm/omggif#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"omggif.js": {
+					"diff": "--- published/omggif.js\n+++ rebuilt/omggif.js\n@@ -92,7 +92,7 @@\n \n   if (loop_count !== null) {  // Netscape block for looping.\n     if (loop_count < 0 || loop_count > 65535)\n-      throw new Error(\"Loop count invalid.\")\n+      throw new Error(\"Loop count invalid.\");\n     // Extension code, label, and length.\n     buf[p++] = 0x21; buf[p++] = 0xff; buf[p++] = 0x0b;\n     // NETSCAPE2.0\n@@ -116,10 +116,10 @@\n     // TODO(deanm): Bounds check x, y.  Do they need to be within the virtual\n     // canvas width/height, I imagine?\n     if (x < 0 || y < 0 || x > 65535 || y > 65535)\n-      throw new Error(\"x/y invalid.\")\n+      throw new Error(\"x/y invalid.\");\n \n     if (w <= 0 || h <= 0 || w > 65535 || h > 65535)\n-      throw new Error(\"Width/Height invalid.\")\n+      throw new Error(\"Width/Height invalid.\");\n \n     if (indexed_pixels.length < w * h)\n       throw new Error(\"Not enough pixels for the frame size.\");\n@@ -443,6 +443,10 @@\n             p++;  // Skip terminator.\n             break;\n \n+          // Plain Text Extension could be present and we just want to be able\n+          // to parse past it.  It follows the block structure of the comment\n+          // extension enough to reuse the path to skip through the blocks.\n+          case 0x01:  // Plain Text Extension (fallthrough to Comment Extension)\n           case 0xfe:  // Comment Extension.\n             while (true) {  // Seek through subblocks.\n               var block_size = buf[p++];\n@@ -525,7 +529,7 @@\n     if (frame_num < 0 || frame_num >= frames.length)\n       throw new Error(\"Frame index out of range.\");\n     return frames[frame_num];\n-  }\n+  };\n \n   this.decodeAndBlitFrameBGRA = function(frame_num, pixels) {\n     var frame = this.frameInfo(frame_num);\n@@ -548,8 +552,10 @@\n     var framestride = width - framewidth;\n     var xleft       = framewidth;  // Number of subrect pixels left in scanline.\n \n-    // Output indicies of the top left and bottom right corners of the subrect.\n+    // Output index of the top left corner of the subrect.\n     var opbeg = ((frame.y * width) + frame.x) * 4;\n+    // Output index of what would be the left edge of the subrect, one row\n+    // below it, i.e. the index at which an interlace pass should wrap.\n     var opend = ((frame.y + frame.height) * width + frame.x) * 4;\n     var op    = opbeg;\n \n@@ -614,8 +620,10 @@\n     var framestride = width - framewidth;\n     var xleft       = framewidth;  // Number of subrect pixels left in scanline.\n \n-    // Output indicies of the top left and bottom right corners of the subrect.\n+    // Output index of the top left corner of the subrect.\n     var opbeg = ((frame.y * width) + frame.x) * 4;\n+    // Output index of what would be the left edge of the subrect, one row\n+    // below it, i.e. the index at which an interlace pass should wrap.\n     var opend = ((frame.y + frame.height) * width + frame.x) * 4;\n     var op    = opbeg;\n \n",
+					"match": false,
+					"packageHash": "bd898d5b7e43038c7b4c26bf1e1057fe23a44f90312469d802a4e7caf3ae3b12",
+					"size": 31826,
+					"sourceHash": "2ecd70b71f012ee8a9d51bdd6f2a61a4b304e5fd25e9600931e6ef77437de793",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,8 @@\n {\n   \"name\": \"omggif\",\n-  \"version\": \"1.0.9\",\n+  \"version\": \"1.0.10\",\n   \"author\": \"Dean McNamee <dean@gmail.com>\",\n+  \"license\": \"MIT\",\n   \"keywords\": [\"gif\", \"gif89a\", \"gif87a\", \"plask\"],\n   \"repository\": {\n     \"type\": \"git\",\n",
+					"match": false,
+					"packageHash": "d0fafc9988ff4f775c1e5f39695751dfa4e80aa898fcbb482234adb13bcbb52e",
+					"size": 252,
+					"sourceHash": "983217c91f356a00dd70c89760776ae53414649472596cd3cac101d0908ef2de",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 3,
+				"missingInPackage": 0,
+				"missingInSource": 0,
+				"score": 0.6,
+				"totalFiles": 5
+			}
+		},
+		"prodDependencies": []
+	}
+]

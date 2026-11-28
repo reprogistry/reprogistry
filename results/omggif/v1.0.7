@@ -1,0 +1,67 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-28T18:47:20.309Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "omggif@1.0.7",
+			"name": "omggif",
+			"version": "1.0.7",
+			"location": "https://registry.npmjs.org/omggif/-/omggif-1.0.7.tgz",
+			"integrity": "sha512-KVVUF85EHKUB9kxxT2D8CksGgfayZKxWtH/+i34zbyDdxFHvsqQs+O756usW7uri2YBD8jE/8GgAsA6wVA1tjg==",
+			"publishedAt": "2015-05-27T19:36:06.267Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.3"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/deanm/omggif",
+			"spec": "github:deanm/omggif#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"omggif.js": {
+					"diff": "--- published/omggif.js\n+++ rebuilt/omggif.js\n@@ -24,6 +24,8 @@\n // including animation and compression.  It does not rely on any specific\n // underlying system, so should run in the browser, Node, or Plask.\n \n+\"use strict\";\n+\n function GifWriter(buf, width, height, gopts) {\n   var p = 0;\n \n@@ -32,12 +34,14 @@\n   var global_palette = gopts.palette === undefined ? null : gopts.palette;\n \n   if (width <= 0 || height <= 0 || width > 65535 || height > 65535)\n-    throw \"Width/Height invalid.\"\n+    throw new Error(\"Width/Height invalid.\");\n \n   function check_palette_and_num_colors(palette) {\n     var num_colors = palette.length;\n-    if (num_colors < 2 || num_colors > 256 ||  num_colors & (num_colors-1))\n-      throw \"Invalid code/color length, must be power of 2 and 2 .. 256.\";\n+    if (num_colors < 2 || num_colors > 256 ||  num_colors & (num_colors-1)) {\n+      throw new Error(\n+          \"Invalid code/color length, must be power of 2 and 2 .. 256.\");\n+    }\n     return num_colors;\n   }\n \n@@ -55,13 +59,14 @@\n     --gp_num_colors_pow2;\n     if (gopts.background !== undefined) {\n       background = gopts.background;\n-      if (background >= gp_num_colors) throw \"Background index out of range.\";\n+      if (background >= gp_num_colors)\n+        throw new Error(\"Background index out of range.\");\n       // The GIF spec states that a background index of 0 should be ignored, so\n       // this is probably a mistake and you really want to set it to another\n       // slot in the palette.  But actually in the end most browsers, etc end\n       // up ignoring this almost completely (including for dispose background).\n       if (background === 0)\n-        throw \"Background index explicitly passed as 0.\";\n+        throw new Error(\"Background index explicitly passed as 0.\");\n     }\n   }\n \n@@ -87,7 +92,7 @@\n \n   if (loop_count !== null) {  // Netscape block for looping.\n     if (loop_count < 0 || loop_count > 65535)\n-      throw \"Loop count invalid.\"\n+      throw new Error(\"Loop count invalid.\");\n     // Extension code, label, and length.\n     buf[p++] = 0x21; buf[p++] = 0xff; buf[p++] = 0x0b;\n     // NETSCAPE2.0\n@@ -111,13 +116,13 @@\n     // TODO(deanm): Bounds check x, y.  Do they need to be within the virtual\n     // canvas width/height, I imagine?\n     if (x < 0 || y < 0 || x > 65535 || y > 65535)\n-      throw \"x/y invalid.\"\n+      throw new Error(\"x/y invalid.\");\n \n     if (w <= 0 || h <= 0 || w > 65535 || h > 65535)\n-      throw \"Width/Height invalid.\"\n+      throw new Error(\"Width/Height invalid.\");\n \n     if (indexed_pixels.length < w * h)\n-      throw \"Not enough pixels for the frame size.\";\n+      throw new Error(\"Not enough pixels for the frame size.\");\n \n     var using_local_palette = true;\n     var palette = opts.palette;\n@@ -127,7 +132,7 @@\n     }\n \n     if (palette === undefined || palette === null)\n-      throw \"Must supply either a local or global palette.\";\n+      throw new Error(\"Must supply either a local or global palette.\");\n \n     var num_colors = check_palette_and_num_colors(palette);\n \n@@ -153,7 +158,7 @@\n     // browsers ignore the background palette index and clear to transparency.\n     var disposal = opts.disposal === undefined ? 0 : opts.disposal;\n     if (disposal < 0 || disposal > 3)  // 4-7 is reserved.\n-      throw \"Disposal out of range.\";\n+      throw new Error(\"Disposal out of range.\");\n \n     var use_transparency = false;\n     var transparent_index = 0;\n@@ -161,7 +166,7 @@\n       use_transparency = true;\n       transparent_index = opts.transparent;\n       if (transparent_index < 0 || transparent_index >= num_colors)\n-        throw \"Transparent color index.\";\n+        throw new Error(\"Transparent color index.\");\n     }\n \n     if (disposal !== 0 || use_transparency || delay !== 0) {\n@@ -197,6 +202,8 @@\n",
+					"match": false,
+					"packageHash": "84f7cd5797e45e00ecdfac3f32a6e11771c536178d586910b71f9c8f8634b0e4",
+					"size": 30727,
+					"sourceHash": "2ecd70b71f012ee8a9d51bdd6f2a61a4b304e5fd25e9600931e6ef77437de793",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,8 @@\n {\n   \"name\": \"omggif\",\n-  \"version\": \"1.0.7\",\n+  \"version\": \"1.0.10\",\n   \"author\": \"Dean McNamee <dean@gmail.com>\",\n+  \"license\": \"MIT\",\n   \"keywords\": [\"gif\", \"gif89a\", \"gif87a\", \"plask\"],\n   \"repository\": {\n     \"type\": \"git\",\n",
+					"match": false,
+					"packageHash": "41b03218b913c4c8281dac273e4cd937670b7485f57a2644c1024353e14bdb58",
+					"size": 252,
+					"sourceHash": "983217c91f356a00dd70c89760776ae53414649472596cd3cac101d0908ef2de",
+					"status": "content"
+				},
+				"plask_viewer.js": {
+					"diff": "--- published/plask_viewer.js\n+++ rebuilt/plask_viewer.js\n@@ -27,11 +27,11 @@\n     var frame_num = this.framenum % gr.numFrames();\n     var frame_info = gr.frameInfo(frame_num);\n \n-    if (frame_num === 0)\n+    if (frame_num === 0 || frame_info.disposal === 2 /* restore to bg */)\n       pixels.clear(0, 0, 0, 255);\n \n     var start = Date.now();\n-    gr.decodeAndBlitFrameBGRA(frame_num, pixels);\n+    gr.decodeAndBlitFrameBGRA(frame_num, pixels.pixels || pixels);\n     console.log('Decoded and blit frame in: '  + (Date.now() - start) + 'ms');\n \n     canvas.drawCanvas(paint, pixels, 0, 0, gr.width, gr.height);\n",
+					"match": false,
+					"packageHash": "9cd971b598b053677b68a503f9fca5c1a3bc389b5c571be412cb1ad38aaa9bf8",
+					"size": 1070,
+					"sourceHash": "9b9296456c169fd77d3509bc7ecd45e5c0c35adb894e410414ee57c36712b163",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 2,
+				"missingInPackage": 0,
+				"missingInSource": 0,
+				"score": 0.4,
+				"totalFiles": 5
+			}
+		},
+		"prodDependencies": []
+	}
+]
