@@ -1,0 +1,202 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-28T20:52:59.518Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "winston-mongodb@0.2.0",
+			"name": "winston-mongodb",
+			"version": "0.2.0",
+			"location": "https://registry.npmjs.org/winston-mongodb/-/winston-mongodb-0.2.0.tgz",
+			"integrity": "sha512-ob2LPkvJOJWVDQPkATtc0fKOWqFGTl2ywNxBZUkErXcfCTCak9rQoAkGgNtpVmIJJWpaOizOjcZUN1l7gGgYtA==",
+			"publishedAt": "2011-06-07T09:32:01.265Z",
+			"publishedWith": {
+				"node": "v0.4.8",
+				"npm": "1.0.10"
+			},
+			"dependencies": {
+				"mongodb": "0.9.x"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/indexzero/winston-mongodb.git",
+			"spec": "github:indexzero/winston-mongodb#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".gitignore": {
+					"match": false,
+					"packageHash": "4833f565a9feb6858c9b32fd1a5ad72e30537bb4ed965599af162390febfe234",
+					"size": 26,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,43 +1,99 @@\n-# winston\n+# winston-mongodb\n \n A MongoDB transport for [winston][0].\n \n-## Installation\n-\n-### Installing npm (node package manager)\n-```\n-  curl http://npmjs.org/install.sh | sh\n-```\n-\n-### Installing winston-mongodb\n-```\n-  [sudo] npm install winston-mongodb\n-```\n+Current version supports only mongodb driver version 3.x and newer and winston 3.x and newer.\n+If you want to use winston-mongodb with mongodb version 1.4.x use winston-mongodb <1.x. \n+For mongodb 2.x use winston-mongodb <3.x.\n \n ## Motivation\n-`tldr;?`: To break the [winston][0] codebase into small modules that work together.\n+`tldr;?`: To break the [winston][0] codebase into small modules that work\n+together.\n \n-The [winston][0] codebase has been growing significantly with contributions and other logging transports. This is **awesome**. However, taking a ton of additional dependencies just to do something simple like logging to the Console and a File is overkill.  \n+The [winston][0] codebase has been growing significantly with contributions and\n+other logging transports. This is **awesome**. However, taking a ton of\n+additional dependencies just to do something simple like logging to the Console\n+and a File is overkill.  \n \n ## Usage\n ``` js\n-  var MongoDB = require('winston-mongoDB').MongoDB;\n-  winston.add(MongoDB, options);\n+const winston = require('winston');\n+// Requiring `winston-mongodb` will expose winston.transports.MongoDB`\n+require('winston-mongodb');\n+\n+const log = winston.createLogger({\n+  level: 'info',\n+  transports: [\n+    // write errors to console too\n+    new winston.transports.Console({format: winston.format.simple(), level:'error'})\n+  ],\n+});\n+\n+// logging to console so far\n+log.info('Connecting to database...');\n+\n+const MongoClient = require('mongodb').MongoClient;\n+const url = \"mongodb://localhost:27017/mydb\";\n+\n+const client = new MongoClient(url);\n+await client.connect();\n+\n+const transportOptions = {\n+  db: await Promise.resolve(client),\n+  collection: 'log'\n+};\n+\n+log.add(new winston.transports.MongoDB(transportOptions));\n+\n+// following entry should appear in log collection and will contain\n+// metadata JSON-property containing url field\n+log.info('Connected to database.',{url});\n+\n ```\n \n-The MongoDB transport takes the following options. 'db' is required:\n+The MongoDB transport takes the following options. Only option `db` is required:\n \n-* __level:__ Level of messages that this transport should log. \n-* __silent:__ Boolean flag indicating whether to suppress output.\n-* __db:__ The name of the database you want to log to. *[required]*\n-* __collection__: The name of the collection you want to store log messages in, defaults to 'log'.\n-* __safe:__ Boolean indicating if you want eventual consistency on your log messages, if set to true it requires an extra round trip to the server to ensure the write was committed, defaults to true.\n-* __host:__ The host running MongoDB, defaults to localhost.\n-* __port:__ The port on the host that MongoDB is running on, defaults to MongoDB's default port.\n+| Option |  Description                                     |\n+| ------ | :----------------------------------------------- |\n+| db     | **REQUIRED**. MongoDB connection uri, pre-connected `MongoClient` object or promise which resolves to a pre-connected `MongoClient` object. |\n+| dbName | The database name to connect to, defaults to DB name based on connection URI if not provided, ignored if using a pre-connected connection. |\n+| options| MongoDB connection parameters.<br/>Defaults to `{maxPoolSize: 2}`). |\n+| collection | The name of the collection you want to store log messages in.<br/>Defaults to `log`. |\n+| level  | Level of messages that this transport should log.<br/>Defaults to `info`. |\n+| silent | Boolean flag indicating whether to suppress output.<br/>Defaults to `false`. |\n+| storeHost | Boolean indicating if you want to store machine hostname in logs entry, if set to true it populates MongoDB entry with 'hostname' field, which stores os.hostname() value. |\n+| label  | If set to true, then label attribute content will be stored in `label` field, if detected in meta-data. |\n+| name | Transport instance identifier. Useful if you need to create multiple MongoDB transports. |\n+| capped | In case this property is true, winston-mongodb will try to create new log collection as capped.<br/>Defaults to `false`. |\n+| cappedSize | Size of logs capped collection in bytes.<br/>Defaults to 10,000,000. |\n+| cappedMax | Size of logs capped collection in number of documents. |\n+| tryReconnect | Will try to reconnect to the database in case of fail during initialization. Works only if __db__ is a string.<br/>Defaults to `false`. |\n+| decolorize | Will remove color attributes from the log entry message.<br/>Defaults to `false`. |\n+| leaveConnectionOpen| Will leave MongoClient connected after transport shuts down. |\n+| metaKey | Configure name of the field which is used to store metadata in the logged info object.<br/>Defaults to `metadata` to remain compatible with the [metadata format](https://github.com/winstonjs/logform/blob/master/examples/metadata.js) |\n",
+					"match": false,
+					"packageHash": "66f8e8d9cabf0328125579390ed7e8e2e7586cf22e04e4f45aa94eeedab2272e",
+					"size": 1636,
+					"sourceHash": "768d142840f768807fca400b62b844c0de8bebd99d3aa997d920608b7eccfe18",
+					"status": "content"
+				},
+				"lib/winston-mongodb.js": {
+					"diff": "--- published/lib/winston-mongodb.js\n+++ rebuilt/lib/winston-mongodb.js\n@@ -1,148 +1,410 @@\n-/*\n- * mongodb.js: Transport for outputting to a MongoDB database\n- *\n- * (C) 2010 Charlie Robbins, Kendrick Taylor\n- * MIT LICENCE\n- *\n- */\n-\n-var util = require('util'),\n-    mongodb = require('mongodb');\n-    \n-//\n-// ### function MongoDB (options)\n-// Constructor for the MongoDB transport object.\n-//\n-var MongoDB = exports.MongoDB = function (options) {\n-  options = options || {};\n-  \n-  if (!options.db) { \n-    throw new Error(\"Cannot log to MongoDB without database name.\");\n-  }\n-  \n-  this.name       = 'mongodb';\n-  this.db         = options.db;\n-  this.host       = options.host       || 'localhost';\n-  this.port       = options.port       || mongodb.Connection.DEFAULT_PORT;\n-  this.collection = options.collection || \"log\";\n-  this.safe       = options.safe       || true;\n-  this.level      = options.level      || 'info';\n-  this.silent     = options.silent     || false;\n-  this.username   = options.username   || null;\n-  this.password   = options.password   || null;\n-  this.keepAlive  = options.keepAlive  || 10000;\n-  this.state      = 'unopened';\n-  this.pending    = [];\n-  \n-  this.client = new mongodb.Db(this.db, new mongodb.Server(this.host, this.port, {}), { \n-    native_parser : false\n-  });\n-};\n+/**\n+ * @module 'winston-mongodb'\n+ * @fileoverview Winston transport for logging into MongoDB\n+ * @license MIT\n+ * @author charlie@nodejitsu.com (Charlie Robbins)\n+ * @author 0@39.yt (Yurij Mikhalevich)\n+ */\n+'use strict';\n+const util = require('util');\n+const os = require('os');\n+const mongodb = require('mongodb');\n+const winston = require('winston');\n+const Transport = require('winston-transport');\n+const Stream = require('stream').Stream;\n+const helpers = require('./helpers');\n+\n+\n+\n+/**\n+ * Constructor for the MongoDB transport object.\n+ * @constructor\n+ * @param {Object} options Options\n+ * @param {string} [options.level=info] Level of messages that this transport\n+ * should log.\n+ * @param {boolean} [options.silent=false] Boolean flag indicating whether to\n+ * suppress output.\n+ * @param {string|Object} options.db MongoDB connection uri or preconnected db\n+ * object.\n+ * @param {string} options.dbName The database name to connect to,\n+ * defaults to DB name based on connection URI if not provided\n+ * @param {Object} options.options MongoDB connection parameters\n+ * (optional, defaults to `{poolSize: 2, autoReconnect: true, useNewUrlParser: true}`).\n+ * @param {string} [options.collection=log] The name of the collection you want\n+ * to store log messages in.\n+ * @param {boolean} [options.storeHost=false] Boolean indicating if you want to\n+ * store machine hostname in logs entry, if set to true it populates MongoDB\n+ * entry with 'hostname' field, which stores os.hostname() value.\n+ * @param {string} options.label Label stored with entry object if defined.\n+ * @param {string} options.name Transport instance identifier. Useful if you\n+ * need to create multiple MongoDB transports.\n+ * @param {boolean} [options.capped=false] In case this property is true,\n+ * winston-mongodb will try to create new log collection as capped.\n+ * @param {number} [options.cappedSize=10000000] Size of logs capped collection\n+ * in bytes.\n+ * @param {number} options.cappedMax Size of logs capped collection in number\n+ * of documents.\n+ * @param {boolean} [options.tryReconnect=false] Will try to reconnect to the\n+ * database in case of fail during initialization. Works only if `db` is\n+ * a string.\n+ * @param {boolean} [options.decolorize=false] Will remove color attributes from\n+ * the log entry message.\n+ * @param {boolean} [options.leaveConnectionOpen=false] Will leave MongoClient connected\n+ * after transport shut down.\n+ * @param {number} options.expireAfterSeconds Seconds before the entry is removed.\n+ * Do not use if capped is set.\n+ */\n+const MongoDB = exports.MongoDB = function (options) {\n",
+					"match": false,
+					"packageHash": "1910da68304c6eda84046929e027beaded6992ff4543f80b8f4232253a96cd02",
+					"size": 3716,
+					"sourceHash": "8e8cc174951f6cbe9a9708cb054ad8f0e4ee2ff2502df81cbba7d3948de9bbe5",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,23 +1,70 @@\n {\n   \"name\": \"winston-mongodb\",\n+  \"license\": \"MIT\",\n+  \"version\": \"7.0.1\",\n   \"description\": \"A MongoDB transport for winston\",\n-  \"version\": \"0.2.0\",\n   \"author\": \"Charlie Robbins <charlie.robbins@gmail.com>\",\n+  \"maintainers\": [\n+    \"David Hyde <dabh@alumni.stanford.edu>\"\n+  ],\n   \"contributors\": [\n-    { \"name\": \"Kendrick Taylor\", \"email\": \"sktayloriii@gmail.com\" }\n+    {\n+      \"name\": \"Yurij Mikhalevich\",\n+      \"email\": \"yurij@mikhalevi.ch\",\n+      \"url\": \"https://mikhalevi.ch/\"\n+    },\n+    {\n+      \"name\": \"Kendrick Taylor\",\n+      \"email\": \"sktayloriii@gmail.com\"\n+    },\n+    {\n+      \"name\": \"Steve Dalby\",\n+      \"email\": \"steve@stevedalby.co.uk\"\n+    }\n   ],\n   \"repository\": {\n     \"type\": \"git\",\n-    \"url\": \"http://github.com/indexzero/winston-mongodb.git\" \n+    \"url\": \"http://github.com/winstonjs/winston-mongodb.git\"\n   },\n-  \"keywords\": [\"logging\", \"sysadmin\", \"tools\", \"winston\", \"mongodb\"],\n+  \"keywords\": [\n+    \"logging\",\n+    \"sysadmin\",\n+    \"tools\",\n+    \"winston\",\n+    \"mongodb\",\n+    \"log\",\n+    \"logger\"\n+  ],\n   \"dependencies\": {\n-    \"mongodb\": \"0.9.x\"\n+    \"mongodb\": \"^6.5.0\",\n+    \"winston-transport\": \"^4.4.0\"\n+  },\n+  \"peerDependencies\": {\n+    \"winston\": \"^3.0.0\"\n   },\n   \"devDependencies\": {\n-    \"vows\": \"0.5.x\"\n+    \"@dabh/eslint-config-populist\": \"^5.0.0\",\n+    \"abstract-winston-transport\": \"~0.5.1\",\n+    \"dotenv\": \"^17.2.1\",\n+    \"ip\": \"^2.0.1\",\n+    \"mocha\": \"^11.7.2\",\n+    \"mongodb-memory-server\": \"^10.1.4\",\n+    \"mongoose\": \"^8.0.0\",\n+    \"winston\": \"^3.3.3\"\n+  },\n+  \"engines\": {\n+    \"node\": \">=14.20.1\"\n   },\n   \"main\": \"./lib/winston-mongodb\",\n-  \"scripts\": { \"test\": \"npm install winston && vows test/*-test.js --spec\" },\n-  \"engines\": { \"node\": \">= 0.4.0\" }\n+  \"scripts\": {\n+    \"lint\": \"eslint lib/*.js test/*.js --resolve-plugins-relative-to ./node_modules/@dabh/eslint-config-populist\",\n+    \"test\": \"mocha test/*-test.js --exit\",\n+    \"test-rs\": \"WINSTON_MONGODB_URL='mongodb://localhost:27017,localhost:27018/winston?replicaSet=rs0' mocha test/*-test.js\"\n+  },\n+  \"typings\": \"./lib/winston-mongodb.d.ts\",\n+  \"config\": {\n+    \"mongodbMemoryServer\": {\n+      \"disablePostinstall\": \"1\"\n+    }\n+  }\n }\n",
+					"match": false,
+					"packageHash": "497cd9c66ec9eba4c3733f24c23a0ddd909111f540319ef424d759abd0ddb341",
+					"size": 678,
+					"sourceHash": "356f3688ea17009cefc9cff3f59955927c422a40e85f1b848f848246a04383b2",
+					"status": "content"
+				},
+				"test/test-config.json": {
+					"match": false,
+					"packageHash": "b3c1b6a6af559556207e79cb06d570c60e9cab62713b0884e9425cddfadbc145",
+					"size": 95,
+					"status": "missing-in-source"
+				},
+				"test/winston-mongodb-test.js": {
+					"diff": "--- published/test/winston-mongodb-test.js\n+++ rebuilt/test/winston-mongodb-test.js\n@@ -1,65 +1,71 @@\n-/*\n- * mongodb-test.js: Tests for instances of the MongoDB transport\n- *\n- * (C) 2011 Charlie Robbins, Kendrick Taylor\n- * MIT LICENSE\n- *\n+/* eslint-disable no-process-env */\n+\n+/**\n+ * @module 'winston-mongodb-test'\n+ * @fileoverview Tests for instances of the MongoDB transport\n+ * @license MIT\n+ * @author charlie@nodejitsu.com (Charlie Robbins)\n+ * @author 0@39.yt (Yurij Mikhalevich)\n  */\n+'use strict';\n+require('dotenv').config();\n+const mongodb = require('mongodb');\n+const mongoose = require('mongoose');\n+const testSuite = require('abstract-winston-transport');\n+const { MongoMemoryServer } = require('mongodb-memory-server');\n \n-var path = require('path'),\n-    vows = require('vows'),\n-    assert = require('assert'),\n-    MongoDB = require('../lib/winston-mongodb').MongoDB;\n-    \n-try {\n-  var winston = require('winston'),\n-      utils   = require('winston/lib/winston/utils'),\n-      helpers = require('winston/test/helpers');\n-}\n-catch (ex) {\n-  var error = [\n-    'Error running tests: ' + ex.message,\n-    '',\n-    'To run `winston-mongodb tests you need to`',\n-    'install winston locally in this project',\n-    '',\n-    '  cd ' + path.join(__dirname, '..'),\n-    '  npm install winston',\n-    '  vows --spec'\n-  ].join('\\n');\n-  \n-  console.log(error);\n-  process.exit(1);\n-}\n+const MongoDB = require('../lib/winston-mongodb').MongoDB;\n+\n+const dbName = process.env.WINSTON_MONGODB_DBNAME\n+    || 'otherWinston';\n+\n+let dbUrl;\n+\n+async function setUpDb() {\n+  this.timeout(0);\n+\n+  const customDbUrl = process.env.USER_WINSTON_MONGODB_URL\n+    || process.env.WINSTON_MONGODB_URL;\n \n-function assertMongoDB (transport) {\n-  assert.instanceOf(transport, MongoDB);\n-  assert.isFunction(transport.log);\n-};\n-\n-var config = helpers.loadConfig(__dirname),\n-    transport = new (MongoDB)(config.transports.mongodb);\n-    \n-vows.describe('winston-mongodb').addBatch({\n- \"An instance of the MongoDB Transport\": {\n-   \"should have the proper methods defined\": function () {\n-     assertMongoDB(transport);\n-   },\n-   \"the log() method\": helpers.testNpmLevels(transport, \"should log messages to MongoDB\", function (ign, err, logged) {\n-     assert.isTrue(!err);\n-     assert.isTrue(logged);\n-   })\n- }\n-}).addBatch({\n-  \"An instance of the MongoDB Transport\": {\n-    \"when the timeout has fired\": {\n-      topic: function () {\n-        setTimeout(this.callback, config.transports.mongodb.keepAlive);\n-      },\n-      \"the log() method\": helpers.testNpmLevels(transport, \"should log messages to MongoDB\", function (ign, err, logged) {\n-        assert.isTrue(!err);\n-        assert.isTrue(logged);\n-      })\n-    }\n+  if (customDbUrl) {\n+    dbUrl = customDbUrl;\n+  } else {\n+    const inMemoryMongo = await MongoMemoryServer.create();\n+    dbUrl = inMemoryMongo.getUri('winston');\n   }\n-}).export(module);\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "0afa7284121b4d4e8e3872538bf40cd0cf7db49444612c9e138d679600f6ce70",
+					"size": 1787,
+					"sourceHash": "034420a98e3e77dd5446cdae33c296495da2b5f4e5972daa39dc85d27742c414",
+					"status": "content"
+				},
+				"lib/helpers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/winston-mongodb.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/helpers-test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 0,
+				"missingInPackage": 3,
+				"missingInSource": 2,
+				"score": 0,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@colors/colors",
+				"version": "1.6.0"
+			},
+			{
+				"name": "@mongodb-js/saslprep",
+				"version": "1.3.0"
+			},
+			{
+				"name": "@types/triple-beam",
+				"version": "1.3.5"
+			},
+			{
+				"name": "@types/webidl-conversions",
+				"version": "7.0.3"
+			},
+			{
+				"name": "@types/whatwg-url",
+				"version": "11.0.5"
+			},
+			{
+				"name": "bson",
+				"version": "6.10.4"
+			},
+			{
+				"name": "fecha",
+				"version": "4.2.3"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "logform",
+				"version": "2.7.0"
+			},
+			{
+				"name": "memory-pager",
+				"version": "1.5.0"
+			},
+			{
+				"name": "mongodb",
+				"version": "6.20.0"
+			},
+			{
+				"name": "mongodb-connection-string-url",
+				"version": "3.0.2"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "punycode",
+				"version": "2.3.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safe-stable-stringify",
+				"version": "2.5.0"
+			},
+			{
+				"name": "sparse-bitfield",
+				"version": "3.0.3"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.3.0"
+			},
+			{
+				"name": "tr46",
+				"version": "4.1.1"
+			},
+			{
+				"name": "triple-beam",
+				"version": "1.4.1"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "7.0.0"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "13.0.0"
+			},
+			{
+				"name": "winston-transport",
+				"version": "4.9.0"
+			}
+		]
+	}
+]
