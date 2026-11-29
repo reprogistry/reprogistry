@@ -1,0 +1,86 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-29T15:02:43.733Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@editorjs/paragraph@2.6.0",
+			"name": "@editorjs/paragraph",
+			"version": "2.6.0",
+			"location": "https://registry.npmjs.org/@editorjs/paragraph/-/paragraph-2.6.0.tgz",
+			"integrity": "sha512-aOLTX7JXVMNCMYEsEwuUtX0864eGRRMzOJ7h1ZaNdjriSHjz0/2cl9VPQBQtIsOkkSvybGGlbHBtGWbflzZ4aQ==",
+			"publishedAt": "2019-07-01T11:01:58.514Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/editor-js/paragraph",
+			"spec": "github:editor-js/paragraph#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -6,45 +6,30 @@\n \n ## Installation\n \n-### Install via NPM\n-\n Get the package\n \n ```shell\n-npm i --save-dev @editorjs/paragraph\n+yarn add @editorjs/paragraph\n ```\n \n Include module at your application\n \n ```javascript\n-const Paragraph = require('@editorjs/paragraph');\n-```\n-\n-### Download to your project's source dir\n-\n-1. Upload folder `dist` from repository\n-2. Add `dist/bundle.js` file to your page.\n-\n-### Load from CDN\n-\n-You can load specific version of package from [jsDelivr CDN](https://www.jsdelivr.com/package/npm/@editorjs/paragraph).\n-\n-`https://cdn.jsdelivr.net/npm/@editorjs/paragraph@2.0.2`\n-\n-Then require this script on page with Editor.js.\n-\n-```html\n-<script src=\"...\"></script>\n+import Paragraph from '@editorjs/paragraph';\n ```\n \n ## Usage\n \n+The Paragraph tool is included at editor.js by default. So you don't need to connect it manually.\n+If you want to connect your customized version of this tool, do not forget to use the [`defaultBlock`](https://editorjs.io/configuration#change-the-default-block)\n+option of the editor config.\n+\n Add a new Tool to the `tools` property of the Editor.js initial config.\n \n ```javascript\n-var editor = EditorJS({\n+var editor = new EditorJS({\n   ...\n-  \n+\n   tools: {\n     ...\n     paragraph: {\n@@ -52,14 +37,19 @@\n       inlineToolbar: true,\n     },\n   }\n-  \n+\n   ...\n });\n ```\n \n ## Config Params\n \n-This Tool has no config params\n+The Paragraph Tool supports these configuration parameters:\n+\n+| Field | Type     | Description        |\n+| ----- | -------- | ------------------ |\n+| placeholder | `string` | The placeholder. Will be shown only in the first paragraph when the whole editor is empty.  |\n+| preserveBlank | `boolean` | (default: `false`) Whether or not to keep blank paragraphs when saving editor data |\n \n ## Output data\n \n",
+					"match": false,
+					"packageHash": "9214765c70d241ecf2e35b96bd8724e16e87b82a83698ae1f1934c9d46a1def6",
+					"size": 1380,
+					"sourceHash": "3a88003e6375bf6ad70e8890c9fe749a8eeb983f70e6db9896faf9665b011498",
+					"status": "content"
+				},
+				"dist/bundle.js": {
+					"match": false,
+					"packageHash": "5de31384da9f4df582e232d270724e55e09bf6f3925328cfd31a05590f282434",
+					"size": 9671,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,32 +1,50 @@\n {\n   \"name\": \"@editorjs/paragraph\",\n-  \"version\": \"2.6.0\",\n+  \"version\": \"2.11.8\",\n   \"keywords\": [\n     \"codex editor\",\n     \"paragraph\",\n-    \"tool\",\n     \"editor.js\",\n     \"editorjs\"\n   ],\n   \"description\": \"Paragraph Tool for Editor.js\",\n   \"license\": \"MIT\",\n   \"repository\": \"https://github.com/editor-js/paragraph\",\n-  \"main\": \"./dist/bundle.js\",\n+  \"files\": [\n+    \"dist\"\n+  ],\n+  \"main\": \"./dist/paragraph.umd.js\",\n+  \"module\": \"./dist/paragraph.mjs\",\n+  \"exports\": {\n+    \".\": {\n+      \"import\": {\n+        \"types\": \"./dist/index.d.ts\",\n+        \"default\": \"./dist/paragraph.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/index.d.ts\",\n+        \"default\": \"./dist/paragraph.umd.js\"\n+      }\n+    }\n+  },\n+  \"types\": \"./dist/index.d.ts\",\n   \"scripts\": {\n-    \"build\": \"webpack --mode production\",\n-    \"build:dev\": \"webpack --mode development --watch\"\n+    \"dev\": \"vite\",\n+    \"build\": \"vite build\",\n+    \"preview\": \"vite preview\"\n   },\n   \"author\": {\n     \"name\": \"CodeX\",\n     \"email\": \"team@codex.so\"\n   },\n   \"devDependencies\": {\n-    \"@babel/core\": \"^7.3.4\",\n-    \"@babel/preset-env\": \"^7.3.4\",\n-    \"babel-loader\": \"^8.0.5\",\n-    \"css-loader\": \"^1.0.0\",\n-    \"style-loader\": \"^0.21.0\",\n-    \"webpack\": \"^4.29.6\",\n-    \"webpack-cli\": \"^3.2.3\"\n+    \"@editorjs/editorjs\": \"^2.29.1\",\n+    \"typescript\": \"^5.4.5\",\n+    \"vite\": \"^4.4.11\",\n+    \"vite-plugin-css-injected-by-js\": \"^3.3.0\",\n+    \"vite-plugin-dts\": \"^3.9.1\"\n+  },\n+  \"dependencies\": {\n+    \"@codexteam/icons\": \"^0.0.4\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "8f0df59990123d85830e1e3edec320760247b36404f46f8f386a3188ccb949e1",
+					"size": 737,
+					"sourceHash": "5ae8568d67060780c5fb6402d4638ff4878b3a6b37d62521d8e1e69be8d1cad1",
+					"status": "content"
+				},
+				"dist/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/paragraph.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/paragraph.umd.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/utils/makeFragment.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 4,
+				"missingInSource": 1,
+				"score": 0.125,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@codexteam/icons",
+				"version": "0.0.4"
+			}
+		]
+	}
+]
