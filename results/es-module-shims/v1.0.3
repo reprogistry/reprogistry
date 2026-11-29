@@ -1,0 +1,85 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-29T21:08:58.451Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:7.21.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "es-module-shims@1.0.3",
+			"name": "es-module-shims",
+			"version": "1.0.3",
+			"location": "https://registry.npmjs.org/es-module-shims/-/es-module-shims-1.0.3.tgz",
+			"integrity": "sha512-OTf0aimzyZIhj7Ute/cps4WDZl7UvwFPNa7qVUd41c+bQ26TIT4aMz2/PI1Zyn3ysG4hbM9tVJOckSPaCxYW7A==",
+			"publishedAt": "2021-09-23T03:28:52.179Z",
+			"publishedWith": {
+				"node": "16.9.0",
+				"npm": "7.21.1"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/guybedford/es-module-shims.git",
+			"spec": "github:guybedford/es-module-shims#ac255370032ef9023c39dc4f6a1ac06dae3646fb"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"CHANGELOG.md": {
+					"match": false,
+					"packageHash": "c4a3b51395f7604d1c828358734883d93156d0160803125ecb3ef4525e075cb3",
+					"size": 11892,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,609 +1,1241 @@\n-# ES Module Shims\r\n-\r\n-[Release Notes](CHANGELOG.md)\r\n-\r\n-[93% of users](https://caniuse.com/#feat=es6-module) are now running browsers with baseline support for ES modules.\r\n-\r\n-But modules features like Import Maps will take a while to be supported in browsers.\r\n-\r\n-_It turns out that we can actually polyfill new modules features on top of these baseline implementations in a performant 9.5KB shim._\r\n-\r\n-This includes support for:\r\n-\r\n-* [Import Maps](#import-maps) support.\r\n-* Dynamic `import()` shimming when necessary in eg older Firefox versions.\r\n-* `import.meta` and `import.meta.url`.\r\n-* [JSON](#json-modules) and [CSS modules](#css-modules) with import assertions.\r\n-* [`<link rel=\"modulepreload\">` polyfill](#modulepreload) in non Chromium browsers for both shimmed and unshimmed preloading scenarios.\r\n-* Comprehensive [CSP support](#csp-support) using nonces, no `unsafe-eval` or `blob:` policy being necessary.\r\n-\r\n-In addition a custom [fetch hook](#fetch-hook) can be implemented allowing for streaming in-browser transform workflows to support custom module types.\r\n-\r\n-Because we are still using the native module loader the edge cases work out comprehensively, including:\r\n-\r\n-* Live bindings in ES modules\r\n-* Dynamic import expressions (`import('src/' + varname')`)\r\n-* Circular references, with the execption that live bindings are disabled for the first unexecuted circular parent.\r\n-\r\n-Due to the use of a tiny [Web Assembly JS tokenizer for ES module syntax only](https://github.com/guybedford/es-module-lexer), with very simple rewriting rules, transformation is very fast, although in complex cases of hundreds of modules it can be a few hundred milliseconds slower than using SystemJS or native ES modules. See the [SystemJS performance comparison](https://github.com/systemjs/systemjs#performance) for a full performance breakdown in a complex loading scenario.\r\n-\r\n-## Usage\r\n-\r\n-Include ES Module Shims with a `async` attribute on the script:\r\n-\r\n-For example, from CDN:\r\n-\r\n-```html\r\n-<!-- UNPKG -->\r\n-<script async src=\"https://unpkg.com/es-module-shims@1.0.3/dist/es-module-shims.js\"></script>\r\n-\r\n-<!-- JSPM.IO -->\r\n-<script async src=\"https://ga.jspm.io/npm:es-module-shims@1.0.3/dist/es-module-shims.js\"></script>\r\n-```\r\n-\r\n-Then there are two ways to use ES Module Shims: Polyfill Mode and [Shim Mode](#shim-mode).\r\n-\r\n-### Polyfill Mode\r\n-\r\n-Just write your HTML modules like you would in the latest Chrome:\r\n-\r\n-```html\r\n-<script type=\"importmap\">\r\n-{\r\n-  \"imports\": {\r\n-    \"app\": \"./src/app.js\"\r\n-  }\r\n-}\r\n-</script>\r\n-<script type=\"module\">import 'app'</script>\r\n-```\r\n-\r\n-and ES Module Shims will make it work in [all browsers with any ES Module Support](#browser-support).\r\n-\r\n-> `<script type=\"importmap\">` should always be placed before any `<script type=\"module\">` as per native support in browsers.\r\n-\r\n-You will typically see a console error in browsers without import maps support like:\r\n-\r\n-```\r\n-Uncaught TypeError: Failed to resolve module specifier \"app\". Relative references must start with either \"/\", \"./\", or \"../\".\r\n-  at <anonymous>:1:15\r\n-```\r\n-\r\n-This execution failure is a feature - it avoids the polyfill causing double execution. The first import being a bare specifier in the pattern above is important to ensure this.\r\n-\r\n-This is because the polyfill cannot disable the native loader - instead it can only execute modules that would otherwise fail instantiation while avoiding duplicate fetches or executions.\r\n-\r\n-If using CSS modules or JSON modules, since these features are relatively new, they require manually enabling using the initialization option:\r\n-\r\n-```html\r\n-<script>window.esmsInitOptions = { enable: ['css-modules', 'json-modules'] }</script>\r\n-```\r\n-\r\n-See the [Polyfill Mode Details](#polyfill-mode-details) section for more information about how the polyfill works and what options are available.\r\n-\r\n-### Shim Mode\r\n-\r\n-Shim mode is an alternative to polyfill mode and doesn't rely on native modules erroring - instead it is triggered by the existence of any `<script type=\"importmap-shim\">` or `<script type=\"module-shim\">`, or when explicitly setting the [`shimMode` init option](#shim-mode-option).\r\n-\r\n-In shim mode, normal module scripts and import maps are entirely ignored and only the above shim tags will be parsed and executed by ES Module Shims instead.\r\n-\r\n-Shim mode also provides some additional features that aren't yet natively supported such as [external import maps](#external-import-maps) with a `\"src\"` attribute or [dynamicallly injecting import maps](#dynamic-import-maps), which can be useful in certain applications.\r\n-\r\n-## Features\r\n-\r\n-### Browser Support\r\n-\r\n-Works in all browsers with [baseline ES module support](https://caniuse.com/#feat=es6-module).\r\n-\r\n",
+					"match": false,
+					"packageHash": "b3238a33ecd25630ca160be64f78fc7585f19717d1d618e41ea9b13cb5c799b8",
+					"size": 28172,
+					"sourceHash": "bfe7bbec316c670362f1f9ede332b53b7cc795e128b75143a2f66f1df06184d0",
+					"status": "content"
+				},
+				"dist/es-module-shims.js": {
+					"match": false,
+					"packageHash": "2dad19316f4775f0ef0a403cf70c2281661ea3ef36f29164c4123a221ce5fb12",
+					"size": 47161,
+					"status": "missing-in-source"
+				},
+				"dist/es-module-shims.wasm.js": {
+					"match": false,
+					"packageHash": "7ea59bdacc7475a9f7c2108e0911e45349121c3b577cf40a48327cc2f6c2a1a1",
+					"size": 39417,
+					"status": "missing-in-source"
+				},
+				"index.d.ts": {
+					"diff": "--- published/index.d.ts\n+++ rebuilt/index.d.ts\n@@ -1,157 +1,374 @@\n-interface ESMSInitOptions {\r\n-  /**\r\n-   * Enable Shim Mode\r\n-   */\r\n-  shimMode?: boolean;\r\n-\r\n-  /**\r\n-   * Enable polyfill features.\r\n-   * Currently supports ['css-modules', 'json-modules']\r\n-   */\r\n-  polyfillEnable?: string[];\r\n-\r\n-  /**\r\n-   * Nonce for CSP build\r\n-   */\r\n-  nonce?: boolean;\r\n-\r\n-  /**\r\n-   * Disable retriggering of document readystate\r\n-   */\r\n-  noLoadEventRetriggers: true,\r\n-\r\n-  /**\r\n-   * #### Skip Processing Stability\r\n-   *\r\n-   * > Non-spec feature\r\n-   *\r\n-   * When loading modules that you know will only use baseline modules\r\n-   * features, it is possible to set a rule to explicitly opt-out modules\r\n-   * from rewriting. This improves performance because those modules then do\r\n-   * not need to be processed or transformed at all, so that only local\r\n-   * application code is handled and not library code.\r\n-   *\r\n-   * This can be configured by setting the importShim.skip URL regular\r\n-   * expression:\r\n-   *\r\n-   * ```js\r\n-   * importShim.skip = /^https:\\/\\/cdn\\.com/;\r\n-   * ```\r\n-   *\r\n-   * By default, this expression supports jspm.dev, dev.jspm.io and\r\n-   * cdn.pika.dev.\r\n-   */\r\n-  skip: RegExp;\r\n-\r\n-  /**\r\n-   * #### Error hook\r\n-   * \r\n-   * Register a callback for any ES Module Shims module errors.\r\n-   * \r\n-   */\r\n-  onerror: (e: any) => any;\r\n-\r\n-  /**\r\n-   * #### Resolve Hook\r\n-   * \r\n-   * Only supported in Shim Mode.\r\n-   * \r\n-   * Provide a custom resolver function.\r\n-   */\r\n-  resolve: (id: string, parentUrl: string, resolve: (id: string, parentUrl: string) => string) => string | Promise<string>;\r\n-\r\n-  /**\r\n-   * #### Fetch Hook\r\n-   * \r\n-   * Only supported in Shim Mode.\r\n-   *\r\n-   * > Stability: Non-spec feature\r\n-   *\r\n-   * This is provided as a convenience feature since the pipeline handles\r\n-   * the same data URL rewriting and circular handling of the module graph\r\n-   * that applies when trying to implement any module transform system.\r\n-   *\r\n-   * The ES Module Shims fetch hook can be used to implement transform\r\n-   * plugins.\r\n-   *\r\n-   * For example:\r\n-   *\r\n-   * ```js\r\n-   * importShim.fetch = async function (url) {\r\n-   *   const response = await fetch(url);\r\n-   *   if (response.url.endsWith('.ts')) {\r\n-   *     const source = await response.body();\r\n-   *     const transformed = tsCompile(source);\r\n-   *     return new Response(new Blob([transformed], { type: 'application/javascript' }));\r\n-   *   }\r\n-   *   return response;\r\n-   * };\r\n-   * ```\r\n-   *\r\n-   * Because the dependency analysis applies by ES Module Shims takes care\r\n-   * of ensuring all dependencies run through the same fetch hook, the above\r\n-   * is all that is needed to implement custom plugins.\r\n-   *\r\n-   * Streaming support is also provided, for example here is a hook with\r\n-   * streaming support for JSON:\r\n-   *\r\n",
+					"match": false,
+					"packageHash": "6a0997c79bc2db72c64913ef34ea2b8d945201157f5da718a4c3ae0f7e0b145d",
+					"size": 4593,
+					"sourceHash": "561baad2b2f04102ccbec010622ef2b76299b4ab61f8c1d5a42c92e120b59a39",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,55 +1,65 @@\n-{\r\n-  \"name\": \"es-module-shims\",\r\n-  \"version\": \"1.0.3\",\r\n-  \"description\": \"Shims for the latest ES module features\",\r\n-  \"main\": \"dist/es-module-shims.js\",\r\n-  \"exports\": {\r\n-    \".\": \"./dist/es-module-shims.js\",\r\n-    \"./wasm\": \"./dist/es-module-shims.wasm.js\"\r\n-  },\r\n-  \"scripts\": {\r\n-    \"build\": \"rollup -c\",\r\n-    \"footprint\": \"npm run build && cat dist/es-module-shims.js | brotli | wc -c\",\r\n-    \"footprint:csp\": \"npm run build && cat dist/es-module-shims.csp.js | brotli | wc -c\",\r\n-    \"prepublishOnly\": \"npm run build\",\r\n-    \"test\": \"npm run test:test-base-href && npm run test:test-csp && npm run test:test-polyfill && npm run test:test-polyfill-wasm && npm run test:test-preload-case && npm run test:test-revoke-blob-urls && npm run test:test-shim\",\r\n-    \"test:test-base-href\": \"cross-env TEST_NAME=test-base-href node test/server.mjs\",\r\n-    \"test:test-csp\": \"cross-env TEST_NAME=test-csp node test/server.mjs\",\r\n-    \"test:test-polyfill\": \"cross-env TEST_NAME=test-polyfill node test/server.mjs\",\r\n-    \"test:test-polyfill-wasm\": \"cross-env TEST_NAME=test-polyfill-wasm node test/server.mjs\",\r\n-    \"test:test-preload-case\": \"cross-env TEST_NAME=test-preload-case node test/server.mjs\",\r\n-    \"test:test-revoke-blob-urls\": \"cross-env TEST_NAME=test-revoke-blob-urls node test/server.mjs\",\r\n-    \"test:test-shim\": \"cross-env TEST_NAME=test-shim node test/server.mjs\"\r\n-  },\r\n-  \"types\": \"index.d.ts\",\r\n-  \"type\": \"module\",\r\n-  \"files\": [\r\n-    \"CHANGELOG.md\",\r\n-    \"dist\",\r\n-    \"index.d.ts\"\r\n-  ],\r\n-  \"author\": \"Guy Bedford\",\r\n-  \"license\": \"MIT\",\r\n-  \"devDependencies\": {\r\n-    \"@rollup/plugin-replace\": \"^2.4.2\",\r\n-    \"cross-env\": \"^7.0.3\",\r\n-    \"es-module-lexer\": \"^0.9.0\",\r\n-    \"esm\": \"^3.2.25\",\r\n-    \"kleur\": \"^4.1.4\",\r\n-    \"mocha\": \"^9.1.1\",\r\n-    \"open\": \"^8.0.8\",\r\n-    \"pretty-ms\": \"^3.2.0\",\r\n-    \"rollup\": \"^2.17.0\"\r\n-  },\r\n-  \"directories\": {\r\n-    \"test\": \"test\"\r\n-  },\r\n-  \"repository\": {\r\n-    \"type\": \"git\",\r\n-    \"url\": \"git+https://github.com/guybedford/es-module-shims.git\"\r\n-  },\r\n-  \"bugs\": {\r\n-    \"url\": \"https://github.com/guybedford/es-module-shims/issues\"\r\n-  },\r\n-  \"homepage\": \"https://github.com/guybedford/es-module-shims#readme\"\r\n-}\r\n+{\n+  \"name\": \"es-module-shims\",\n+  \"version\": \"2.8.4\",\n+  \"description\": \"Shims for the latest ES module features\",\n+  \"main\": \"dist/es-module-shims.js\",\n+  \"exports\": {\n+    \".\": {\n+      \"types\": \"./index.d.ts\",\n+      \"default\": \"./dist/es-module-shims.js\"\n+    },\n+    \"./debug\": {\n+      \"types\": \"./index.d.ts\",\n+      \"default\": \"./dist/es-module-shims.debug.js\"\n+    },\n+    \"./wasm\": {\n+      \"types\": \"./index.d.ts\",\n+      \"default\": \"./dist/es-module-shims.wasm.js\"\n+    },\n+    \"./typescript-transform\": \"./dist/es-module-shims-typescript.js\"\n+  },\n+  \"types\": \"index.d.ts\",\n+  \"type\": \"module\",\n+  \"files\": [\n+    \"dist/es-module-shims.debug.js\",\n+    \"dist/es-module-shims.js\",\n+    \"dist/es-module-shims.wasm.js\",\n+    \"dist/es-module-shims-typescript.js\",\n+    \"index.d.ts\"\n+  ],\n+  \"author\": \"Guy Bedford\",\n+  \"license\": \"MIT\",\n+  \"devDependencies\": {\n+    \"@rollup/plugin-replace\": \"^2.4.2\",\n+    \"amaro\": \"0.5.3\",\n+    \"chomp\": \"^0.2.23\",\n+    \"es-module-lexer\": \"3.0.5\",\n+    \"kleur\": \"^4.1.4\",\n+    \"mime-types\": \"^2.1.33\",\n+    \"mocha\": \"^9.1.1\",\n+    \"npm-run-all\": \"^4.1.5\",\n+    \"open\": \"^8.0.8\",\n+    \"preact\": \"^10.5.14\",\n",
+					"match": false,
+					"packageHash": "cc072aff42c89c3c246bb36e5a8eb9c4567a0d359638a6b57b72fd529d64b861",
+					"size": 2137,
+					"sourceHash": "01e640fe3f6a8fe0d105e86f60de9fbeec6cacece9a8e99a4fcf8c87c2f540d6",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 1,
+				"missingInPackage": 0,
+				"missingInSource": 3,
+				"score": 0.14285714285714285,
+				"totalFiles": 7
+			}
+		},
+		"prodDependencies": []
+	}
+]
