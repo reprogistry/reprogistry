@@ -1,0 +1,91 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-30T04:15:07.182Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "gatsby-plugin-less@2.0.0-alpha.9fe50b00",
+			"name": "gatsby-plugin-less",
+			"version": "2.0.0-alpha.9fe50b00",
+			"location": "https://registry.npmjs.org/gatsby-plugin-less/-/gatsby-plugin-less-2.0.0-alpha.9fe50b00.tgz",
+			"integrity": "sha512-sm0jFjOZaJzulF+a8tmQiq3hxgboDEwZhphXNJNOQjd7VEZcX4UUMsHFomVxGoN3TwAGJpU3UgN1fmQAhoPzFg==",
+			"publishedAt": "2018-03-08T03:04:13.885Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {
+				"less": "^2.7.2",
+				"less-loader": "^4.0.5",
+				"@babel/runtime": "^7.0.0-beta.38"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/gatsbyjs/gatsby/tree/master/packages/gatsby-plugin-less",
+			"spec": "github:gatsbyjs/gatsby#HEAD::path:packages/gatsby-plugin-less"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -4,20 +4,20 @@\n \n ## Install\n \n-`yarn add gatsby-plugin-less`\n+`npm install gatsby-plugin-less`\n \n ## How to use\n \n-1. Include the plugin in your `gatsby-config.js` file.\n-2. Write your stylesheets in Less and require or import them as normal.\n+1.  Include the plugin in your `gatsby-config.js` file.\n+2.  Write your stylesheets in Less and require or import them as normal.\n \n ```javascript\n // in gatsby-config.js\n-plugins: [`gatsby-plugin-less`];\n+plugins: [`gatsby-plugin-less`]\n ```\n \n-If you need to pass options to Less use the plugins options; see [less-loader](https://github.com/webpack-contrib/less-loader)\n-for all available options.\n+If you need to pass options to the Less loader use the `loaderOptions` and to Less use `lessOptions` object;\n+see [`less-loader`](https://github.com/webpack-contrib/less-loader) for all available options.\n \n ```javascript\n // in gatsby-config.js\n@@ -25,22 +25,45 @@\n   {\n     resolve: `gatsby-plugin-less`,\n     options: {\n-      strictMath: true,\n+      loaderOptions: {\n+        appendData: `@env: ${process.env.NODE_ENV};`,\n+      },\n+      lessOptions: {\n+        strictMath: true,\n+        plugins: [new CleanCSSPlugin({ advanced: true })],\n+      },\n     },\n   },\n-];\n+]\n+```\n+\n+If you need to override the default options passed into [`css-loader`](https://github.com/webpack-contrib/css-loader)\n+**Note:** Gatsby is using `css-loader@^5.0.0`.\n+\n+```javascript\n+// in gatsby-config.js\n+plugins: [\n+  {\n+    resolve: `gatsby-plugin-less`,\n+    options: {\n+      cssLoaderOptions: {\n+        camelCase: false,\n+      },\n+    },\n+  },\n+]\n ```\n \n ### With CSS Modules\n \n-Using CSS modules requires no additional configuration. Simply prepend `.module` to the extension. For example: `App.less` -> `App.module.less`.\n-Any file with the `module` extension will use CSS modules.\n+Using CSS modules requires no additional configuration. Simply prepend `.module` to the extension. For example: `app.less` -> `app.module.less`.\n+Any file with the `module` extension will use CSS modules. CSS modules are imported as ES Modules to support treeshaking. You'll need to import styles as: `import { yourClassName, anotherClassName } from './app.module.less'`.\n \n ### PostCSS plugins\n \n-PostCSS is also included to handle some default optimizations like autoprefixing a\n+PostCSS is also included to handle some default optimizations like autoprefixing\n and common cross-browser flexbox bugs. Normally you don't need to think about it, but if\n-you'd prefer to add additional postprocessing to your Less output you can sepecify plugins\n+you'd prefer to add additional postprocessing to your Less output you can specify plugins\n in the plugin options\n \n ```javascript\n@@ -52,5 +75,51 @@\n       postCssPlugins: [somePostCssPlugin()],\n     },\n   },\n-];\n+]\n+```\n+\n+## Breaking changes history\n+\n+<!-- Please keep the breaking changes list ordered with the newest change at the top -->\n+\n+### v4.0.0\n+\n+- `less-loader` options now possible with the object `loaderOptions`.\n+- `less` options moved to the object `lessOptions` because of api change on `less-loader` v6.\n+\n+### v2.0.0\n+\n",
+					"match": false,
+					"packageHash": "e9ea01d9063c0aa58821fe114c648f6ac53bc857a661295e370e9e20ac21abc9",
+					"size": 1331,
+					"sourceHash": "6f8ed5ec1e41a8dff616646bf1168a22a4714bdc8a97c9a07ce3548c2e3d2dc9",
+					"status": "content"
+				},
+				"gatsby-node.js": {
+					"diff": "--- published/gatsby-node.js\n+++ rebuilt/gatsby-node.js\n@@ -1,64 +1,58 @@\n-var _objectWithoutProperties = require(\"@babel/runtime/helpers/objectWithoutProperties\");\n+\"use strict\";\n \n+var _interopRequireDefault = require(\"@babel/runtime/helpers/interopRequireDefault\");\n+var _resolve = _interopRequireDefault(require(\"./resolve\"));\n exports.onCreateWebpackConfig = ({\n   actions,\n   stage,\n-  rules,\n-  plugins,\n   loaders\n-}, _ref) => {\n-  let postCssPlugins = _ref.postCssPlugins,\n-      lessOptions = _objectWithoutProperties(_ref, [\"postCssPlugins\"]);\n-\n-  const setWebpackConfig = actions.setWebpackConfig;\n-  const PRODUCTION = stage !== `develop`;\n+}, {\n+  cssLoaderOptions = {},\n+  postCssPlugins,\n+  loaderOptions,\n+  lessOptions\n+}) => {\n+  var _cssLoaderOptions$mod, _cssLoaderOptions$mod2, _cssLoaderOptions$mod3;\n+  const isSSR = [`develop-html`, `build-html`].includes(stage);\n+  const {\n+    setWebpackConfig\n+  } = actions;\n   const lessLoader = {\n-    loader: require.resolve(`less-loader`),\n-    options: Object.assign({\n-      sourceMap: !PRODUCTION\n-    }, lessOptions)\n+    loader: (0, _resolve.default)(`less-loader`),\n+    options: {\n+      lessOptions: {\n+        ...lessOptions\n+      },\n+      ...loaderOptions\n+    }\n   };\n   const lessRule = {\n     test: /\\.less$/,\n-    exclude: /\\.module\\.less$/,\n-    use: plugins.extractText.extract({\n-      fallback: loaders.style(),\n-      use: [loaders.css({\n-        importLoaders: 1\n-      }), loaders.postcss({\n-        plugins: postCssPlugins\n-      }), lessLoader]\n-    })\n+    use: isSSR ? [loaders.null()] : [loaders.miniCssExtract(), loaders.css({\n+      importLoaders: 2,\n+      ...cssLoaderOptions,\n+      modules: false\n+    }), loaders.postcss({\n+      plugins: postCssPlugins\n+    }), lessLoader]\n   };\n   const lessRuleModules = {\n     test: /\\.module\\.less$/,\n-    use: plugins.extractText.extract({\n-      fallback: loaders.style(),\n-      use: [loaders.css({\n-        modules: true,\n-        importLoaders: 1\n-      }), loaders.postcss({\n-        plugins: postCssPlugins\n-      }), lessLoader]\n-    })\n+    use: [!isSSR && loaders.miniCssExtract({\n+      modules: {\n+        namedExport: (_cssLoaderOptions$mod = (_cssLoaderOptions$mod2 = cssLoaderOptions.modules) === null || _cssLoaderOptions$mod2 === void 0 ? void 0 : _cssLoaderOptions$mod2.namedExport) !== null && _cssLoaderOptions$mod !== void 0 ? _cssLoaderOptions$mod : true\n+      }\n+    }), loaders.css({\n+      importLoaders: 2,\n+      ...cssLoaderOptions,\n+      modules: (_cssLoaderOptions$mod3 = cssLoaderOptions.modules) !== null && _cssLoaderOptions$mod3 !== void 0 ? _cssLoaderOptions$mod3 : true\n+    }), loaders.postcss({\n+      plugins: postCssPlugins\n+    }), lessLoader].filter(Boolean)\n   };\n-  let configRules = [];\n-\n-  switch (stage) {\n-    case `develop`:\n-    case `build-css`:\n-    case `build-javascript`:\n-      configRules = configRules.concat([lessRule, lessRuleModules]);\n-      break;\n-\n-    case `build-html`:\n-    case `develop-html`:\n-      configRules = configRules.concat([Object.assign({}, lessRule, {\n-        use: [loaders.null()]\n-      }), lessRuleModules]);\n",
+					"match": false,
+					"packageHash": "c572c93ca1a7e50605cc52c39f2eeaed49262509ea641faba548362aefa2ef02",
+					"size": 1607,
+					"sourceHash": "3a42118da2e2b8e094ae5ce231c6f57a3f4011ec18b44227aa2406bd01d8e856",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,35 +1,43 @@\n {\n   \"name\": \"gatsby-plugin-less\",\n   \"description\": \"Gatsby plugin to add support for using Less\",\n-  \"version\": \"2.0.0-alpha.9fe50b00\",\n+  \"version\": \"7.17.0-next.0\",\n   \"author\": \"monastic.panic@gmail.com\",\n   \"bugs\": {\n     \"url\": \"https://github.com/gatsbyjs/gatsby/issues\"\n   },\n   \"dependencies\": {\n-    \"@babel/runtime\": \"^7.0.0-beta.38\",\n-    \"less\": \"^2.7.2\",\n-    \"less-loader\": \"^4.0.5\"\n+    \"@babel/runtime\": \"^7.20.13\",\n+    \"less-loader\": \"^6.2.0\"\n   },\n   \"devDependencies\": {\n-    \"@babel/cli\": \"^7.0.0-beta.38\",\n-    \"@babel/core\": \"^7.0.0-beta.38\",\n-    \"cross-env\": \"^5.0.5\"\n+    \"@babel/cli\": \"^7.20.7\",\n+    \"@babel/core\": \"^7.20.12\",\n+    \"babel-preset-gatsby-package\": \"^3.17.0-next.0\",\n+    \"cross-env\": \"^7.0.3\"\n   },\n   \"homepage\": \"https://github.com/gatsbyjs/gatsby/tree/master/packages/gatsby-plugin-less#readme\",\n   \"keywords\": [\n     \"gatsby\",\n+    \"gatsby-plugin\",\n     \"less\"\n   ],\n   \"license\": \"MIT\",\n   \"main\": \"index.js\",\n   \"peerDependencies\": {\n-    \"gatsby\": \">1.0.0 || >2.0.0-alpha\"\n+    \"gatsby\": \"^5.0.0-next\"\n+  },\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"https://github.com/gatsbyjs/gatsby.git\",\n+    \"directory\": \"packages/gatsby-plugin-less\"\n   },\n-  \"repository\": \"https://github.com/gatsbyjs/gatsby/tree/master/packages/gatsby-plugin-less\",\n   \"scripts\": {\n-    \"build\": \"babel src --out-dir . --ignore __tests__,theme-test.js\",\n-    \"prepublish\": \"cross-env NODE_ENV=production npm run build\",\n-    \"watch\": \"babel -w src --out-dir . --ignore __tests__,theme-test.js\"\n+    \"build\": \"babel src --out-dir . --ignore \\\"**/__tests__,theme-test.js\\\"\",\n+    \"prepare\": \"cross-env NODE_ENV=production npm run build\",\n+    \"watch\": \"babel -w src --out-dir . --ignore \\\"**/__tests__,theme-test.js\\\"\"\n+  },\n+  \"engines\": {\n+    \"node\": \">=18.0.0 <26\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "81cbf9cf65580461ad1b91f46b0fe822c382b6d0f1cb147f44260da6de5771aa",
+					"size": 1068,
+					"sourceHash": "52d6220344f063e6762174b99328f0d0b5dc1ed82a08c16d8b47a81acd77def9",
+					"status": "content"
+				},
+				"theme-test.js": {
+					"diff": "--- published/theme-test.js\n+++ rebuilt/theme-test.js\n@@ -1,3 +1,5 @@\n+\"use strict\";\n+\n module.exports = {\n   \"text-color\": `#fff`\n };\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "cd5ec4a58b498e43a770ac17340cad1f6dad3e32511e2339d561d5b861aad1ce",
+					"size": 44,
+					"sourceHash": "7337bea832009977850b21d861f4de335a5fb573d853c6bf5a4f7e58ff0aedcb",
+					"status": "content"
+				},
+				".babelrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"resolve.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 3,
+				"missingInSource": 0,
+				"score": 0.125,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": []
+	}
+]
