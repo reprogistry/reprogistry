@@ -1,0 +1,602 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-30T12:52:26.908Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "font-awesome-webpack@0.0.1",
+			"name": "font-awesome-webpack",
+			"version": "0.0.1",
+			"location": "https://registry.npmjs.org/font-awesome-webpack/-/font-awesome-webpack-0.0.1.tgz",
+			"integrity": "sha512-3raHkZREx61btHneZlHfoE0fq0GsvZNk03BdskYeYRtnCfmWN5ZPAEhjundJsJLj2TcIy/KphKiCLA8co2ZwPA==",
+			"publishedAt": "2014-09-10T21:25:57.654Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.4"
+			},
+			"dependencies": {
+				"css-loader": "~0.8.0",
+				"less-loader": "~0.7.7",
+				"style-loader": "~0.8.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/gowravshekar/font-awesome-webpack.git",
+			"spec": "github:gowravshekar/font-awesome-webpack#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -16,7 +16,7 @@\n     loaders: [\n       // the url-loader uses DataUrls.\n       // the file-loader emits files.\n-      { test: /\\.woff(\\?v=[0-9]\\.[0-9]\\.[0-9])?$/, loader: \"url-loader?limit=10000&minetype=application/font-woff\" },\n+      { test: /\\.woff(2)?(\\?v=[0-9]\\.[0-9]\\.[0-9])?$/, loader: \"url-loader?limit=10000&mimetype=application/font-woff\" },\n       { test: /\\.(ttf|eot|svg)(\\?v=[0-9]\\.[0-9]\\.[0-9])?$/, loader: \"file-loader\" }\n     ]\n   }\n@@ -35,6 +35,8 @@\n require(\"font-awesome-webpack\");\n ```\n \n+The `require` statement should be present in your application code(Entry file or any other file required in entry file) and not in webpack.config.js.\n+\n ### Custom configuration\n \n You can configurate font-awesome-webpack with two configuration files:\n@@ -89,3 +91,20 @@\n @fa-inverse: #eee;\n @fa-border-color: #ddd;\n ```\n+\n+### extract-text-webpack-plugin\n+\n+Configure style loader in `font-awesome.config.js`.\n+\n+Example:\n+\n+``` javascript\n+module.exports = {\n+  styleLoader: require('extract-text-webpack-plugin').extract('style-loader', 'css-loader!less-loader'),\n+  styles: {\n+    ...\n+  }\n+};\n+```\n+\n+Install `extract-text-webpack-plugin` before using this configuration.\n",
+					"match": false,
+					"packageHash": "fe982ee91104c9fa1f9e18ed864a4309e9253510ec4929a1ace2c7d0fea7dc4e",
+					"size": 2010,
+					"sourceHash": "fd99cb50246373d3d1d983ef38d7bcde56eaf742f2ee982116cf9674f0485f26",
+					"status": "content"
+				},
+				"font-awesome-styles.loader.js": {
+					"diff": "--- published/font-awesome-styles.loader.js\n+++ rebuilt/font-awesome-styles.loader.js\n@@ -3,14 +3,13 @@\n \n     'bordered-pulled',\n     'core',\n-    'extras',\n     'fixed-width',\n     'icons',\n     'larger',\n     'list',\n     'path',\n     'rotated-flipped',\n-    'spinning',\n+    'animated',\n     'stacked'\n ];\n \n@@ -27,4 +26,4 @@\n         return \"@import \\\"~font-awesome/less/\" + style + \".less\\\";\";\n     }).join(\"\\n\");\n     return source;\n-};\n\\ No newline at end of file\n+};\n",
+					"match": false,
+					"packageHash": "4558c5afeaa5b7d86077786528ea968539eea0b87da0d3c18bad7f1614ef9235",
+					"size": 768,
+					"sourceHash": "5746988537d0522c31e6c48af33ac8f70b98b10edc4960e273eb70820a034b9b",
+					"status": "content"
+				},
+				"font-awesome.config.js": {
+					"diff": "--- published/font-awesome.config.js\n+++ rebuilt/font-awesome.config.js\n@@ -1,16 +1,18 @@\n module.exports = {\n+    // Default for the style loading\n+  styleLoader: 'style-loader!css-loader!less-loader',\n+  \n     styles: {\n         'mixins': true,\n         'bordered-pulled': true,\n         'core': true,\n-        'extras': true,\n         'fixed-width': true,\n         'icons': true,\n         'larger': true,\n         'list': true,\n         'path': true,\n         'rotated-flipped': true,\n-        'spinning': true,\n+        'animated': true,\n         'stacked': true\n     }\n-};\n\\ No newline at end of file\n+};\n",
+					"match": false,
+					"packageHash": "c955b120116a9d648a4309cee016321671e72cfad38865ccc957a693850c4778",
+					"size": 347,
+					"sourceHash": "22b16324bd9315b8d355c7cacf20ddc99fccdbb12821c569d347da28e4cfc530",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1 +1 @@\n-require(\"style!css!less!./font-awesome-styles!./font-awesome.config.js\");\n+require(\"style-loader!css-loader!less-loader!./font-awesome-styles.loader.js!./font-awesome.config.js\");\n",
+					"match": false,
+					"packageHash": "1eb38127381b4538c7e1d397474a83c4702a8d55bba7fe4551188efd0e2be5c5",
+					"size": 74,
+					"sourceHash": "1c71c808073c619622d690076f3ad24a43d07e175d33aa5337e66a6543796efb",
+					"status": "content"
+				},
+				"index.loader.js": {
+					"diff": "--- published/index.loader.js\n+++ rebuilt/index.loader.js\n@@ -1,9 +1,25 @@\n module.exports = function() {\n };\n-module.exports.pitch = function(remainingRequest) {\n-    this.cacheable(true);\n-    return [\n-        'require(' + JSON.stringify(\"-!\" + require.resolve(\"style-loader\") + '!' + require.resolve(\"css-loader\") +\n-                '!' + require.resolve(\"less-loader\") + '!' + require.resolve(\"./font-awesome-styles.loader.js\") + '!' + remainingRequest) + ');'\n-    ].join(\"\\n\");\n-};\n+\n+module.exports.pitch = function (remainingRequest) {\n+\n+  // Webpack 1.7.3 uses this.resourcePath. Leaving in remaining request for possibly older versions\n+  // of Webpack\n+  var configFilePath = this.resourcePath || remainingRequest;\n+  this.cacheable(true);\n+\n+  if (!configFilePath || configFilePath.trim() === '') {\n+    var msg = 'You specified the font-awesome-webpack with no configuration file. Please specify' +\n+      ' the configuration file, like: \\'font-awesome-webpack!./font-awesome.config.js\\' or use' +\n+      ' require(\\'font-awesome-webpack\\').';\n+    console.error('ERROR: ' + msg);\n+    throw new Error(msg);\n+  }\n+  \n+  var config = require(configFilePath);\n+  var styleLoader = config.styleLoader || 'style-loader!css-loader!less-loader';\n+\n+  var styleLoaderCommand = 'require(' + JSON.stringify('-!' + styleLoader + '!' +\n+      require.resolve('./font-awesome-styles.loader.js') + '!' + configFilePath) + ');';\n+  return styleLoaderCommand;\n+};\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "b436bf3cfc9cdedba73645927c49622c6522515af7aafe04ab23bc7754e8e978",
+					"size": 405,
+					"sourceHash": "fc1c1c78af163d1e89de6bbca809aa2ac8b1a9bdc9c0983cc4483d80678043fa",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n     \"name\": \"font-awesome-webpack\",\n-    \"version\": \"0.0.1\",\n+    \"version\": \"0.0.5-beta.2\",\n     \"description\": \"font-awesome package for webpack\",\n     \"main\": \"index.js\",\n     \"loader\": \"index.loader.js\",\n@@ -24,12 +24,12 @@\n         \"url\": \"https://github.com/gowravshekar/font-awesome-webpack/issues\"\n     },\n     \"dependencies\": {\n-        \"css-loader\": \"~0.8.0\",\n-        \"less-loader\": \"~0.7.7\",\n-        \"style-loader\": \"~0.8.0\"\n+        \"css-loader\": \"~0.26.1\",\n+        \"less-loader\": \"~2.2.3\",\n+        \"style-loader\": \"~0.13.1\"\n     },\n     \"peerDependencies\": {\n-        \"font-awesome\": \">=4.0.0\"\n+        \"font-awesome\": \">=4.3.0\"\n     },\n     \"readme\": \"\",\n     \"readmeFilename\": \"README.md\",\n",
+					"match": false,
+					"packageHash": "658eb8d58adbef08ce686172ea45839395e1de76d2891e3dfaea8c1039faec07",
+					"size": 1057,
+					"sourceHash": "0c0f7387b5a9e86f548788e8080feddba8c6f06bba2f6e460aef93e7cb67f1cf",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 2,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.2222222222222222,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "alphanum-sort",
+				"version": "1.1.0"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "2.1.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "2.2.1"
+			},
+			{
+				"name": "argparse",
+				"version": "1.0.10"
+			},
+			{
+				"name": "autoprefixer",
+				"version": "6.7.7"
+			},
+			{
+				"name": "babel-code-frame",
+				"version": "6.26.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "0.4.2"
+			},
+			{
+				"name": "big.js",
+				"version": "5.2.2"
+			},
+			{
+				"name": "browserslist",
+				"version": "1.7.7"
+			},
+			{
+				"name": "caniuse-api",
+				"version": "1.6.1"
+			},
+			{
+				"name": "caniuse-db",
+				"version": "1.0.30001829"
+			},
+			{
+				"name": "chalk",
+				"version": "1.1.3"
+			},
+			{
+				"name": "clap",
+				"version": "1.2.3"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "coa",
+				"version": "1.0.4"
+			},
+			{
+				"name": "color",
+				"version": "0.11.4"
+			},
+			{
+				"name": "color-convert",
+				"version": "1.9.3"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.3"
+			},
+			{
+				"name": "color-string",
+				"version": "0.3.0"
+			},
+			{
+				"name": "colormin",
+				"version": "1.1.2"
+			},
+			{
+				"name": "colors",
+				"version": "1.1.2"
+			},
+			{
+				"name": "css-color-names",
+				"version": "0.0.4"
+			},
+			{
+				"name": "css-loader",
+				"version": "0.26.4"
+			},
+			{
+				"name": "css-selector-tokenizer",
+				"version": "0.7.3"
+			},
+			{
+				"name": "cssesc",
+				"version": "3.0.0"
+			},
+			{
+				"name": "cssnano",
+				"version": "3.10.0"
+			},
+			{
+				"name": "csso",
+				"version": "2.3.2"
+			},
+			{
+				"name": "decamelize",
+				"version": "1.2.0"
+			},
+			{
+				"name": "defined",
+				"version": "1.0.1"
+			},
+			{
+				"name": "electron-to-chromium",
+				"version": "1.5.495"
+			},
+			{
+				"name": "emojis-list",
+				"version": "3.0.0"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "esprima",
+				"version": "2.7.3"
+			},
+			{
+				"name": "esutils",
+				"version": "2.0.3"
+			},
+			{
+				"name": "fastparse",
+				"version": "1.1.2"
+			},
+			{
+				"name": "flatten",
+				"version": "1.0.3"
+			},
+			{
+				"name": "has",
+				"version": "1.0.4"
+			},
+			{
+				"name": "has-ansi",
+				"version": "2.0.0"
+			},
+			{
+				"name": "has-flag",
+				"version": "3.0.0"
+			},
+			{
+				"name": "html-comment-regex",
+				"version": "1.1.2"
+			},
+			{
+				"name": "icss-replace-symbols",
+				"version": "1.1.0"
+			},
+			{
+				"name": "indexes-of",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-absolute-url",
+				"version": "2.1.0"
+			},
+			{
+				"name": "is-plain-obj",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-svg",
+				"version": "2.1.0"
+			},
+			{
+				"name": "js-base64",
+				"version": "2.6.4"
+			},
+			{
+				"name": "js-tokens",
+				"version": "3.0.2"
+			},
+			{
+				"name": "js-yaml",
+				"version": "3.7.0"
+			},
+			{
+				"name": "json5",
+				"version": "1.0.2"
+			},
+			{
+				"name": "less-loader",
+				"version": "2.2.3"
+			},
+			{
+				"name": "big.js",
+				"version": "3.2.0"
+			},
+			{
+				"name": "emojis-list",
+				"version": "2.1.0"
+			},
+			{
+				"name": "json5",
+				"version": "0.5.1"
+			},
+			{
+				"name": "loader-utils",
+				"version": "0.2.17"
+			},
+			{
+				"name": "loader-utils",
+				"version": "1.4.2"
+			},
+			{
+				"name": "lodash.camelcase",
+				"version": "4.3.0"
+			},
+			{
+				"name": "lodash.memoize",
+				"version": "4.1.2"
+			},
+			{
+				"name": "lodash.uniq",
+				"version": "4.5.0"
+			},
+			{
+				"name": "math-expression-evaluator",
+				"version": "1.4.0"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "mkdirp",
+				"version": "0.5.6"
+			},
+			{
+				"name": "normalize-range",
+				"version": "0.1.2"
+			},
+			{
+				"name": "normalize-url",
+				"version": "1.9.1"
+			},
+			{
+				"name": "num2fraction",
+				"version": "1.3.0"
+			},
+			{
+				"name": "object-assign",
+				"version": "4.1.1"
+			},
+			{
+				"name": "postcss",
+				"version": "5.2.18"
+			},
+			{
+				"name": "postcss-calc",
+				"version": "5.3.1"
+			},
+			{
+				"name": "postcss-colormin",
+				"version": "2.2.2"
+			},
+			{
+				"name": "postcss-convert-values",
+				"version": "2.6.1"
+			},
+			{
+				"name": "postcss-discard-comments",
+				"version": "2.0.4"
+			},
+			{
+				"name": "postcss-discard-duplicates",
+				"version": "2.1.0"
+			},
+			{
+				"name": "postcss-discard-empty",
+				"version": "2.1.0"
+			},
+			{
+				"name": "postcss-discard-overridden",
+				"version": "0.1.1"
+			},
+			{
+				"name": "postcss-discard-unused",
+				"version": "2.2.3"
+			},
+			{
+				"name": "postcss-filter-plugins",
+				"version": "2.0.3"
+			},
+			{
+				"name": "postcss-merge-idents",
+				"version": "2.1.7"
+			},
+			{
+				"name": "postcss-merge-longhand",
+				"version": "2.0.2"
+			},
+			{
+				"name": "postcss-merge-rules",
+				"version": "2.1.2"
+			},
+			{
+				"name": "postcss-message-helpers",
+				"version": "2.0.0"
+			},
+			{
+				"name": "postcss-minify-font-values",
+				"version": "1.0.5"
+			},
+			{
+				"name": "postcss-minify-gradients",
+				"version": "1.0.5"
+			},
+			{
+				"name": "postcss-minify-params",
+				"version": "1.2.2"
+			},
+			{
+				"name": "postcss-minify-selectors",
+				"version": "2.1.1"
+			},
+			{
+				"name": "postcss-modules-extract-imports",
+				"version": "1.2.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "3.2.1"
+			},
+			{
+				"name": "chalk",
+				"version": "2.4.2"
+			},
+			{
+				"name": "postcss",
+				"version": "6.0.23"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "supports-color",
+				"version": "5.5.0"
+			},
+			{
+				"name": "postcss-modules-local-by-default",
+				"version": "1.2.0"
+			},
+			{
+				"name": "postcss-modules-scope",
+				"version": "1.1.0"
+			},
+			{
+				"name": "postcss-modules-values",
+				"version": "1.3.0"
+			},
+			{
+				"name": "postcss-normalize-charset",
+				"version": "1.1.1"
+			},
+			{
+				"name": "postcss-normalize-url",
+				"version": "3.0.8"
+			},
+			{
+				"name": "postcss-ordered-values",
+				"version": "2.2.3"
+			},
+			{
+				"name": "postcss-reduce-idents",
+				"version": "2.4.0"
+			},
+			{
+				"name": "postcss-reduce-initial",
+				"version": "1.0.1"
+			},
+			{
+				"name": "postcss-reduce-transforms",
+				"version": "1.0.4"
+			},
+			{
+				"name": "postcss-selector-parser",
+				"version": "2.2.3"
+			},
+			{
+				"name": "postcss-svgo",
+				"version": "2.1.6"
+			},
+			{
+				"name": "postcss-unique-selectors",
+				"version": "2.0.2"
+			},
+			{
+				"name": "postcss-value-parser",
+				"version": "3.3.1"
+			},
+			{
+				"name": "postcss-zindex",
+				"version": "2.2.0"
+			},
+			{
+				"name": "has-flag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "3.2.3"
+			},
+			{
+				"name": "prepend-http",
+				"version": "1.0.4"
+			},
+			{
+				"name": "q",
+				"version": "1.5.1"
+			},
+			{
+				"name": "query-string",
+				"version": "4.3.4"
+			},
+			{
+				"name": "reduce-css-calc",
+				"version": "1.3.0"
+			},
+			{
+				"name": "reduce-function-call",
+				"version": "1.0.3"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "sax",
+				"version": "1.2.4"
+			},
+			{
+				"name": "sort-keys",
+				"version": "1.1.2"
+			},
+			{
+				"name": "source-list-map",
+				"version": "0.1.8"
+			},
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.0.3"
+			},
+			{
+				"name": "strict-uri-encode",
+				"version": "1.1.0"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "3.0.1"
+			},
+			{
+				"name": "style-loader",
+				"version": "0.13.2"
+			},
+			{
+				"name": "supports-color",
+				"version": "2.0.0"
+			},
+			{
+				"name": "svgo",
+				"version": "0.7.2"
+			},
+			{
+				"name": "uniq",
+				"version": "1.0.1"
+			},
+			{
+				"name": "uniqs",
+				"version": "2.0.0"
+			},
+			{
+				"name": "vendors",
+				"version": "1.0.4"
+			},
+			{
+				"name": "whet.extend",
+				"version": "0.9.9"
+			}
+		]
+	}
+]
