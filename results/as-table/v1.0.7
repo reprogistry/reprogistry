@@ -1,0 +1,110 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-11-30T15:04:10.694Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.10.10",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "as-table@1.0.7",
+			"name": "as-table",
+			"version": "1.0.7",
+			"location": "https://registry.npmjs.org/as-table/-/as-table-1.0.7.tgz",
+			"integrity": "sha512-/Ph/JZHEjvMZZDOPUDsirQRTz0lWN9wlDvsjGT9P9o72qCLPCfJZZ1jj1Lk2U71XmoV0iApFivP5SpbgR7FSaw==",
+			"publishedAt": "2016-08-08T00:41:34.435Z",
+			"publishedWith": {
+				"node": "6.0.0-nightly2016011666b9c0d8bd",
+				"npm": "3.3.12"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/xpl/as-table.git",
+			"spec": "github:xpl/as-table#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "67e8911fad44adb874c1b087f0d9a2a04af5159f3f9172e799a407ef204c2cc0",
+					"size": 578,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,12 +1,14 @@\n # as-table\n \n-A simple function that print objects as ASCII tables.\n+[![Build Status](https://travis-ci.org/xpl/as-table.svg?branch=master)](https://travis-ci.org/xpl/as-table) [![Coverage Status](https://coveralls.io/repos/github/xpl/as-table/badge.svg)](https://coveralls.io/github/xpl/as-table) [![npm](https://img.shields.io/npm/v/as-table.svg)](https://npmjs.com/package/as-table) [![dependencies Status](https://david-dm.org/xpl/as-table/status.svg)](https://david-dm.org/xpl/as-table) [![Scrutinizer Code Quality](https://img.shields.io/scrutinizer/g/xpl/as-table.svg)](https://scrutinizer-ci.com/g/xpl/as-table/?branch=master)\n+\n+A simple function that print objects and arrays as ASCII tables. Supports ANSI styling and weird 💩 Unicode emoji symbols (they won't break the layout), thanks to [`printable-characters`](https://github.com/xpl/printable-characters).\n \n ```bash\n npm install as-table\n ```\n \n-Printing objects:\n+## Printing objects\n \n ```javascript\n asTable = require ('as-table')\n@@ -23,7 +25,7 @@\n        null        44 \n ```\n \n-Printing arrays:\n+## Printing arrays\n \n ```javascript\n asTable ([['qwe',       '123456789', 'zxcvbnm'],\n@@ -36,21 +38,76 @@\n qwertyiop  1234567    z\n ```\n \n-Limiting total width by proportionally trimming cells + setting columns delimiter:\n+## Limiting total width by proportionally trimming cells + setting columns delimiter\n+\n+```javascript\n+asTable.configure ({ maxTotalWidth: 22, delimiter: ' | ' }) (data)\n+```\n+```\n+qwe   | 1234… | zxc…\n+qwer… | 12    | zxc…\n+qwer… | 1234… | z   \n+```\n+\n+## Right align\n+\n+```javascript\n+asTable.configure ({ right: true }) (data)\n+```\n+```\n+      foo        bar      baz\n+-----------------------------\n+      qwe  123456789  zxcvbnm\n+   qwerty         12    zxcvb\n+qwertyiop    1234567        z\n+```\n+\n+## Providing a custom object printer\n \n ```javascript\n-asTable.configure ({ maxTotalWidth: 25, delimiter: ' | ' }) (data)\n+asTable.configure ({ print: x => (typeof x === 'boolean') ? (x ? 'yes' : 'no') : String (x) }) (data)\n ```\n ```\n-qwe   | 12345 | zxcv\n-qwert | 12    | zxcv\n-qwert | 12345 | z\n+foo  string      num\n+--------------------\n+yes  abcde       42 \n+no   qwertyuiop  43 \n+     null        44 \n ```\n \n-Obtaining pre-configured function:\n+The callback also receives a field name (in case of objects) or a column index (in case of arrays):\n+\n+```javascript\n+asTable = require ('as-table').configure ({\n+    print (x, k) {\n+        if (k === 'timestamp') return new Date (x).toGMTString()\n+        return String (x)\n+    }\n+})\n+\n+asTable ([ { name: 'A', timestamp: 1561202591572 },\n+           { name: 'B', timestamp: 1558524240034 } ])\n+```\n+\n+## Obtaining a pre-configured function\n \n ```javascript\n asTable = require ('as-table').configure ({ maxTotalWidth: 25, delimiter: ' | ' })\n \n asTable (data)\n ```\n+\n+## Customizing the title rendering and the header separator\n+\n+With string coloring by [`ansicolor`](https://github.com/xpl/ansicolor) (just for the demo purposes, any library will fit):\n",
+					"match": false,
+					"packageHash": "a596fa9e9f28f7920f453f9d4c5475678206b6771070ee507edeea5740c5f821",
+					"size": 1128,
+					"sourceHash": "2aee56f74393bb8b18a22d03f6df29f5151f9f99a0a2e3fd1e2a73f7d42b0be2",
+					"status": "content"
+				},
+				"as-table.js": {
+					"diff": "--- published/as-table.js\n+++ rebuilt/as-table.js\n@@ -1,25 +1,22 @@\n \"use strict\";\n \n-const\n+const O = Object\n+    , { first, strlen } = require ('printable-characters') // handles ANSI codes and invisible characters\n+    , limit = (s, n) => (first (s, n - 1) + '…')\n \n-O = Object,\n-\n-asColumns = (rows, cfg_) => {\n+const asColumns = (rows, cfg_) => {\n     \n-    if (rows.length === 0) {\n-        return [] }\n-\n-    else { const\n+    const\n \n         zip = (arrs, f) => arrs.reduce ((a, b) => b.map ((b, i) => [...a[i] || [], b]), []).map (args => f (...args)),\n \n     /*  Convert cell data to string (converting multiline text to singleline) */\n \n-        cells           = rows.map (r => r.map (c => (c === undefined) ? '' : String (c).replace (/\\n/g, '\\\\n'))),\n+        cells           = rows.map (r => r.map (c => c.replace (/\\n/g, '\\\\n'))),\n \n     /*  Compute column widths (per row) and max widths (per column)     */\n \n-        cellWidths      = cells.map (r => r.map (c => c.length)),\n+        cellWidths      = cells.map (r => r.map (strlen)),\n         maxWidths       = zip (cellWidths, Math.max),\n \n     /*  Default config     */\n@@ -29,11 +26,13 @@\n                             minColumnWidths: maxWidths.map (x => 0),\n                             maxTotalWidth: 0 }, cfg_),\n \n+        delimiterLength = strlen (cfg.delimiter),\n+\n     /*  Project desired column widths, taking maxTotalWidth and minColumnWidths in account.     */\n \n         totalWidth      = maxWidths.reduce ((a, b) => a + b, 0),\n         relativeWidths  = maxWidths.map (w => w / totalWidth),\n-        maxTotalWidth   = cfg.maxTotalWidth - (cfg.delimiter.length * maxWidths.length),\n+        maxTotalWidth   = cfg.maxTotalWidth - (delimiterLength * (maxWidths.length - 1)),\n         excessWidth     = Math.max (0, totalWidth - maxTotalWidth),\n         computedWidths  = zip ([cfg.minColumnWidths, maxWidths, relativeWidths],\n                             (min, max, relative) => Math.max (min, Math.floor (max - excessWidth * relative))),\n@@ -46,31 +45,45 @@\n \n         return zip ([cells, restCellWidths], (a, b) =>\n                 zip ([a, b], (str, w) => (w >= 0)\n-                                            ? (str + ' '.repeat (w))\n-                                            : (str.slice (0, w))).join (cfg.delimiter))\n-    }\n-},\n+                                            ? (cfg.right ? (' '.repeat (w) + str) : (str + ' '.repeat (w)))\n+                                            : (limit (str, strlen (str) + w))).join (cfg.delimiter))\n+}\n \n-asTable = cfg => O.assign (arr => {\n+const asTable = cfg => O.assign (arr => {\n \n /*  Print arrays  */\n \n-    if (arr[0] && Array.isArray (arr[0]))\n-        return asColumns (arr, cfg).join ('\\n')\n+    if (arr[0] && Array.isArray (arr[0])) {\n+        return asColumns (arr.map (r => r.map (\n+                                                (c, i) => (c === undefined) ? '' : cfg.print (c, i)\n+                                              )\n+                                  ),\n+                          cfg).join ('\\n')\n+    }\n \n /*  Print objects   */\n \n-    const colNames = [...new Set (arr.map (O.keys).reduce ((a, b) => [...a, ...b]))],\n-          columns  = [colNames, ...arr.map (o => colNames.map (key => o[key]))],\n-          lines    = asColumns (columns, O.assign ({ minColumnWidths: colNames.map (n => n.length) }, cfg))\n+    const colNames = [...new Set ([].concat (...arr.map (O.keys)))],\n+          columns  = [colNames.map (cfg.title),\n+                      ...arr.map (o => colNames.map (\n+                                           key => (o[key] === undefined) ? '' : cfg.print (o[key], key)\n+                                       )\n+                                 )\n+                     ],\n+          lines    = asColumns (columns, cfg)\n \n-    return [lines[0], '-'.repeat (lines[0].length), ...lines.slice (1)].join ('\\n')\n+    return (cfg.dash ? [lines[0], cfg.dash.repeat (strlen (lines[0])), ...lines.slice (1)] : lines).join ('\\n')\n \n }, cfg, {\n \n     configure: newConfig => asTable (O.assign ({}, cfg, newConfig)),\n })\n \n-module.exports = asTable ({ maxTotalWidth: 120 })\n",
+					"match": false,
+					"packageHash": "50360d3f920130031d9840eb3d4f55464be360bb66a83b4e768b3c6a47a6c9d1",
+					"size": 2630,
+					"sourceHash": "1d6811374d675c195dced43f13c9b1f86f3fcf0f1601ea0e26f3a25fb347c49c",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,10 +1,17 @@\n {\n   \"name\": \"as-table\",\n-  \"version\": \"1.0.7\",\n-  \"description\": \"A simple function to print objects as ASCII tables\",\n-  \"main\": \"as-table.js\",\n+  \"version\": \"1.0.55\",\n+  \"description\": \"A simple function that print objects / arrays as ASCII tables. Handles ANSI styling and weird 💩 Unicode emoji symbols – they won't break the layout.\",\n+  \"main\": \"build/as-table.js\",\n+  \"typings\": \"./as-table.d.ts\",\n   \"scripts\": {\n-    \"test\": \"./node_modules/.bin/supervisor -n exit -x ./node_modules/.bin/mocha -- --reporter spec\"\n+    \"lint\": \"eslint as-table.js\",\n+    \"lint-test\": \"eslint test.js\",\n+    \"babel\": \"babel as-table.js --source-maps inline --out-file ./build/as-table.js\",\n+    \"build\": \"npm run lint && npm run lint-test && npm run babel\",\n+    \"coveralls\": \"nyc report --reporter=text-lcov | coveralls\",\n+    \"test\": \"npm run build && env AS_TABLE_TEST_FILE='./build/as-table' nyc --reporter=html --reporter=text mocha --reporter spec\",\n+    \"autotest\": \"env AS_TABLE_TEST_FILE='./as-table' mocha --reporter spec --watch\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n@@ -13,9 +20,29 @@\n   \"keywords\": [\n     \"ASCII\",\n     \"table\",\n+    \"sheet\",\n+    \"grid\",\n+    \"print\",\n+    \"log\",\n+    \"print table\",\n+    \"object as table\",\n+    \"array as table\",\n+    \"text table\",\n+    \"array table\",\n+    \"object table\",\n+    \"array format\",\n+    \"columns\",\n+    \"as table\",\n+    \"tablefy\",\n     \"columns\",\n     \"stringify\",\n-    \"print object\"\n+    \"print object\",\n+    \"grid\",\n+    \"tty\",\n+    \"terminal\",\n+    \"console\",\n+    \"text\",\n+    \"layout\"\n   ],\n   \"author\": \"Vitaly Gordon <rocket.mind@gmail.com>\",\n   \"license\": \"MIT\",\n@@ -24,7 +51,17 @@\n   },\n   \"homepage\": \"https://github.com/xpl/as-table\",\n   \"devDependencies\": {\n-    \"mocha\": \"^2.4.5\",\n-    \"supervisor\": \"^0.11.0\"\n+    \"ansicolor\": \"^1.1.81\",\n+    \"babel-cli\": \"^6.26.0\",\n+    \"babel-plugin-transform-es2015-destructuring\": \"^6.23.0\",\n+    \"babel-plugin-transform-es2015-spread\": \"^6.22.0\",\n+    \"coveralls\": \"^3.0.3\",\n+    \"eslint\": \"^4.19.1\",\n+    \"istanbul\": \"^0.4.5\",\n+    \"mocha\": \"^6.0.2\",\n+    \"nyc\": \"^13.3.0\"\n+  },\n+  \"dependencies\": {\n+    \"printable-characters\": \"^1.0.42\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "6327f8946e2de3b0cf04f920c7d9116a0adb69b64bfeb338f9ef26dd15721027",
+					"size": 723,
+					"sourceHash": "214ca37c6cae443ab673c7e856cf6b6b4b7d1a00cf6321ad8f70d13f3a344c4c",
+					"status": "content"
+				},
+				"test.js": {
+					"diff": "--- published/test.js\n+++ rebuilt/test.js\n@@ -1,7 +1,8 @@\n \"use strict\";\n \n const assert  = require ('assert'),\n-      asTable = require ('as-table')\n+      asTable = require (process.env.AS_TABLE_TEST_FILE),\n+      ansi    = require ('ansicolor').nice\n \n describe ('as-table', () => {\n \n@@ -9,19 +10,21 @@\n \n         var testData = [['qwe',       '123456789', 'zxcvbnm'],\n                         ['qwerty',    '12',        'zxcvb'],\n-                        ['qwertyiop', '1234567',   'z']]\n-\n+                        ['💩wertyiop', '1234567',   'z']]                        \n+                        \n         assert.equal (asTable (testData),\n \n                         'qwe        123456789  zxcvbnm\\n' +\n                         'qwerty     12         zxcvb  \\n' +\n-                        'qwertyiop  1234567    z      ')\n+                        '💩wertyiop  1234567    z      ')\n+\n+        assert.equal (asTable.configure ({ maxTotalWidth: 22, delimiter: ' | ' }) (testData),\n \n-        assert.equal (asTable.configure ({ maxTotalWidth: 25, delimiter: ' | ' }) (testData),\n+                        'qwe   | 1234… | zxc…\\n' +\n+                        'qwer… | 12    | zxc…\\n' +\n+                        '💩wer… | 1234… | z   ')\n \n-                        'qwe   | 12345 | zxcv\\n' +\n-                        'qwert | 12    | zxcv\\n' +\n-                        'qwert | 12345 | z   ')\n+                        console.log (asTable.configure ({ maxTotalWidth: 22, delimiter: ' | ' }) (testData))\n     })\n \n     it ('object printing works', () => {\n@@ -38,7 +41,54 @@\n             'true   abcde       42 \\n' +\n             'false  qwertyuiop  43 \\n' +\n             '       null        44 ')\n-    }),\n+    })\n+\n+\n+    it ('object printing works (with ANSI styling)', () => {\n+\n+        var testData =\n+            [ { foo: true,  string: 'abcde'.cyan.bgYellow, num: 42 },\n+              { foo: false, string: 'qwertyuiop',          num: 43 },\n+              {             string:  null,                 num: 44 } ]\n+\n+        assert.equal (asTable (testData),\n+\n+            'foo    string      num\\n' +\n+            '----------------------\\n' +\n+            'true   \\u001b[43m\\u001b[36mabcde\\u001b[39m\\u001b[49m       42 \\n' +\n+            'false  qwertyuiop  43 \\n' +\n+            '       null        44 ')\n+    })\n+\n+    it ('maxTotalWidth correctly handles object field names', () => {\n+\n+        assert.equal (\n+\n+            asTable.configure ({ maxTotalWidth: 15 }) ([{\n+\n+                '0123456789': '0123456789',\n+                'abcdefxyzw': 'abcdefxyzw' }]),\n+\n+            '01234…  abcde…\\n' +\n+            '--------------\\n' +\n+            '01234…  abcde…'\n+        )\n+    })\n+\n+    it ('maxTotalWidth correctly handles object field names (with ANSI styling)', () => {\n+\n+        assert.equal (\n+\n+            asTable.configure ({ maxTotalWidth: 15 }) ([{\n+\n+                '0123456789': '0123456789',\n+                'abcdefxyzw': 'abcdefxyzw'.cyan.bgYellow.italic.inverse.bright }]),\n+\n+            '01234…  abcde…\\n' +\n+            '--------------\\n' +\n+            '01234…  ' + 'abcde'.cyan.bgYellow.italic.inverse.bright + '…'\n+        )\n+    })\n \n     it ('everything renders as singleline', () => {\n \n@@ -54,4 +104,120 @@\n         assert.equal    (asTable25.maxTotalWidth, 25)\n         assert.equal    (asTable25Delim.delimiter, ' | ')\n",
+					"match": false,
+					"packageHash": "6c9d3f61ecdb3c01c57cce3fd87ba6bd71cf2b4fa88e58371a25bf0ada2754b3",
+					"size": 1810,
+					"sourceHash": "47634c68864e6297abe353a4a133651739e58c6da1f0464a87d9e13b033dbb14",
+					"status": "content"
+				},
+				".babelrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"as-table.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"build/as-table.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 6,
+				"missingInSource": 1,
+				"score": 0.08333333333333333,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "printable-characters",
+				"version": "1.0.42"
+			}
+		]
+	}
+]
