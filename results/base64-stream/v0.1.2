@@ -1,0 +1,103 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-01T03:11:26.511Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "base64-stream@0.1.2",
+			"name": "base64-stream",
+			"version": "0.1.2",
+			"location": "https://registry.npmjs.org/base64-stream/-/base64-stream-0.1.2.tgz",
+			"integrity": "sha512-jw4usVuIKP3tX3PH+hgoPbP1osoXKiOUf8YZVx/OgKp6IX4zpOFkC2pkydt0g27Xp7Njtab9ACVe6C4brYbK8Q==",
+			"publishedAt": "2013-07-11T21:16:10.569Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.2.32"
+			},
+			"dependencies": {
+				"readable-stream": "1.0.2"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/mazira/base64-stream",
+			"spec": "github:mazira/base64-stream#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "e88677f2ef0d64c934feef00cdaa35c9ceea74eb635842d071cc93e0d8b65809",
+					"size": 19,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -2,7 +2,7 @@\n \n While Node.js has built-in support for Base64 data, it does not come with the ability to encode / decode data in a stream.\n \n-This library contains a streaming Base64 encoder and a streaming Base64 decoder for use with Node.js. These classes are written using the new Node.js v0.10 [stream interfaces](http://nodejs.org/api/stream.html) and are well covered with unit tests.\n+This library contains a streaming Base64 encoder and a streaming Base64 decoder for use with Node.js. These classes are written using the Node.js [stream interfaces](http://nodejs.org/api/stream.html) and are well covered with unit tests.\n \n # Usage\n \n@@ -17,31 +17,38 @@\n \n ```javascript\n var http = require('http');\n-var base64 = require('base64-stream');\n+var {Base64Encode} = require('base64-stream');\n \n var img = 'http://farm3.staticflickr.com/2433/3973241798_86ddfa642b_o.jpg';\n http.get(img, function(res) {\n     if (res.statusCode === 200)\n-        res.pipe(base64.encode()).pipe(process.stdout);\n+        res.pipe(new Base64Encode()).pipe(process.stdout);\n });\n ```\n \n This example takes in Base64 encoded data on stdin, decodes it, an pipes it to stdout.\n ```javascript\n-var base64 = require('base64-stream');\n-process.stdin.pipe(base64.decode()).pipe(process.stdout);\n+var {Base64Decode} = require('base64-stream');\n+process.stdin.pipe(new Base64Decode()).pipe(process.stdout);\n ```\n \n-You may also treat `encode` / `decode` as classes, so the following is also valid:\n-```javascript\n-var Base64Decode = require('base64-stream').decode;\n-var stream = new Base64Decode();\n-...\n+## options:\n+\n+`Base64Encode` can take an optional object `{lineLength: number, prefix: string}`  \n+The prefix is useful for prepending for example `data:image/png;base64,` to make a base64 URL.  \n+This example proxies an image url, and send the base64 string in response.\n+\n+```\n+app.get('/i/*', function(req, res){ // using express for example\n+\tfetch(req.params[0]) // using node-fetch\n+\t.then(r=>r.body.pipe(new Base64Encode({prefix:`data:${r.headers.get('content-type')};base64,`})).pipe(res))\n+\t.catch(console.error);\n+});\n ```\n \n # Requirements\n \n-This module currently requires Node v0.8 or higher. Support for versions prior to v0.10 is made possible by using the [readable-stream](https://github.com/isaacs/readable-stream) module.\n+This module currently requires Node 6.0.0 or higher.\n \n # Testing\n \n",
+					"match": false,
+					"packageHash": "cf5f1005c76294ddf2e44ee8ceb15915caceb1c4da2c90efb13afe1848e1751d",
+					"size": 1489,
+					"sourceHash": "3d87f56c4b9eae9cf316726ea734ba81ddbbe7a872ae49caa66b73127b89bc74",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,9 +1,7 @@\n-var Base64Encode = require('./lib/encode');\n-var Base64Decode = require('./lib/decode');\n+const Base64Encode = require('./lib/encode');\n+const Base64Decode = require('./lib/decode');\n \n module.exports = {\n-\tEncode : Base64Encode,\n-\tencode : Base64Encode,\n-\tDecode : Base64Decode,\n-\tdecode : Base64Decode\n+    Base64Encode,\n+    Base64Decode\n };\n",
+					"match": false,
+					"packageHash": "de7a65cf2212cf526bcdb0af0dd297db731e9c19d2c3fd92d7009d06b5488a58",
+					"size": 206,
+					"sourceHash": "0519185fc339575bdda05ffa2e425fbc331181ae0b99c8880067bec89ca33ba4",
+					"status": "content"
+				},
+				"lib/decode.js": {
+					"diff": "--- published/lib/decode.js\n+++ rebuilt/lib/decode.js\n@@ -1,64 +1,56 @@\n-module.exports = Base64Decode;\n-\n-var Transform = require('stream').Transform || require('readable-stream').Transform;\n-var util = require('util');\n-var newline = /(\\r\\n|\\n|\\r)/gm;\n-\n-util.inherits(Base64Decode, Transform);\n-\n-/**\n- * Decodes a Base64 data stream, coming in as a string or Buffer of UTF-8 text, into binary Buffers.\n- * @returns {Base64Decode}\n- * @constructor\n- */\n-function Base64Decode() {\n-\tif ( !(this instanceof Base64Decode) )\n-\t\treturn new Base64Decode();\n-\n-\tTransform.call(this, {\n-\t\t// The input is converted to strings, so no need to transform input strings to buffers\n-\t\tdecodeStrings : false\n-\t});\n-\n-\t// Any extra chars from the last chunk\n-\tthis.extra = '';\n-}\n+const { Transform } = require('stream');\n \n /**\n  * Decodes a Base64 data stream, coming in as a string or Buffer of UTF-8 text, into binary Buffers.\n- * @param {Buffer|string} chunk\n- * @param encoding\n- * @param cb\n- * @private\n- */\n-Base64Decode.prototype._transform = function (chunk, encoding, cb) {\n-\t// Convert chunk to a string\n-\tchunk = '' + chunk;\n-\n-\t// Add previous extra and remove any newline characters\n-\tchunk = this.extra + chunk.replace(newline, '');\n-\n-\t// 4 characters represent 3 bytes, so we can only decode in groups of 4 chars\n-\tvar remaining = chunk.length % 4;\n-\n-\t// Store the extra chars for later\n-\tthis.extra = chunk.slice(chunk.length - remaining);\n-\tchunk = chunk.slice(0, chunk.length - remaining);\n-\n-\t// Create the new buffer and push\n-\tvar buf = new Buffer(chunk, 'base64');\n-\tthis.push(buf);\n-\tcb();\n-};\n-\n-/**\n- * Emits 1, 2, or 3 extra characters of base64 data.\n- * @param cb\n- * @private\n+ * @extends Transform\n  */\n-Base64Decode.prototype._flush = function (cb) {\n-\tif ( this.extra.length )\n-\t\tthis.push(new Buffer(this.extra, 'base64'));\n+module.exports = class Base64Decode extends Transform {\n+    /**\n+     * Create a Base64Decode\n+     */\n+    constructor() {\n+        super({ decodeStrings: false });\n+        // Any extra chars from the last chunk\n+        this.extra = '';\n+    }\n+\n+    /**\n+     * Decodes a Base64 data stream, coming in as a string or Buffer of UTF-8 text, into binary Buffers.\n+     * @param {Buffer|string} chunk\n+     * @param encoding\n+     * @param cb\n+     * @private\n+     */\n+    _transform(chunk, encoding, cb) {\n+        // Convert chunk to a string\n+        chunk = '' + chunk;\n+\n+        // Add previous extra and remove any newline characters\n+        chunk = this.extra + chunk.replace(/(\\r\\n|\\n|\\r)/gm, '');\n+\n+        // 4 characters represent 3 bytes, so we can only decode in groups of 4 chars\n+        const remaining = chunk.length % 4;\n+\n+        // Store the extra chars for later\n+        this.extra = chunk.slice(chunk.length - remaining);\n+        chunk = chunk.slice(0, chunk.length - remaining);\n+\n+        // Create the new buffer and push\n+        const buf = Buffer.from(chunk, 'base64');\n+        this.push(buf);\n",
+					"match": false,
+					"packageHash": "f826105658fee4d85ca69db4a31bde19c1a11f9f1c981380136e65b00b93a281",
+					"size": 1662,
+					"sourceHash": "4b5add91b0f4b16b66f3b13c2d8c758336aa6ebdfab4639f124d4b789a056488",
+					"status": "content"
+				},
+				"lib/encode.js": {
+					"diff": "--- published/lib/encode.js\n+++ rebuilt/lib/encode.js\n@@ -1,63 +1,116 @@\n-module.exports = Base64Encode;\n-\n-var Transform = require('stream').Transform || require('readable-stream').Transform;\n-var util = require('util');\n-\n-util.inherits(Base64Encode, Transform);\n-\n-/**\n- * Transforms a string/Buffer stream of binary data to a stream of base64 encoded.\n- * @returns {Base64Encode}\n- * @constructor\n- */\n-function Base64Encode() {\n-\tif ( !(this instanceof Base64Encode) )\n-\t\treturn new Base64Encode();\n-\n-\tTransform.call(this);\n-\n-\t// Any extra chars from the last chunk\n-\tthis.extra = null;\n-}\n+const { Transform } = require('stream');\n \n /**\n- * Transforms a string/Buffer stream of binary data to a stream of base64 encoded.\n- * @param {Buffer} chunk\n- * @param {string} encoding - unused since chunk is always a Buffer\n- * @param cb\n- * @private\n+ * Transforms a Buffer stream of binary data to a stream of Base64 text. Note that this will\n+ * also work on a stream of pure strings, as the Writeable base class will automatically decode\n+ * text string chunks into Buffers.\n+ * You can pass optionally a line length or a prefix\n+ * @extends Transform\n  */\n-Base64Encode.prototype._transform = function (chunk, encoding, cb) {\n-\t// Add any previous extra bytes to the chunk\n-\tif ( this.extra ) {\n-\t\tchunk = Buffer.concat([this.extra, chunk]);\n-\t\tthis.extra = null;\n-\t}\n-\n-\t// 3 bytes are represented by 4 characters, so we can only encode in groups of 3 bytes\n-\tvar remaining = chunk.length % 3;\n-\n-\tif ( remaining !== 0 ) {\n-\t\t// Store the extra bytes for later\n-\t\tthis.extra = chunk.slice(chunk.length - remaining);\n-\t\tchunk = chunk.slice(0, chunk.length - remaining);\n-\t}\n+module.exports = class Base64Encode extends Transform {\n+    /**\n+     * Creates a Base64Encode\n+     * @param {Object=} options - Options for stream creation. Passed to Transform constructor as-is.\n+     * @param {string=} options.inputEncoding - The input chunk format. Default is 'utf8'. No effect on Buffer input chunks.\n+     * @param {string=} options.outputEncoding - The output chunk format. Default is 'utf8'. Pass `null` for Buffer chunks.\n+     * @param {number=} options.lineLength - The max line-length of the output stream.\n+     * @param {string=} options.prefix - Prefix for output string.\n+     */\n+    constructor(options) {\n+        super(options);\n+\n+        // Any extra chars from the last chunk\n+        this.extra = null;\n+        this.lineLength = options && options.lineLength;\n+        this.currLineLength = 0;\n+        if (options && options.prefix) {\n+            this.push(options.prefix);\n+        }\n+\n+        // Default string input to be treated as 'utf8'\n+        const encIn = options && options.inputEncoding;\n+        this.setDefaultEncoding(encIn || 'utf8');\n+\n+        // Default output to be strings\n+        const encOut = options && options.outputEncoding;\n+        if (encOut !== null) {\n+            this.setEncoding(encOut || 'utf8');\n+        }\n+    }\n+\n+    /**\n+     * Adds \\r\\n as needed to the data chunk to ensure that the output Base64 string meets\n+     * the maximum line length requirement.\n+     * @param {string} chunk\n+     * @returns {string}\n+     * @private\n+     */\n+    _fixLineLength(chunk) {\n+        // If we care about line length, add line breaks\n+        if (!this.lineLength) {\n+            return chunk;\n+        }\n+\n+        const size = chunk.length;\n+        const needed = this.lineLength - this.currLineLength;\n+        let start, end;\n",
+					"match": false,
+					"packageHash": "01c6634a42fa239168e9372be5c4e565127f79789819cf16fd183ed0bbd6d907",
+					"size": 1525,
+					"sourceHash": "f167645e6ca30881cb9ebefc3ca5a1793f9bbffaa6b3c099d542bd0ce99f0b85",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,23 +1,34 @@\n {\n-\t\"name\" : \"base64-stream\",\n-\t\"description\" : \"Contains new Node.js v0.10 style stream classes for encoding / decoding Base64 data\",\n-\t\"keywords\" : [\"Base64\", \"stream\", \"streaming\", \"piping\", \"node\", \"node.js\", \"encode\", \"decode\"],\n-\t\"author\" : \"Ross Johnson <ross@mazira.com>\",\n-\t\"version\" : \"0.1.2\",\n-\t\"repository\" : {\n-\t\t\"type\" : \"git\",\n-\t\t\"url\" : \"http://github.com/mazira/base64-stream\"\n-\t},\n-\t\"scripts\" : {\n-\t\t\"test\" : \"mocha --reporter spec\"\n-\t},\n-\t\"dependencies\" : {\n-\t\t\"readable-stream\" : \"1.0.2\"\n-\t},\n-\t\"devDependencies\" : {\n-\t\t\"mocha\" : \"*\",\n-\t\t\"should\" : \"*\"\n-\t},\n-\t\"license\" : \"MIT\",\n-\t\"engine\" : \"node >= 0.8.0\"\n+  \"name\": \"base64-stream\",\n+  \"description\": \"Contains new Node.js v0.10 style stream classes for encoding / decoding Base64 data\",\n+  \"keywords\": [\n+    \"Base64\",\n+    \"stream\",\n+    \"streaming\",\n+    \"piping\",\n+    \"node\",\n+    \"node.js\",\n+    \"encode\",\n+    \"decode\"\n+  ],\n+  \"author\": \"Ross Johnson <ross@mazira.com>\",\n+  \"version\": \"1.0.0\",\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"http://github.com/mazira/base64-stream\"\n+  },\n+  \"scripts\": {\n+    \"test\": \"mocha --reporter spec\"\n+  },\n+  \"dependencies\": {},\n+  \"devDependencies\": {\n+    \"mocha\": \"*\",\n+    \"should\": \"*\"\n+  },\n+  \"license\": \"MIT\",\n+  \"files\": [\n+    \"lib\",\n+    \"index.js\"\n+  ],\n+  \"engine\": \"node >= 0.8.0\"\n }\n",
+					"match": false,
+					"packageHash": "c46ee9c4d289e31e7d18e2df7740f25d076a8eb02c404c642bf5172e8dad1cab",
+					"size": 609,
+					"sourceHash": "c7800601c6c9cfeac48211ff175f23806e7e5d8be880d7464c53efc634ede35b",
+					"status": "content"
+				},
+				"test/decode.test.js": {
+					"match": false,
+					"packageHash": "470bd47a96967b41cfe27d2ac862ec1a9019c37608f6086ff5236ee8b951adaa",
+					"size": 2907,
+					"status": "missing-in-source"
+				},
+				"test/encode.test.js": {
+					"match": false,
+					"packageHash": "57594174d0e6180d87fca0bd67c31acb9b2d148f19e804de0ddb2d7ce3cb30d2",
+					"size": 2421,
+					"status": "missing-in-source"
+				}
+			},
+			"summary": {
+				"differentFiles": 5,
+				"matchingFiles": 0,
+				"missingInPackage": 0,
+				"missingInSource": 3,
+				"score": 0,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": []
+	}
+]
