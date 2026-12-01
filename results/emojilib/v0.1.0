@@ -1,0 +1,79 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-01T14:32:59.660Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.10.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "emojilib@0.1.0",
+			"name": "emojilib",
+			"version": "0.1.0",
+			"location": "https://registry.npmjs.org/emojilib/-/emojilib-0.1.0.tgz",
+			"integrity": "sha512-2AkKfvp7cIr/o957PNDEqovilfT/1f5QCDKEtpfu1PR9wovRnZcYDTG/cjegQcPMJS3rOI3MFD1FCbMZvmBz4A==",
+			"publishedAt": "2015-07-12T07:07:11.842Z",
+			"publishedWith": {
+				"node": "0.12.4",
+				"npm": "2.10.1"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/muan/emojilib.git",
+			"spec": "github:muan/emojilib#ceb70806c5e7252639e50641d6b243dacf07e85e"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,30 +1,140 @@\n-# :book: emojilib\n+# emojilib ![CI status](https://github.com/muan/emojilib/workflows/Test%20dataset/badge.svg?branch=main) [![npm](https://img.shields.io/npm/dt/emojilib.svg?style=flat-square&colorB=fd7463)](https://www.npmjs.com/package/emojilib) [![JavaScript Standard Style](https://img.shields.io/badge/code%20style-standard-brightgreen.svg?style=flat-square&colorB=f1d04a)](https://github.com/feross/standard)\n \n-Emoji keyword library.\n+Make emoji searchable with this keyword library.\n \n ## Install\n \n-### :bird: Bower\n+```\n+npm install emojilib --save\n+```\n+\n+## Usage\n \n+```javascript\n+> require(\"emojilib\")\n+{\n+  '😀': [\n+    'grinning_face',\n+    'face',\n+    'smile',\n+    'happy',\n+    'joy',\n+    ':D',\n+    'grin'\n+  ],\n+  '😃': [\n+    'grinning_face_with_big_eyes',\n+    'face',\n+    'happy',\n+    'joy',\n+    'haha',\n+  ...\n+}\n ```\n-bower install emojilib\n+\n+If you are looking for the unicode emoji dataset, including version, grouping, ordering, and skin tone support flag, check out [`unicode-emoji-json`](https://github.com/muan/unicode-emoji-json).\n+\n+## Migrating from 2.x\n+\n+Previously:\n+\n+```js\n+> var emoji = require(\"emojilib\")\n+> emoji.lib\n+{\n+  \"grinning\": {\n+    \"keywords\": [\"face\", \"smile\", \"happy\", \"joy\"],\n+    \"char\": \"😀\",\n+    \"fitzpatrick_scale\": false,\n+    \"category\": \"people\"\n+  },\n+  ...\n+}\n ```\n \n-### :package: NPM\n+Now, merge keywords with other metadata from `unicode-emoji-json`:\n \n+```js\n+> var data = require('unicode-emoji-json')\n+> var keywordSet = require('emojilib')\n+> for (const emoji in data) {\n+data[emoji]['keywords'] = keywordSet[emoji]\n+}\n+> data['😀']\n+{\n+  name: 'grinning face',\n+  slug: 'grinning_face',\n+  group: 'Smileys & Emotion',\n+  emoji_version: '1.0',\n+  unicode_version: '1.0',\n+  skin_tone_support: false,\n+  keywords: [ 'grinning_face', 'face', 'smile', 'happy', 'joy', ':D', 'grin' ]\n+}\n ```\n-npm install emojilib --save\n+\n+---\n+\n+Previously:\n+\n+```js\n+> var emoji = require(\"emojilib\")\n+> emoji.ordered\n+[ 'grinning', 'grimacing', 'grin', 'joy', 'smiley', 'smile', 'sweat_smile', ...]\n ```\n \n-```javascript\n-var emojis = require(\"emojilib\")\n+Now this data can be found in `unicode-emoji-json`:\n+\n+```js\n+> var orderedEmoji = require('unicode-emoji-json/data-ordered-emoji')\n+['😀', '😃', '😄', '😁', '😆', '😅',...]\n",
+					"match": false,
+					"packageHash": "f3305d5c1636cea50efb240d8de0d948dc33125b5212e6486f35b5ea877e2aca",
+					"size": 565,
+					"sourceHash": "d5b59ad20decda23e03cb11a79ef8ed74d261d2ab1b02cc73c58ee7a0eea5f36",
+					"status": "content"
+				},
+				"emojis.json": {
+					"match": false,
+					"packageHash": "2649ecae55684d1fc1c9d16998c6b4199c014284fc0010f577d1d72b71455aa3",
+					"size": 127597,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"match": false,
+					"packageHash": "54fd01419a9fc0ba9fd66c3c9229b6afb2ddb0bbd06bfac284cdb78446e5d5db",
+					"size": 42,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,16 +1,18 @@\n {\n   \"name\": \"emojilib\",\n-  \"version\": \"0.1.0\",\n+  \"version\": \"4.0.3\",\n   \"description\": \"Emoji keyword library.\",\n-  \"main\": \"index.js\",\n+  \"main\": \"dist/emoji-en-US.json\",\n+  \"types\": \"dist/index.d.ts\",\n   \"files\": [\n-    \"emojis.json\",\n-    \"index.js\",\n-    \"LICENSE\",\n-    \"package.json\"\n+    \"dist\"\n   ],\n   \"scripts\": {\n-    \"test\": \"phantomjs test.js\"\n+    \"augment-en\": \"node scripts/augment-en.js\",\n+    \"test\": \"node scripts/test.js\",\n+    \"upgrade\": \"node scripts/upgrade.js\",\n+    \"improve\": \"node scripts/improve.js\",\n+    \"review\": \"node scripts/review.js\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n@@ -26,5 +28,14 @@\n   \"bugs\": {\n     \"url\": \"https://github.com/muan/emojilib/issues\"\n   },\n-  \"homepage\": \"https://github.com/muan/emojilib#readme\"\n+  \"homepage\": \"https://github.com/muan/emojilib#readme\",\n+  \"devDependencies\": {\n+    \"change-case\": \"^5.4.3\",\n+    \"emoji-platform-data\": \"^0.1.0\",\n+    \"prettier\": \"^1.18.2\",\n+    \"promptly\": \"^3.2.0\",\n+    \"tape\": \"^5.1.1\",\n+    \"unicode-emoji-json\": \"0.9.0\",\n+    \"fast-xml-parser\": \"^5.5.7\"\n+  }\n }\n",
+					"match": false,
+					"packageHash": "7bf31e055fc23c3a5bfc09b89cdd0e7317bd57ef34cbf985e64b0767d79ebdcc",
+					"size": 602,
+					"sourceHash": "3d91d1057fd2dc01286e945e16f1120f930f1726c885a2e6dbfce62cb7dc1800",
+					"status": "content"
+				},
+				"dist/emoji-en-US.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 2,
+				"missingInSource": 2,
+				"score": 0.14285714285714285,
+				"totalFiles": 7
+			}
+		},
+		"prodDependencies": []
+	}
+]
