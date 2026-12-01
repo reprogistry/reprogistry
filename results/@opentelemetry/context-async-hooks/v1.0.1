@@ -1,0 +1,2749 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-01T10:16:35.084Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:6.14.15",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@opentelemetry/context-async-hooks@1.0.1",
+			"name": "@opentelemetry/context-async-hooks",
+			"version": "1.0.1",
+			"location": "https://registry.npmjs.org/@opentelemetry/context-async-hooks/-/context-async-hooks-1.0.1.tgz",
+			"integrity": "sha512-oGCPjDlZ03gXPAdLxw5iqaQJIpL8BZFaiZhAPgF7Vj6XYmrmrA/FXVIsjfNECQTa2D+lt5p8vf0xYIkFufgceQ==",
+			"publishedAt": "2021-11-11T14:51:18.516Z",
+			"publishedWith": {
+				"node": "14.18.1",
+				"npm": "lerna/3.22.1/node@v14.18.1+x64 (darwin)"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/open-telemetry/opentelemetry-js.git",
+			"spec": "github:open-telemetry/opentelemetry-js#9cf402ee4231ee1446884b5f59958ceafc1b5188"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,40 +1,527 @@\n-# OpenTelemetry AsyncHooks-based Context Manager\n \n-[![NPM Published Version][npm-img]][npm-url]\n-[![dependencies][dependencies-image]][dependencies-url]\n-[![devDependencies][devDependencies-image]][devDependencies-url]\n-[![Apache License][license-image]][license-image]\n+---\n+<p align=\"center\">\n+  <strong>\n+    <a href=\"https://opentelemetry.io/docs/js/getting-started/\">Getting Started</a>\n+    &nbsp;&nbsp;&bull;&nbsp;&nbsp;\n+    <a href=\"https://open-telemetry.github.io/opentelemetry-js-api\">API Reference</a>\n+    &nbsp;&nbsp;&bull;&nbsp;&nbsp;\n+    <a href=\"https://open-telemetry.github.io/opentelemetry-js\">SDK Reference</a>\n+  </strong>\n+</p>\n \n-This package provides [async-hooks][async-hooks-doc] based context manager which is used internally by OpenTelemetry plugins to propagate specific context between function calls and async operations. It only targets NodeJS since async-hooks is only available there.\n+<p align=\"center\">\n+  <a href=\"https://github.com/open-telemetry/opentelemetry-js/releases\">\n+    <img alt=\"GitHub release (latest by date including pre-releases)\" src=\"https://img.shields.io/github/v/release/open-telemetry/opentelemetry-js?include_prereleases&style=for-the-badge\">\n+  </a>\n+  <a href=\"https://codecov.io/gh/open-telemetry/opentelemetry-js/branch/main/\">\n+    <img alt=\"Codecov Status\" src=\"https://img.shields.io/codecov/c/github/open-telemetry/opentelemetry-js?style=for-the-badge\">\n+  </a>\n+  <a href=\"https://github.com/open-telemetry/opentelemetry-js/blob/main/LICENSE\">\n+    <img alt=\"license\" src=\"https://img.shields.io/badge/license-Apache_2.0-green.svg?style=for-the-badge\">\n+  </a>\n+  <br/>\n+  <a href=\"https://circleci.com/gh/open-telemetry/opentelemetry-js\">\n+    <img alt=\"Build Status\" src=\"https://circleci.com/gh/open-telemetry/opentelemetry-js.svg?style=shield\">\n+  </a>\n+  <img alt=\"Beta\" src=\"https://img.shields.io/badge/status-beta-informational?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAIRlWElmTU0AKgAAAAgABQESAAMAAAABAAEAAAEaAAUAAAABAAAASgEbAAUAAAABAAAAUgEoAAMAAAABAAIAAIdpAAQAAAABAAAAWgAAAAAAAACQAAAAAQAAAJAAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAABigAwAEAAAAAQAAABgAAAAA8A2UOAAAAAlwSFlzAAAWJQAAFiUBSVIk8AAAAVlpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDUuNC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iPgogICAgICAgICA8dGlmZjpPcmllbnRhdGlvbj4xPC90aWZmOk9yaWVudGF0aW9uPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KTMInWQAABK5JREFUSA2dVm1sFEUYfmd2b/f2Pkqghn5eEQWKrRgjpkYgpoRCLC0oxV5apAiGUDEpJvwxEQ2raWPU+Kf8INU/RtEedwTCR9tYPloxGNJYTTQUwYqJ1aNpaLH3sXu3t7vjvFevpSqt7eSyM+/czvM8877PzB3APBoLgoDLsNePF56LBwqa07EKlDGg84CcWsI4CEbhNnDpAd951lXE2NkiNknCCTLv4HtzZuvPm1C/IKv4oDNXqNDHragety2XVzjECZsJARuBMyRzJrh1O0gQwLXuxofxsPSj4hG8fMLQo7bl9JJD8XZfC1E5yWFOMtd07dvX5kDwg6+2++Chq8txHGtfPoAp0gOFmhYoNFkHjn2TNUmrwRdna7W1QSkU8hvbGk4uThLrapaiLA2E6QY4u/lS9ItHfvJkxYsTMVtnAJLipYIWtVrcdX+8+b8IVnPl/R81prbuPZ1jpYw+0aEUGSkdFsgyBIaFTXCm6nyaxMtJ4n+TeDhJzGqZtQZcuYDgqDwDbqb0JF9oRpIG1Oea3bC1Y6N3x/WV8Zh83emhCs++hlaghDw+8w5UlYKq2lU7Pl8IkvS9KDqXmKmEwdMppVPKwGSEilmyAwJhRwWcq7wYC6z4wZ1rrEoMWxecdOjZWXeAQClBcYDN3NwVwD9pGwqUSyQgclcmxpNJqCuwLmDh3WtvPqXdlt+6Oz70HPGDNSNBee/EOen+rGbEFqDENBPDbtdCp0ukPANmzO0QQJYUpyS5IJJI3Hqt4maS+EB3199ozm8EDU/6fVNU2dQpdx3ZnKzeFXyaUTiasEV/gZMzJMjr3Z+WvAdQ+hs/zw9savimxUntDSaBdZ2f+Idbm1rlNY8esFffBit9HtK5/MejsrJVxikOXlb1Ukir2X+Rbdkd1KG2Ixfn2Ql4JRmELnYK9mEM8G36fAA3xEQ89fxXihC8q+sAKi9jhHxNqagY2hiaYgRCm0f0QP7H4Fp11LSXiuBY2aYFlh0DeDIVVFUJQn5rCnpiNI2gvLxHnASn9DIVHJJlm5rXvQAGEo4zvKq2w5G1NxENN7jrft1oxMdekETjxdH2Z3x+VTVYsPb+O0C/9/auN6v2hNZw5b2UOmSbG5/rkC3LBA+1PdxFxORjxpQ81GcxKc+ybVjEBvUJvaGJ7p7n5A5KSwe4AzkasA+crmzFtowoIVTiLjANm8GDsrWW35ScI3JY8Urv83tnkF8JR0yLvEt2hO/0qNyy3Jb3YKeHeHeLeOuVLRpNF+pkf85OW7/zJxWdXsbsKBUk2TC0BCPwMq5Q/CPvaJFkNS/1l1qUPe+uH3oD59erYGI/Y4sce6KaXYElAIOLt+0O3t2+/xJDF1XvOlWGC1W1B8VMszbGfOvT5qaRRAIFK3BCO164nZ0uYLH2YjNN8thXS2v2BK9gTfD7jHVxzHr4roOlEvYYz9QIz+Vl/sLDXInsctFsXjqIRnO2ZO387lxmIboLDZCJ59KLFliNIgh9ipt6tLg9SihpRPDO1ia5byw7de1aCQmF5geOQtK509rzfdwxaKOIq+73AvwCC5/5fcV4vo3+3LpMdtWHh0ywsJC/ZGoCb8/9D8F/ifgLLl8S8QWfU8cAAAAASUVORK5CYII=\">\n+</p>\n \n-## What is a ContextManager\n+<p align=\"center\">\n+  <strong>\n+    <a href=\"https://github.com/open-telemetry/opentelemetry-js/blob/main/CONTRIBUTING.md\">Contributing</a>\n+    &nbsp;&nbsp;&bull;&nbsp;&nbsp;\n+    <a href=\"https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/development-guide.md\">Development Guide</a>\n+    &nbsp;&nbsp;&bull;&nbsp;&nbsp;\n+    <a href=\"https://github.com/open-telemetry/opentelemetry-js/blob/main/benchmark/README.md\">Benchmarks</a>\n+    &nbsp;&nbsp;&bull;&nbsp;&nbsp;\n+    <a href=\"https://github.com/open-telemetry/opentelemetry-js/tree/main/examples\">Examples</a>\n+  </strong>\n+</p>\n \n-The definition and why they exist is available on [the readme of the context-base package][def-context-manager].\n+---\n \n-### Implementation in NodeJS\n+## About this project\n \n-NodeJS has a specific API to track async context: [async-hooks][async-hooks-doc], it allows to track creation of new async operation and their respective parent.\n-This package only handle storing a specific object for a given async hooks context.\n+This is the JavaScript version of [OpenTelemetry](https://opentelemetry.io/), a framework for collecting traces and metrics from applications.\n \n-### Limitations\n+## Compatibility Matrix\n \n-Even if the API is native to NodeJS, it doesn't cover all possible cases of context propagation but there is a big effort from the NodeJS team to fix those. That's why we generally advise to be on the latest LTS to benefit from performance and bug fixes.\n+| API Version | Core version | Experimental Packages | Contrib Version         |\n+| ----------- |--------------| --------------------- |-------------------------|\n+| 1.0.x       | 1.x          | 0.26.x                | 0.26.x                  |\n+| 1.0.x       | 0.26.x       | -----                 | ------                  |\n+| 1.0.x       | 0.25.x       | -----                 | ------                  |\n+| 1.0.x       | 0.24.x       | -----                 | 0.24.x                  |\n+| 1.0.x       | 0.23.x       | -----                 | 0.23.x                  |\n+| 1.0.x       | 0.22.x       | -----                 | 0.22.x                  |\n+| 0.21.x      | 0.21.x       | -----                 | 0.21.x                  |\n+| 0.20.x      | 0.20.x       | -----                 | 0.20.x                  |\n+| v1.0.0-rc.3 | 0.19.x       | -----                 | 0.16.x                  |\n+| 0.18.x      | 0.18.x       | -----                 | 0.14.x                  |\n+|             | 0.17.x       | -----                 | ------                  |\n+|             | 0.16.x       | -----                 | ------                  |\n+|             | 0.15.x       | -----                 | 0.13.x                  |\n+|             | 0.14.x       | -----                 | 0.12.x                  |\n+|             | 0.13.x       | -----                 | ------                  |\n+|             | 0.12.x       | -----                 | 0.11.x                  |\n+|             | 0.11.x       | -----                 | 0.10.x                  |\n \n-There are known modules that break context propagation ([some of them are listed there][pkgs-that-break-ah]), so it's possible that the context manager doesn't work with them.\n+## Versioning\n \n-### Prior arts\n+The current version for each package can be found in the respective `package.json` file for that module. For additional details see the [versioning and stability][spec-versioning] document in the specification.\n \n-Context propagation is a big subject when talking about tracing in NodeJS, if you want more information about that here are some resources:\n+## Quick start\n \n-- <https://www.npmjs.com/package/continuation-local-storage> (which was the old way of doing context propagation)\n-- Datadog's own implementation for their Javascript tracer: [here][dd-js-tracer-scope]\n-- OpenTracing implementation: [here][opentracing-scope]\n-- Discussion about context propagation by the NodeJS diagnostics working group: [here][diag-team-scope-discussion]\n+### Application Owner\n+\n",
+					"match": false,
+					"packageHash": "6f4009d6f51dc4fa4a5a8f4c1818e562d997683661a8d09ed9b2c2762fdd2c60",
+					"size": 3828,
+					"sourceHash": "dce96f1fbcaab6ffa307f159bd72d26532f5bdb6f8863cbc28641cc08fd07752",
+					"status": "content"
+				},
+				"build/src/AbstractAsyncHooksContextManager.d.ts": {
+					"match": false,
+					"packageHash": "af25ea55da379f44ec88c3f15c6b0b46f6f116058d37e5f7a48039f4fed28c7a",
+					"size": 2245,
+					"status": "missing-in-source"
+				},
+				"build/src/AbstractAsyncHooksContextManager.js": {
+					"match": false,
+					"packageHash": "6751eed7656728c00f8bc89a5764d9b640321082775077aed8b99c5f78b4bd63",
+					"size": 6645,
+					"status": "missing-in-source"
+				},
+				"build/src/AbstractAsyncHooksContextManager.js.map": {
+					"match": false,
+					"packageHash": "6bdea5c0bb2c53e4c847e74e471154f181d12ba9f910ae80d06a698e549b7e34",
+					"size": 10951,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncHooksContextManager.d.ts": {
+					"match": false,
+					"packageHash": "3afe5770e137f2579c25e00c6b7b7cd4bdbeb1bec5a10dae1d82a8ec69685e2f",
+					"size": 1471,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncHooksContextManager.js": {
+					"match": false,
+					"packageHash": "428b8f52d66736831ed9a5b371bcbea0e0021b1629878601bfd96906a9be8d23",
+					"size": 3760,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncHooksContextManager.js.map": {
+					"match": false,
+					"packageHash": "25c69be55dede3066350e64389ffd8594a2e02278fb699dfe6263bf394bb8d31",
+					"size": 5779,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncLocalStorageContextManager.d.ts": {
+					"match": false,
+					"packageHash": "8bc793d16d1f470e7455649146fc1c64fa22277fc46e62c111254fc3a596d874",
+					"size": 563,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncLocalStorageContextManager.js": {
+					"match": false,
+					"packageHash": "1976f77f6904a9c7324195d70888ae63611d8d9b6ec15f72eeb53864ede809f4",
+					"size": 1731,
+					"status": "missing-in-source"
+				},
+				"build/src/AsyncLocalStorageContextManager.js.map": {
+					"match": false,
+					"packageHash": "2f6e0f372edd98901c7f6539799e41a0a9000b090135831157f17901cb0f1a29",
+					"size": 2460,
+					"status": "missing-in-source"
+				},
+				"build/src/index.d.ts": {
+					"match": false,
+					"packageHash": "d6bb757fda960886c044aa67c39599fe404920e72dd925397b2c22cc262cd04e",
+					"size": 130,
+					"status": "missing-in-source"
+				},
+				"build/src/index.js": {
+					"match": false,
+					"packageHash": "49aadff137783a3bc3094461111f215257f31f20453568227115ea8bb9b1b99b",
+					"size": 1359,
+					"status": "missing-in-source"
+				},
+				"build/src/index.js.map": {
+					"match": false,
+					"packageHash": "1bfea116b9c936fd607423c8ab641d4d8568abb070937464d6eeb1f2b4fe5487",
+					"size": 910,
+					"status": "missing-in-source"
+				},
+				"build/src/version.d.ts": {
+					"match": false,
+					"packageHash": "3410219d6a0360ba4df9db1f799f930bae2dfcd9209357a9d0ecc5adf1bc09ba",
+					"size": 77,
+					"status": "missing-in-source"
+				},
+				"build/src/version.js": {
+					"match": false,
+					"packageHash": "af33fdb46a8a2e834ca4265967a8c62cfdb1baabeecbc96a614843e7ca8c6513",
+					"size": 832,
+					"status": "missing-in-source"
+				},
+				"build/src/version.js.map": {
+					"match": false,
+					"packageHash": "eedca9b486a5c3835c47fb810beffb6679ecf74f3620a584d9b008a9745bc868",
+					"size": 921,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,59 +1,91 @@\n {\n-  \"name\": \"@opentelemetry/context-async-hooks\",\n-  \"version\": \"1.0.1\",\n-  \"description\": \"OpenTelemetry AsyncHooks-based Context Manager\",\n+  \"name\": \"opentelemetry\",\n+  \"version\": \"0.1.0\",\n+  \"description\": \"OpenTelemetry is a distributed tracing and stats collection framework.\",\n   \"main\": \"build/src/index.js\",\n   \"types\": \"build/src/index.d.ts\",\n-  \"repository\": \"open-telemetry/opentelemetry-js\",\n   \"scripts\": {\n-    \"compile\": \"tsc --build\",\n-    \"clean\": \"tsc --build --clean\",\n-    \"test\": \"nyc ts-mocha -p tsconfig.json 'test/**/*.test.ts'\",\n-    \"tdd\": \"npm run test -- --watch-extensions ts --watch\",\n-    \"codecov\": \"nyc report --reporter=json && codecov -f coverage/*.json -p ../../\",\n-    \"lint\": \"eslint . --ext .ts\",\n-    \"lint:fix\": \"eslint . --ext .ts --fix\",\n-    \"version\": \"node ../../scripts/version-update.js\",\n-    \"precompile\": \"lerna run version --scope $(npm pkg get name) --include-filtered-dependencies\",\n-    \"prewatch\": \"npm run precompile\"\n+    \"precompile\": \"lerna run version\",\n+    \"compile\": \"tsc --build tsconfig.json tsconfig.esm.json\",\n+    \"prewatch\": \"npm run precompile\",\n+    \"watch\": \"tsc --build --watch tsconfig.json tsconfig.esm.json\",\n+    \"clean\": \"tsc --build --clean tsconfig.json tsconfig.esm.json\",\n+    \"bench\": \"node benchmark\",\n+    \"postinstall\": \"npm run update-ts-references && npm run bootstrap\",\n+    \"postcompile\": \"npm run submodule && npm run protos:copy\",\n+    \"submodule\": \"git submodule sync --recursive && git submodule update --init --recursive\",\n+    \"protos:copy\": \"lerna run protos:copy\",\n+    \"version:update\": \"lerna run version:update\",\n+    \"test\": \"lerna run test\",\n+    \"test:browser\": \"lerna run test:browser\",\n+    \"test:backcompat\": \"lerna run test:backcompat\",\n+    \"bootstrap\": \"lerna bootstrap --hoist --nohoist='zone.js'\",\n+    \"changelog\": \"lerna-changelog\",\n+    \"codecov\": \"lerna run codecov\",\n+    \"codecov:browser\": \"lerna run codecov:browser\",\n+    \"predocs-test\": \"npm run docs\",\n+    \"docs\": \"typedoc && touch out/.nojekyll\",\n+    \"docs-deploy\": \"gh-pages --dotfiles --dist docs\",\n+    \"lint\": \"lerna run lint\",\n+    \"lint:changed\": \"lerna run --concurrency 1 --stream lint --since HEAD --exclude-dependents\",\n+    \"lint:fix\": \"lerna run lint:fix\",\n+    \"lint:fix:changed\": \"lerna run --concurrency 1 --stream lint:fix --since HEAD --exclude-dependents\",\n+    \"lint:examples\": \"eslint --no-error-on-unmatched-pattern ./examples/**/*.js\",\n+    \"lint:examples:fix\": \"eslint --no-error-on-unmatched-pattern ./examples/**/*.js --fix\",\n+    \"lint:markdown\": \"./node_modules/.bin/markdownlint $(git ls-files '*.md') -i ./CHANGELOG.md\",\n+    \"lint:markdown:fix\": \"./node_modules/.bin/markdownlint $(git ls-files '*.md') -i ./CHANGELOG.md --fix\",\n+    \"reset\": \"lerna clean -y && rm -rf node_modules && npm i && npm run compile && npm run lint:fix\",\n+    \"update-ts-references\": \"update-ts-references --configName tsconfig.esm.json && update-ts-references\"\n   },\n+  \"repository\": \"open-telemetry/opentelemetry-js\",\n   \"keywords\": [\n     \"opentelemetry\",\n     \"nodejs\",\n-    \"tracing\",\n     \"profiling\",\n     \"metrics\",\n     \"stats\"\n   ],\n   \"author\": \"OpenTelemetry Authors\",\n   \"license\": \"Apache-2.0\",\n-  \"engines\": {\n-    \"node\": \">=8.1.0\"\n-  },\n-  \"files\": [\n-    \"build/src/**/*.js\",\n-    \"build/src/**/*.js.map\",\n-    \"build/src/**/*.d.ts\",\n-    \"doc\",\n-    \"LICENSE\",\n-    \"README.md\"\n-  ],\n-  \"publishConfig\": {\n-    \"access\": \"public\"\n-  },\n   \"devDependencies\": {\n-    \"@opentelemetry/api\": \"~1.0.3\",\n-    \"@types/mocha\": \"8.2.3\",\n-    \"@types/node\": \"14.17.11\",\n-    \"codecov\": \"3.8.3\",\n-    \"mocha\": \"7.2.0\",\n-    \"nyc\": \"15.1.0\",\n-    \"rimraf\": \"3.0.2\",\n-    \"ts-mocha\": \"8.0.0\",\n-    \"typescript\": \"4.3.5\"\n+    \"@commitlint/cli\": \"14.1.0\",\n+    \"@commitlint/config-conventional\": \"14.1.0\",\n+    \"@typescript-eslint/eslint-plugin\": \"5.0.0\",\n+    \"@typescript-eslint/parser\": \"5.0.0\",\n+    \"beautify-benchmark\": \"0.2.4\",\n+    \"benchmark\": \"2.1.4\",\n+    \"eslint\": \"7.32.0\",\n+    \"eslint-config-airbnb-base\": \"14.2.1\",\n+    \"eslint-plugin-header\": \"3.1.1\",\n",
+					"match": false,
+					"packageHash": "41225b292e103cbbf8715e3e7a3664407a19ad8bb737b4799eb31b3499a82f0a",
+					"size": 1628,
+					"sourceHash": "c3b66c244bcb2e59146a6df9784f3ef4c8cf41b9b803e6fc43577583f347607d",
+					"status": "content"
+				},
+				".commitlintrc.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".editorconfig": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".gitattributes": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/CODEOWNERS": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/bug_report.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/discussion.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/feature_request.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/request_for_instrumentation.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/PULL_REQUEST_TEMPLATE.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/close-stale.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/codeql-analysis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/docs.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/lint.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/peer-api.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/unit-test.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/w3c-integration-test.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".gitmodules": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".markdownlint.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".nycrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"RELEASING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"codecov.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"eslint.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/.eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/docker/ot/collector-config.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/docker/ot/docker-compose.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/images/jaeger-ui-detail.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/images/jaeger-ui-list.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/images/zipkin-ui-detail.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/images/zipkin-ui-list.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/basic-tracer-node/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/client.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/helloworld_grpc_pb.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/helloworld_pb.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/images/jaeger.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/images/zipkin.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc/tracer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/client.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/helloworld_grpc_pb.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/helloworld_pb.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/images/jaeger.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/images/zipkin.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/grpc-js/tracer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/client.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/images/jaeger-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/images/zipkin-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/http/tracer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/client.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/images/jaeger-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/images/zipkin-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/server-cert.pem": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/server-key.pem": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/https/tracer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/metrics/observer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/metrics/observer.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/metrics/observer_batch.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/metrics/observer_batch2.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/metrics/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/client.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/images/jaeger-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/images/zipkin-ui.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/shim.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/opentracing-shim/utils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/docker/collector-config.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/docker/docker-compose.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/docker/prometheus.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/images/spans.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/metrics.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/otlp-exporter-node/tracing.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/images/prom-counter.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/images/prom-updowncounter.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/prometheus/prometheus.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/.eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/fetch/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/fetch/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/metrics/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/metrics/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/xml-http-request/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/xml-http-request/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/zipkin/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/examples/zipkin/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/images/xml-http-request.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/tracer-web/webpack.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node10/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node10/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node10/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node12/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node12/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node12/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node8/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node8/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/backwards-compatability/node8/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/lerna.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/NoopMeter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/NoopMeterProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/api/global-utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/api/metrics.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/platform/browser/globalThis.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/platform/node/globalThis.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/types/Meter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/types/MeterProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/types/Metric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/types/ObservableResult.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/src/types/Observation.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/test/api/api.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/test/api/global.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/test/index-webpack.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/test/noop-implementations/noop-meter.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/tsconfig.docs.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-api-metrics/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/src/OTLPMetricExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/submodule.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-grpc/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/platform/browser/OTLPMetricExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/platform/node/OTLPMetricExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/src/transformMetrics.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-http/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/src/OTLPMetricExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/submodule.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-metrics-otlp-proto/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/PrometheusAttributesBatcher.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/PrometheusExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/PrometheusSerializer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/export/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-prometheus/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/src/OTLPExporterNodeBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/src/OTLPTraceExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/src/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/submodule.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-grpc/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/OTLPExporterBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/browser/OTLPExporterBrowserBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/browser/OTLPTraceExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/browser/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/node/OTLPExporterNodeBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/node/OTLPTraceExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/node/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/platform/node/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/transform.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/src/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-http/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/src/OTLPExporterNodeBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/src/OTLPTraceExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/src/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/submodule.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-exporter-trace-otlp-proto/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/autoLoader.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/autoLoaderUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/instrumentation.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/browser/instrumentation.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/instrumentation.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/instrumentationNodeModuleDefinition.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/instrumentationNodeModuleFile.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/require-in-the-middle.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/platform/node/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/types_internal.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/src/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/images/trace1.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/images/trace2.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/images/trace3.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/src/enums/AttributeNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/src/fetch.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-fetch/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/enums/AttributeNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc/clientUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc/serverUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc-js/clientUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc-js/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc-js/serverUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/grpc-js/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/instrumentation.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/src/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-grpc/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/src/enums/AttributeNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/src/http.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/src/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-http/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/images/cors.jpg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/images/main.jpg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/images/request.jpg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/src/enums/AttributeNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/src/enums/EventNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/src/xhr.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-instrumentation-xml-http-request/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/BoundInstrument.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/CounterMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/HistogramMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/Meter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/MeterProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/Metric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/ObservableBaseMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/ObservableCounterMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/ObservableGaugeMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/ObservableResult.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/ObservableUpDownCounterMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/UpDownCounterMetric.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/Utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/ConsoleMetricExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/Controller.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/NoopExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/Processor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/aggregators/Histogram.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/aggregators/LastValue.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/aggregators/Sum.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/aggregators/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/export/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-metrics-base/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/src/sdk.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/test/sdk.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/test/util/resource-assertions.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/packages/opentelemetry-sdk-node/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"experimental/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"integration-tests/propagation-validation-server/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"integration-tests/propagation-validation-server/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"integration-tests/propagation-validation-server/validation-server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"integration-tests/tracecontext-integration-test.sh": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"karma.base.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"karma.webpack.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lerna.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/src/AbstractAsyncHooksContextManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/src/AsyncHooksContextManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/src/AsyncLocalStorageContextManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-async-hooks/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/src/ZoneContextManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/src/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/test/ZoneContextManager.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/test/index-webpack.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/test/utils.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-context-zone-peer-dep/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/ExportResult.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/baggage/constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/baggage/propagation/W3CBaggagePropagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/baggage/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/common/attributes.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/common/global-error-handler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/common/logging-error-handler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/common/time.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/common/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/internal/validators.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/RandomIdGenerator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/environment.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/globalThis.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/hex-to-base64.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/performance.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/sdk-info.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/browser/timer-util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/RandomIdGenerator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/environment.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/globalThis.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/hex-to-base64.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/performance.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/sdk-info.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/platform/node/timer-util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/propagation/composite.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/IdGenerator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/TraceState.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/W3CTraceContextPropagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/rpc-metadata.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/sampler/AlwaysOffSampler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/sampler/AlwaysOnSampler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/sampler/ParentBasedSampler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/sampler/TraceIdRatioBasedSampler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/trace/suppress-tracing.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/environment.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/lodash.merge.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/merge.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/sampling.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/url.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/src/utils/wrap.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-core/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/src/jaeger.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/src/transform.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-jaeger/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/platform/browser/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/platform/node/util.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/transform.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/src/zipkin.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-exporter-zipkin/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/B3MultiPropagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/B3Propagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/B3SinglePropagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/common.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-b3/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/jaeger-tracing.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/src/JaegerPropagator.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/test/JaegerPropagator.test.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/test/index-webpack.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-propagator-jaeger/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/Resource.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/config.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/browser/default-service-name.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/browser/detect-resources.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/default-service-name.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/detect-resources.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/detectors/EnvDetector.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/detectors/ProcessDetector.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/detectors/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-resources/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/BasicTracerProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/MultiSpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/Span.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/SpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/TimedEvent.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/Tracer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/config.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/enums.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/BatchSpanProcessorBase.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/ConsoleSpanExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/InMemorySpanExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/NoopSpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/ReadableSpan.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/SimpleSpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/export/SpanExporter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/platform/browser/export/BatchSpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/platform/browser/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/platform/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/platform/node/export/BatchSpanProcessor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/platform/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/src/utility.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-base/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/src/NodeTracerProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/src/config.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-node/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/StackContextManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/WebTracerProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/enums/PerformanceTimingNames.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/src/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-sdk-trace-web/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/src/resource/SemanticResourceAttributes.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/src/resource/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/src/trace/SemanticAttributes.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/src/trace/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-semantic-conventions/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/src/shim.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/opentelemetry-shim-opentracing/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"renovate.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/peer-api-check.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/semconv/generate.sh": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/semconv/templates/SemanticAttributes.ts.j2": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/version-update.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/babel.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/example.env": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/nightwatch.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/fetch/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/fetch/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/helper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/tracing.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/xhr/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/pages/xhr/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/scripts/local.runner.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/tests/fetch/fetch.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/tests/xhr/xhr.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/tests-helpers/constants.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/webpack.common.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/webpack.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/webpack.dev.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"selenium-tests/webpack.production.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.base.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.base.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.es5.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.esm.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"webpack.node-polyfills.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 650,
+				"missingInSource": 15,
+				"score": 0.0014970059880239522,
+				"totalFiles": 668
+			}
+		},
+		"prodDependencies": []
+	}
+]
