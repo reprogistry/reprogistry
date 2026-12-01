@@ -1,0 +1,517 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-01T14:13:12.158Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.19.4",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "convert-csv-to-json@2.15.0",
+			"name": "convert-csv-to-json",
+			"version": "2.15.0",
+			"location": "https://registry.npmjs.org/convert-csv-to-json/-/convert-csv-to-json-2.15.0.tgz",
+			"integrity": "sha512-M3VQeADb35BPqWHQQv89Lf5Gjr2aR05EipBy7vam1K9001HRHSM9AUB5MEjmtP3kfoyr3+1NH+JlvTJwdXo+/g==",
+			"publishedAt": "2024-02-25T13:24:17.488Z",
+			"publishedWith": {
+				"node": "16.20.2",
+				"npm": "9.8.1"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/iuccio/CSVtoJSON.git",
+			"spec": "github:iuccio/CSVtoJSON#31eb517023a9e280f8188132136e27e84084a777"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".devcontainer/devcontainer.json": {
+					"match": false,
+					"packageHash": "da1008644a27ce212bb379fcb6e22eea32d0f032be4e998129a278e7aefe8da7",
+					"size": 632,
+					"status": "missing-in-source"
+				},
+				".github/dependabot.yml": {
+					"diff": "--- published/.github/dependabot.yml\n+++ rebuilt/.github/dependabot.yml\n@@ -4,7 +4,15 @@\n     directory: \"/\"\n     schedule:\n       interval: \"weekly\"\n+\n   - package-ecosystem: \"npm\"\n     directory: \"/\"\n     schedule:\n       interval: \"daily\"\n+    groups:\n+      npm-minor-and-patch:\n+        update-types:\n+          - \"minor\"\n+          - \"patch\"\n+        patterns:\n+          - \"*\"\n",
+					"match": false,
+					"packageHash": "a4c20c9ed5ff993a3a6b475f1149416d8fb8eb71027f291452c900980f771336",
+					"size": 204,
+					"sourceHash": "778042e1e8988d3e01d30a3d1278dfb11ba8a77243330beed57c8a069d9e4c5b",
+					"status": "content"
+				},
+				".github/workflows/ci-cd.yml": {
+					"diff": "--- published/.github/workflows/ci-cd.yml\n+++ rebuilt/.github/workflows/ci-cd.yml\n@@ -6,42 +6,96 @@\n   build:\n     name: build\n     runs-on: ubuntu-latest\n+    continue-on-error: ${{ matrix.experimental }}\n \n     strategy:\n       matrix:\n-        node-version: [14.x, 16.x, 18.x, 20.x, 21.x]\n+        node-version: [20.x, 22.x, 24.x, 25.x]\n+        experimental: [true]\n \n     steps:\n-    - uses: actions/checkout@v4\n+    - uses: actions/checkout@v7\n     - name: Use Node.js ${{ matrix.node-version }}\n-      uses: actions/setup-node@v4\n+      uses: actions/setup-node@v7\n       with:\n         node-version: ${{ matrix.node-version }}\n-    - name: npm install, build, and test\n-      run: |\n-        npm install\n-        npm ci\n-        npm test\n+    - name: Install dependencies\n+      run: npm ci\n+    - name: Lint source code\n+      run: npm run lint\n+    - name: Run tests\n+      run: npm test\n+    - name: Generate API docs\n+      run: npm run docs:api\n       env:\n         CI: true\n   \n   release:\n     needs: build\n+    if: github.ref == 'refs/heads/master'\n     name: release\n     runs-on: ubuntu-latest\n+    permissions: \n+      contents: write\n+      id-token: write\n+      repository-projects: write\n+      packages: write\n     steps:\n-    - uses: actions/checkout@v4 \n-      with:\n-        token: ${{ secrets.ACTION_TOKEN }}\n+    - uses: actions/checkout@v7 \n     - uses: fregante/setup-git-user@v2      \n     - run: git config --global user.name \"dependabot\"\n-    - name: Use Node.js 21.x\n-      uses: actions/setup-node@v4\n+    - name: Use Node.js 24.x\n+      uses: actions/setup-node@v7\n       with:\n-        node-version: 21.x\n+        node-version: 24.x\n         registry-url: 'https://registry.npmjs.org'\n-    - name: release\n+    - name: Install dependencies\n+      run: npm ci\n+    - name: Run release script\n+      run: npm run release\n+    - name: Configure GitHub Packages\n+      uses: actions/setup-node@v7\n+      with:\n+        node-version: 24.x\n+        registry-url: 'https://npm.pkg.github.com'\n+        scope: '@iuccio'\n+    - name: Publish to GitHub Packages\n       run: |\n-        npm run release\n+        npm pkg set 'name=@iuccio/convert-csv-to-json'\n+        npm pkg set 'repository.url=git+https://github.com/iuccio/csvToJson.git'\n+        npm pkg delete publishConfig\n+        npm publish --registry=https://npm.pkg.github.com\n       env:\n-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}\n+        NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n+\n+  pages:\n+    needs: release\n+    if: github.ref == 'refs/heads/master'\n+    name: deploy docs to GitHub Pages\n+    environment:\n+      name: github-pages\n+      url: ${{ steps.deployment.outputs.page_url }}\n+    runs-on: ubuntu-latest\n+    permissions: \n+      pages: write\n+      id-token: write\n+      contents: read\n+    steps:\n+    - uses: actions/checkout@v7\n+    - name: Use Node.js 24.x\n",
+					"match": false,
+					"packageHash": "cac8d00a02a315f34d55a302ee31c7b14b731b44afec7477187de3a62ed5d828",
+					"size": 1036,
+					"sourceHash": "df644b65421cb64a4283dcb07196184ea54eba00dd5941526e134f44d0c9e417",
+					"status": "content"
+				},
+				".github/workflows/codeql-analysis.yml": {
+					"diff": "--- published/.github/workflows/codeql-analysis.yml\n+++ rebuilt/.github/workflows/codeql-analysis.yml\n@@ -35,11 +35,11 @@\n \n     steps:\n     - name: Checkout repository\n-      uses: actions/checkout@v4\n+      uses: actions/checkout@v7\n \n     # Initializes the CodeQL tools for scanning.\n     - name: Initialize CodeQL\n-      uses: github/codeql-action/init@v3\n+      uses: github/codeql-action/init@v4.39.3\n       with:\n         languages: ${{ matrix.language }}\n         # If you wish to specify custom queries, you can do so here or in a config file.\n@@ -50,7 +50,7 @@\n     # Autobuild attempts to build any compiled languages  (C/C++, C#, or Java).\n     # If this step fails, then you should remove it and run the build manually (see below)\n     - name: Autobuild\n-      uses: github/codeql-action/autobuild@v3\n+      uses: github/codeql-action/autobuild@v4.39.3\n \n     # ℹ️ Command-line programs to run using the OS shell.\n     # 📚 https://git.io/JvXDl\n@@ -64,4 +64,4 @@\n     #   make release\n \n     - name: Perform CodeQL Analysis\n-      uses: github/codeql-action/analyze@v3\n+      uses: github/codeql-action/analyze@v4.39.3\n",
+					"match": false,
+					"packageHash": "a3e484db5d5dcae3b44675a2a5278693c7b2ed1863023bcd7846b3041763de50",
+					"size": 2364,
+					"sourceHash": "8fff15336ec7b3d22c4142afe8c89f30b10dfca454dc3d17c2dc2ee288f95259",
+					"status": "content"
+				},
+				".vscode/launch.json": {
+					"match": false,
+					"packageHash": "23c1d3ad2551b812d5c069252eef28167f53efc791478921ad0a4c5ec9ce8ced",
+					"size": 719,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,674 +1,21 @@\n-                    GNU GENERAL PUBLIC LICENSE\n-                       Version 3, 29 June 2007\n+MIT License\n \n- Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>\n- Everyone is permitted to copy and distribute verbatim copies\n- of this license document, but changing it is not allowed.\n+Copyright (c) 2025 Antò\n \n-                            Preamble\n-\n-  The GNU General Public License is a free, copyleft license for\n-software and other kinds of works.\n-\n-  The licenses for most software and other practical works are designed\n-to take away your freedom to share and change the works.  By contrast,\n-the GNU General Public License is intended to guarantee your freedom to\n-share and change all versions of a program--to make sure it remains free\n-software for all its users.  We, the Free Software Foundation, use the\n-GNU General Public License for most of our software; it applies also to\n-any other work released this way by its authors.  You can apply it to\n-your programs, too.\n-\n-  When we speak of free software, we are referring to freedom, not\n-price.  Our General Public Licenses are designed to make sure that you\n-have the freedom to distribute copies of free software (and charge for\n-them if you wish), that you receive source code or can get it if you\n-want it, that you can change the software or use pieces of it in new\n-free programs, and that you know you can do these things.\n-\n-  To protect your rights, we need to prevent others from denying you\n-these rights or asking you to surrender the rights.  Therefore, you have\n-certain responsibilities if you distribute copies of the software, or if\n-you modify it: responsibilities to respect the freedom of others.\n-\n-  For example, if you distribute copies of such a program, whether\n-gratis or for a fee, you must pass on to the recipients the same\n-freedoms that you received.  You must make sure that they, too, receive\n-or can get the source code.  And you must show them these terms so they\n-know their rights.\n-\n-  Developers that use the GNU GPL protect your rights with two steps:\n-(1) assert copyright on the software, and (2) offer you this License\n-giving you legal permission to copy, distribute and/or modify it.\n-\n-  For the developers' and authors' protection, the GPL clearly explains\n-that there is no warranty for this free software.  For both users' and\n-authors' sake, the GPL requires that modified versions be marked as\n-changed, so that their problems will not be attributed erroneously to\n-authors of previous versions.\n-\n-  Some devices are designed to deny users access to install or run\n-modified versions of the software inside them, although the manufacturer\n-can do so.  This is fundamentally incompatible with the aim of\n-protecting users' freedom to change the software.  The systematic\n-pattern of such abuse occurs in the area of products for individuals to\n-use, which is precisely where it is most unacceptable.  Therefore, we\n-have designed this version of the GPL to prohibit the practice for those\n-products.  If such problems arise substantially in other domains, we\n-stand ready to extend this provision to those domains in future versions\n-of the GPL, as needed to protect the freedom of users.\n-\n-  Finally, every program is threatened constantly by software patents.\n-States should not allow patents to restrict development and use of\n-software on general-purpose computers, but in those that do, we wish to\n-avoid the special danger that patents applied to a free program could\n-make it effectively proprietary.  To prevent this, the GPL assures that\n-patents cannot be used to render the program non-free.\n-\n-  The precise terms and conditions for copying, distribution and\n-modification follow.\n-\n-                       TERMS AND CONDITIONS\n-\n-  0. Definitions.\n-\n-  \"This License\" refers to version 3 of the GNU General Public License.\n-\n-  \"Copyright\" also means copyright-like laws that apply to other kinds of\n-works, such as semiconductor masks.\n-\n-  \"The Program\" refers to any copyrightable work licensed under this\n-License.  Each licensee is addressed as \"you\".  \"Licensees\" and\n-\"recipients\" may be individuals or organizations.\n-\n-  To \"modify\" a work means to copy from or adapt all or part of the work\n-in a fashion requiring copyright permission, other than the making of an\n-exact copy.  The resulting work is called a \"modified version\" of the\n-earlier work or a work \"based on\" the earlier work.\n-\n-  A \"covered work\" means either the unmodified Program or a work based\n-on the Program.\n-\n-  To \"propagate\" a work means to do anything with it that, without\n-permission, would make you directly or secondarily liable for\n-infringement under applicable copyright law, except executing it on a\n-computer or modifying a private copy.  Propagation includes copying,\n",
+					"match": false,
+					"packageHash": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+					"size": 35141,
+					"sourceHash": "73ba5da3ebfbc44d47ab751e1191ef83052919cf99aaa202fcbc62bdbc7b51c7",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,326 +1,375 @@\n-# CSVtoJSON \n-[![Node CI/CD](https://github.com/iuccio/csvToJson/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/iuccio/csvToJson/actions/workflows/ci-cd.yml)\n+# CSVtoJSON\n+\n+[![Node CI](https://github.com/iuccio/csvToJson/actions/workflows/ci-cd.yml/badge.svg?branch=master)](https://github.com/iuccio/csvToJson/actions/workflows/ci-cd.yml)\n ![CodeQL](https://github.com/iuccio/csvToJson/actions/workflows/codeql-analysis.yml/badge.svg)\n-[![Known Vulnerabilities](https://snyk.io/test/github/iuccio/csvToJson/badge.svg)](https://snyk.io/test/github/iuccio/csvToJson)\n-[![Code Climate](https://codeclimate.com/github/iuccio/csvToJson/badges/gpa.svg)](https://codeclimate.com/github/iuccio/csvToJson)\n+[![Maintainability](https://qlty.sh/gh/iuccio/projects/csvToJson/maintainability.svg)](https://qlty.sh/gh/iuccio/projects/csvToJson)\n [![NPM Version](https://img.shields.io/npm/v/convert-csv-to-json.svg)](https://npmjs.org/package/convert-csv-to-json)\n-![NodeJS Version](https://img.shields.io/badge/nodeJS-%3E=14.x-brightgreen.svg)\n+[![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-npm-181717?logo=github)](https://github.com/iuccio/csvToJson/pkgs/npm/convert-csv-to-json)\n+![NodeJS Version](https://img.shields.io/badge/nodeJS-%3E=18.x-brightgreen.svg)\n [![Downloads](https://img.shields.io/npm/dm/convert-csv-to-json.svg)](https://npmjs.org/package/convert-csv-to-json)\n+[![NPM total downloads](https://img.shields.io/npm/dt/convert-csv-to-json.svg?style=flat)](https://npmjs.org/package/convert-csv-to-json)\n+[![Socket Badge](https://badge.socket.dev/npm/package/convert-csv-to-json/3.20.0)](https://socket.dev/npm/package/convert-csv-to-json)\n+\n+\n+![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)\n+![Browser Support](https://img.shields.io/badge/browser-supported-brightgreen.svg?style=for-the-badge&logo=google-chrome&logoColor=white)\n+![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)\n+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)\n+\n+>\n+Convert CSV files to JSON with **no dependencies**. Supports Node.js (Sync & Async), and Browser environments with full RFC 4180 compliance. **Memory-efficient streaming** for processing large files without loading them entirely into memory. See the [Demo](https://iuccio.github.io/csvToJson/).\n+\n+## Overview\n+\n+Transform CSV data into JSON with a simple, chainable API. Choose your implementation style:\n+\n+- **[Synchronous API](docs/SYNC.md)** - Blocking operations for simple workflows\n+- **[Asynchronous API](docs/ASYNC.md)** - Promise-based for modern async/await patterns with **memory-efficient streaming** for large files\n+- **[Browser API](docs/BROWSER.md)** - Client-side CSV parsing for web applications\n+\n+## Demo and JSDoc\n+\n+* [Demo](https://iuccio.github.io/csvToJson/)\n+* [JSDoc](https://iuccio.github.io/csvToJson/api/index.html)\n+\n+\n+## Features\n+\n+✅ **RFC 4180 Compliant** - Proper handling of quoted fields, delimiters, newlines, and escape sequences  \n+✅ **Zero Dependencies** - No external packages required  \n+✅ **Full TypeScript Support** - Included type definitions for all APIs  \n+✅ **Flexible Configuration** - Custom delimiters, encoding, trimming, and more  \n+✅ **Method Chaining** - Fluent API for readable code  \n+✅ **Memory-Efficient Streaming** - Process large files without loading them entirely into memory  \n+✅ **Comprehensive Error Handling** - Detailed, actionable error messages with solutions (see [ERROR_HANDLING.md](docs/ERROR_HANDLING.md))\n \n-**This project is not dependent on others packages or libraries.**\n+## RFC 4180 Standard\n \n+**[RFC 4180](https://datatracker.ietf.org/doc/html/rfc4180)** is the IETF standard specification for CSV (Comma-Separated Values) files. This library is fully compliant with RFC 4180, ensuring proper handling of:\n \n-## Table of Contents\n+| Aspect | RFC 4180 Specification |\n+|--------|------------------------|\n+| **Default Delimiter** | Comma (`,`) |\n+| **Record Delimiter** | CRLF (`\\r\\n`) or LF (`\\n`) |\n+| **Quote Character** | Double-quote (`\"`) |\n+| **Quote Escaping** | Double quotes (`\"\"`) |\n \n-<!-- toc -->\n+### RFC 4180 Example\n \n-- [Description](#description)\n-- [Prerequisites](#prerequisites)\n-- [Install npm *convert-csv-to-json package*](#install-npm-convert-csv-to-json-package)\n-  * [Install](#install)\n-  * [Usage](#usage)\n-    + [Generate JSON file](#generate-json-file)\n-    + [Generate Array of Object in JSON format](#generate-array-of-object-in-json-format)\n-    + [Generate Object with sub array](#generate-object-with-sub-array)\n-    + [Define field delimiter](#define-field-delimiter)\n-    + [Support Quoted Fields](#support-quoted-fields)\n-    + [Index header](#index-header)\n-    + [Empty rows](#empty-rows)\n-    + [Format property value by type](#format-property-value-by-type)\n-      - [Number](#number)\n-      - [Boolean](#boolean)\n-    + [Encoding](#encoding)\n-  * [Chaining Pattern](#chaining-pattern)\n-- [Development](#development)\n-- [CI/CD](#ci/cd-github-action)\n-- [License](#license)\n-- [Buy me a Coffee](#buy-me-a-coffee)\n-\n-<!-- tocstop -->\n-\n-## Description\n-Converts *csv* files to *JSON* files with Node.js. \n-\n-Give an input file like:\n-\n-|first_name|last_name|email|gender|age|zip|registered|\n-|:----------:|:-------:|:---:|:----:|:---:|:---:|:---:|\n",
+					"match": false,
+					"packageHash": "b8ae598a6482f9598fd634956791142995e74f7bfc4280d112af315a6b98f235",
+					"size": 8809,
+					"sourceHash": "2af406bd11985304ee3a34b1fbd6956a449e9f3a7ad56ef1fb4044f60c5a9add",
+					"status": "content"
+				},
+				"SECURITY.md": {
+					"diff": "--- published/SECURITY.md\n+++ rebuilt/SECURITY.md\n@@ -14,6 +14,10 @@\n \n | Version | Supported          |\n | ------- | ------------------ |\n+| 4.0.0   | :white_check_mark: |\n+| 3.3.0   | :white_check_mark: |\n+| 2.37.0  | :white_check_mark: |\n+| 2.29.0  | :white_check_mark: |\n | 2.2.0   | :white_check_mark: |\n | 2.0.0   | :white_check_mark: |\n | 1.4.0   | :white_check_mark: |\n@@ -24,6 +28,9 @@\n \n | Version | Supported          |\n | ------- | ------------------ |\n+| 4.0.0   | :white_check_mark: |\n+| 3.3.0   | :white_check_mark: |\n+| 2.29.0  | :white_check_mark: |\n | 2.2.0   | :white_check_mark: |\n | 2.0.0   | :white_check_mark: |\n | 1.4.0   | :white_check_mark: |\n",
+					"match": false,
+					"packageHash": "5eaf1e4e834fd66e5a490768bd9bdd0ed3844919feafe288f93e4a65e27a0b2e",
+					"size": 1504,
+					"sourceHash": "9cf918623f09e807e342578799b348e96fab2f68da4a8e462482df976ede4e9f",
+					"status": "content"
+				},
+				"coverage/base.css": {
+					"match": false,
+					"packageHash": "3f876e51f0a46864ffa7665b4b7a1f5fb5f6f37fb6a28f014e2b12d82962c852",
+					"size": 5394,
+					"status": "missing-in-source"
+				},
+				"coverage/block-navigation.js": {
+					"match": false,
+					"packageHash": "9275634520385cbcd50c754309a719755c1adb4f61a1dbe45f9dc09381753250",
+					"size": 2655,
+					"status": "missing-in-source"
+				},
+				"coverage/clover.xml": {
+					"match": false,
+					"packageHash": "42b5c27a7eb2e9d893a19402e81de41888e8d9d2d7e6fd31e672642a97ac6b48",
+					"size": 12299,
+					"status": "missing-in-source"
+				},
+				"coverage/coverage-final.json": {
+					"match": false,
+					"packageHash": "a5ecef9891625709256dd6b8ba0084c81ae0d04059d5a4f5090b796f8d7b9fb6",
+					"size": 34551,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/index.html": {
+					"match": false,
+					"packageHash": "d257ddfe843fbc1b1a125c25ec52b81bfddd4fced38323c12f8487e45a924bab",
+					"size": 4436,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/index.js.html": {
+					"match": false,
+					"packageHash": "0adae5284898bf6baa2591962ac557eb38e836ca83ce4c36de9de19070823be6",
+					"size": 23474,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/csvToJson.js.html": {
+					"match": false,
+					"packageHash": "3ef47ffbec410e239ae83a56fcb79aeaeee5a2b3230e25e3fe47fca77c9b822e",
+					"size": 31176,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/index.html": {
+					"match": false,
+					"packageHash": "f64776e053736b44a4b3b48e6bac5671317a7ac416cfc39705b7312775699e89",
+					"size": 4508,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/util/fileUtils.js.html": {
+					"match": false,
+					"packageHash": "2e4391ffe573207b0655b0614494a21ea37ac06598d752c30edd0cf308909ab0",
+					"size": 6024,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/util/index.html": {
+					"match": false,
+					"packageHash": "2f7766abd53037a5e8794a993a08a992fcdd426745747b8f3c2ae485407ebb62",
+					"size": 5849,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/util/jsonUtils.js.html": {
+					"match": false,
+					"packageHash": "efe6d1125f29dbb51a2162eb50d8a2eab609c1e459d340faa6125e035a4c2e1e",
+					"size": 4951,
+					"status": "missing-in-source"
+				},
+				"coverage/csvToJson/src/util/stringUtils.js.html": {
+					"match": false,
+					"packageHash": "22f8e41a54f240fa33155b31ea832e59c9a2ce2b9a72ffb0595c72833b654467",
+					"size": 7341,
+					"status": "missing-in-source"
+				},
+				"coverage/favicon.png": {
+					"match": false,
+					"packageHash": "5b0cfd52dc0bfbe544f4e1a9c77aa46b8629b0e0aad6c54f95eef457b86c2a89",
+					"size": 445,
+					"status": "missing-in-source"
+				},
+				"coverage/index.html": {
+					"match": false,
+					"packageHash": "05c98ef97d9622a0173babca2f41fb9f2425e6e01a5385d6d8d388d0d7bf8484",
+					"size": 5836,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/base.css": {
+					"match": false,
+					"packageHash": "3f876e51f0a46864ffa7665b4b7a1f5fb5f6f37fb6a28f014e2b12d82962c852",
+					"size": 5394,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/block-navigation.js": {
+					"match": false,
+					"packageHash": "9275634520385cbcd50c754309a719755c1adb4f61a1dbe45f9dc09381753250",
+					"size": 2655,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/index.html": {
+					"match": false,
+					"packageHash": "9b278956fbdb2debc055f650e74ca69a3cbf624a191731368c74c8da43a1b108",
+					"size": 4436,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/index.js.html": {
+					"match": false,
+					"packageHash": "6838b3eaedf356495f000ee1e8f61fcc23bf7b5db3720963eb5dee3a87ecc83e",
+					"size": 23474,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/csvToJson.js.html": {
+					"match": false,
+					"packageHash": "ea8f689802418721b0cd1b9880bb310b473c6f8303e66f0a774f36737c0d498d",
+					"size": 31176,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/index.html": {
+					"match": false,
+					"packageHash": "216b00edd8cc12670416567e6f42f440355282ac59431f2068f719406d80fcc8",
+					"size": 4508,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/util/fileUtils.js.html": {
+					"match": false,
+					"packageHash": "7fe3eaae4d6a7bfd362a76bdd602bbcf9dbab507449351eef51bc03a571535c9",
+					"size": 6024,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/util/index.html": {
+					"match": false,
+					"packageHash": "22fa7b51332a004dfecbe354d69a4f0967dff477ec1a8a17cba280072f1b004b",
+					"size": 5849,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/util/jsonUtils.js.html": {
+					"match": false,
+					"packageHash": "92b97c062858a2747d44840edc14e0b16fe520aa5d3050914cd04355a9a8f042",
+					"size": 4951,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/csvToJson/src/util/stringUtils.js.html": {
+					"match": false,
+					"packageHash": "c74399db4fa538cd221fffd66f204f6dc5e47acdc012312114c88d6a81e0cddf",
+					"size": 7341,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/favicon.png": {
+					"match": false,
+					"packageHash": "5b0cfd52dc0bfbe544f4e1a9c77aa46b8629b0e0aad6c54f95eef457b86c2a89",
+					"size": 445,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/index.html": {
+					"match": false,
+					"packageHash": "428c94668bccc750de92fe19d323b9ba3f5eb1b5e18874cacad3c5caee5fe103",
+					"size": 5836,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/prettify.css": {
+					"match": false,
+					"packageHash": "ea3fe433f9450698ca8a230271688e7aeec12f99c8a7ef6c94379abb38f27823",
+					"size": 676,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/prettify.js": {
+					"match": false,
+					"packageHash": "fa1b1e1b906ddcfa08b46f161c0f924f506e1a31b4f3e09b8caaa2463ef52c18",
+					"size": 17590,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/sort-arrow-sprite.png": {
+					"match": false,
+					"packageHash": "42c895355f9838ede83fdfdca90127d8471aefed5ecf5342374f65ec7c3f10ab",
+					"size": 138,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/sorter.js": {
+					"match": false,
+					"packageHash": "bf39f120c5542c3a6e2c5ae8473bbb5083abf97fecb4edbab94b56abc2fd04eb",
+					"size": 6181,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/csvToJson.js.html": {
+					"match": false,
+					"packageHash": "7aa6900b77a42a67cc1784cbbd7ba7bce359e2c85eba20624df249f26072b76c",
+					"size": 31132,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/index.html": {
+					"match": false,
+					"packageHash": "37a771f90930bd55f2e00dbcab04bf24da763ca333a60489e160439c4a970329",
+					"size": 4464,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/util/fileUtils.js.html": {
+					"match": false,
+					"packageHash": "bcc3f4246b54073b6272c7dcb0b544191ab1b88df4e4e7049ea968515f4e60b5",
+					"size": 5980,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/util/index.html": {
+					"match": false,
+					"packageHash": "7a6bf82dcd82e5654683e29683710b378784c9923a00ae0d55d05427ce3940b6",
+					"size": 5805,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/util/jsonUtils.js.html": {
+					"match": false,
+					"packageHash": "57c7ea42cf6906f3dd5f7ac5338cec66acf3a196f0c2f313d1ddcfe3ba406db0",
+					"size": 4907,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov-report/src/util/stringUtils.js.html": {
+					"match": false,
+					"packageHash": "37c00bf148ab25c34a650f7dfb133601cf0b2749266c1446293dca24b29eb9bb",
+					"size": 7297,
+					"status": "missing-in-source"
+				},
+				"coverage/lcov.info": {
+					"match": false,
+					"packageHash": "e7bcec9715b52257a171f20122a4eb7bf39b0584e21b0f2c6370ad9b288a7277",
+					"size": 5322,
+					"status": "missing-in-source"
+				},
+				"coverage/prettify.css": {
+					"match": false,
+					"packageHash": "ea3fe433f9450698ca8a230271688e7aeec12f99c8a7ef6c94379abb38f27823",
+					"size": 676,
+					"status": "missing-in-source"
+				},
+				"coverage/prettify.js": {
+					"match": false,
+					"packageHash": "fa1b1e1b906ddcfa08b46f161c0f924f506e1a31b4f3e09b8caaa2463ef52c18",
+					"size": 17590,
+					"status": "missing-in-source"
+				},
+				"coverage/sort-arrow-sprite.png": {
+					"match": false,
+					"packageHash": "42c895355f9838ede83fdfdca90127d8471aefed5ecf5342374f65ec7c3f10ab",
+					"size": 138,
+					"status": "missing-in-source"
+				},
+				"coverage/sorter.js": {
+					"match": false,
+					"packageHash": "bf39f120c5542c3a6e2c5ae8473bbb5083abf97fecb4edbab94b56abc2fd04eb",
+					"size": 6181,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,3 +1,10 @@\n+/**\n+ * CsvToJson - CSV to JSON converter library\n+ * Main entry point providing chainable API for CSV parsing with multiple configuration options\n+ */\n+\n+/* globals FileOperationError, CsvFormatError, JsonValidationError, InputValidationError */\n+\n \"use strict\";\n \n let csvToJson = require(\"./src/csvToJson.js\");\n@@ -12,114 +19,214 @@\n     hex: 'hex'\n };\n \n+const csvToJsonAsync = require('./src/csvToJsonAsync');\n+\n+/**\n+ * Apply the same parser configuration update to every parser client.\n+ * This keeps root-level chainable API calls in sync across sync, async, and browser clients.\n+ * @param {function(object): void} configFn - Function that applies configuration to a client instance\n+ * @returns {object} Module exports for chaining\n+ * @private\n+ */\n+function applyConfigToAllClients(configFn) {\n+  configFn(csvToJson);\n+  configFn(csvToJsonAsync);\n+  if (exports.browser) {\n+    configFn(exports.browser);\n+  }\n+  return exports;\n+}\n+\n /**\n- * Prints a digit as Number type (for example 32 instead of '32')\n+ * Enable or disable automatic type formatting for values\n+ * Converts numeric strings to numbers, 'true'/'false' to booleans\n+ * @category 1-Core API\n+ * @param {boolean} active - Whether to format values by type (default: true)\n+ * @returns {object} Module context for method chaining\n  */\n exports.formatValueByType = function (active = true) {\n-  csvToJson.formatValueByType(active);\n-  return this;\n+  return applyConfigToAllClients(client => client.formatValueByType(active));\n };\n \n /**\n- * If enabled, allows fields wrapped by quotation marks to be parsed correctly and not splitted \n+ * Enable or disable support for RFC 4180 quoted fields\n+ * When enabled, fields wrapped in double quotes can contain delimiters and newlines\n+ * @category 1-Core API\n+ * @param {boolean} active - Whether to support quoted fields (default: false)\n+ * @returns {object} Module context for method chaining\n  */\n exports.supportQuotedField = function (active = false) {\n-  csvToJson.supportQuotedField(active);\n-  return this;\n+  return applyConfigToAllClients(client => client.supportQuotedField(active));\n };\n /**\n- * Defines the field delimiter which will be used to split the fields\n+ * Set the field delimiter character used to separate CSV fields\n+ * @category 1-Core API\n+ * @param {string} delimiter - Character(s) to use as field separator (default: ',')\n+ * @returns {object} Module context for method chaining\n  */\n exports.fieldDelimiter = function (delimiter) {\n-  csvToJson.fieldDelimiter(delimiter);\n-  return this;\n+  return applyConfigToAllClients(client => client.fieldDelimiter(delimiter));\n };\n \n /**\n- * Defines the index where the header is defined\n+ * Configure whitespace handling in CSV header field names\n+ * When active, removes all whitespace from header names (e.g., \"My Name\" → \"MyName\")\n+ * When inactive, only trims leading and trailing whitespace\n+ * @category 1-Core API\n+ * @param {boolean} active - Whether to remove all whitespace from headers (default: false)\n+ * @returns {object} Module context for method chaining\n+ */\n+exports.trimHeaderFieldWhiteSpace = function (active = false) {\n+  return applyConfigToAllClients(client => client.trimHeaderFieldWhiteSpace(active));\n+};\n+\n+/**\n+ * Set the row index where CSV headers are located\n+ * Use this if headers are not on the first line (row 0)\n+ * @category 1-Core API\n+ * @param {number} index - Zero-based row index containing headers\n+ * @returns {object} Module context for method chaining\n  */\n exports.indexHeader = function (index) {\n-  csvToJson.indexHeader(index);\n-  return this;\n+  return applyConfigToAllClients(client => client.indexHeader(index));\n };\n",
+					"match": false,
+					"packageHash": "c89232b711492e2cf0bedbbd6dcbc277d1154c591ebd2ab9f829b592c8ae9019",
+					"size": 3644,
+					"sourceHash": "4c484e2761a9ac4d4761df821e0347a9cafa8a21b5a4a18f08608edd5230c9e8",
+					"status": "content"
+				},
+				"jest.config.js": {
+					"diff": "--- published/jest.config.js\n+++ rebuilt/jest.config.js\n@@ -1,9 +1,13 @@\n /** @type {import('jest').Config} */\n const config = {\n-\n+    preset: 'ts-jest',\n+    testEnvironment: 'node',\n+    transform: {\n+        '^.+\\\\.(ts|tsx)$': 'ts-jest'\n+    },\n+    testMatch: ['**/?(*.)+(spec|test).[tj]s?(x)'],\n     coverageReporters: ['clover', 'html' ,'json', 'lcov', ['text', {skipFull: true}]],\n     collectCoverage: true\n-    \n };\n \n module.exports = config;\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "5fefb2b3033ea6dad9596f87c2fee93a958aefe1a1d9da1ff5676049d719365c",
+					"size": 201,
+					"sourceHash": "95493dcf21f209fd1f11442d9bbaf68a55121ab3ba90f9d85e0a08069c8dd2fd",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,14 +1,20 @@\n {\n   \"name\": \"convert-csv-to-json\",\n-  \"version\": \"2.15.0\",\n+  \"version\": \"4.102.0\",\n   \"description\": \"Convert CSV to JSON\",\n   \"main\": \"index.js\",\n+  \"types\": \"index.d.ts\",\n   \"scripts\": {\n     \"test\": \"jest\",\n     \"test-debug\": \"node --inspect-brk node_modules/.bin/jest --runInBand --detectOpenHandles\",\n-    \"version-patch\": \"npm version patch --force && npm publish && git push --follow-tags\",\n-    \"version-minor\": \"npm version minor --force && npm publish && git push --follow-tags\",\n-    \"version-major\": \"npm version major --force && npm publish && git push --follow-tags\",\n+    \"lint\": \"eslint .\",\n+    \"docs\": \"jsdoc -c jsdoc.json\",\n+    \"docs:api\": \"jsdoc -c jsdoc.json -d demo/api\",\n+    \"demo\": \"npx http-server demo -p 8000\",\n+    \"prepublishOnly\": \"npm run docs:api\",\n+    \"version-patch\": \"npm version patch\",\n+    \"version-minor\": \"npm version minor\",\n+    \"version-major\": \"npm version major\",\n     \"release\": \"./semantic-versioning.sh\"\n   },\n   \"repository\": {\n@@ -30,15 +36,34 @@\n     \"npm\",\n     \"npm-package\",\n     \"npm-module\",\n-    \"csv-parser\"\n+    \"csv-parser\",\n+    \"js\",\n+    \"javascript\",\n+    \"ts\",\n+    \"typescript\",\n+    \"browser\"\n   ],\n   \"author\": \"iuccio\",\n-  \"license\": \"ISC\",\n+  \"license\": \"MIT\",\n   \"bugs\": {\n     \"url\": \"https://github.com/iuccio/CSVtoJSON/issues\"\n   },\n   \"homepage\": \"https://github.com/iuccio/CSVtoJSON#readme\",\n   \"devDependencies\": {\n-    \"jest\": \"^29.7.0\"\n+    \"@eslint/js\": \"^10.0.1\",\n+    \"@types/jest\": \"^30.0.0\",\n+    \"better-docs\": \"^2.7.3\",\n+    \"browserify\": \"^17.0.1\",\n+    \"eslint\": \"^10.1.0\",\n+    \"eslint-plugin-jsdoc\": \"^65.1.0\",\n+    \"http-server\": \"^14.1.1\",\n+    \"jest\": \"^30.2.0\",\n+    \"jsdoc\": \"^4.0.5\",\n+    \"ts-jest\": \"^29.4.5\",\n+    \"typescript\": \"^6.0.2\"\n+  },\n+  \"publishConfig\": {\n+    \"provenance\": true,\n+    \"access\": \"public\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "7d0765a76e5f06696dd87d66a57bb87e46faa636a7d00c0b044414150bd35cd4",
+					"size": 1129,
+					"sourceHash": "8935a678778917484dedcfb79245e259c3a4fb0e7461a4ecef91da9533f88ff1",
+					"status": "content"
+				},
+				"semantic-versioning.sh": {
+					"diff": "--- published/semantic-versioning.sh\n+++ rebuilt/semantic-versioning.sh\n@@ -6,6 +6,7 @@\n echo \"Checking branch...\";\n RELEASE_BRANCH=\"master\";\n CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD);\n+echo \"current branch: $CURRENT_BRANCH\"\n if [ $RELEASE_BRANCH != $CURRENT_BRANCH ]; then\n     echo \"A new release version is only bumped on branch: $RELEASE_BRANCH.\";\n     echo \"Exiting...\";\n@@ -14,41 +15,34 @@\n }\n \n npm_release(){\n-PATCH_MSG=\"[PATCH]\";\n-MAJOR_MSG=\"[MAJOR]\";\n-echo \"Parsing git message...\";\n-COMMIT_MSG=$(git log -1 --pretty=format:\"%s\");\n-echo \"Last commit message: ${COMMIT_MSG}\";\n-if [[ $COMMIT_MSG == *\"$PATCH_MSG\"* ]]; then\n-    echo \"Executing new PATCH release...\"\n-    npm version patch --force;\n-elif [[ $COMMIT_MSG == *\"$MAJOR_MSG\"* ]]; then\n-    echo \"Executing new MAJOR release...\"\n-    npm version major --force;\n-else\n-  echo \"Executing new MINOR release...\";\n-  npm version minor --force;\n-fi\n-echo \"Publish new version...\"\n-npm publish;\n-echo \"New version successfully published.\"\n-}\n-\n-push_git_info(){\n+  RELEASE_COMMIT_MSG=\"new release [skip ci]\"\n+  PATCH_MSG=\"[PATCH]\";\n+  MAJOR_MSG=\"[MAJOR]\";\n+  echo \"Parsing git message...\";\n+  COMMIT_MSG=$(git log -1 --pretty=format:\"%s\");\n+  echo \"Last commit message: ${COMMIT_MSG}\";\n+  if [[ $COMMIT_MSG == *\"$PATCH_MSG\"* ]]; then\n+      echo \"Executing new PATCH release...\"\n+      npm version patch --force -m \"{$RELEASE_COMMIT_MSG\";\n+  elif [[ $COMMIT_MSG == *\"$MAJOR_MSG\"* ]]; then\n+      echo \"Executing new MAJOR release...\"\n+      npm version major --force -m \"${RELEASE_COMMIT_MSG}\";\n+  else\n+    echo \"Executing new MINOR release...\";\n+    npm version minor --force -m \"${RELEASE_COMMIT_MSG}\";\n+  fi\n+  echo \"Publish new version...\"\n+  npm publish --provenance --access public ;\n   echo \"Publish git info...\";\n-  TAG=$(git describe --tags --abbrev=0)\n-  git commit --amend -m \"new release $TAG [skip ci]\"\n-  echo \"new commit message: $(git log -1 --pretty=format:\"%s\")\"\n-  git push\n-  git push —tags origin master\n+  git push --follow-tags\n+  echo \"New version successfully published.\"\n }\n \n execute-new-release(){\n     echo \"Start Semantic Versioning release...\";\n     validate_is_master_branch;\n     npm_release;\n-    push_git_info;\n     echo \"End Semantic Versioning release.\";\n }\n \n-execute-new-release;\n+execute-new-release;\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "5dee4df2152b920059b9248bf5abdfda7426043fec2e9986dea48edbd1a6db91",
+					"size": 1361,
+					"sourceHash": "06b26614fad10c2724277dc1e2426d56b63bebeed2c24747e42cb56191dd9556",
+					"status": "content"
+				},
+				"src/csvToJson.js": {
+					"diff": "--- published/src/csvToJson.js\n+++ rebuilt/src/csvToJson.js\n@@ -1,53 +1,100 @@\n+/* globals FileOperationError */\n \"use strict\";\n \n-let fileUtils = require(\"././util/fileUtils\");\n-let stringUtils = require(\"././util/stringUtils\");\n-let jsonUtils = require(\"././util/jsonUtils\");\n-\n-const newLine = /\\r?\\n/;\n-const defaultFieldDelimiter = \";\";\n-\n-class CsvToJson {\n-\n-  formatValueByType(active) {\n-    this.printValueFormatByType = active;\n-    return this;\n-  }\n-\n-  supportQuotedField(active) {\n-    this.isSupportQuotedField = active;\n-    return this;\n-  }\n-\n-  fieldDelimiter(delimiter) {\n-    this.delimiter = delimiter;\n-    return this;\n-  }\n-\n-  indexHeader(indexHeader) {\n-    if(isNaN(indexHeader)){\n-        throw new Error('The index Header must be a Number!');\n+const fileUtils = require('./util/fileUtils');\n+const stringUtils = require('./util/stringUtils');\n+const jsonUtils = require('./util/jsonUtils');\n+const {\n+    ConfigurationError,\n+    CsvFormatError,\n+    JsonValidationError\n+} = require('./core/errors');\n+const Configurable = require('./core/configurable');\n+const ParserConfig = require('./core/parserConfig');\n+\n+const DEFAULT_FIELD_DELIMITER = \",\";\n+const QUOTE_CHAR = '\"';\n+const CRLF = '\\r\\n';\n+const LF = '\\n';\n+const CR = '\\r';\n+\n+/**\n+ * Main CSV to JSON converter class\n+ * Provides chainable API for configuring and converting CSV data\n+ * @category 2-Sync \n+ */\n+class CsvToJson extends Configurable {\n+\n+  /**\n+   * Parse CSV content using a frozen configuration snapshot.\n+   * @param {string} parsedCsv - Raw CSV content as string\n+   * @param {ParserConfig} config - Frozen parser configuration\n+   * @returns {Array<object>} Parsed JSON array\n+   */\n+  csvToJsonWithConfig(parsedCsv, config) {\n+    this.validateInputConfig(config);\n+\n+    const records = this.parseRecords(parsedCsv);\n+    const fieldDelimiter = this.getFieldDelimiter(config);\n+    let index = this.getIndexHeader(config);\n+    let headers;\n+\n+    while (index < records.length) {\n+      headers = this.getFields(records[index], config, fieldDelimiter);\n+      if (stringUtils.hasContent(headers)) {\n+        break;\n+      }\n+      index++;\n     }\n-    this.indexHeader = indexHeader;\n-    return this;\n-  }\n \n+    if (!headers) {\n+      throw CsvFormatError.missingHeader();\n+    }\n \n-  parseSubArray(delimiter = '*',separator = ',') {\n-    this.parseSubArrayDelimiter = delimiter;\n-    this.parseSubArraySeparator = separator;\n-  }\n+    const jsonResult = [];\n+    for (let i = index + 1; i < records.length; i++) {\n+      const currentLine = this.getFields(records[i], config, fieldDelimiter);\n+\n+      if (stringUtils.hasContent(currentLine)) {\n+        let row = this.buildJsonResult(headers, currentLine, config);\n+        if (config.rowMapper) {\n+          row = config.rowMapper(row, i - (index + 1));\n+          if (row != null) {\n+            jsonResult.push(row);\n",
+					"match": false,
+					"packageHash": "7f2af3fae15568ed23200a18fbe81a9cbb57e9082cbc6fb8f1c110e78297d5eb",
+					"size": 6362,
+					"sourceHash": "3148ba618e6dc862a66a84b2a8e7ce5adcc1a8e3dfc6b254c547b84daa0679e8",
+					"status": "content"
+				},
+				"src/util/fileUtils.js": {
+					"diff": "--- published/src/util/fileUtils.js\n+++ rebuilt/src/util/fileUtils.js\n@@ -1,22 +1,220 @@\n 'use strict';\n \n-let fs = require('fs');\n+const fs = require('fs');\n+const { FileOperationError } = require('../core/errors');\n \n+const ENCODED_FILE_ENCODINGS = new Set(['base64', 'hex']);\n+\n+/**\n+ * File I/O utilities for reading and writing CSV/JSON files.\n+ * Provides both synchronous and asynchronous file operations.\n+ * @category Utilities\n+ */\n class FileUtils {\n+    /**\n+     * Determine whether the encoding represents a binary-encoded file.\n+     * @param {string} encoding - File encoding label\n+     * @returns {boolean} True when encoding is base64 or hex\n+     * @private\n+     */\n+    _isEncodedFile(encoding) {\n+        return ENCODED_FILE_ENCODINGS.has(encoding);\n+    }\n+\n+    /**\n+     * Decode raw file content that was stored as base64 or hex.\n+     * @param {string} rawContent - Raw file content read from disk\n+     * @param {string} encoding - Encoding used for the file\n+     * @returns {string} UTF-8 decoded string content\n+     * @private\n+     */\n+    _decodeContent(rawContent, encoding) {\n+        if (this._isEncodedFile(encoding)) {\n+            return Buffer.from(rawContent, encoding).toString('utf8');\n+        }\n+\n+        return rawContent;\n+    }\n+\n+    /**\n+     * Convert raw file data into a string.\n+     * @param {string|Buffer} data - Data read from fs\n+     * @returns {string} String representation of the data\n+     * @private\n+     */\n+    _toString(data) {\n+        return typeof data === 'string' ? data : data.toString();\n+    }\n+\n+    /**\n+     * Wrap a read error in a FileOperationError instance.\n+     * @param {string} fileInputName - Path to file being read\n+     * @param {Error} error - Original error from fs\n+     * @returns {FileOperationError} Wrapped read error\n+     * @private\n+     */\n+    _wrapReadError(fileInputName, error) {\n+        return new FileOperationError('read', fileInputName, error);\n+    }\n+\n+    /**\n+     * Wrap a write error in a FileOperationError instance.\n+     * @param {string} fileOutputName - Path to file being written\n+     * @param {Error} error - Original error from fs\n+     * @returns {FileOperationError} Wrapped write error\n+     * @private\n+     */\n+    _wrapWriteError(fileOutputName, error) {\n+        return new FileOperationError('write', fileOutputName, error);\n+    }\n+\n+    /**\n+     * Perform a synchronous file read using the provided encoding.\n+     * @param {string} fileInputName - Path to file to read\n+     * @param {string} encoding - File encoding to use when reading\n+     * @returns {string} Decoded file content\n+     * @private\n+     */\n+    _readFileSync(fileInputName, encoding) {\n+        if (this._isEncodedFile(encoding)) {\n+            const rawContent = fs.readFileSync(fileInputName, 'utf8');\n+            return this._decodeContent(rawContent, encoding);\n+        }\n+\n+        return this._toString(fs.readFileSync(fileInputName, encoding));\n+    }\n+\n+    /**\n+     * Read a file synchronously with specified encoding.\n+     * @param {string} fileInputName - Path to file to read\n+     * @param {string} encoding - File encoding (e.g., 'utf8', 'latin1')\n+     * @returns {string} File contents as string\n+     * @throws {FileOperationError} If file read fails\n+     */\n+    readFile(fileInputName, encoding = 'utf8') {\n+        try {\n+            return this._readFileSync(fileInputName, encoding);\n",
+					"match": false,
+					"packageHash": "c5c3efb6e0b9629e4977175bb3363fefba655f13fcd33413c7a05f80ad9e3c68",
+					"size": 474,
+					"sourceHash": "8f8c615c43fe3578c3d6a69c0fd93e40e42dfa9ca020227e52a5900029f928aa",
+					"status": "content"
+				},
+				"src/util/jsonUtils.js": {
+					"diff": "--- published/src/util/jsonUtils.js\n+++ rebuilt/src/util/jsonUtils.js\n@@ -1,12 +1,23 @@\n 'use strict';\n \n+const { JsonValidationError } = require('../core/errors');\n+\n+/**\n+ * JSON validation utilities\n+ * @category Utilities\n+ */\n class JsonUtil {\n \n+    /**\n+     * Validate that a string is valid JSON\n+     * @param {string} json - JSON string to validate\n+     * @throws {JsonValidationError} If JSON is invalid\n+     */\n     validateJson(json) {\n         try {\n             JSON.parse(json);\n         } catch (err) {\n-            throw Error('Parsed csv has generated an invalid json!!!\\n' + err);\n+            throw new JsonValidationError(json, err);\n         }\n     }\n \n",
+					"match": false,
+					"packageHash": "7d53cb30a69ec4842f1b18f1c0b2a79c58903a015dfd791a37f5834908474573",
+					"size": 258,
+					"sourceHash": "f44fdc0c2f19d8a4a2b2984ed949899e62393d5c33d4a04cc7012d8dfc55499c",
+					"status": "content"
+				},
+				"src/util/stringUtils.js": {
+					"diff": "--- published/src/util/stringUtils.js\n+++ rebuilt/src/util/stringUtils.js\n@@ -1,36 +1,164 @@\n 'use strict';\n \n+/**\n+ * String processing utilities for CSV parsing\n+ * @category Utilities\n+ */\n class StringUtils {\n+    // Regular expressions as constants for better maintainability\n+    static PATTERNS = {\n+        INTEGER: /^-?\\d+$/,\n+        FLOAT: /^-?\\d*\\.\\d+$/,\n+        WHITESPACE: /\\s/g\n+    };\n \n-    trimPropertyName(value) {\n-        return value.replace(/\\s/g, '');\n+    static BOOLEAN_VALUES = {\n+        TRUE: 'true',\n+        FALSE: 'false'\n+    };\n+\n+    /**\n+     * Removes whitespace from property names based on configuration\n+     * @param {boolean} shouldTrimAll - If true, removes all whitespace, otherwise only trims edges\n+     * @param {string} propertyName - The property name to process\n+     * @returns {string} The processed property name\n+     */\n+    trimPropertyName(shouldTrimAll, propertyName) {\n+        if (!propertyName) {\n+            return '';\n+        }\n+        return shouldTrimAll ? \n+            propertyName.replace(StringUtils.PATTERNS.WHITESPACE, '') : \n+            propertyName.trim();\n     }\n \n+    /**\n+     * Converts a string value to its appropriate type while preserving data integrity\n+     * @param {string} value - The input value to convert\n+     * @returns {string|number|boolean} The converted value\n+     */\n     getValueFormatByType(value) {\n-        if(value === undefined || value === ''){\n+        if (this.isEmpty(value)) {\n             return String();\n         }\n-        //is Number\n-        let isNumber = !isNaN(value);\n-        if (isNumber) {\n-            return Number(value);\n-        }\n-        // is Boolean\n-        if(value === \"true\" || value === \"false\"){\n-            return JSON.parse(value.toLowerCase());\n+\n+        if (this.isBoolean(value)) {\n+            return this.convertToBoolean(value);\n+        }\n+\n+        if (this.isInteger(value)) {\n+            return this.convertInteger(value);\n+        }\n+\n+        if (this.isFloat(value)) {\n+            return this.convertFloat(value);\n         }\n+\n         return String(value);\n     }\n \n-    hasContent(values) {\n-        if (values.length > 0) {\n-            for (let i = 0; i < values.length; i++) {\n-                if (values[i]) {\n-                    return true;\n-                }\n-            }\n+    /**\n+     * Checks if a value array contains any non-empty values\n+     * @param {Array} values - Array to check for content\n+     * @returns {boolean} True if array has any non-empty values\n+     */\n+    hasContent(values = []) {\n+        return Array.isArray(values) && \n+               values.some(value => Boolean(value));\n+    }\n+\n+    // Private helper methods for type checking and conversion\n+    /**\n+     * Check if a value is empty (undefined or empty string)\n+     * @param {unknown} value - Value to check\n+     * @returns {boolean} True if value is undefined or empty string\n+     * @private\n+     */\n+    isEmpty(value) {\n+        return value === undefined || value === '';\n+    }\n",
+					"match": false,
+					"packageHash": "d1f2f7e0af7facb8866884dffad69033e47415ddea2d69bfcadd9980bb820872",
+					"size": 821,
+					"sourceHash": "e86f81a96d5bdc8d4fe914811b9a19ded62ace2fb9c449b8d050b4497c71b445",
+					"status": "content"
+				},
+				".github/FUNDING.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/feature_request.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".qlty/qlty.toml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CODE_OF_CONDUCT.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"csvToJson-mockup.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/ASYNC.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/BROWSER.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/ERROR_HANDLING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/MAPROWS.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/SYNC.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"eslint.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"jsdoc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"migration/MIGRATION_TO_ASYNC.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"migration/RFC4180_MIGRATION_GUIDE.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"release-notes/RELEASE_NOTES_v4.0.0.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browserApi.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/core/configurable.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/core/errors.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/core/parserConfig.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/core/streamProcessor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/csvToJsonAsync.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 14,
+				"matchingFiles": 4,
+				"missingInPackage": 26,
+				"missingInSource": 43,
+				"score": 0.04597701149425287,
+				"totalFiles": 87
+			}
+		},
+		"prodDependencies": []
+	}
+]
