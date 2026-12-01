@@ -1,0 +1,2363 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-01T15:30:07.439Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.11.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "mosca@0.30.1",
+			"name": "mosca",
+			"version": "0.30.1",
+			"location": "https://registry.npmjs.org/mosca/-/mosca-0.30.1.tgz",
+			"integrity": "sha512-Ng9unvx1xIS8E5hydnz6OPSl7TzP7SW1EdFWl2k13vKzcGPkmec+DCVAKImmQWB01PSvVPqIhKQ3MXozKvDaJw==",
+			"publishedAt": "2015-06-22T09:38:22.659Z",
+			"publishedWith": {
+				"node": "2.2.1",
+				"npm": "2.11.0"
+			},
+			"dependencies": {
+				"st": "~0.5.1",
+				"brfs": "1.3.0",
+				"mqtt": "^1.0.0",
+				"async": "~0.9.0",
+				"bunyan": "^1.4.0",
+				"extend": "^2.0.0",
+				"moment": "~2.8.0",
+				"levelup": "^0.19.0",
+				"memdown": "~0.10.2",
+				"qlobber": "~0.5.0",
+				"shortid": "^2.1.3",
+				"deepcopy": "^0.3.3",
+				"msgpack5": "^1.3.0",
+				"commander": "~2.3.0",
+				"lru-cache": "~2.5.0",
+				"minimatch": "~1.0.0",
+				"uglify-js": "^2.4.16",
+				"browserify": "~8.1.1",
+				"jsonschema": "^1.0.0",
+				"ascoltatori": "~0.21.0",
+				"json-buffer": "~2.0.7",
+				"level-sublevel": "^6.4.6",
+				"moving-average": "0.0.5",
+				"mqtt-connection": "^2.1.1",
+				"pbkdf2-password": "^1.0.0",
+				"websocket-stream": "^1.3.2"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/mcollina/mosca.git",
+			"spec": "github:mcollina/mosca#3b2ae009e5725ef8b9c7f7c1097231705b70b8a7"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".dockerignore": {
+					"diff": "--- published/.dockerignore\n+++ rebuilt/.dockerignore\n@@ -1 +1,3 @@\n node_modules\n+db\n+dump.rdb\n",
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"sourceHash": "000dd91608eb91e9d0bdafcf87a297520548e12152133807bfdfd81daca2cc1a",
+					"status": "content"
+				},
+				".jshintrc": {
+					"diff": "--- published/.jshintrc\n+++ rebuilt/.jshintrc\n@@ -10,6 +10,7 @@\n     \"mosca\": false,\n     \"expect\": false,\n     \"before\": false,\n-    \"globalLogger\": false\n+    \"globalLogger\": false,\n+    \"sinon\": false\n   }\n }\n",
+					"match": false,
+					"packageHash": "aea0316f0e890bbb2bbf6bc42ef7eb91ce1b9db4bf48bc66d9ff3eff802a9e02",
+					"size": 247,
+					"sourceHash": "7d3fde54134818969561921148dea32195a4266c601163dc1e1a75aacc40d090",
+					"status": "content"
+				},
+				".npmignore": {
+					"match": false,
+					"packageHash": "11178e777cb6f848312d3c3081a41968551ddd3d59470f1114e25c9d9c5c11c5",
+					"size": 49,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,13 +1,33 @@\n language: node_js\n+sudo: false\n node_js:\n-  - 0.10\n   - 0.12\n-  - iojs-v1\n-  - iojs-v2\n+  - 4\n+  - 6\n+  - 8\n services:\n   - redis-server\n-  - mongodb\n script:\n   - npm run coverage\n after_success:\n   - npm run publish-coverage\n+env:\n+  global:\n+    - CC=gcc-4.8\n+    - CXX=g++-4.8\n+    - MONGODB_VERSION=\"3.4.9\"\n+addons:\n+  apt:\n+    sources:\n+      - ubuntu-toolchain-r-test\n+    packages:\n+      - gcc-4.8\n+      - g++-4.8\n+      - libzmq3-dev\n+before_install:\n+  - wget http://fastdl.mongodb.org/linux/mongodb-linux-x86_64-$MONGODB_VERSION.tgz\n+  - tar xfz mongodb-linux-x86_64-$MONGODB_VERSION.tgz\n+  - export PATH=`pwd`/mongodb-linux-x86_64-$MONGODB_VERSION/bin:$PATH\n+  - mkdir -p data/db\n+  - mongod --dbpath=data/db > /dev/null &\n+  - sleep 5\n",
+					"match": false,
+					"packageHash": "7070bcde3cc3c73ff449cedc77112963db6a60ee5205c3ef5a5931985f30d1cd",
+					"size": 181,
+					"sourceHash": "37e12d58b843d16cdc4d454a20f29cc2e4328669081d7e0b0f57ab3e80cbfd27",
+					"status": "content"
+				},
+				"Dockerfile": {
+					"diff": "--- published/Dockerfile\n+++ rebuilt/Dockerfile\n@@ -1,8 +1,8 @@\n # Mosca\n #\n-# VERSION 0.1.0\n+# VERSION 2.5.2\n \n-FROM node:0.10\n+FROM mhart/alpine-node:4\n MAINTAINER Matteo Collina <hello@matteocollina.com>\n \n RUN mkdir -p /usr/src/app\n@@ -10,7 +10,10 @@\n \n COPY ./ /usr/src/app/\n \n-RUN npm install --unsafe-perm --production\n+RUN apk update && \\\n+    apk add make gcc g++ python git zeromq-dev krb5-dev && \\\n+    npm install --unsafe-perm --production && \\\n+    apk del make gcc g++ python git\n \n EXPOSE 80\n EXPOSE 1883\n",
+					"match": false,
+					"packageHash": "c1e65852682206adbd32ceb1fdf508dd7818a2b60e440f03aeeff74626833819",
+					"size": 329,
+					"sourceHash": "44a26ce294dcd675b858267224edc927e57ba1cb9a2e8d948f46d81e9dca004c",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,4 +1,4 @@\n-Mosca&nbsp;&nbsp;&nbsp;[![Build Status](https://travis-ci.org/mcollina/mosca.png)](https://travis-ci.org/mcollina/mosca)&nbsp;&nbsp;[![Coverage Status](https://coveralls.io/repos/mcollina/mosca/badge.png)](https://coveralls.io/r/mcollina/mosca)\n+Mosca&nbsp;&nbsp;&nbsp;[![Build Status](https://travis-ci.org/mcollina/mosca.svg)](https://travis-ci.org/mcollina/mosca)&nbsp;&nbsp;[![Coverage Status](https://coveralls.io/repos/mcollina/mosca/badge.svg)](https://coveralls.io/r/mcollina/mosca)\n ====================\n \n [![MOSCA](http://cloud.dynamatik.com/image/3I3I0q1M1x0E/mosca_small.png)](https://github.com/mcollina/mosca)\n@@ -7,28 +7,31 @@\n \n [![NPM](https://nodei.co/npm-dl/mosca.png)](https://nodei.co/npm/mosca/)\n \n-##About\n-####Mosca is a node.js mqtt broker, which can be used:\n+## This project is UNMAINTAINED. Please move to [Aedes](https://github.com/moscajs/aedes)\n+\n+## About\n+\n+#### Mosca is a node.js mqtt broker, which can be used:\n \n * <a href=\"https://github.com/mcollina/mosca/wiki/Mosca-as-a-standalone-service.\">Standalone</a>\n * <a href=\"https://github.com/mcollina/mosca/wiki/Mosca-basic-usage\">Embedded in another Node.js application</a>\n \n ## Features\n \n-* MQTT 3.1 compliant.\n+* MQTT 3.1 and 3.1.1 compliant.\n * QoS 0 and QoS 1.\n * Various storage options for QoS 1 offline packets, and subscriptions.\n-* As fast as it is possible.\n-* Usable inside ANY other node.js app.\n-* Supports node v0.10.\n+* Usable inside ANY other Node.js app.\n+* version 2.0.0+ targets node v6, v4 and v0.12\n+* version 1.0.0+ targets node v6, v5, v4 and v0.12, with partial support for node v0.10.\n \n-##Quickstart\n+## Quickstart\n \n ### Standalone\n \n ```bash\n-npm install mosca bunyan -g\n-mosca -v | bunyan\n+npm install mosca pino -g\n+mosca -v | pino\n ```\n \n ### Embedded\n@@ -79,6 +82,7 @@\n Also there is an example using [Redis](https://github.com/mcollina/mosca/wiki/Mosca-basic-usage#in-this-example-we-will-be-using-redis)\n \n ## How to's/Tutorials\n+\n All to be found [on our repository wiki section.](https://github.com/mcollina/mosca/wiki)\n \n OR\n@@ -87,23 +91,23 @@\n \n \n ### Learn more\n+\n See the slides of my talk [\"MQTT and Node.js - Messaging in the Internet\n of Things\"](http://mcollina.github.io/mqtt_and_nodejs/).\n \n You can find a test version of mosca at test.mosca.io.\n You can use ws://test.mosca.io/ to connect to the WebSocket tunnel.\n-This is powered by the [docker image](#docker-support).\n+This is powered by the [docker image](https://github.com/mcollina/mosca/wiki/Docker-support).\n \n+If you find Mosca useful, consider supporting the project by buying a support package\n+from [me](http://twitter.com/matteocollina) by writing an email to hello@matteocollina.com.\n \n-If you like Mosca, consider supporting the project by donating via\n-[Gittip](https://www.gittip.com/mcollina/), or hire [me](http://twitter.com/matteocollina)\n-to get you started and solve any issue you might find.\n-Also, check out our [showcase](https://github.com/mcollina/mosca/wiki/Mosca-Showcase) wiki\n+Check out our [showcase](https://github.com/mcollina/mosca/wiki/Mosca-Showcase) wiki\n page! Feel free to add yourself! :)\n \n ## Security Issues\n \n-__Mosca__ sits between your system and the devices: this is though role, and we did our best to secure your systems.\n+__Mosca__ sits between your system and the devices: this is a tough role, and we did our best to secure your systems.\n However, you might find a security issue: in that case, email @mcollina at hello@matteocollina.com.\n \n \n@@ -122,44 +126,17 @@\n * [MQTT protocol](http://mqtt.org)\n * [MQTT.js](http://github.com/adamvr/MQTT.js)\n \n-\n ## Authors\n \n [Matteo Collina](http://twitter.com/matteocollina)\n \n-## Contributors\n-\n-<table><tbody>\n-<tr><th align=\"left\">David Halls</th><td><a\n",
+					"match": false,
+					"packageHash": "8e0c604120a1ef96a36515cd5cc19a767c3986ffe8dd58ccca06f9a0196a5c46",
+					"size": 5816,
+					"sourceHash": "40088309f0e909058e96fd5a5b64511192eb990491adeae157c1ca6409038322",
+					"status": "content"
+				},
+				"lib/authorizer.js": {
+					"diff": "--- published/lib/authorizer.js\n+++ rebuilt/lib/authorizer.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n",
+					"match": false,
+					"packageHash": "447efde3e3f03c5dd1357ec8154d7c99b5a6ac8223a4c5b194224cbabed02197",
+					"size": 4621,
+					"sourceHash": "ebd530e75b758fcbd1c58ba89b87b9e48751c7c5aadbff551a4dc06cf6c7ad87",
+					"status": "content"
+				},
+				"lib/cli.js": {
+					"diff": "--- published/lib/cli.js\n+++ rebuilt/lib/cli.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -29,8 +29,7 @@\n var path = require(\"path\");\n var Authorizer = require(\"./authorizer\");\n var fs = require(\"fs\");\n-var async = require(\"async\");\n-var bunyan = require(\"bunyan\");\n+var steed = require(\"steed\")();\n var Server = require(\"./server\");\n var persistence = require(\"./persistence\");\n \n@@ -193,7 +192,7 @@\n       return false;\n     };\n \n-    async.series([\n+    steed.series([\n       function(cb) {\n         server = new Server(opts);\n         server.on(\"ready\", cb);\n@@ -247,8 +246,8 @@\n     .option(\"--broker-id <id>\", \"the id of the broker in the $SYS/<id> namespace\")\n     .option(\"-c, --config <c>\", \"the config file to use (override every other option)\")\n     .option(\"-d, --db <path>\", \"the path were to store the database\")\n-    .option(\"-v, --verbose\", \"set the bunyan log to INFO\")\n-    .option(\"--very-verbose\", \"set the bunyan log to DEBUG\");\n+    .option(\"-v, --verbose\", \"set the log level to INFO\")\n+    .option(\"--very-verbose\", \"set the log level to DEBUG\");\n \n   function loadAuthorizerAndSave(cb) {\n     runned = true;\n",
+					"match": false,
+					"packageHash": "c1830b68df3a3cdc8edcaef3115bd3297125825c2b6d13d2068cf157ac9d343d",
+					"size": 9166,
+					"sourceHash": "ca7ebfd99824b41bf5510f516abb7af3ca81e715e446d6fceab2e009f78dd088",
+					"status": "content"
+				},
+				"lib/client.js": {
+					"diff": "--- published/lib/client.js\n+++ rebuilt/lib/client.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -24,7 +24,9 @@\n */\n \"use strict\";\n \n-var async  = require(\"async\");\n+var steed = require(\"steed\")();\n+var uuid = require(\"uuid\");\n+var retimer = require('retimer');\n \n function nop() {}\n \n@@ -90,6 +92,7 @@\n     client.on(\"pingreq\", function() {\n       that.logger.debug(\"pingreq\");\n       that.setUpTimer();\n+      that.handlePingreq();\n       that.connection.pingresp();\n     });\n \n@@ -108,12 +111,13 @@\n     client.on(\"unsubscribe\", function(packet) {\n       that.setUpTimer();\n       that.logger.info({ packet: packet }, \"unsubscribe received\");\n-      async.parallel(packet.unsubscriptions.map(that.unsubscribeMapTo.bind(that)), function(err) {\n+      steed.map(that, packet.unsubscriptions, that.unsubscribeMapTo, function(err) {\n         if (err) {\n           that.logger.warn(err);\n-          that.close();\n+          that.close(null, err.message);\n           return;\n         }\n+        that.server.persistClient(that);\n         client.unsuback({\n           messageId: packet.messageId\n         });\n@@ -122,19 +126,19 @@\n \n     client.on(\"disconnect\", function() {\n       that.logger.debug(\"disconnect requested\");\n-      that.close();\n+      that.close(null, \"disconnect request\");\n     });\n \n     function handleError(err) {\n-      that.logger.warn(err);\n-      that.onNonDisconnectClose();\n+      that.server.emit(\"clientError\", err, that);\n+      that.onNonDisconnectClose(err.message);\n     }\n \n     client.on(\"error\", handleError);\n     client.removeListener(\"error\", nop);\n \n     client.on(\"close\", function() {\n-      that.onNonDisconnectClose();\n+      that.onNonDisconnectClose(\"close\");\n     });\n   }\n \n@@ -150,10 +154,6 @@\n  * @api private\n  */\n Client.prototype.setUpTimer = function() {\n-  if (this.timer) {\n-    clearTimeout(this.timer);\n-  }\n-\n   if (this.keepalive <= 0) {\n     return;\n   }\n@@ -163,10 +163,14 @@\n \n   this.logger.debug({ timeout: timeout }, \"setting keepalive timeout\");\n \n-  this.timer = setTimeout(function() {\n-    that.logger.info(\"keepalive timeout\");\n-    that.onNonDisconnectClose();\n-  }, timeout);\n+  if (this.timer) {\n+    this.timer.reschedule(timeout);\n+  } else {\n+    this.timer = retimer(function keepaliveTimeout() {\n+      that.logger.info(\"keepalive timeout\");\n+      that.onNonDisconnectClose(\"keepalive timeout\");\n+    }, timeout);\n+  }\n };\n \n /**\n@@ -214,6 +218,9 @@\n         forward = true,\n",
+					"match": false,
+					"packageHash": "c0d02ad29922230e356fc81231583b56a671350cbf3838b1f5695d69de1b2870",
+					"size": 13848,
+					"sourceHash": "7ac296ff66d6a6de7fe4eb67448de87a73ae8468414fe466a96a69f9561919b1",
+					"status": "content"
+				},
+				"lib/interfaces.js": {
+					"diff": "--- published/lib/interfaces.js\n+++ rebuilt/lib/interfaces.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -86,14 +86,22 @@\n     credentials.cert = fs.readFileSync(credentials.certPath);\n   }\n \n+  if (credentials.caPaths) {\n+    credentials.ca = [];\n+    credentials.caPaths.forEach(function (caPath) {\n+    \tcredentials.ca.push(fs.readFileSync(caPath));\n+    });\n+  }\n+\n   return tls.createServer(credentials, buildWrap(mosca));\n }\n-\n function httpFactory(iface, fallback, mosca) {\n   var serve = buildServe(iface, mosca);\n   var server = http.createServer(serve);\n \n-  mosca.attachHttpServer(server);\n+  server.on('listening', function () {\n+    mosca.attachHttpServer(server);\n+  });\n   return server;\n }\n \n@@ -111,6 +119,13 @@\n     credentials.cert = fs.readFileSync(credentials.certPath);\n   }\n \n+  if (credentials.caPaths) {\n+    credentials.ca = [];\n+    credentials.caPaths.forEach(function (caPath) {\n+    \tcredentials.ca.push(fs.readFileSync(caPath));\n+    });\n+  }\n+\n   var serve = buildServe(iface, mosca);\n   var server = https.createServer(credentials, serve);\n   mosca.attachHttpServer(server);\n",
+					"match": false,
+					"packageHash": "973c08d8a256949db5cae8fb461b028aba8c35ca70f9d72d728389c7673588a0",
+					"size": 4833,
+					"sourceHash": "a6bf1b6c4d75271b0ea80a4c235bb1f568fd317cbd91b15858cbc5dcd151601b",
+					"status": "content"
+				},
+				"lib/options.js": {
+					"diff": "--- published/lib/options.js\n+++ rebuilt/lib/options.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -24,9 +24,9 @@\n */\n \"use strict\";\n \n-var bunyan = require(\"bunyan\");\n+var pino = require(\"pino\");\n var extend = require(\"extend\");\n-var deepcopy = require(\"deepcopy\");\n+var clone = require(\"clone\");\n var jsonschema = require(\"jsonschema\");\n var serializers = require(\"./serializers\");\n \n@@ -49,6 +49,9 @@\n  * @return {Object}         Modernized options\n  */\n function modernize(legacy) {\n+\n+  legacy = legacy || {};\n+\n   var modernized = {};\n \n   // \"plain copyable\" conserved options\n@@ -58,6 +61,9 @@\n     \"maxInflightMessages\",\n     \"stats\",\n     \"publishNewClient\",\n+    \"publishClientDisconnect\",\n+    \"publishSubscriptions\",\n+    \"onQoS2publish\"\n   ];\n \n   // copy all conserved options\n@@ -90,7 +96,7 @@\n   // construct `credentials`\n   if (legacy.hasOwnProperty('credentials')) {\n     // copy as is\n-    modernized.credentials = deepcopy(legacy.credentials);\n+    modernized.credentials = clone(legacy.credentials);\n   } else if (legacy.hasOwnProperty('secure')) {\n     // construct from `secure`\n     modernized.credentials = {};\n@@ -100,12 +106,15 @@\n     if (legacy.secure.hasOwnProperty('certPath')) {\n       modernized.credentials.certPath = legacy.secure.certPath;\n     }\n+    if (legacy.secure.hasOwnProperty('secureProtocol')) {\n+      modernized.credentials.secureProtocol = legacy.secure.secureProtocol;\n+    }\n   } // else no credentials were provided\n \n   // construct `interfaces`\n   if (legacy.hasOwnProperty('interfaces')) {\n-    // copy as is\n-    modernized.interfaces = deepcopy(legacy.interfaces);\n+    // cloning\n+    modernized.interfaces = clone(legacy.interfaces);\n   } else {\n     // construct from legacy keys\n     modernized.interfaces = [];\n@@ -119,6 +128,10 @@\n         mqtt_interface.port = legacy.port;\n       }\n \n+      if (legacy.hasOwnProperty('maxConnections')) {\n+        mqtt_interface.maxConnections = legacy.maxConnections;\n+      }\n+\n       modernized.interfaces.push(mqtt_interface);\n     }\n \n@@ -200,10 +213,13 @@\n   validator.addSchema({\n     id: '/Credentials',\n     type: 'object',\n-    additionalProperties: false,\n+    additionalProperties: true,\n     properties: {\n       'keyPath': { type: 'string', required: true },\n       'certPath': { type: 'string', required: true },\n+      'caPaths': { type: 'array', required: false },\n+      'requestCert': { type: 'boolean', required: false },\n+      'rejectUnauthorized': { type: 'boolean', required: false }\n     }\n   });\n \n@@ -239,18 +255,14 @@\n       'maxInflightMessages': { type: 'integer' },\n       'stats': { type: 'boolean' },\n       'publishNewClient': { type: 'boolean' },\n+      'publishClientDisconnect': { type: 'boolean' },\n+      'publishSubscriptions': { type: 'boolean' },\n",
+					"match": false,
+					"packageHash": "be18b8e63c47fcff0eca07e823e868a6e2f6afbd0d955a3391ee88821944cf33",
+					"size": 9648,
+					"sourceHash": "b9daae5842b029d8fabb837befadaa25a7cfc48f19ee7b5f8fa607cc3d5a9f2f",
+					"status": "content"
+				},
+				"lib/persistence/abstract.js": {
+					"diff": "--- published/lib/persistence/abstract.js\n+++ rebuilt/lib/persistence/abstract.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -24,7 +24,7 @@\n */\n \"use strict\";\n \n-var async = require(\"async\");\n+var steed = require(\"steed\")();\n var EventEmitter = require(\"events\").EventEmitter;\n var util = require(\"util\");\n \n@@ -68,7 +68,11 @@\n       total++;\n       that.storeRetained(packet, done);\n     }\n-    that.storeOfflinePacket(packet, done);\n+    if (packet.qos !== 0 || that.options.storeMessagesQos0) {\n+      total++;\n+      that.storeOfflinePacket(packet, done);\n+    }\n+    done();\n   };\n \n   server.deleteOfflinePacket = function(client, messageId, cb) {\n@@ -82,10 +86,10 @@\n   server.forwardRetained = function(pattern, client, done) {\n     that.lookupRetained(pattern, function(err, matches) {\n       if (err) {\n-        client.emit(\"error\", err);\n+        client.connection.emit(\"error\", err);\n         return;\n       }\n-      async.each(matches, function(match, cb) {\n+      steed.each(matches, function(match, cb) {\n         client.forward(match.topic, match.payload, match, pattern, match.qos, cb);\n       }, done);\n     });\n@@ -98,13 +102,13 @@\n   server.restoreClientSubscriptions = function restoreClientSubscriptions(client, done) {\n     that.lookupSubscriptions(client, function(err, subscriptions) {\n       if (err) {\n-        client.emit(\"error\", err);\n+        client.connection.emit(\"error\", err);\n         return;\n       }\n-      \n+\n       var subs = Object.keys(subscriptions);\n \n-      async.each(subs, function(topic, inCb) {\n+      steed.each(subs, function(topic, inCb) {\n         client.logger.debug({ topic: topic, qos: subscriptions[topic].qos }, \"restoring subscription\");\n         client.handleAuthorizeSubscribe(\n           null, true, {\n",
+					"match": false,
+					"packageHash": "7ee0ef8698e976fd4142766e9265f26be24df042657fd9af835af3f5bd93fa30",
+					"size": 4496,
+					"sourceHash": "bec03626a4443d2ca75695c40daa7cdc3123595b98cac8c0624f142d59eecbae",
+					"status": "content"
+				},
+				"lib/persistence/index.js": {
+					"diff": "--- published/lib/persistence/index.js\n+++ rebuilt/lib/persistence/index.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n",
+					"match": false,
+					"packageHash": "b6752c459c1d9a9726011ebf47932ad4fa426ffe837123e9af14724f93fb2b88",
+					"size": 1555,
+					"sourceHash": "487a3bcdc131484c4bb0902c03fae800a1c8b4716f3c779ca16c30d30e99ace1",
+					"status": "content"
+				},
+				"lib/persistence/levelup.js": {
+					"diff": "--- published/lib/persistence/levelup.js\n+++ rebuilt/lib/persistence/levelup.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -25,13 +25,14 @@\n \"use strict\";\n \n var levelup = require(\"levelup\");\n+var from = require(\"array-from\");\n var sublevel = require(\"level-sublevel\");\n var AbstractPersistence = require(\"./abstract\");\n var JSONB = require(\"json-buffer\");\n var util = require(\"util\");\n var msgpack = require(\"msgpack5\")();\n var Matcher = require(\"./matcher\");\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var extend = require(\"extend\");\n var defaults = {\n   valueEncoding: {\n@@ -149,7 +150,7 @@\n   });\n \n   stream.on(\"data\", function(data) {\n-    if (matcher.match(data.key).length > 0) {\n+    if (matcher.match(data.key).size > 0) {\n       matched.push(data.value);\n     }\n   });\n@@ -161,11 +162,10 @@\n   var now = Date.now();\n \n   if (!client.clean) {\n+    // Issue #693\n     Object.keys(client.subscriptions).forEach(function(key) {\n-      if (client.subscriptions[key].qos > 0) {\n-        subscriptions[key] = client.subscriptions[key];\n-        subscriptions[key].ttl = that.options.ttl.subscriptions + now;\n-      }\n+      subscriptions[key] = client.subscriptions[key];\n+      subscriptions[key].ttl = that.options.ttl.subscriptions + now;\n     });\n     this._clientSubscriptions.put(client.id, subscriptions, done);\n     Object.keys(subscriptions).forEach(function(key) {\n@@ -176,9 +176,7 @@\n         qos: subscriptions[key].qos\n       };\n       var levelKey = util.format(\"%s:%s\", key, client.id);\n-      if (that._subMatcher.match(key).indexOf(levelKey) < 0) {\n-        that._subMatcher.add(key, levelKey);\n-      }\n+      that._subMatcher.add(key, levelKey);\n       that._subscriptions.put(levelKey, sub);\n     });\n   } else if (done) {\n@@ -232,8 +230,7 @@\n LevelUpPersistence.prototype.storeOfflinePacket = function(packet, done) {\n   var that = this;\n   var subs = this._subMatcher.match(packet.topic);\n-\n-  async.each(subs, function(key, cb) {\n+  steed.map(from(subs), function(key, cb) {\n     that._subscriptions.get(key, function(err, sub) {\n       if (err) {\n         return cb(err);\n",
+					"match": false,
+					"packageHash": "e1509b2e0e6aff0d4810cd84f2244ed6ee23fedc240fda8db7ab6b9275c6d2e3",
+					"size": 10849,
+					"sourceHash": "1698c6b1afab6f5c9fb32d1d99f376dcf74136bcefb459cab89c041ac99177a8",
+					"status": "content"
+				},
+				"lib/persistence/matcher.js": {
+					"diff": "--- published/lib/persistence/matcher.js\n+++ rebuilt/lib/persistence/matcher.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -23,7 +23,7 @@\n OTHER DEALINGS IN THE SOFTWARE.\n */\n \n-var Qlobber = require(\"qlobber\").Qlobber;\n+var Qlobber = require(\"qlobber\").QlobberDedup;\n var util = require(\"util\");\n \n function Matcher() {\n",
+					"match": false,
+					"packageHash": "8e06abf6830f4a7cef48fa0de84d885e952f81758f4f7479d9c494738a12baa3",
+					"size": 1312,
+					"sourceHash": "75afb9f41a66f2badc65aa40bf028c6a2a456eacc15becc95068e82729cb41fb",
+					"status": "content"
+				},
+				"lib/persistence/memory.js": {
+					"diff": "--- published/lib/persistence/memory.js\n+++ rebuilt/lib/persistence/memory.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -53,6 +53,16 @@\n \n util.inherits(MemoryPersistence, LevelUpPersistence);\n \n+MemoryPersistence.prototype.close = function(cb) {\n+\n+  MemDOWN.clearGlobalStore();\n+\n+  this._streams.forEach(function(stream) {\n+    stream.destroy();\n+  });\n+  this.db.close(cb);\n+};\n+\n /**\n  * Export it as a module\n  *\n",
+					"match": false,
+					"packageHash": "588aaae97a013fbb3079284fc2a3809a20ac3dfd8257facbe0e1b4ec489a2af1",
+					"size": 2043,
+					"sourceHash": "835e2235559feb93f1b117a789d8ca047694e0bb0a117358297c28c64a406f63",
+					"status": "content"
+				},
+				"lib/persistence/mongo.js": {
+					"diff": "--- published/lib/persistence/mongo.js\n+++ rebuilt/lib/persistence/mongo.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -25,10 +25,11 @@\n \"use strict\";\n \n var AbstractPersistence = require(\"./abstract\");\n+var escape = require('escape-string-regexp');\n var mongo = require('mongodb');\n var MongoClient = mongo.MongoClient;\n var util = require(\"util\");\n-var async = require(\"async\");\n+var steed = require(\"steed\")();\n var Matcher = require(\"./matcher\");\n var topicPatterns = require(\"./utils\").topicPatterns;\n var extend = require(\"extend\");\n@@ -38,7 +39,8 @@\n     subscriptions: 60 * 60 * 1000,\n \n     // TTL for packets is 1 hour\n-    packets: 60 * 60 * 1000,\n+    packets: 60* 60 * 1000,\n+\n   },\n   mongo: {},\n   storeMessagesQos0: false\n@@ -74,6 +76,14 @@\n   this.options = extend(true, {}, defaults, options);\n   this.options.mongo.safe = true;\n \n+  // This offlineMessageTimeout(in milliseconds) can set the maximum life time for stored offline messages. This is a\n+  // Mongo-only feature which relies on TTL index. Since Mongo checks expired entries on a minute-based clock, the\n+  // actual lifetime is ceil(offlineMessageTimeout/60000) minutes. For this reason, we do not have an unit test\n+  // for this feature.\n+  if (options.offlineMessageTimeout) {\n+    this.options.ttl.packets = options.offlineMessageTimeout;\n+  }\n+\n   var that = this;\n \n   var connected = function(err, db) {\n@@ -86,11 +96,11 @@\n     }\n \n     that.db = db;\n-    async.parallel([\n+    steed.parallel([\n       function(cb) {\n         db.collection(\"subscriptions\", function(err, coll) {\n           that._subscriptions = coll;\n-          async.parallel([\n+          steed.parallel([\n             that._subscriptions.ensureIndex.bind(that._subscriptions, \"client\"),\n             that._subscriptions.ensureIndex.bind(that._subscriptions, { \"added\": 1 }, { expireAfterSeconds: Math.round(that.options.ttl.subscriptions / 1000 )} )\n           ], cb);\n@@ -98,10 +108,45 @@\n       },\n       function(cb) {\n         db.collection(\"packets\", function(err, coll) {\n+          if (err) {\n+            return cb(err);\n+          }\n+\n           that._packets = coll;\n-          async.parallel([\n+          steed.series([\n             that._packets.ensureIndex.bind(that._packets, \"client\"),\n-            that._packets.ensureIndex.bind(that._packets, { \"added\": 1 }, { expireAfterSeconds: Math.round(that.options.ttl.packets / 1000 )} )\n+            function(cb){\n+              // Check expiration indexes. If not exist, create; If exist but with different TTL, delete and recreate; Otherwise, do nothing.\n+              that._packets.indexes(function(error, colIndexes){\n+                if (error) {\n+                  cb(error);\n+                } else {\n+                  var addedIndexKey = {\"added\": 1};\n+                  var addedIndexKeyString = 'added_1'; // If addedIndex changes, this value should also be changed accordingly.\n+                  var addedIndexObj = colIndexes.filter(function(obj){\n+                    return obj.name == addedIndexKeyString;\n+                  });\n+                  var packetTTLInSeconds = Math.round(that.options.ttl.packets / 1000);\n+                  if (addedIndexObj.length <= 0 || addedIndexObj[0].expireAfterSeconds != packetTTLInSeconds) {\n+                    if (addedIndexObj.length > 0) {\n+                      // Different index TTL, recreate index to make sure the TTL is set to the new number.\n+                      that._packets.dropIndex(addedIndexKeyString, function (error, result){\n+                        if (error) {\n+                          cb(error);\n+                        } else {\n+                          that._packets.createIndex(addedIndexKey, {expireAfterSeconds: packetTTLInSeconds}, cb);\n+                        }\n+                      });\n+                    } else {\n+                      // Create Index for the first time.\n+                      that._packets.createIndex(addedIndexKey, {expireAfterSeconds: packetTTLInSeconds}, cb);\n+                    }\n",
+					"match": false,
+					"packageHash": "4f7bcde2e9d54d0262c652b9d5d254800488247353d59b581d938c331a9c6896",
+					"size": 9254,
+					"sourceHash": "d12e151d2cae8ea6d7773e83375e3906b6e9d9ac5e1cd03bf7b96e48d295edfe",
+					"status": "content"
+				},
+				"lib/persistence/redis.js": {
+					"diff": "--- published/lib/persistence/redis.js\n+++ rebuilt/lib/persistence/redis.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -25,12 +25,13 @@\n \"use strict\";\n \n var AbstractPersistence = require(\"./abstract\");\n-var redis = require(\"redis\");\n+var from = require(\"array-from\");\n+var Redis = require(\"ioredis\");\n var util = require(\"util\");\n var Matcher = require(\"./matcher\");\n-var async = require(\"async\");\n+var steed = require(\"steed\")();\n var extend = require(\"extend\");\n-var shortid = require(\"shortid\");\n+var nanoid = require(\"nanoid\");\n var defaults = {\n   channel: \"$SYS/moscaSync\",\n   ttl: {\n@@ -38,7 +39,7 @@\n     subscriptions: 60 * 60 * 1000,\n \n     // TTL for packets is 1 hour\n-    packets: 60 * 60 * 1000,\n+    packets: 60 * 60 * 1000\n   },\n   storeMessagesQos0: false\n };\n@@ -47,6 +48,7 @@\n  * A Redis-based persistance.\n  *\n  * The current options include:\n+ *  - `url`, the redis' url (encompasses port/host/db/password).\n  *  - `port`, the Redis' port.\n  *  - `host`, the Redis' host.\n  *  - `db`, the Redis' database.\n@@ -76,14 +78,14 @@\n \n   this._client = this._buildClient();\n   this._pubSubClient = this._buildClient();\n-  this._id = shortid.generate();\n+  this._id = nanoid(7);\n \n   this._packetKeyTTL = this.options.ttl.packets;\n   this._listKeyTTL = this._packetKeyTTL * 2; // list key should live longer than packet key\n   this._closing = false;\n   this._closed = false;\n \n-  var newSub = function(key, cb, retried) {\n+  var fetchAndUpdateLocalSub = function(key, unsubs, retried, cb) {\n     that._client.get(key, function(err, result) {\n       if (err) {\n         if (cb) {\n@@ -93,65 +95,95 @@\n         }\n       }\n \n-      var id = key.split(\":\")[2];\n       var subs = JSON.parse(result);\n-\n       if (!result || typeof subs !== 'object') {\n         if (!retried) {\n-          setTimeout(newSub.bind(null, key, cb, true), 500);\n+          setTimeout(fetchAndUpdateLocalSub.bind(null, key, unsubs, true, cb), 500);\n+        } else {\n+          cb && cb();\n         }\n         return;\n       }\n \n-      Object.keys(subs).forEach(function(sub) {\n-        that._subMatcher.add(sub, id);\n-      });\n-\n-      var redisError = null;\n-      var redisVersions = that._client.server_info.versions;\n-      if ( (redisVersions[0] * 1000 + redisVersions[1]) < 2006 ) {\n-        redisError = 'redis instance version should be no less than 2.6';\n-      }\n+      updateLocalSub(key, subs, unsubs);\n \n       if (cb) {\n-        cb(redisError);\n-      } else {\n-        if (redisError) {\n-          throw redisError;\n-        }\n+        cb();\n       }\n     });\n   };\n \n-  var that = this;\n",
+					"match": false,
+					"packageHash": "10a672f32eb7d793c71b6dd7f3672a3100b5fe138d2e684df669be2ca51a3cfd",
+					"size": 12315,
+					"sourceHash": "74a29bbeb1d06b9ef2a5526f8f8085c683efbf49d26ee5bbcc55f1a0539205ae",
+					"status": "content"
+				},
+				"lib/persistence/utils.js": {
+					"diff": "--- published/lib/persistence/utils.js\n+++ rebuilt/lib/persistence/utils.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n",
+					"match": false,
+					"packageHash": "a3c3889cd6347837bef918fbf7c7c0dc04ee6de26c7347462bb76ac9ab2d639b",
+					"size": 2524,
+					"sourceHash": "fd37e20855e6c5a4aedf35ddcef1eacc8db8ea8c07d97b73baaee2d5d927d648",
+					"status": "content"
+				},
+				"lib/serializers.js": {
+					"diff": "--- published/lib/serializers.js\n+++ rebuilt/lib/serializers.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n",
+					"match": false,
+					"packageHash": "7d948833e4a633b07dbb52c354fb9aeb3a307c4f1051d125f5ddacad7fc6dda4",
+					"size": 1830,
+					"sourceHash": "627af1381eb5047d6cc314ae7bce4d0ae9fc096a428d7fcbb44187717e587dd1",
+					"status": "content"
+				},
+				"lib/server.js": {
+					"diff": "--- published/lib/server.js\n+++ rebuilt/lib/server.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -26,14 +26,14 @@\n \n var Connection = require(\"mqtt-connection\");\n var ws = require(\"websocket-stream\");\n-var async = require(\"async\");\n+var steed = require(\"steed\")();\n var ascoltatori = require(\"ascoltatori\");\n var EventEmitter = require(\"events\").EventEmitter;\n-var bunyan = require(\"bunyan\");\n+var pino = require(\"pino\");\n var extend = require(\"extend\");\n var Client = require(\"./client\");\n var Stats = require(\"./stats\");\n-var shortid = require(\"shortid\");\n+var nanoid = require(\"nanoid\");\n var persistence = require('./persistence');\n var options = require('./options');\n var interfaces = require('./interfaces');\n@@ -55,28 +55,30 @@\n  *    that will power this server.\n  *  - `ascoltatore`, the ascoltatore to use (instead of `backend`).\n  *  - `maxInflightMessages`, the maximum number of inflight messages per client.\n- *  - `logger`, the options for Bunyan.\n- *  - `logger.childOf`, the parent Bunyan logger.\n+ *  - `logger`, the options for Pino.\n  *  - `persistence`, the options for the persistence.\n  *     A sub-key `factory` is used to specify what persistence\n  *     to use.\n  *  - `credentials`, credentials for secure connection, includes two properties:\n  *     - `keyPath`, the path to the key\n  *     - `certPath`, the path to the certificate\n+ *     - `*`, additional properties are passed as options to `tls.createServer` (see https://nodejs.org/api/tls.html#tls_tls_createserver_options_secureconnectionlistener)\n  *  - `stats`, publish the stats every 10s (default false).\n  *  - `publishNewClient`, publish message to topic \"$SYS/{broker-id}/new/clients\" when new client connects.\n+ *  - `publishClientDisconnect`, publish message to topic \"$SYS/{broker-id}/disconnect/clients\" when a client disconnects.\n+ *  - `publishSubscriptions`, publish message to topic \"$SYS/{broker-id}/new/(un)subscribes\" when a client subscribes/unsubscribes.\n  *\n  * Interface may contain following properties:\n  *  - `type`, name of a build-in type or a custom type factory\n  *  - `port`, target port, overrides default port infered from `type`\n- *  - `host`, target host, overrides \n- *  \n+ *  - `host`, target host, overrides\n+ *\n  * Built-in interface types:\n  *  - `mqtt`, normal mqtt, port: 1883\n  *  - `mqtts`, mqtt over ssl, port: 8883, requires `credentials`\n  *  - `http`, mqtt over websocket, port: 3000\n  *  - `https`, mqtt over secure websocket, port: 3001, requires `credentials`\n- * \n+ *\n  * Events:\n  *  - `clientConnected`, when a client is connected;\n  *    the client is passed as a parameter.\n@@ -84,6 +86,8 @@\n  *    the client is passed as a parameter.\n  *  - `clientDisconnected`, when a client is disconnected;\n  *    the client is passed as a parameter.\n+ *  - `clientError`, when the server identifies a client connection error;\n+ *    the error and the client are passed as parameters.\n  *  - `published`, when a new message is published;\n  *    the packet and the client are passed as parameters.\n  *  - `subscribed`, when a client is subscribed to a topic;\n@@ -101,7 +105,11 @@\n \n   if (validationResult.errors.length > 0) {\n     var errMessage = validationResult.errors[0].message;\n-    callback(new Error(errMessage));\n+    if (callback) {\n+      callback(new Error(errMessage));\n+    } else {\n+      throw new Error(errMessage);\n+    }\n   }\n \n   modernOpts = options.populate(modernOpts);\n@@ -141,7 +149,7 @@\n     delete this.modernOpts.logger.name;\n     this.logger = this.logger.child(this.modernOpts.logger);\n   } else {\n-    this.logger = bunyan.createLogger(this.modernOpts.logger);\n+    this.logger = pino(this.modernOpts.logger);\n   }\n \n   if(this.modernOpts.stats) {\n@@ -150,22 +158,32 @@\n \n   var that = this;\n \n+  // put QOS-2 spoofing as a variable direct on server\n+  this.onQoS2publish = this.modernOpts.onQoS2publish;\n",
+					"match": false,
+					"packageHash": "42cbae78bfdc4bdbb92361d653bbcc6a8ff6fb3b9e1b7957786b94acb3ca51b9",
+					"size": 16299,
+					"sourceHash": "f74fb92a7ab918a2db1563aaeff2bedeb056bc3115d5c0b78bd7a2b87f77c5ca",
+					"status": "content"
+				},
+				"lib/stats.js": {
+					"diff": "--- published/lib/stats.js\n+++ rebuilt/lib/stats.js\n@@ -1,5 +1,5 @@\n /*\n-Copyright (c) 2013-2015 Matteo Collina, http://matteocollina.com\n+Copyright (c) 2013-2016 Matteo Collina, http://matteocollina.com\n \n Permission is hereby granted, free of charge, to any person\n obtaining a copy of this software and associated documentation\n@@ -25,7 +25,6 @@\n \n \"use strict\";\n \n-var moment = require(\"moment\");\n var movingAverage = require(\"moving-average\");\n var version = \"mosca \" + require(\"../package\").version;\n \n@@ -75,7 +74,9 @@\n     return new Stats();\n   }\n \n+  this.maxConnectedClients = 0;\n   this.connectedClients = 0;\n+  this.lastIntervalConnectedClients = 0;\n   this.publishedMessages = 0;\n   this.lastIntervalPublishedMessages = 0;\n   this.started = new Date();\n@@ -96,6 +97,10 @@\n function clientConnected() {\n   /*jshint validthis:true */\n   this.stats.connectedClients++;\n+  this.stats.lastIntervalConnectedClients++;\n+  if( this.stats.connectedClients > this.stats.maxConnectedClients ) {\n+    this.stats.maxConnectedClients = this.stats.connectedClients;\n+  }\n }\n \n /**\n@@ -107,6 +112,7 @@\n function clientDisconnected() {\n   /*jshint validthis:true */\n   this.stats.connectedClients--;\n+  this.stats.lastIntervalConnectedClients--;\n }\n \n /**\n@@ -115,10 +121,12 @@\n  *\n  * @api private\n  */\n-function published() {\n+function published( packet ) {\n   /*jshint validthis:true */\n-  this.stats.publishedMessages++;\n-  this.stats.lastIntervalPublishedMessages++;\n+  if( packet && packet.topic && packet.topic.indexOf( '$SYS' ) < 0 ) { // count only publishes in user namespace\n+    this.stats.publishedMessages++;\n+    this.stats.lastIntervalPublishedMessages++;\n+  }\n }\n \n /**\n@@ -150,17 +158,16 @@\n     });\n   }\n \n-  var mom = moment(this.started);\n-\n   var timer = setInterval(function() {\n     var stats = server.stats;\n     var mem = process.memoryUsage();\n \n     var date = new Date();\n \n-    stats.load.m1.maConnectedClients.push(date, stats.connectedClients);\n-    stats.load.m5.maConnectedClients.push(date, stats.connectedClients);\n-    stats.load.m15.maConnectedClients.push(date, stats.connectedClients);\n+    stats.load.m1.maConnectedClients.push(date, stats.lastIntervalConnectedClients);\n+    stats.load.m5.maConnectedClients.push(date, stats.lastIntervalConnectedClients);\n+    stats.load.m15.maConnectedClients.push(date, stats.lastIntervalConnectedClients);\n+    stats.lastIntervalConnectedClients = 0;\n \n     stats.load.m1.maPublishedMessages.push(date, stats.lastIntervalPublishedMessages);\n     stats.load.m5.maPublishedMessages.push(date, stats.lastIntervalPublishedMessages);\n@@ -169,7 +176,8 @@\n \n     doPublish(\"version\", version);\n     doPublish(\"started_at\", server.stats.started.toISOString());\n-    doPublish(\"uptime\", mom.from(Date.now(), true));\n+    doPublish(\"uptime\", Math.ceil((Date.now() - server.stats.started) / 1000) + ' seconds');\n+    doPublish(\"clients/maximum\", stats.maxConnectedClients);\n     doPublish(\"clients/connected\", stats.connectedClients);\n     doPublish(\"publish/received\", stats.publishedMessages);\n     doPublish(\"load/connections/15min\", stats.load.m15.connectedClients);\n",
+					"match": false,
+					"packageHash": "29c66256b638564ac5021e6acf972a1d2446775a25950efc28e7344115210de0",
+					"size": 5575,
+					"sourceHash": "b886e422ac72a93ce8d9504139b00a06eb6963527485877cf492d73a47693e0f",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"mosca\",\n-  \"version\": \"0.30.1\",\n+  \"version\": \"2.8.3\",\n   \"description\": \"MQTT broker as a module\",\n   \"main\": \"index.js\",\n   \"bin\": {\n@@ -15,7 +15,7 @@\n     \"jshint-test\": \"jshint test\",\n     \"start\": \"./bin/mosca -v | bunyan\",\n     \"bundle\": \"browserify -r mqtt -s mqtt | uglifyjs --screw-ie8 > public/mqtt.js\",\n-    \"postinstall\": \"npm run bundle\"\n+    \"prepublish\": \"npm run bundle\"\n   },\n   \"pre-commit\": [\n     \"jshint-lib\",\n@@ -29,6 +29,9 @@\n   \"bugs\": {\n     \"url\": \"http://github.com/mcollina/mosca/issues\"\n   },\n+  \"engines\": {\n+    \"node\": \">= 0.12\"\n+  },\n   \"keywords\": [\n     \"mqtt\",\n     \"mqtt server\",\n@@ -45,59 +48,59 @@\n   \"author\": \"Matteo Collina <hello@matteocollina.com>\",\n   \"license\": \"MIT\",\n   \"devDependencies\": {\n-    \"async_bench\": \"~0.5.0\",\n-    \"chai\": \"^1.10.0\",\n+    \"browserify\": \"~13.0.0\",\n+    \"chai\": \"^3.5.0\",\n     \"coveralls\": \"~2.11.1\",\n     \"dox-foundation\": \"~0.5.4\",\n-    \"istanbul\": \"~0.3.0\",\n-    \"jshint\": \"~2.5.2\",\n-    \"microtime\": \"~1.4.2\",\n+    \"istanbul\": \"~0.4.0\",\n+    \"jshint\": \"~2.9.1\",\n     \"mocha\": \"^2.0.1\",\n-    \"mongo-clean\": \"^0.1.0\",\n+    \"mongo-clean\": \"^1.1.0\",\n     \"osenv\": \"^0.1.0\",\n-    \"pre-commit\": \"0.0.9\",\n+    \"pre-commit\": \"1.1.2\",\n     \"rimraf\": \"^2.2.8\",\n     \"sinon\": \"~1.7.0\",\n-    \"sinon-chai\": \"~2.6.0\",\n-    \"supertest\": \"~0.15.0\",\n+    \"sinon-chai\": \"~2.8.0\",\n+    \"supertest\": \"~1.2.0\",\n     \"tmp\": \"0.0.24\",\n-    \"underscore\": \"^1.7.0\"\n+    \"uglify-js\": \"^2.8.28\",\n+    \"underscore\": \"^1.7.0\",\n+    \"ws\": \"^1.0.1\"\n   },\n   \"dependencies\": {\n-    \"ascoltatori\": \"~0.21.0\",\n-    \"async\": \"~0.9.0\",\n-    \"brfs\": \"1.3.0\",\n-    \"browserify\": \"~8.1.1\",\n-    \"bunyan\": \"^1.4.0\",\n-    \"commander\": \"~2.3.0\",\n-    \"deepcopy\": \"^0.3.3\",\n-    \"extend\": \"^2.0.0\",\n-    \"json-buffer\": \"~2.0.7\",\n-    \"jsonschema\": \"^1.0.0\",\n-    \"level-sublevel\": \"^6.4.6\",\n-    \"levelup\": \"^0.19.0\",\n-    \"lru-cache\": \"~2.5.0\",\n-    \"memdown\": \"~0.10.2\",\n-    \"minimatch\": \"~1.0.0\",\n-    \"moment\": \"~2.8.0\",\n-    \"moving-average\": \"0.0.5\",\n-    \"mqtt\": \"^1.0.0\",\n+    \"array-from\": \"^2.1.1\",\n+    \"ascoltatori\": \"^3.0.0\",\n+    \"brfs\": \"~1.4.2\",\n+    \"clone\": \"^1.0.2\",\n+    \"commander\": \"~2.9.0\",\n+    \"deepcopy\": \"^0.6.1\",\n+    \"escape-string-regexp\": \"^1.0.5\",\n+    \"extend\": \"^3.0.0\",\n+    \"json-buffer\": \"~2.0.11\",\n+    \"jsonschema\": \"^1.0.3\",\n+    \"level-sublevel\": \"^6.5.2\",\n+    \"levelup\": \"^1.3.8\",\n+    \"lru-cache\": \"~4.0.0\",\n+    \"memdown\": \"~1.1.1\",\n+    \"minimatch\": \"~3.0.0\",\n+    \"moving-average\": \"0.1.1\",\n+    \"mqtt\": \"^1.6.3\",\n     \"mqtt-connection\": \"^2.1.1\",\n-    \"msgpack5\": \"^1.3.0\",\n",
+					"match": false,
+					"packageHash": "3d1348f1585774692148103349fa0cd84ea6100888c7ae396ecf8b6b9d83f2db",
+					"size": 2564,
+					"sourceHash": "87db2d760aa9104130ad385fc4e29b90f2652ece7bd125e5ff6d0dea36bb7707",
+					"status": "content"
+				},
+				"public/mqtt.js": {
+					"match": false,
+					"packageHash": "26d62a8c444f583e7190380166d8b7cd1955c6ce868bd3de7a9b10f8349db274",
+					"size": 196726,
+					"status": "missing-in-source"
+				},
+				"test/abstract_server.js": {
+					"diff": "--- published/test/abstract_server.js\n+++ rebuilt/test/abstract_server.js\n@@ -1,4 +1,4 @@\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n \n module.exports = function(moscaSettings, createConnection) {\n@@ -9,6 +9,7 @@\n   beforeEach(function(done) {\n     settings = moscaSettings();\n     settings.publishNewClient = false;\n+    settings.publishClientDisconnect = false;\n     instance = new mosca.Server(settings, done);\n     this.instance = instance;\n     this.settings = settings;\n@@ -22,7 +23,7 @@\n       instances.push(secondInstance);\n     }\n \n-    async.each(instances, function(instance, cb) {\n+    steed.each(instances, function(instance, cb) {\n       instance.close(cb);\n     }, function() {\n       setImmediate(done);\n@@ -32,14 +33,18 @@\n   function buildClient(done, callback) {\n     var client = createConnection(settings.port, settings.host);\n \n-    client.once('error', done);\n-    client.stream.once('close', function() {\n-      setImmediate(done);\n-    });\n+    client.once('error', finish);\n+    client.stream.once('close', finish);\n \n     client.on(\"connected\", function() {\n       callback(client);\n     });\n+\n+    function finish () {\n+      client.removeListener('error', finish);\n+      client.stream.removeListener('close', finish);\n+      done();\n+    }\n   }\n \n   function buildAndConnect(done, opts, callback) {\n@@ -66,6 +71,7 @@\n \n     settings = moscaSettings();\n     settings.publishNewClient = true;\n+    settings.publishClientDisconnect = false;\n \n     function verify() {\n       if (connectedClient && publishedClientId) {\n@@ -88,23 +94,46 @@\n     });\n   });\n \n-  it(\"should publish each subscribe to '$SYS/{broker-id}/new/subscribes'\", function(done) {\n-    var d = donner(2, done),\n-      connectedClient = null,\n-      publishedClientId = null;\n+  it(\"should publish disconnected client to '$SYS/{broker-id}/disconnect/clients'\", function(done) {\n+    var connectedClient = null,\n+        publishedClientId = null;\n+\n+    settings = moscaSettings();\n+    settings.publishNewClient = false;\n+    settings.publishClientDisconnect = true;\n \n     function verify() {\n       if (connectedClient && publishedClientId) {\n         expect(publishedClientId).to.be.equal(connectedClient.opts.clientId);\n-        d();\n+        done();\n       }\n     }\n \n-    instance.on(\"published\", function(packet) {\n-      expect(packet.topic).to.be.equal(\"$SYS/\" + instance.id + \"/new/subscribes\");\n-      publishedClientId = packet.payload.toString();\n-      verify();\n+    secondInstance = new mosca.Server(settings, function(err, server) {\n+      server.on(\"published\", function(packet, clientId) {\n+        expect(packet.topic).to.be.equal(\"$SYS/\" + secondInstance.id + \"/disconnect/clients\");\n+        publishedClientId = packet.payload.toString();\n+        verify();\n+      });\n+\n+      buildAndConnect(function(){}, function(client) {\n+        connectedClient = client;\n+        connectedClient.disconnect();\n+      });\n     });\n+  });\n+\n+  it(\"should publish each subscribe to '$SYS/{broker-id}/new/subscribes'\", function(done) {\n+    var d = donner(2, done);\n",
+					"match": false,
+					"packageHash": "b09d027b7004d53bf4772ca592b5abe6ef86747529b57ef6b217ec8dfcf6eca8",
+					"size": 54768,
+					"sourceHash": "5758b94a3b65c86002e765b35dfa04c03e2941126a8636229406f3179bd6b6b5",
+					"status": "content"
+				},
+				"test/authorizer.js": {
+					"diff": "--- published/test/authorizer.js\n+++ rebuilt/test/authorizer.js\n@@ -1,7 +1,7 @@\n \"use strict\";\n \n var hasher = require(\"pbkdf2-password\")();\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n \n describe(\"mosca.Authorizer\", function() {\n \n@@ -75,7 +75,7 @@\n     });\n \n     it(\"it should not authenticate a removed user\", function(done) {\n-      async.waterfall([\n+      steed.waterfall([\n         authorizer.addUser.bind(authorizer, \"matteo\", \"collina\"),\n         authorizer.rmUser.bind(authorizer, \"matteo\"),\n         instance.bind(null, client, \"matteo\", \"collina\")\n",
+					"match": false,
+					"packageHash": "a095266ffab94d125fdccfea2f8b1d762fdd5d9303ffa229833870bfa18614db",
+					"size": 8863,
+					"sourceHash": "e78c0db6472be6f86162b9c5d2a6079d280c1736abbb21eb58af3aab130051fe",
+					"status": "content"
+				},
+				"test/cli.js": {
+					"diff": "--- published/test/cli.js\n+++ rebuilt/test/cli.js\n@@ -1,4 +1,4 @@\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var tmp = require('tmp');\n var fs = require(\"fs\");\n var mqtt = require(\"mqtt\");\n@@ -21,11 +21,11 @@\n   });\n \n   afterEach(function(done) {\n-    async.parallel(servers.map(function(s) {\n-      return function(cb) {\n-        s.close(cb);\n-      };\n-    }), function() {\n+    var count = 0;\n+    steed.each(servers, function(s, cb) {\n+      count++;\n+      s.close(cb);\n+    }, function() {\n       done();\n     });\n   });\n@@ -36,7 +36,7 @@\n         servers.unshift(server);\n         callback(server);\n       }\n-      async.setImmediate(done.bind(null, err));\n+      setImmediate(done.bind(null, err));\n     });\n   };\n \n@@ -50,45 +50,6 @@\n     });\n   });\n \n-  it(\"should create a bunyan logger\", function(done) {\n-    args.push(\"-v\");\n-    var s = startServer(done, function(server) {\n-      expect(server.logger).to.exist;\n-    });\n-\n-    if (s.logger) {\n-      s.logger.streams.pop();\n-    }\n-  });\n-\n-  it(\"should set the logging level to 40\", function(done) {\n-    startServer(done, function(server) {\n-      expect(server.logger.level()).to.equal(40);\n-    });\n-  });\n-\n-  it(\"should support a verbose option by setting the bunyan level to 30\", function(done) {\n-    args.push(\"-v\");\n-    var s = startServer(done, function(server) {\n-      expect(server.logger.level()).to.equal(30);\n-    });\n-\n-    if (s.logger) {\n-      s.logger.streams.pop();\n-    }\n-  });\n-\n-  it(\"should support a very verbose option by setting the bunyan level to 20\", function(done) {\n-    args.push(\"--very-verbose\");\n-    var s = startServer(done, function(server) {\n-      expect(server.logger.level()).to.equal(20);\n-    });\n-\n-    if (s.logger) {\n-      s.logger.streams.pop();\n-    }\n-  });\n-\n   it(\"should support a port flag\", function(done) {\n     args.push(\"-p\");\n     args.push(\"2883\");\n@@ -153,20 +114,6 @@\n     });\n   });\n \n-  it(\"should create necessary default options even if not specified in config file\", function(done) {\n-    args.push(\"-c\");\n-    args.push(process.cwd() + \"/test/sample_config.js\");\n-    args.push(\"-v\");\n-\n-    var s = startServer(done, function(server) {\n-      expect(server.opts).to.have.deep.property(\"logger.name\", \"mosca\");\n-    });\n-\n-    if (s.logger) {\n-      s.logger.streams.pop();\n-    }\n-  });\n-\n   it(\"should add an user to an authorization file\", function(done) {\n     args.push(\"adduser\");\n",
+					"match": false,
+					"packageHash": "f9772087c3a3a206f7461a1603bd597050aa2ce5d8d290a32db17e3a1f0fa7b2",
+					"size": 15370,
+					"sourceHash": "57949653ab960d690eccea0285783dd0bdb7dcacdca4cf54e5fa61f8ebce4e3c",
+					"status": "content"
+				},
+				"test/common.js": {
+					"diff": "--- published/test/common.js\n+++ rebuilt/test/common.js\n@@ -45,13 +45,6 @@\n   };\n };\n \n-var bunyan = require(\"bunyan\");\n-\n-global.globalLogger = bunyan.createLogger({\n-  name: \"moscaTests\",\n-  level: 60\n-});\n-\n var sinonChai = require(\"sinon-chai\");\n chai.use(sinonChai);\n \n",
+					"match": false,
+					"packageHash": "fef2811d06c6980559ff8641ab5a2072c82971e13dfdf08087cf5ed6538ef7e9",
+					"size": 1121,
+					"sourceHash": "e3494b976981e11679a0ce6c8529ff6a82816f0cc24ce9f60d534cba989dbd06",
+					"status": "content"
+				},
+				"test/mocha.opts": {
+					"diff": "--- published/test/mocha.opts\n+++ rebuilt/test/mocha.opts\n@@ -5,3 +5,4 @@\n --colors\n --check-leaks\n --timeout 5000\n+--globals Promise\n",
+					"match": false,
+					"packageHash": "79002cdb28e850c12a95a2ddae027c33537dc3e5a0976fffc7a2faa140ffedde",
+					"size": 92,
+					"sourceHash": "583376b1fd2751b3ba4ab0ee9d8bd2341c71d29b3ec3a8a49c70fc7a40b7ad98",
+					"status": "content"
+				},
+				"test/options.js": {
+					"diff": "--- published/test/options.js\n+++ rebuilt/test/options.js\n@@ -56,7 +56,7 @@\n       expect(modern).to.have.property(\"interfaces\");\n       expect(modern.interfaces).to.be.deep.equal(\n         [\n-          { type: \"mqtt\", port: 1883 }\n+          { type: \"mqtt\", port: 1883, maxConnections: 10000000 }\n         ]\n       );\n     });\n",
+					"match": false,
+					"packageHash": "dcdf1e8cdc38e44d9161fc239c5a27c4ec1fb5adad6aecf5dc67d506c1ec3314",
+					"size": 17905,
+					"sourceHash": "63dd1e5035f2d9f38f163a31aca4c48dc5808dfb1e2d7360580c4840835f1331",
+					"status": "content"
+				},
+				"test/persistence/abstract.js": {
+					"diff": "--- published/test/persistence/abstract.js\n+++ rebuilt/test/persistence/abstract.js\n@@ -1,6 +1,7 @@\n \"use strict\";\n \n-var async = require(\"async\");\n+var steed = require(\"steed\");\n+var pino = require(\"pino\");\n var EventEmitter = require(\"events\").EventEmitter;\n \n module.exports = function(create, buildOpts) {\n@@ -13,7 +14,7 @@\n     };\n   }\n \n-  beforeEach(function(done) {\n+  beforeEach(function build(done) {\n     var that = this;\n     buildOpts(function(err, opts) {\n       if (err) {\n@@ -53,13 +54,20 @@\n       this.instance.storeRetained(packet, done);\n     });\n \n-    it(\"should lookup retain messages and not matching\", function(done) {\n+    it(\"should lookup retain messages and not match\", function(done) {\n       this.instance.lookupRetained(\"hello\", function(err, results) {\n         expect(results).to.eql([]);\n         done();\n       });\n     });\n \n+    it(\"should lookup invalid topic and not crash\", function(done) {\n+      this.instance.lookupRetained(\"\\\\\", function(err, results) {\n+        expect(results).to.eql([]);\n+        done();\n+      });\n+    });\n+\n     it(\"should match and load a retained message\", function(done) {\n       var packet = {\n         topic: \"hello\",\n@@ -71,7 +79,7 @@\n \n       var instance = this.instance;\n \n-      async.series([\n+      steed.series([\n         function(cb) {\n           instance.storeRetained(packet, cb);\n         },\n@@ -104,7 +112,7 @@\n \n       var instance = this.instance;\n \n-      async.parallel([\n+      steed.parallel([\n         function(cb) { instance.storeRetained(getPacket(), cb); },\n         function(cb) { instance.storeRetained(getPacket(), cb); },\n         function(cb) { instance.storeRetained(getPacket(), cb); },\n@@ -137,7 +145,7 @@\n \n       var instance = this.instance;\n \n-      async.series([\n+      steed.series([\n         instance.storeRetained.bind(instance, packet),\n         instance.storeRetained.bind(instance, packet2),\n         function(cb) {\n@@ -169,7 +177,7 @@\n \n       var instance = this.instance;\n \n-      async.series([\n+      steed.series([\n         instance.storeRetained.bind(instance, packet),\n         instance.storeRetained.bind(instance, packet2),\n         function(cb) {\n@@ -200,7 +208,7 @@\n \n       var instance = this.instance;\n \n-      async.series([\n+      steed.series([\n         function(cb) {\n           instance.storeRetained(packet1, cb);\n         },\n@@ -238,7 +246,7 @@\n \n       var instance = this.instance;\n \n-      async.series([\n+      steed.series([\n         function(cb) {\n           instance.storeRetained(packet1, cb);\n         },\n@@ -290,7 +298,7 @@\n       };\n \n       var client = {\n",
+					"match": false,
+					"packageHash": "9fb4c11d736fc28509f5a2aeb9f3b5ad4bfb172c8c152612eb6d466057bb69b2",
+					"size": 32892,
+					"sourceHash": "7a5037ef15b1386227f3db0a8c685cc6c54734939b890008a88ddd82ddb2e2a6",
+					"status": "content"
+				},
+				"test/persistence/levelup_spec.js": {
+					"diff": "--- published/test/persistence/levelup_spec.js\n+++ rebuilt/test/persistence/levelup_spec.js\n@@ -1,8 +1,9 @@\n \"use strict\";\n \n var abstract = require(\"./abstract\");\n+var pino = require(\"pino\");\n var LevelUp = require(\"../../\").persistence.LevelUp;\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var tmpdir = require(\"osenv\").tmpdir();\n var path = require(\"path\");\n var rimraf = require(\"rimraf\");\n@@ -33,7 +34,7 @@\n       var client = { \n         id: \"my client id - 42\",\n         clean: false,\n-        logger: globalLogger,\n+        logger: pino({ level: \"error\" }),\n         subscriptions: {\n           \"hello/#\": {\n             qos: 1\n",
+					"match": false,
+					"packageHash": "45eee8d670e648f84ef5255c457bd68db0cddad761286c546cfa0f631f829ddf",
+					"size": 1507,
+					"sourceHash": "c42ef8f117387317b9a938024c9c024980525a5d3dfece55069567d54c5b27df",
+					"status": "content"
+				},
+				"test/persistence/mongo_spec.js": {
+					"diff": "--- published/test/persistence/mongo_spec.js\n+++ rebuilt/test/persistence/mongo_spec.js\n@@ -4,7 +4,7 @@\n var Mongo = require(\"../../\").persistence.Mongo;\n var MongoClient = require('mongodb').MongoClient;\n var clean = require(\"mongo-clean\");\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n \n describe(\"mosca.persistence.Mongo\", function() {\n \n@@ -19,7 +19,7 @@\n     }\n   };\n \n-  before(function(done) {\n+  before(function connect(done) {\n     // Connect to the db\n     MongoClient.connect(opts.url, { safe: true }, function(err, db) {\n       opts.connection = db;\n@@ -27,7 +27,7 @@\n     });\n   });\n \n-  beforeEach(function(done) {\n+  beforeEach(function cleanDB(done) {\n     clean(opts.connection, done);\n   });\n \n@@ -57,6 +57,41 @@\n         messageId: 42\n       };\n \n+      var that = this;\n+\n+      this.instance.storeSubscriptions(client, function() {\n+        that.instance.close(function() {\n+          that.instance = new Mongo(opts);\n+          setTimeout(function() {\n+            that.instance.storeOfflinePacket(packet, function() {\n+              that.instance.streamOfflinePackets(client, function(err, p) {\n+                expect(p).to.eql(packet);\n+                done();\n+              });\n+            });\n+          }, 10);\n+        });\n+      });\n+    });\n+\n+    it(\"should support restoring when a string was sent\", function(done) {\n+      var client = {\n+        id: \"my client id - 42\",\n+        clean: false,\n+        subscriptions: {\n+          \"hello/#\": {\n+            qos: 1\n+          }\n+        }\n+      };\n+\n+      var packet = {\n+        topic: \"hello/42\",\n+        qos: 0,\n+        payload: 'someStringToTest', // not a Buffer\n+        messageId: 42\n+      };\n+\n       var that = this;\n \n       this.instance.storeSubscriptions(client, function() {\n",
+					"match": false,
+					"packageHash": "0890daa7793b408dedfd4213324c2020d95d8df2c47bdc6469d7cf4420738974",
+					"size": 2558,
+					"sourceHash": "5ead63e14a3a0b1e0279e820331cfc5d79491e61eedf6b11d3dff0d4f3447642",
+					"status": "content"
+				},
+				"test/persistence/redis_spec.js": {
+					"diff": "--- published/test/persistence/redis_spec.js\n+++ rebuilt/test/persistence/redis_spec.js\n@@ -2,7 +2,7 @@\n \n var abstract = require(\"./abstract\");\n var Redis = require(\"../../\").persistence.Redis;\n-var redis = require(\"redis\");\n+var redis = require(\"ioredis\");\n \n describe(\"mosca.persistence.Redis\", function() {\n \n@@ -69,6 +69,65 @@\n       });\n     });\n \n+    it(\"should support subscriptions for clients with id containing ':'\", function(done) {\n+      var client = {\n+        id: \"0e:40:08:ab:1d:a2\",\n+        clean: false,\n+        subscriptions: {\n+          \"hello/#\": {\n+            qos: 1\n+          }\n+        }\n+      };\n+\n+      var that = this;\n+\n+      this.instance.storeSubscriptions(client, function() {\n+        that.instance.close(function() {\n+          that.instance = new Redis(opts, function(err, second) {\n+            second.lookupSubscriptions(client, function(err, subs) {\n+              expect(subs).to.eql(client.subscriptions);\n+              done();\n+            });\n+          });\n+        });\n+      });\n+    });\n+\n+    it(\"should support restoring for clients with id containing ':'\", function(done) {\n+      var client = {\n+        id: \"0e:40:08:ab:1d:a3\",\n+        clean: false,\n+        subscriptions: {\n+          \"hello/#\": {\n+            qos: 1\n+          }\n+        }\n+      };\n+\n+      var packet = {\n+        topic: \"hello/43\",\n+        qos: 0,\n+        payload: new Buffer(\"world\"),\n+        messageId: \"43\"\n+      };\n+\n+      var that = this;\n+\n+      this.instance.storeSubscriptions(client, function() {\n+        that.instance.close(function() {\n+          that.instance = new Redis(opts, function(err, second) {\n+            second.storeOfflinePacket(packet, function() {\n+              second.streamOfflinePackets(client, function(err, p) {\n+                expect(p).to.eql(packet);\n+                done();\n+              });\n+            });\n+          });\n+        });\n+      });\n+    });\n+\n     it(\"should support synchronization\", function(done) {\n       var client = {\n         id: \"my client id - 42\",\n@@ -184,6 +243,48 @@\n               });\n             }, 50);\n           });\n+        });\n+      });\n+    });\n+\n+  });\n+\n+\n+  describe(\"clustered.environment\", function(){\n+\n+    it(\"should forward each packet once after client reconnects\", function(done) {\n+      var client = {\n+        id: \"cluster client id - 42\",\n+        clean: false,\n+        subscriptions: {\n+          \"hello/#\": {\n+            qos: 1\n+          }\n+        }\n+      };\n",
+					"match": false,
+					"packageHash": "919753c51e4b9f407b313435d8db27f6ab3a497cddb2cb854a231319da0195ad",
+					"size": 5627,
+					"sourceHash": "56c8d00825424044b6525d6920801f5655c246b99e1d451ed683ad8758e41510",
+					"status": "content"
+				},
+				"test/persistence/utils_spec.js": {
+					"diff": "--- published/test/persistence/utils_spec.js\n+++ rebuilt/test/persistence/utils_spec.js\n@@ -3,7 +3,7 @@\n var abstract = require(\"./abstract\");\n var utilities = require(\"../../lib/persistence/utils\");\n var topicPatterns = utilities.topicPatterns;\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n \n describe(\"persistence utilities\", function() {\n \n",
+					"match": false,
+					"packageHash": "995748fb1502231f8e6f7f9ac7af131f9617c5c77c1cc62f416f07c5d30acc37",
+					"size": 2408,
+					"sourceHash": "94b5ab1b2a944934ebb625653c8b052df700398080c1f66406601c9eed658e2b",
+					"status": "content"
+				},
+				"test/server.js": {
+					"diff": "--- published/test/server.js\n+++ rebuilt/test/server.js\n@@ -1,4 +1,4 @@\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n var abstractServerTests = require(\"./abstract_server\");\n var net = require(\"net\");\n@@ -13,8 +13,7 @@\n       factory: mosca.persistence.Memory\n     },\n     logger: {\n-      childOf: globalLogger,\n-      level: 60\n+      level: \"error\"\n     }\n   };\n };\n@@ -72,6 +71,27 @@\n     });\n   });\n \n+  it(\"should emit \\\"pingreq\\\" of the corresponding client at a pingreq\", function(done) {\n+\n+    var instance = this.instance;\n+    buildClient(instance, done, function(client) {\n+\n+      var clientId = 'client';\n+      var opts = buildOpts();\n+      opts.clientId = clientId;\n+\n+      client.connect(opts);\n+\n+      instance.on('pingreq', function(c){\n+        expect(c.id).to.equal(clientId);\n+        client.disconnect();\n+      });\n+\n+      client.pingreq();\n+\n+    });\n+  });\n+\n   it(\"should pass mosca options to backend when publishing\", function(done) {\n     var instance = this.instance;\n     buildClient(instance, done, function(client) {\n@@ -149,6 +169,129 @@\n     });\n   });\n \n+  it(\"should not receive the publish after unsubscription, while multi subscriptions with the same topic\", function(done) {\n+\n+    // Simulate a situation that it takes same time to do authorizeSubscribe.\n+    this.instance.authorizeSubscribe = function(client, topic, callback) {\n+      setTimeout(function(){\n+        callback(null, true);\n+      }, 300);\n+    };\n+\n+    buildAndConnect(function(){}, this.instance, function(client) {\n+        function subAction(){\n+          var messageId = Math.floor(65535 * Math.random());\n+          client.subscribe({\n+            subscriptions: [{topic: \"hello\", qos: 1 }],\n+            messageId: messageId\n+          });\n+        }\n+\n+        var subCount = 3;  // subscribe the same topic for 3 times\n+        for (var i = 0; i < subCount; ++i)\n+          subAction();\n+\n+        var subackCount = 0;\n+        client.on(\"suback\", function() { // unsubscribe after subscriptions\n+          subackCount++;\n+          if (subackCount == subCount) { \n+            var messageId = Math.floor(65535 * Math.random());\n+            client.unsubscribe({\n+              unsubscriptions: [\"hello\"],\n+              messageId: messageId\n+            });\n+          }\n+        });\n+\n+        client.on(\"unsuback\", function() { // publish message after unsubscription\n+          var messageId = Math.floor(65535 * Math.random());\n+          client.publish({\n+            topic: \"hello\",\n+            payload: \"some data\",\n+            messageId: messageId,\n+            qos: 1\n+          });\n+        });\n+\n+        client.on(\"publish\", function(packet) { // should not receive the publish\n+          done(new Error(\"unexpected publish\"));\n+        });\n+\n+        client.on(\"puback\", function(packet) { // close client when puback\n+          client.disconnect();\n",
+					"match": false,
+					"packageHash": "2dc8799337576bd701b960b10b582aec49881c7999f6db2c74d9f3dad63e17d2",
+					"size": 19788,
+					"sourceHash": "bf2f6dd46ac07e1906629362ed809611ad134635e647cde67909f4ecf049d347",
+					"status": "content"
+				},
+				"test/server_mongo.js": {
+					"diff": "--- published/test/server_mongo.js\n+++ rebuilt/test/server_mongo.js\n@@ -1,5 +1,5 @@\n var mqtt = require(\"mqtt\");\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n var abstractServerTests = require(\"./abstract_server\");\n var MongoClient = require(\"mongodb\").MongoClient;\n@@ -33,9 +33,9 @@\n       port: nextPort(),\n       stats: false,\n       publishNewClient: false,\n+      publishClientDisconnect: false,\n       logger: {\n-        childOf: globalLogger,\n-        level: 60\n+        level: \"error\"\n       },\n       backend : {\n         type: \"mongo\"\n",
+					"match": false,
+					"packageHash": "62381b5db834f8933967e944c5baff8d3d87bf9a42a02ef7aecd4a2c7fdc18c0",
+					"size": 1372,
+					"sourceHash": "d45d6e1893b25b554e161aad3d212fdb8bee39ed98be20d4e0108b033353389b",
+					"status": "content"
+				},
+				"test/server_redis.js": {
+					"diff": "--- published/test/server_redis.js\n+++ rebuilt/test/server_redis.js\n@@ -1,8 +1,8 @@\n var mqtt = require(\"mqtt\");\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n var abstractServerTests = require(\"./abstract_server\");\n-var redis = require(\"redis\");\n+var redis = require(\"ioredis\");\n var createConnection = require(\"./helpers/createConnection\");\n \n describe(\"mosca.Server with redis persistence\", function() {\n@@ -22,8 +22,7 @@\n       stats: false,\n       publishNewClient: false,\n       logger: {\n-        childOf: globalLogger,\n-        level: 60\n+        level: \"error\"\n       },\n       backend : {\n         type: \"redis\"\n@@ -33,7 +32,7 @@\n       },\n       persistence : {\n         factory: mosca.persistence.Redis\n-      },\n+      }\n     };\n   }\n \n",
+					"match": false,
+					"packageHash": "5e558dafb25900dcb5df6832a7802240f3134e19d829244b8e2396745516b69a",
+					"size": 1030,
+					"sourceHash": "33ce366d0f4dbd6b0c203fda9931b880d0d4186ef5acc5ada055055a9f4b2f09",
+					"status": "content"
+				},
+				"test/server_secure.js": {
+					"diff": "--- published/test/server_secure.js\n+++ rebuilt/test/server_secure.js\n@@ -9,8 +9,7 @@\n   var settings = {\n     stats: false,\n     logger: {\n-      childOf: globalLogger.child({ port: port }),\n-      level: 60\n+      level: \"error\"\n     },\n     persistence: {\n       factory: mosca.persistence.Memory\n",
+					"match": false,
+					"packageHash": "77d17525c120844066e3e9bd007972355bd1b50de8751f1ccfd76d398ea3faa5",
+					"size": 1933,
+					"sourceHash": "707fc61f287dc022fcebc43b5c3ae0eaabbcfa919467bef33a866d339fdc693a",
+					"status": "content"
+				},
+				"test/server_websocket.js": {
+					"diff": "--- published/test/server_websocket.js\n+++ rebuilt/test/server_websocket.js\n@@ -1,4 +1,4 @@\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n var abstractServerTests = require(\"./abstract_server\");\n var createConnection = require(\"./helpers/createWebsocketConnection\");\n@@ -8,8 +8,7 @@\n   var settings = {\n     stats: false,\n     logger: {\n-      childOf: globalLogger,\n-      level: 60\n+      level: \"error\"\n     },\n     persistence: {\n       factory: mosca.persistence.Memory\n",
+					"match": false,
+					"packageHash": "ecabd5cc54b42633dd53d9fd7a130a9b4a807333a1b179f6dcfa2d619e8eb982",
+					"size": 1792,
+					"sourceHash": "6fc5c33df9330f52085615168c5b6ebd28be08b16233e5a2e638dace89456736",
+					"status": "content"
+				},
+				"test/server_websocket_secure.js": {
+					"diff": "--- published/test/server_websocket_secure.js\n+++ rebuilt/test/server_websocket_secure.js\n@@ -1,4 +1,4 @@\n-var async = require(\"async\");\n+var steed = require(\"steed\");\n var ascoltatori = require(\"ascoltatori\");\n var abstractServerTests = require(\"./abstract_server\");\n var request = require('supertest');\n@@ -10,8 +10,7 @@\n   var settings = {\n     stats: false,\n     logger: {\n-      childOf: globalLogger,\n-      level: 60\n+      level: \"error\"\n     },\n     persistence: {\n       factory: mosca.persistence.Memory\n",
+					"match": false,
+					"packageHash": "1062ecd5b9f23e6583b238955b2528e5c4afa87bc300494be77b6aac4e2469bc",
+					"size": 1723,
+					"sourceHash": "773947e491346490c6c7bce251df3df372329469ca85c6ee887d3461eecfb11f",
+					"status": "content"
+				},
+				"test/stats.js": {
+					"diff": "--- published/test/stats.js\n+++ rebuilt/test/stats.js\n@@ -1,3 +1,5 @@\n+'use strict';\n+\n var EventEmitter = require(\"events\").EventEmitter;\n \n describe(\"mosca.Stats\", function() {\n@@ -40,6 +42,12 @@\n       expect(instance.connectedClients).to.eql(0);\n     });\n \n+    it(\"should track maximum clients connected\", function() {\n+      server.emit(\"clientConnected\");\n+      server.emit(\"clientDisconnected\");\n+      expect(instance.maxConnectedClients).to.eql(1);\n+    });\n+\n     it(\"should grow past 1\", function() {\n       server.emit(\"clientConnected\");\n       server.emit(\"clientConnected\");\n@@ -69,20 +77,20 @@\n     });\n \n     it(\"should increase when published is emitted\", function() {\n-      server.emit(\"published\");\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n       expect(instance.publishedMessages).to.eql(1);\n     });\n \n     it(\"should increase when published is emitted (two)\", function() {\n-      server.emit(\"published\");\n-      server.emit(\"published\");\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n       expect(instance.publishedMessages).to.eql(2);\n     });\n \n     it(\"should publish it every 10s\", function(done) {\n-      server.emit(\"published\");\n-      server.emit(\"published\");\n-      server.emit(\"published\");\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n+      server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n \n       server.on(\"testPublished\", function(packet) {\n         if (packet.topic === \"$SYS/42/publish/received\") {\n@@ -118,15 +126,14 @@\n     var buildTimer = {\n       published: function() {\n         return setInterval(function() {\n-          server.emit(\"published\");\n-          server.emit(\"published\");\n+          server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n+          server.emit(\"published\", { topic: 'mosca/stats/test/publishes' });\n         }, interval * 1000);\n       },\n       clientConnected: function(minutes) {\n-        server.emit(\"clientConnected\");\n-        server.emit(\"clientConnected\");\n-\n         return setInterval(function() {\n+          server.emit(\"clientConnected\");\n+          server.emit(\"clientConnected\");\n         }, interval * 1000);\n       }\n     };\n@@ -145,7 +152,7 @@\n           it(\"should cover the last 15 minutes\", function() {\n             toBeCleared = buildTimer[event](15);\n             clock.tick(15 * 60 * 1000 + 1);\n-            expect(instance.load.m15[events[event]]).to.eql(2);\n+            expect(instance.load.m15[events[event]]).to.eql(1.26);\n           });\n \n           it(\"should publish it\", function(done) {\n@@ -158,7 +165,7 @@\n                 count++;\n \n                 if (count % (15 * 6) === 0) {\n-                  expect(packet.payload).to.eql(\"2\");\n+                  expect(packet.payload).to.eql(\"1.26\");\n                   done();\n                 }\n               }\n@@ -176,10 +183,10 @@\n             expect(instance.load.m5[events[event]]).to.eql(0);\n           });\n \n-          it(\"should cover the last 15 minutes\", function() {\n+          it(\"should cover the last 5 minutes\", function() {\n             toBeCleared = buildTimer[event](5);\n             clock.tick(5 * 60 * 1000 + 1);\n-            expect(instance.load.m5[events[event]]).to.eql(2);\n+            expect(instance.load.m5[events[event]]).to.eql(1.24);\n           });\n \n           it(\"should publish it\", function(done) {\n@@ -192,7 +199,7 @@\n",
+					"match": false,
+					"packageHash": "f2abeac693b9c514cbb1fec2737d8e6a21dc8deb82caa3c9f3ffc1881adf5e37",
+					"size": 8850,
+					"sourceHash": "6531fa8f9a005f93bf7cea60ab4a8bfeab977273b4a8ed63848077d90d165dca",
+					"status": "content"
+				},
+				"Dockerfile-rpi": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"Dockerfile-rpi-hub": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/Server_With_All_Interfaces-Settings.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/kafka/Dockerfile": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/kafka/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/kafka/auth.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/kafka/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/kafka/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/server_error.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/server_websocket_attach.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 40,
+				"matchingFiles": 31,
+				"missingInPackage": 10,
+				"missingInSource": 2,
+				"score": 0.37349397590361444,
+				"totalFiles": 83
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "abbrev",
+				"version": "1.0.9"
+			},
+			{
+				"name": "abstract-leveldown",
+				"version": "2.4.1"
+			},
+			{
+				"name": "acorn",
+				"version": "7.4.1"
+			},
+			{
+				"name": "after",
+				"version": "0.8.2"
+			},
+			{
+				"name": "ajv",
+				"version": "6.15.0"
+			},
+			{
+				"name": "amqp",
+				"version": "0.2.7"
+			},
+			{
+				"name": "amqplib",
+				"version": "0.4.2"
+			},
+			{
+				"name": "ansi",
+				"version": "0.3.1"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "2.1.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "2.2.1"
+			},
+			{
+				"name": "are-we-there-yet",
+				"version": "1.1.7"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "array-buffer-byte-length",
+				"version": "1.0.2"
+			},
+			{
+				"name": "array-from",
+				"version": "2.1.1"
+			},
+			{
+				"name": "array-index",
+				"version": "1.0.0"
+			},
+			{
+				"name": "arraybuffer.prototype.slice",
+				"version": "1.0.4"
+			},
+			{
+				"name": "ascoltatori",
+				"version": "3.2.0"
+			},
+			{
+				"name": "bluebird",
+				"version": "3.7.2"
+			},
+			{
+				"name": "ioredis",
+				"version": "2.5.0"
+			},
+			{
+				"name": "asn1",
+				"version": "0.2.6"
+			},
+			{
+				"name": "assert-plus",
+				"version": "0.2.0"
+			},
+			{
+				"name": "async",
+				"version": "1.5.2"
+			},
+			{
+				"name": "async-cache",
+				"version": "1.1.0"
+			},
+			{
+				"name": "async-function",
+				"version": "1.0.0"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "available-typed-arrays",
+				"version": "1.0.7"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.6.0"
+			},
+			{
+				"name": "aws4",
+				"version": "1.13.2"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "bcrypt-pbkdf",
+				"version": "1.0.2"
+			},
+			{
+				"name": "binary",
+				"version": "0.3.0"
+			},
+			{
+				"name": "bindings",
+				"version": "1.2.1"
+			},
+			{
+				"name": "bitsyntax",
+				"version": "0.0.4"
+			},
+			{
+				"name": "bl",
+				"version": "1.2.3"
+			},
+			{
+				"name": "block-stream",
+				"version": "0.0.9"
+			},
+			{
+				"name": "bluebird",
+				"version": "2.11.0"
+			},
+			{
+				"name": "boom",
+				"version": "2.10.1"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.22"
+			},
+			{
+				"name": "brfs",
+				"version": "1.4.4"
+			},
+			{
+				"name": "bson",
+				"version": "0.4.23"
+			},
+			{
+				"name": "buffer-alloc",
+				"version": "1.2.0"
+			},
+			{
+				"name": "buffer-alloc-unsafe",
+				"version": "1.1.0"
+			},
+			{
+				"name": "buffer-crc32",
+				"version": "0.2.13"
+			},
+			{
+				"name": "buffer-equal",
+				"version": "0.0.1"
+			},
+			{
+				"name": "buffer-fill",
+				"version": "1.0.0"
+			},
+			{
+				"name": "buffer-from",
+				"version": "0.1.2"
+			},
+			{
+				"name": "buffer-more-ints",
+				"version": "0.0.2"
+			},
+			{
+				"name": "buffermaker",
+				"version": "1.2.1"
+			},
+			{
+				"name": "buffers",
+				"version": "0.1.1"
+			},
+			{
+				"name": "bytewise",
+				"version": "1.1.0"
+			},
+			{
+				"name": "bytewise-core",
+				"version": "1.2.3"
+			},
+			{
+				"name": "call-bind",
+				"version": "1.0.9"
+			},
+			{
+				"name": "call-bind-apply-helpers",
+				"version": "1.0.2"
+			},
+			{
+				"name": "call-bound",
+				"version": "1.0.4"
+			},
+			{
+				"name": "callback-stream",
+				"version": "1.1.0"
+			},
+			{
+				"name": "caseless",
+				"version": "0.11.0"
+			},
+			{
+				"name": "chainsaw",
+				"version": "0.1.0"
+			},
+			{
+				"name": "chalk",
+				"version": "1.1.3"
+			},
+			{
+				"name": "supports-color",
+				"version": "2.0.0"
+			},
+			{
+				"name": "chownr",
+				"version": "1.1.4"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "cluster-key-slot",
+				"version": "1.1.2"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.8"
+			},
+			{
+				"name": "commander",
+				"version": "2.9.0"
+			},
+			{
+				"name": "commist",
+				"version": "1.1.0"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "concat-stream",
+				"version": "1.5.2"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "1.0.7"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.0.6"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "cryptiles",
+				"version": "2.0.5"
+			},
+			{
+				"name": "d",
+				"version": "1.0.2"
+			},
+			{
+				"name": "dashdash",
+				"version": "1.14.1"
+			},
+			{
+				"name": "assert-plus",
+				"version": "1.0.0"
+			},
+			{
+				"name": "data-view-buffer",
+				"version": "1.0.2"
+			},
+			{
+				"name": "data-view-byte-length",
+				"version": "1.0.2"
+			},
+			{
+				"name": "data-view-byte-offset",
+				"version": "1.0.1"
+			},
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "deep-extend",
+				"version": "0.6.0"
+			},
+			{
+				"name": "deep-is",
+				"version": "0.1.4"
+			},
+			{
+				"name": "deepcopy",
+				"version": "0.6.3"
+			},
+			{
+				"name": "deferred-leveldown",
+				"version": "1.2.2"
+			},
+			{
+				"name": "abstract-leveldown",
+				"version": "2.6.3"
+			},
+			{
+				"name": "define-data-property",
+				"version": "1.1.4"
+			},
+			{
+				"name": "define-properties",
+				"version": "1.2.1"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "delegates",
+				"version": "1.0.0"
+			},
+			{
+				"name": "double-ended-queue",
+				"version": "2.1.0-0"
+			},
+			{
+				"name": "dunder-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "duplexer2",
+				"version": "0.1.4"
+			},
+			{
+				"name": "duplexify",
+				"version": "3.7.1"
+			},
+			{
+				"name": "ecc-jsbn",
+				"version": "0.1.2"
+			},
+			{
+				"name": "end-of-stream",
+				"version": "1.4.5"
+			},
+			{
+				"name": "errno",
+				"version": "0.1.8"
+			},
+			{
+				"name": "es-abstract",
+				"version": "1.24.2"
+			},
+			{
+				"name": "es-abstract-get",
+				"version": "1.0.0"
+			},
+			{
+				"name": "object-inspect",
+				"version": "1.14.0"
+			},
+			{
+				"name": "es-define-property",
+				"version": "1.0.1"
+			},
+			{
+				"name": "es-errors",
+				"version": "1.3.0"
+			},
+			{
+				"name": "es-object-atoms",
+				"version": "1.1.2"
+			},
+			{
+				"name": "es-set-tostringtag",
+				"version": "2.1.0"
+			},
+			{
+				"name": "es-to-primitive",
+				"version": "1.3.4"
+			},
+			{
+				"name": "es5-ext",
+				"version": "0.10.64"
+			},
+			{
+				"name": "es6-iterator",
+				"version": "2.0.3"
+			},
+			{
+				"name": "es6-promise",
+				"version": "3.0.2"
+			},
+			{
+				"name": "es6-symbol",
+				"version": "3.1.4"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "esniff",
+				"version": "2.0.1"
+			},
+			{
+				"name": "esutils",
+				"version": "2.0.3"
+			},
+			{
+				"name": "event-emitter",
+				"version": "0.3.7"
+			},
+			{
+				"name": "event-lite",
+				"version": "0.1.3"
+			},
+			{
+				"name": "eventemitter2",
+				"version": "2.2.2"
+			},
+			{
+				"name": "execspawn",
+				"version": "1.0.1"
+			},
+			{
+				"name": "expand-template",
+				"version": "1.1.1"
+			},
+			{
+				"name": "ext",
+				"version": "1.7.0"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "extsprintf",
+				"version": "1.3.0"
+			},
+			{
+				"name": "falafel",
+				"version": "2.2.5"
+			},
+			{
+				"name": "isarray",
+				"version": "2.0.5"
+			},
+			{
+				"name": "fast-deep-equal",
+				"version": "3.1.3"
+			},
+			{
+				"name": "fast-future",
+				"version": "1.0.2"
+			},
+			{
+				"name": "fast-json-parse",
+				"version": "1.0.3"
+			},
+			{
+				"name": "fast-json-stable-stringify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "fast-levenshtein",
+				"version": "2.0.6"
+			},
+			{
+				"name": "fast-safe-stringify",
+				"version": "1.2.3"
+			},
+			{
+				"name": "fastfall",
+				"version": "1.5.1"
+			},
+			{
+				"name": "fastparallel",
+				"version": "2.4.1"
+			},
+			{
+				"name": "fastq",
+				"version": "1.20.3"
+			},
+			{
+				"name": "fastseries",
+				"version": "1.7.2"
+			},
+			{
+				"name": "fd",
+				"version": "0.0.3"
+			},
+			{
+				"name": "flatstr",
+				"version": "1.0.12"
+			},
+			{
+				"name": "flexbuffer",
+				"version": "0.0.6"
+			},
+			{
+				"name": "for-each",
+				"version": "0.3.5"
+			},
+			{
+				"name": "forever-agent",
+				"version": "0.6.1"
+			},
+			{
+				"name": "form-data",
+				"version": "2.1.4"
+			},
+			{
+				"name": "fs-constants",
+				"version": "1.0.0"
+			},
+			{
+				"name": "fs-ext",
+				"version": "0.5.0"
+			},
+			{
+				"name": "fs.realpath",
+				"version": "1.0.0"
+			},
+			{
+				"name": "fstream",
+				"version": "1.0.12"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "mkdirp",
+				"version": "0.5.6"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.2"
+			},
+			{
+				"name": "function.prototype.name",
+				"version": "1.2.0"
+			},
+			{
+				"name": "functional-red-black-tree",
+				"version": "1.0.1"
+			},
+			{
+				"name": "functions-have-names",
+				"version": "1.2.3"
+			},
+			{
+				"name": "gauge",
+				"version": "1.2.7"
+			},
+			{
+				"name": "generate-function",
+				"version": "2.3.1"
+			},
+			{
+				"name": "generate-object-property",
+				"version": "1.2.0"
+			},
+			{
+				"name": "generator-function",
+				"version": "2.0.1"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.3.0"
+			},
+			{
+				"name": "get-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "get-symbol-description",
+				"version": "1.1.0"
+			},
+			{
+				"name": "getpass",
+				"version": "0.1.7"
+			},
+			{
+				"name": "ghreleases",
+				"version": "1.0.7"
+			},
+			{
+				"name": "ghrepos",
+				"version": "2.1.0"
+			},
+			{
+				"name": "ghutils",
+				"version": "3.2.6"
+			},
+			{
+				"name": "github-from-package",
+				"version": "0.0.0"
+			},
+			{
+				"name": "glob",
+				"version": "5.0.15"
+			},
+			{
+				"name": "glob-parent",
+				"version": "3.1.0"
+			},
+			{
+				"name": "glob-stream",
+				"version": "6.1.0"
+			},
+			{
+				"name": "glob",
+				"version": "7.2.3"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.1.5"
+			},
+			{
+				"name": "globalthis",
+				"version": "1.0.4"
+			},
+			{
+				"name": "gopd",
+				"version": "1.2.0"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.12"
+			},
+			{
+				"name": "graceful-readlink",
+				"version": "1.0.1"
+			},
+			{
+				"name": "har-schema",
+				"version": "2.0.0"
+			},
+			{
+				"name": "har-validator",
+				"version": "2.0.6"
+			},
+			{
+				"name": "has",
+				"version": "1.0.4"
+			},
+			{
+				"name": "has-ansi",
+				"version": "2.0.0"
+			},
+			{
+				"name": "has-bigints",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-property-descriptors",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-proto",
+				"version": "1.2.0"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-unicode",
+				"version": "2.0.1"
+			},
+			{
+				"name": "hasown",
+				"version": "2.0.4"
+			},
+			{
+				"name": "hawk",
+				"version": "3.1.3"
+			},
+			{
+				"name": "help-me",
+				"version": "1.1.0"
+			},
+			{
+				"name": "hoek",
+				"version": "2.16.3"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.1.1"
+			},
+			{
+				"name": "hyperquest",
+				"version": "2.1.3"
+			},
+			{
+				"name": "duplexer2",
+				"version": "0.0.2"
+			},
+			{
+				"name": "isarray",
+				"version": "0.0.1"
+			},
+			{
+				"name": "through2",
+				"version": "0.6.5"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.0.34"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "int64-buffer",
+				"version": "0.1.10"
+			},
+			{
+				"name": "internal-slot",
+				"version": "1.1.0"
+			},
+			{
+				"name": "ioredis",
+				"version": "1.15.1"
+			},
+			{
+				"name": "lodash",
+				"version": "3.10.1"
+			},
+			{
+				"name": "is-absolute",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-array-buffer",
+				"version": "3.0.5"
+			},
+			{
+				"name": "is-async-function",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-bigint",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-boolean-object",
+				"version": "1.2.2"
+			},
+			{
+				"name": "is-callable",
+				"version": "1.2.7"
+			},
+			{
+				"name": "is-core-module",
+				"version": "2.18.0"
+			},
+			{
+				"name": "is-data-view",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-date-object",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-document.all",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-finalizationregistry",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-generator-function",
+				"version": "1.1.2"
+			},
+			{
+				"name": "is-glob",
+				"version": "3.1.0"
+			},
+			{
+				"name": "is-map",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-my-ip-valid",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-my-json-valid",
+				"version": "2.20.6"
+			},
+			{
+				"name": "is-negated-glob",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-negative-zero",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-number-object",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-property",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-regex",
+				"version": "1.2.1"
+			},
+			{
+				"name": "is-relative",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-set",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-shared-array-buffer",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-string",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-symbol",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-typed-array",
+				"version": "1.1.15"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-unc-path",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-weakmap",
+				"version": "2.0.2"
+			},
+			{
+				"name": "is-weakref",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-weakset",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-windows",
+				"version": "1.0.2"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isexe",
+				"version": "2.0.0"
+			},
+			{
+				"name": "isstream",
+				"version": "0.1.2"
+			},
+			{
+				"name": "jsbn",
+				"version": "0.1.1"
+			},
+			{
+				"name": "json-buffer",
+				"version": "2.0.11"
+			},
+			{
+				"name": "json-schema",
+				"version": "0.4.0"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "0.4.1"
+			},
+			{
+				"name": "json-stable-stringify-without-jsonify",
+				"version": "1.0.1"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsonist",
+				"version": "2.1.2"
+			},
+			{
+				"name": "bl",
+				"version": "3.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.4.0"
+			},
+			{
+				"name": "jsonpointer",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsonschema",
+				"version": "1.5.0"
+			},
+			{
+				"name": "jsprim",
+				"version": "1.4.2"
+			},
+			{
+				"name": "kafka-node",
+				"version": "0.5.9"
+			},
+			{
+				"name": "kerberos",
+				"version": "0.0.24"
+			},
+			{
+				"name": "level-codec",
+				"version": "7.0.1"
+			},
+			{
+				"name": "level-errors",
+				"version": "1.0.5"
+			},
+			{
+				"name": "level-iterator-stream",
+				"version": "1.3.1"
+			},
+			{
+				"name": "level-post",
+				"version": "1.0.7"
+			},
+			{
+				"name": "level-sublevel",
+				"version": "6.6.5"
+			},
+			{
+				"name": "abstract-leveldown",
+				"version": "0.12.4"
+			},
+			{
+				"name": "xtend",
+				"version": "3.0.0"
+			},
+			{
+				"name": "bl",
+				"version": "0.8.2"
+			},
+			{
+				"name": "deferred-leveldown",
+				"version": "0.2.0"
+			},
+			{
+				"name": "levelup",
+				"version": "0.19.1"
+			},
+			{
+				"name": "prr",
+				"version": "0.0.0"
+			},
+			{
+				"name": "semver",
+				"version": "5.1.1"
+			},
+			{
+				"name": "leveldown",
+				"version": "1.4.6"
+			},
+			{
+				"name": "nan",
+				"version": "2.3.5"
+			},
+			{
+				"name": "levelup",
+				"version": "1.3.9"
+			},
+			{
+				"name": "leven",
+				"version": "2.1.0"
+			},
+			{
+				"name": "levn",
+				"version": "0.3.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "lodash.pad",
+				"version": "4.5.1"
+			},
+			{
+				"name": "lodash.padend",
+				"version": "4.6.1"
+			},
+			{
+				"name": "lodash.padstart",
+				"version": "4.6.1"
+			},
+			{
+				"name": "long",
+				"version": "1.1.2"
+			},
+			{
+				"name": "looper",
+				"version": "2.0.0"
+			},
+			{
+				"name": "lru-cache",
+				"version": "4.0.2"
+			},
+			{
+				"name": "ltgt",
+				"version": "2.1.3"
+			},
+			{
+				"name": "magic-string",
+				"version": "0.22.5"
+			},
+			{
+				"name": "math-intrinsics",
+				"version": "1.1.0"
+			},
+			{
+				"name": "memdown",
+				"version": "1.1.2"
+			},
+			{
+				"name": "ltgt",
+				"version": "1.0.2"
+			},
+			{
+				"name": "merge-source-map",
+				"version": "1.0.4"
+			},
+			{
+				"name": "mime",
+				"version": "1.4.1"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.52.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.35"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.0.8"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.0"
+			},
+			{
+				"name": "mongodb",
+				"version": "2.1.21"
+			},
+			{
+				"name": "mongodb-core",
+				"version": "1.3.21"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.0.31"
+			},
+			{
+				"name": "moving-average",
+				"version": "0.1.1"
+			},
+			{
+				"name": "mqtt",
+				"version": "1.14.1"
+			},
+			{
+				"name": "mqtt-connection",
+				"version": "2.1.1"
+			},
+			{
+				"name": "mqtt-packet",
+				"version": "3.5.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "msgpack-lite",
+				"version": "0.1.27"
+			},
+			{
+				"name": "msgpack5",
+				"version": "3.6.1"
+			},
+			{
+				"name": "nan",
+				"version": "2.10.0"
+			},
+			{
+				"name": "nanoid",
+				"version": "0.2.2"
+			},
+			{
+				"name": "negotiator",
+				"version": "0.6.4"
+			},
+			{
+				"name": "nested-error-stacks",
+				"version": "1.0.2"
+			},
+			{
+				"name": "next-tick",
+				"version": "1.1.0"
+			},
+			{
+				"name": "node-gyp",
+				"version": "3.8.0"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.7.0"
+			},
+			{
+				"name": "caseless",
+				"version": "0.12.0"
+			},
+			{
+				"name": "form-data",
+				"version": "2.3.3"
+			},
+			{
+				"name": "har-validator",
+				"version": "5.1.5"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.2.0"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.9.0"
+			},
+			{
+				"name": "punycode",
+				"version": "2.3.1"
+			},
+			{
+				"name": "qs",
+				"version": "6.5.5"
+			},
+			{
+				"name": "request",
+				"version": "2.88.2"
+			},
+			{
+				"name": "semver",
+				"version": "5.3.0"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.5.0"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.6.0"
+			},
+			{
+				"name": "uuid",
+				"version": "3.4.0"
+			},
+			{
+				"name": "node-ninja",
+				"version": "1.0.2"
+			},
+			{
+				"name": "node-uuid",
+				"version": "1.4.8"
+			},
+			{
+				"name": "node-zookeeper-client",
+				"version": "0.2.3"
+			},
+			{
+				"name": "async",
+				"version": "0.2.10"
+			},
+			{
+				"name": "underscore",
+				"version": "1.4.4"
+			},
+			{
+				"name": "noop-logger",
+				"version": "0.1.1"
+			},
+			{
+				"name": "nopt",
+				"version": "3.0.6"
+			},
+			{
+				"name": "npmlog",
+				"version": "2.0.4"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.8.2"
+			},
+			{
+				"name": "object-inspect",
+				"version": "1.4.1"
+			},
+			{
+				"name": "object-keys",
+				"version": "1.1.1"
+			},
+			{
+				"name": "object.assign",
+				"version": "4.1.7"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "optional",
+				"version": "0.1.4"
+			},
+			{
+				"name": "optionator",
+				"version": "0.8.3"
+			},
+			{
+				"name": "options",
+				"version": "0.0.6"
+			},
+			{
+				"name": "ordered-read-streams",
+				"version": "1.0.1"
+			},
+			{
+				"name": "os-homedir",
+				"version": "1.0.2"
+			},
+			{
+				"name": "os-tmpdir",
+				"version": "1.0.2"
+			},
+			{
+				"name": "osenv",
+				"version": "0.1.5"
+			},
+			{
+				"name": "own-keys",
+				"version": "1.0.2"
+			},
+			{
+				"name": "path-array",
+				"version": "1.0.1"
+			},
+			{
+				"name": "path-dirname",
+				"version": "1.0.2"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "path-parse",
+				"version": "1.0.7"
+			},
+			{
+				"name": "pbkdf2-password",
+				"version": "1.2.1"
+			},
+			{
+				"name": "performance-now",
+				"version": "2.1.0"
+			},
+			{
+				"name": "pinkie",
+				"version": "2.0.4"
+			},
+			{
+				"name": "pinkie-promise",
+				"version": "2.0.1"
+			},
+			{
+				"name": "pino",
+				"version": "2.16.0"
+			},
+			{
+				"name": "possible-typed-array-names",
+				"version": "1.1.0"
+			},
+			{
+				"name": "prebuild",
+				"version": "4.5.0"
+			},
+			{
+				"name": "prelude-ls",
+				"version": "1.1.2"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "prr",
+				"version": "1.0.1"
+			},
+			{
+				"name": "pseudomap",
+				"version": "1.0.2"
+			},
+			{
+				"name": "psl",
+				"version": "1.15.0"
+			},
+			{
+				"name": "pull-cat",
+				"version": "1.1.11"
+			},
+			{
+				"name": "pull-defer",
+				"version": "0.2.3"
+			},
+			{
+				"name": "pull-level",
+				"version": "2.0.4"
+			},
+			{
+				"name": "pull-live",
+				"version": "1.0.1"
+			},
+			{
+				"name": "pull-pushable",
+				"version": "2.2.0"
+			},
+			{
+				"name": "pull-stream",
+				"version": "3.7.0"
+			},
+			{
+				"name": "pull-window",
+				"version": "2.1.4"
+			},
+			{
+				"name": "pump",
+				"version": "1.0.3"
+			},
+			{
+				"name": "pumpify",
+				"version": "1.5.1"
+			},
+			{
+				"name": "pump",
+				"version": "2.0.1"
+			},
+			{
+				"name": "punycode",
+				"version": "1.4.1"
+			},
+			{
+				"name": "qlobber",
+				"version": "0.7.0"
+			},
+			{
+				"name": "qlobber-fsq",
+				"version": "3.2.4"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.1.15"
+			},
+			{
+				"name": "qs",
+				"version": "6.3.5"
+			},
+			{
+				"name": "quick-format-unescaped",
+				"version": "1.1.2"
+			},
+			{
+				"name": "quote-stream",
+				"version": "1.0.2"
+			},
+			{
+				"name": "rc",
+				"version": "1.2.8"
+			},
+			{
+				"name": "strip-json-comments",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.1.14"
+			},
+			{
+				"name": "redis-commands",
+				"version": "1.7.0"
+			},
+			{
+				"name": "redis-parser",
+				"version": "1.3.0"
+			},
+			{
+				"name": "reduplexer",
+				"version": "1.1.0"
+			},
+			{
+				"name": "reflect.getprototypeof",
+				"version": "1.0.10"
+			},
+			{
+				"name": "regexp.prototype.flags",
+				"version": "1.5.4"
+			},
+			{
+				"name": "reinterval",
+				"version": "1.1.0"
+			},
+			{
+				"name": "remove-trailing-separator",
+				"version": "1.1.0"
+			},
+			{
+				"name": "request",
+				"version": "2.79.0"
+			},
+			{
+				"name": "require_optional",
+				"version": "1.0.1"
+			},
+			{
+				"name": "resolve",
+				"version": "1.22.14"
+			},
+			{
+				"name": "resolve-from",
+				"version": "2.0.0"
+			},
+			{
+				"name": "retimer",
+				"version": "1.1.0"
+			},
+			{
+				"name": "retry",
+				"version": "0.6.1"
+			},
+			{
+				"name": "reusify",
+				"version": "1.1.0"
+			},
+			{
+				"name": "rimraf",
+				"version": "2.7.1"
+			},
+			{
+				"name": "safe-array-concat",
+				"version": "1.1.4"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safe-push-apply",
+				"version": "1.0.0"
+			},
+			{
+				"name": "safe-regex-test",
+				"version": "1.1.0"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "semver",
+				"version": "5.4.1"
+			},
+			{
+				"name": "set-function-length",
+				"version": "1.2.2"
+			},
+			{
+				"name": "set-function-name",
+				"version": "2.0.2"
+			},
+			{
+				"name": "set-proto",
+				"version": "1.0.0"
+			},
+			{
+				"name": "shallow-copy",
+				"version": "0.0.1"
+			},
+			{
+				"name": "side-channel",
+				"version": "1.1.1"
+			},
+			{
+				"name": "side-channel-list",
+				"version": "1.0.1"
+			},
+			{
+				"name": "side-channel-map",
+				"version": "1.0.1"
+			},
+			{
+				"name": "side-channel-weakmap",
+				"version": "1.0.2"
+			},
+			{
+				"name": "simple-get",
+				"version": "1.4.3"
+			},
+			{
+				"name": "simple-mime",
+				"version": "0.1.0"
+			},
+			{
+				"name": "snappy",
+				"version": "5.0.5"
+			},
+			{
+				"name": "node-gyp",
+				"version": "3.4.0"
+			},
+			{
+				"name": "sntp",
+				"version": "1.0.9"
+			},
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			},
+			{
+				"name": "split2",
+				"version": "2.2.0"
+			},
+			{
+				"name": "sshpk",
+				"version": "1.18.0"
+			},
+			{
+				"name": "st",
+				"version": "1.2.2"
+			},
+			{
+				"name": "static-eval",
+				"version": "2.1.1"
+			},
+			{
+				"name": "escodegen",
+				"version": "2.1.0"
+			},
+			{
+				"name": "esprima",
+				"version": "4.0.1"
+			},
+			{
+				"name": "estraverse",
+				"version": "5.3.0"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "static-module",
+				"version": "2.2.5"
+			},
+			{
+				"name": "buffer-from",
+				"version": "1.1.2"
+			},
+			{
+				"name": "concat-stream",
+				"version": "1.6.2"
+			},
+			{
+				"name": "convert-source-map",
+				"version": "1.9.0"
+			},
+			{
+				"name": "escodegen",
+				"version": "1.9.1"
+			},
+			{
+				"name": "esprima",
+				"version": "3.1.3"
+			},
+			{
+				"name": "estraverse",
+				"version": "4.3.0"
+			},
+			{
+				"name": "typedarray",
+				"version": "0.0.6"
+			},
+			{
+				"name": "steed",
+				"version": "1.1.3"
+			},
+			{
+				"name": "stop-iteration-iterator",
+				"version": "1.1.0"
+			},
+			{
+				"name": "stream-shift",
+				"version": "1.0.3"
+			},
+			{
+				"name": "stream-to-pull-stream",
+				"version": "1.7.3"
+			},
+			{
+				"name": "looper",
+				"version": "3.0.0"
+			},
+			{
+				"name": "string_decoder",
+				"version": "0.10.31"
+			},
+			{
+				"name": "string.prototype.trim",
+				"version": "1.2.11"
+			},
+			{
+				"name": "string.prototype.trimend",
+				"version": "1.0.10"
+			},
+			{
+				"name": "string.prototype.trimstart",
+				"version": "1.0.8"
+			},
+			{
+				"name": "stringstream",
+				"version": "0.0.6"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "3.0.1"
+			},
+			{
+				"name": "supports-preserve-symlinks-flag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "tar",
+				"version": "2.2.2"
+			},
+			{
+				"name": "tar-fs",
+				"version": "1.16.6"
+			},
+			{
+				"name": "tar-stream",
+				"version": "1.6.2"
+			},
+			{
+				"name": "through2",
+				"version": "2.0.5"
+			},
+			{
+				"name": "through2-filter",
+				"version": "3.0.0"
+			},
+			{
+				"name": "to-absolute-glob",
+				"version": "2.0.2"
+			},
+			{
+				"name": "to-buffer",
+				"version": "1.2.2"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.3.4"
+			},
+			{
+				"name": "traverse",
+				"version": "0.3.10"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.4.3"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "0.14.5"
+			},
+			{
+				"name": "type",
+				"version": "2.7.3"
+			},
+			{
+				"name": "type-check",
+				"version": "0.3.2"
+			},
+			{
+				"name": "typed-array-buffer",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typed-array-byte-length",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typed-array-byte-offset",
+				"version": "1.0.5"
+			},
+			{
+				"name": "typed-array-length",
+				"version": "1.0.8"
+			},
+			{
+				"name": "typedarray",
+				"version": "0.0.7"
+			},
+			{
+				"name": "typedarray.prototype.slice",
+				"version": "1.0.6"
+			},
+			{
+				"name": "typewise",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typewise-core",
+				"version": "1.2.0"
+			},
+			{
+				"name": "typewiselite",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ultron",
+				"version": "1.0.2"
+			},
+			{
+				"name": "unbox-primitive",
+				"version": "1.1.0"
+			},
+			{
+				"name": "unc-path-regex",
+				"version": "0.1.2"
+			},
+			{
+				"name": "unique-stream",
+				"version": "2.4.0"
+			},
+			{
+				"name": "unzip-response",
+				"version": "1.0.2"
+			},
+			{
+				"name": "uri-js",
+				"version": "4.4.1"
+			},
+			{
+				"name": "url-template",
+				"version": "2.0.8"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "util-extend",
+				"version": "1.0.3"
+			},
+			{
+				"name": "uuid",
+				"version": "2.0.3"
+			},
+			{
+				"name": "verror",
+				"version": "1.10.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "vlq",
+				"version": "0.2.3"
+			},
+			{
+				"name": "websocket-stream",
+				"version": "3.1.0"
+			},
+			{
+				"name": "when",
+				"version": "3.6.4"
+			},
+			{
+				"name": "which",
+				"version": "1.3.1"
+			},
+			{
+				"name": "which-boxed-primitive",
+				"version": "1.1.1"
+			},
+			{
+				"name": "which-builtin-type",
+				"version": "1.2.1"
+			},
+			{
+				"name": "which-collection",
+				"version": "1.0.2"
+			},
+			{
+				"name": "which-typed-array",
+				"version": "1.1.24"
+			},
+			{
+				"name": "word-wrap",
+				"version": "1.2.5"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "ws",
+				"version": "1.1.5"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			},
+			{
+				"name": "yallist",
+				"version": "2.1.2"
+			},
+			{
+				"name": "zmq",
+				"version": "2.15.3"
+			}
+		]
+	}
+]
