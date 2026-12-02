@@ -1,0 +1,106 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-02T13:39:49.437Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "httpntlm@1.1.0",
+			"name": "httpntlm",
+			"version": "1.1.0",
+			"location": "https://registry.npmjs.org/httpntlm/-/httpntlm-1.1.0.tgz",
+			"integrity": "sha512-z12ggEp+AEZrtjZjZudMtgiVZiII40lM+1gm3EJWY/qrafIuXOeWxjrh1Pt/hE++nAEXc/gcjhp50qC5udN5kA==",
+			"publishedAt": "2014-04-12T13:56:38.447Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.3"
+			},
+			"dependencies": {
+				"async": "~0.2.9",
+				"httpreq": "~0.3.4",
+				"agentkeepalive": "~0.1.5"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/SamDecrock/node-http-ntlm.git",
+			"spec": "github:SamDecrock/node-http-ntlm#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "b2aba90fc7855c187033cd0ef47b8e3269c1149c1305e1756423a408e216a42b",
+					"size": 103,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -2,7 +2,29 @@\n \n __httpntlm__ is a Node.js library to do HTTP NTLM authentication\n \n-It's a port from the Python libary [python-ntml](https://code.google.com/p/python-ntlm/)\n+It's a port from the Python libary [python-ntml](https://code.google.com/p/python-ntlm/) with added NTLMv2 support.\n+\n+## Snyk security scan\n+\n+[![Known Vulnerabilities](https://snyk.io/test/github/SamDecrock/node-http-ntlm/badge.svg)](https://snyk.io/test/github/SamDecrock/node-http-ntlm)\n+\n+## Donate\n+\n+If you've benefited from this module in any way, please consider donating!\n+\n+__Donations:__\n+\n+| Name       | amount   | when      |\n+|------------|----------|-----------|\n+| Tina Lacey | $ 20     | June 2018 |\n+\n+Last update: March 2023\n+\n+\n+[![](https://neat.be/paypal-donate-button.png)](https://www.paypal.com/donate/?hosted_button_id=2CKNJLZJBW8ZC)\n+\n+Thank you for your support!\n+\n \n ## Install\n \n@@ -16,24 +38,88 @@\n var httpntlm = require('httpntlm');\n \n httpntlm.get({\n-    url: \"https://someurl.com\",\n-    username: 'm$',\n-    password: 'stinks',\n-    workstation: 'choose.something',\n-    domain: ''\n+  url: \"https://someurl.com\",\n+  username: 'm$',\n+  password: 'stinks',\n+  workstation: 'choose.something',\n+  domain: ''\n }, function (err, res){\n-    if(err) return err;\n+  if(err) return console.log(err);\n+\n+  console.log(res.headers);\n+  console.log(res.body);\n+});\n+```\n+\n+## Options\n+\n+- `url:`      _{String}_   URL to connect. (Required)\n+- `username:` _{String}_   Username (optional, default: '')\n+- `password:` _{String}_   Password (optional, default: '')\n+- `workstation:` _{String}_ Name of workstation (optional, default: '')\n+- `domain:`   _{String}_   Name of domain (optional, default: '')\n+- `auth_scheme:` _{String}_ [Authentication scheme](https://learn.microsoft.com/en-us/dotnet/framework/wcf/feature-details/understanding-http-authentication#http-authentication-schemes) used in the `Authorization` and `WWW-Authenticate` headers, for servers that only advertise `Negotiate` but accept NTLM (optional, default: 'NTLM')\n+- `agent:`   _{Agent}_   In case you want to reuse the keepaliveAgent over different calls (optional)\n+- `headers:`   _{Object}_   Add in custom headers. The following headers are used by NTLM and cannot be passed: `Connection`, `Authorization` (optional)\n \n-    console.log(res.headers);\n-    console.log(res.body);\n+if you already got the encrypted password,you should use this two param to replace the 'password' param.\n+\n+- `lm_password` _{Buffer}_ encrypted lm password.(Required)\n+- `nt_password` _{Buffer}_ encrypted nt password. (Required)\n+\n+You can also pass along all other options of [httpreq](https://github.com/SamDecrock/node-httpreq), including custom headers, cookies, body data, ... and use POST, PUT or DELETE instead of GET.\n+\n+### Concurrent requests\n+\n+NTLM authenticates the TCP connection, not the individual request. The three steps of the handshake have to travel over the same connection, which is why __httpntlm__ uses a keep-alive agent internally. If you fire several requests at the same time with a shared `agent`, the handshakes can get mixed up and you will see `401` responses or data from the wrong request.\n+\n+To do concurrent requests, either:\n+\n+- don't pass an `agent` at all: every call then gets its own connection, or\n+- pass a dedicated `agent` per concurrent request, or\n+- authenticate once and reuse the session cookies that the server hands out, if the server supports that.\n+\n+```js\n+// safe: no shared agent, every call authenticates over its own connection\n+urls.forEach(function (url) {\n+  httpntlm.get({ url: url, username: 'm$', password: 'stinks' }, callback);\n });\n ```\n \n-Currently only supports __https__\n+## NTLMv2\n+\n+When NTLMv2 extended security and target information can be negotiated with the server, this library assumes\n+the server supports NTLMv2 and creates responses according to the NTLMv2 specification (the actually supported\n+NTLM version cannot be negotiated).\n+Otherwise, NTLMv1 or NTLMv1 with NTLMv2 extended security will be used.\n",
+					"match": false,
+					"packageHash": "9ccfe87340266f7e5e16bef0263946f65fbc750e498dae608a7878089c96ce92",
+					"size": 2339,
+					"sourceHash": "7fabaf6932332df9d51cae7c23045abccac2eeb56a8bd54974d1b505e21cc6f2",
+					"status": "content"
+				},
+				"httpntlm.js": {
+					"diff": "--- published/httpntlm.js\n+++ rebuilt/httpntlm.js\n@@ -1,44 +1,128 @@\n-var async = require('async');\n+/**\n+ * Copyright (c) 2013 Sam Decrock https://github.com/SamDecrock/\n+ * All rights reserved.\n+ *\n+ * This source code is licensed under the MIT license found in the\n+ * LICENSE file in the root directory of this source tree.\n+ */\n+\n+'use strict';\n+\n+var url = require('url');\n var httpreq = require('httpreq');\n var ntlm = require('./ntlm');\n-var HttpsAgent = require('agentkeepalive').HttpsAgent;\n-var keepaliveAgent = new HttpsAgent();\n+var http = require('http');\n+var https = require('https');\n+\n+// returns a shallow copy of obj without the given keys\n+function omit(obj, keys){\n+\tvar result = {};\n+\tObject.keys(obj).forEach(function(key){\n+\t\tif(keys.indexOf(key) === -1) result[key] = obj[key];\n+\t});\n+\treturn result;\n+}\n \n-exports.get = function(options, callback){\n+exports.method = function(method, options, finalCallback){\n \tif(!options.workstation) options.workstation = '';\n \tif(!options.domain) options.domain = '';\n \n-\tasync.waterfall([\n-\t\tfunction ($){\n-\t\t\tvar type1msg = ntlm.createType1Message(options);\n-\n-\t\t\thttpreq.get(options.url, {\n-\t\t\t\theaders:{\n-\t\t\t\t\t'Connection' : 'keep-alive',\n-\t\t\t\t\t'Authorization': type1msg\n-\t\t\t\t},\n-\t\t\t\tagent: keepaliveAgent\n-\t\t\t}, $);\n-\t\t},\n-\n-\t\tfunction (res, $){\n-\t\t\tif(!res.headers['www-authenticate'])\n-\t\t\t\treturn $(new Error('www-authenticate not found on response of second request'));\n-\n-\t\t\tvar type2msg = ntlm.parseType2Message(res.headers['www-authenticate']);\n-\t\t\tvar type3msg = ntlm.createType3Message(type2msg, options);\n-\n-\t\t\thttpreq.get(options.url, {\n-\t\t\t\theaders:{\n-\t\t\t\t\t'Connection' : 'Close',\n-\t\t\t\t\t'Authorization': type3msg\n-\t\t\t\t},\n-\t\t\t\tallowRedirects: false,\n-\t\t\t\tagent: keepaliveAgent\n-\t\t\t}, $);\n+\t// extract non-ntlm-options:\n+\tvar httpreqOptions = omit(options, ['url', 'username', 'password', 'workstation', 'domain', 'auth_scheme']);\n+\n+\t// is https?\n+\tvar isHttps = false;\n+\tvar reqUrl = url.parse(options.url);\n+\tif(reqUrl.protocol == 'https:') isHttps = true;\n+\n+\t// set keepaliveAgent (http or https):\n+\tvar keepaliveAgent;\n+\n+\tif(options.agent) {\n+\t\tkeepaliveAgent = options.agent;\n+\t}else{\n+\t\tif(isHttps){\n+\t\t\tkeepaliveAgent = new https.Agent({keepAlive: true});\n+\t\t}else{\n+\t\t\tkeepaliveAgent = new http.Agent({keepAlive: true});\n \t\t}\n-\t], callback);\n-}\n+\t}\n+\n+\t// build type1 request:\n+\n+\tfunction sendType1Message (callback) {\n+\t\tvar type1msg = ntlm.createType1Message(options);\n+\n+\t\tvar type1options = {\n+\t\t\theaders:{\n+\t\t\t\t'Connection' : 'keep-alive',\n+\t\t\t\t'Authorization': type1msg\n+\t\t\t},\n+\t\t\ttimeout: options.timeout || 0,\n+\t\t\tagent: keepaliveAgent,\n+\t\t\tallowRedirects: false // don't redirect in httpreq, because http could change to https which means we need to change the keepaliveAgent\n",
+					"match": false,
+					"packageHash": "1fe714ea9f4286a585c161e542142c3ab8894bccec66ac5a6633d6b3bbc001ad",
+					"size": 1125,
+					"sourceHash": "d490c5271e704aa69811b0b9eed5ad9f3158a52e2cb615af7f7b633f22bb5610",
+					"status": "content"
+				},
+				"ntlm.js": {
+					"diff": "--- published/ntlm.js\n+++ rebuilt/ntlm.js\n@@ -1,4 +1,14 @@\n+/**\n+ * Copyright (c) 2013 Sam Decrock https://github.com/SamDecrock/\n+ * All rights reserved.\n+ *\n+ * This source code is licensed under the MIT license found in the\n+ * LICENSE file in the root directory of this source tree.\n+ */\n+\n var crypto = require('crypto');\n+var jsmd4 = require(\"js-md4\");\n+var desjs = require(\"des.js\");\n \n var flags = {\n \tNTLM_NegotiateUnicode                :  0x00000001,\n@@ -33,7 +43,7 @@\n \tNTLM_Negotiate128                    :  0x20000000,\n \tNTLM_NegotiateKeyExchange            :  0x40000000,\n \tNTLM_Negotiate56                     :  0x80000000\n-}\n+};\n var typeflags = {\n \tNTLM_TYPE1_FLAGS : \t  flags.NTLM_NegotiateUnicode\n \t\t\t\t\t\t+ flags.NTLM_NegotiateOEM\n@@ -56,9 +66,22 @@\n \t\t\t\t\t\t+ flags.NTLM_NegotiateVersion\n \t\t\t\t\t\t+ flags.NTLM_Negotiate128\n \t\t\t\t\t\t+ flags.NTLM_Negotiate56\n+};\n+\n+function getAuthScheme(options){\n+\t// HTTP authentication scheme to use in the headers, 'NTLM' by default.\n+\t// Some servers only advertise 'Negotiate' but accept NTLM messages.\n+\treturn (options && options.auth_scheme) ? options.auth_scheme : 'NTLM';\n+}\n+\n+function escapeRegExp(str){\n+\treturn str.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n }\n \n function createType1Message(options){\n+\tif(!options.domain) options.domain = '';\n+\tif(!options.workstation) options.workstation = '';\n+\n \tvar domain = escape(options.domain.toUpperCase());\n \tvar workstation = escape(options.workstation.toUpperCase());\n \tvar protocol = 'NTLMSSP\\0';\n@@ -66,11 +89,11 @@\n \tvar BODY_LENGTH = 40;\n \n \tvar type1flags = typeflags.NTLM_TYPE1_FLAGS;\n-\tif(!domain || domain == '')\n+\tif(!domain || domain === '')\n \t\ttype1flags = type1flags - flags.NTLM_NegotiateOemDomainSupplied;\n \n \tvar pos = 0;\n-\tvar buf = new Buffer(BODY_LENGTH + domain.length + workstation.length);\n+\tvar buf = Buffer.alloc(BODY_LENGTH + domain.length + workstation.length);\n \n \n \tbuf.write(protocol, pos, protocol.length); pos += protocol.length; // protocol\n@@ -94,26 +117,33 @@\n \tbuf.writeUInt8(0 , pos); pos += 1; //VersionReserved3\n \tbuf.writeUInt8(15, pos); pos += 1; //NTLMRevisionCurrent\n \n-\tbuf.write(workstation, pos, workstation.length, 'ascii'); pos += workstation.length; // workstation string\n-\tbuf.write(domain     , pos, domain.length     , 'ascii'); pos += domain.length;\n \n-\treturn 'NTLM ' + buf.toString('base64');\n+\t// length checks is to fix issue #46 and possibly #57\n+\tif(workstation.length !=0) buf.write(workstation, pos, workstation.length, 'ascii'); pos += workstation.length; // workstation string\n+\tif(domain.length !=0)      buf.write(domain     , pos, domain.length     , 'ascii'); pos += domain.length; // domain string\n+\n+\treturn getAuthScheme(options) + ' ' + buf.toString('base64');\n }\n \n-function parseType2Message(rawmsg, callback){\n-\tvar match = rawmsg.match(/NTLM (.+)?/);\n-\tif(!match || !match[1])\n-\t\treturn callback(new Error(\"Couldn't find NTLM in the message type2 comming from the server\"));\n+function parseType2Message(rawmsg, callback, options){\n+\tvar authScheme = getAuthScheme(options);\n+\tvar match = rawmsg.match(new RegExp(escapeRegExp(authScheme) + ' (.+)?'));\n+\tif(!match || !match[1]) {\n+\t\tcallback(new Error(\"Couldn't find \" + authScheme + \" in the message type2 coming from the server\"));\n+\t\treturn null;\n+\t}\n \n-\tvar buf = new Buffer(match[1], 'base64');\n+\tvar buf = Buffer.from(match[1], 'base64');\n \n \tvar msg = {};\n \n \tmsg.signature = buf.slice(0, 8);\n \tmsg.type = buf.readInt16LE(8);\n \n-\tif(msg.type != 2)\n-\t\treturn callback(new Error(\"Server didn't return a type 2 message\"));\n",
+					"match": false,
+					"packageHash": "3ebba311a68a02576e33a05a21878e17a53f9379628a2a718b133fb1212c864d",
+					"size": 14674,
+					"sourceHash": "329f2832ba908fb10f23ffdb11967cadbc456b459e6ece1bb166c423222b948b",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,29 +1,60 @@\n {\n   \"name\": \"httpntlm\",\n   \"description\": \"httpntlm is a Node.js library to do HTTP NTLM authentication\",\n-  \"version\": \"1.1.0\",\n+  \"version\": \"1.8.15\",\n   \"dependencies\": {\n-    \"httpreq\": \"~0.3.4\",\n-    \"async\": \"~0.2.9\",\n-    \"agentkeepalive\": \"~0.1.5\"\n+    \"des.js\": \"^1.0.1\",\n+    \"httpreq\": \">=0.4.22\",\n+    \"js-md4\": \"^0.3.2\"\n   },\n   \"author\": {\n     \"name\": \"Sam Decrock\",\n     \"url\": \"https://github.com/SamDecrock/\"\n   },\n+  \"contributors\": [\n+    {\n+      \"name\": \"Martin Andreas Ullrich\",\n+      \"url\": \"https://github.com/dasMulli\"\n+    }\n+  ],\n   \"bugs\": {\n     \"url\": \"https://github.com/SamDecrock/node-http-ntlm/issues\"\n   },\n-  \"engines\": { \"node\": \">= 0.8.0\" },\n+  \"engines\": {\n+    \"node\": \">=10.4.0\"\n+  },\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git://github.com/SamDecrock/node-http-ntlm.git\"\n   },\n   \"main\": \"./httpntlm\",\n+  \"files\": [\n+    \"httpntlm.js\",\n+    \"ntlm.js\"\n+  ],\n   \"licenses\": [\n     {\n       \"type\": \"MIT\",\n       \"url\": \"http://www.opensource.org/licenses/mit-license.php\"\n     }\n-  ]\n+  ],\n+  \"scripts\": {\n+    \"test\": \"mocha\"\n+  },\n+  \"funding\": [\n+    {\n+      \"type\": \"paypal\",\n+      \"url\": \"https://www.paypal.com/donate/?hosted_button_id=2CKNJLZJBW8ZC\"\n+    },\n+    {\n+      \"type\": \"buymeacoffee\",\n+      \"url\": \"https://www.buymeacoffee.com/samdecrock\"\n+    }\n+  ],\n+  \"devDependencies\": {\n+    \"express\": \"^4.18.2\",\n+    \"express-ntlm\": \"^2.6.2\",\n+    \"mocha\": \"^10.2.0\",\n+    \"rewire\": \"^6.0.0\"\n+  }\n }\n",
+					"match": false,
+					"packageHash": "9938ce1994033913731651dc0958e1a9aa88389b9c88efb07c8d277364063cef",
+					"size": 687,
+					"sourceHash": "ee3a2c666b67b0985f8fa3d011fda090daab3ae53f52ffe6c6d2c281e9495fb2",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.16666666666666666,
+				"totalFiles": 6
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "des.js",
+				"version": "1.1.0"
+			},
+			{
+				"name": "httpreq",
+				"version": "1.1.1"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "js-md4",
+				"version": "0.3.2"
+			},
+			{
+				"name": "minimalistic-assert",
+				"version": "1.0.1"
+			}
+		]
+	}
+]
