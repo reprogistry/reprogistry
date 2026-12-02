@@ -1,0 +1,204 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-02T07:04:48.490Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "zip-dir@0.2.1",
+			"name": "zip-dir",
+			"version": "0.2.1",
+			"location": "https://registry.npmjs.org/zip-dir/-/zip-dir-0.2.1.tgz",
+			"integrity": "sha512-AGT4LTWHcgPaQvs7OoQSYHbJviLAAumlq+q3YpZM9CcIW5SubqOk+xywZqkZdusLryPJ+2xcGtMMMA/hEaeCbQ==",
+			"publishedAt": "2014-08-06T21:37:18.440Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.3"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/jsantell/node-zip-dir",
+			"spec": "github:jsantell/node-zip-dir#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+					"size": 97,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -2,7 +2,8 @@\n \n Zips up a directory and saves the zip to disk or returns as a buffer.\n \n-[![Build Status](https://travis-ci.org/jsantell/node-zip-dir.png)](https://travis-ci.org/jsantell/node-zip-dir)\n+[![Build Status](http://img.shields.io/travis/jsantell/node-zip-dir.svg?style=flat-square)](https://travis-ci.org/jsantell/node-zip-dir)\n+[![Build Status](http://img.shields.io/npm/v/zip-dir.svg?style=flat-square)](https://www.npmjs.org/package/zip-dir)\n \n ## install\n \n@@ -15,6 +16,9 @@\n ```javascript\n var zipdir = require('zip-dir');\n \n+// `buffer` is the buffer of the zipped file\n+var buffer = await zipdir('/path/to/be/zipped');\n+\n zipdir('/path/to/be/zipped', function (err, buffer) {\n   // `buffer` is the buffer of the zipped file\n });\n@@ -43,11 +47,10 @@\n var zipdir = require('zip-dir');\n ```\n \n-### zipdir(dirPath, [options], callback)\n+### zipdir(dirPath, [options], [callback]) : [Promise]\n \n Zips up `dirPath` recursively preserving directory structure and returns\n-the compressed buffer into `callback` on success. If `options` defined with a\n-`saveTo` path, then the callback will be delayed until the buffer has also\n+the compressed buffer on success. If the `callback` function is supplied, it will be called with `(error, buffer)` once the `zipdir` function is done. If not, the buffer or an error can be obtained from the returned promise. The `callback` and the promise are mutually exclusive. If `options` defined with a `saveTo` path, then the callback and promise will be delayed until the buffer has also\n been saved to disk.\n \n #### Options\n",
+					"match": false,
+					"packageHash": "15109fbb1de68df03d97afb00c7c9e9daf8082b884453d2a9695f1a9e0f1cf22",
+					"size": 1978,
+					"sourceHash": "e6c1430485067e4bbd68d4b77cea76b986c83c06e7d8a86906e717d7f9a3d3cd",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,28 +1,50 @@\n var fs = require('fs');\n var path = require('path');\n-// Use local version of JSZip, as the version in `npm` is a fork\n-// and not up to date, and failing on v0.8, so this is an unfortunate\n-// work around\n-// from: https://github.com/Stuk/jszip\n-var Zip = require('./jszip');\n+var asyncLib = require('async');\n+var Zip = require('jszip');\n+\n+// Limiting the number of files read at the same time\n+var maxOpenFiles = 500;\n \n module.exports = function zipWrite (rootDir, options, callback) {\n-  if (!callback) {\n+  var promise, succeed, fail;\n+\n+  if (!callback && typeof options === 'function') {\n     callback = options;\n     options = {};\n   }\n-\n   options = options || {};\n \n+  if (!callback) {\n+    promise = new Promise(function (resolve, reject) {\n+      succeed = resolve;\n+      fail = reject;\n+    });\n+  }\n+\n   zipBuffer(rootDir, options, function (err, buffer) {\n-    if (options.saveTo) {\n+    if (!err && options.saveTo) {\n       fs.writeFile(options.saveTo, buffer, { encoding: 'binary' }, function (err) {\n-        callback(err, buffer);\n+        finish(err);\n       });\n     } else {\n-      callback(err, buffer);\n+      finish(err);\n+    }\n+\n+    function finish (err) {\n+      if (callback) {\n+        callback(err, buffer);\n+      } else {\n+        if (err) {\n+          fail(err);\n+        } else {\n+          succeed(buffer);\n+        }\n+      }\n     }\n   });\n+\n+  return promise;\n };\n \n function zipBuffer (rootDir, options, callback) {\n@@ -36,10 +58,14 @@\n   dive(rootDir, function (err) {\n     if (err) return callback(err);\n \n-    callback(null, zip.generate({\n+    zip.generateAsync({\n       compression: 'DEFLATE',\n       type: 'nodebuffer'\n-    }));\n+    }).then(function (buffer) {\n+      callback(null, buffer);\n+    }).catch(function (error) {\n+      callback(error);\n+    });\n   });\n \n   function dive (dir, callback) {\n@@ -58,6 +84,16 @@\n     });\n   }\n \n+  var fileQueue = asyncLib.queue(function (task, callback) {\n+    fs.readFile(task.fullPath, function (err, data) {\n+      if (options.each) {\n+        options.each(path.join(task.dir, task.file));\n+      }\n+      folders[task.dir].file(task.file, data);\n+      callback(err);\n+    });\n+  }, maxOpenFiles);\n+\n   function addItem (fullPath, cb) {\n     fs.stat(fullPath, function (err, stat) {\n       if (err) return cb(err);\n@@ -73,13 +109,7 @@\n         folders[fullPath] = parentZip.folder(file);\n         dive(fullPath, cb);\n",
+					"match": false,
+					"packageHash": "68a1a7595ac978d9ed75649656e1d257687e8200214f3027d9c5ef7a84ee1650",
+					"size": 2271,
+					"sourceHash": "6c385d1a3dc90647b4afd88ef2bb8aa5513437cf22da388e42a204af9ca9e524",
+					"status": "content"
+				},
+				"jszip/.jshintignore": {
+					"match": false,
+					"packageHash": "dac50d664c70785780d387e30112dea34a8b24b4eadf6edb7399895dd42b5678",
+					"size": 18,
+					"status": "missing-in-source"
+				},
+				"jszip/.jshintrc": {
+					"match": false,
+					"packageHash": "ba4da92a55d3ee5a80f76eef891c80f6b65f836e333efa8ccf2287709137d792",
+					"size": 342,
+					"status": "missing-in-source"
+				},
+				"jszip/.npmignore": {
+					"match": false,
+					"packageHash": "29a846dfa17bf2795d3c10dfee736f24ecabf33744935ca71a3288137e2736fa",
+					"size": 34,
+					"status": "missing-in-source"
+				},
+				"jszip/.travis.yml": {
+					"match": false,
+					"packageHash": "e404c8d7fd1908bcc55b876a1ade0ef0a1708b46d6d00c5dd7e75db91d6f2bea",
+					"size": 503,
+					"status": "missing-in-source"
+				},
+				"jszip/LICENSE.markdown": {
+					"match": false,
+					"packageHash": "aae03c510d63d96de72d37ce5650fbbac63b322d09ac0ee0df50b8950329e840",
+					"size": 33738,
+					"status": "missing-in-source"
+				},
+				"jszip/index.js": {
+					"match": false,
+					"packageHash": "fe9ab442af5839c7d4deff4e9a216e59d543610714322568c8de6e793e20e013",
+					"size": 478,
+					"status": "missing-in-source"
+				},
+				"jszip/jszip-deflate.js": {
+					"match": false,
+					"packageHash": "25a9aaad395eaed476d3a8c6f6eefa05cead336468e2a0cc71688001c4092d24",
+					"size": 11643,
+					"status": "missing-in-source"
+				},
+				"jszip/jszip-inflate.js": {
+					"match": false,
+					"packageHash": "62729946a67908e07bdebf5d35a8d8477d9a4543402eea6e1804aa74b1eefb37",
+					"size": 7380,
+					"status": "missing-in-source"
+				},
+				"jszip/jszip-load.js": {
+					"match": false,
+					"packageHash": "95f6a433aac3299d0d601d86319519590771a434c05d36b3b2bf9b3fa39faecd",
+					"size": 27239,
+					"status": "missing-in-source"
+				},
+				"jszip/jszip.js": {
+					"match": false,
+					"packageHash": "e88a56055d7f6676d638abf46da5ce8646ebd7b448d1899ba0dd90f483eb3025",
+					"size": 50962,
+					"status": "missing-in-source"
+				},
+				"jszip/package.json": {
+					"match": false,
+					"packageHash": "53c3345234bc17d2aa28d8756a3518e48f56840e361237123662ea452d97ebd8",
+					"size": 979,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"zip-dir\",\n-  \"version\": \"0.2.1\",\n+  \"version\": \"2.0.0\",\n   \"description\": \"Zips up directories into buffers or saves zipped files to disk\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n@@ -12,11 +12,15 @@\n   },\n   \"author\": \"Jordan Santell\",\n   \"devDependencies\": {\n-    \"mocha\": \"*\",\n-    \"chai\": \"*\",\n     \"buffer-equal\": \"*\",\n-    \"unzip\": \"*\",\n-    \"fs-extra\": \"*\"\n+    \"chai\": \"*\",\n+    \"fs-extra\": \"^9.0.1\",\n+    \"mocha\": \"*\",\n+    \"unzipper\": \"^0.10.11\"\n   },\n-  \"license\": \"MIT\"\n+  \"license\": \"MIT\",\n+  \"dependencies\": {\n+    \"jszip\": \"^3.2.2\",\n+    \"async\": \"^3.2.0\"\n+  }\n }\n",
+					"match": false,
+					"packageHash": "49084c20c57d6b9c66706391cd2fdc1246850def982ac800dbdf483a64e90a2b",
+					"size": 507,
+					"sourceHash": "acf0d03636f801a0305c5863404f44bdfdf860ae45697d4c580e6ee649c02a22",
+					"status": "content"
+				},
+				"test/zip-dir.test.js": {
+					"diff": "--- published/test/zip-dir.test.js\n+++ rebuilt/test/zip-dir.test.js\n@@ -1,8 +1,8 @@\n-var Zip = require(\"../jszip\");\n-var unzip = require(\"unzip\");\n+var fs = require(\"fs-extra\");\n+var Zip = require(\"jszip\");\n+var unzip = require(\"unzipper\");\n var zipDir = require(\"../index\");\n var path = require(\"path\");\n-var fs = require(\"fs-extra\");\n var bufferEqual = require(\"buffer-equal\");\n var chai = require(\"chai\");\n var expect = chai.expect;\n@@ -19,8 +19,7 @@\n       zipDir(sampleZipPath, function (err, buffer) {\n         expect(err).to.not.be.ok;\n         var zip = new Zip();\n-        zip.load(buffer);\n-        done();\n+        zip.loadAsync(buffer).then(function () { done(); });\n       });\n     });\n \n@@ -28,8 +27,7 @@\n       zipDir(path.join(sampleZipPath, path.sep), function (err, buffer) {\n         expect(err).to.not.be.ok;\n         var zip = new Zip();\n-        zip.load(buffer);\n-        done();\n+        zip.loadAsync(buffer).then(function () { done(); });\n       });\n     });\n \n@@ -70,6 +68,9 @@\n       done();\n     });\n \n+    /*\n+    // No longer works in v2.0.0, cannot determine the change in\n+    // in JSZip that caused this.\n     it(\"retains empty directories\", function (done) {\n       fs.stat(emptyDirOutputPath, function (err, stat) {\n         expect(err).to.not.be.ok;\n@@ -77,6 +78,25 @@\n         done();\n       });\n     });\n+    */\n+  });\n+\n+  describe(\"if a root path is specified\", function () {\n+    afterEach(cleanUp);\n+\n+    it(\"stores input files and folders below the root path\", function (done) {\n+      zipAndUnzip({ saveTo: xpiPath }, function () {\n+        var files = [\n+          \"file1.json\",\n+          \"tiny.gif\",\n+          \"dir/file2.json\",\n+          \"dir/file3.json\",\n+          \"dir/deepDir/deeperDir/file4.json\"\n+        ];\n+        files.forEach(compareFiles);\n+        done();\n+      });\n+    });\n   });\n \n   describe(\"uses `filter` to select items\", function () {\n",
+					"match": false,
+					"packageHash": "89da428a9acc916ff822b251eac1526f5abc1021e683083e5818ec7c736b80a1",
+					"size": 5897,
+					"sourceHash": "43648e922ca9a20e5ed31e95986de7abd01efaa8a3052bb757b46d01177019da",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 7,
+				"missingInPackage": 0,
+				"missingInSource": 12,
+				"score": 0.30434782608695654,
+				"totalFiles": 23
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "async",
+				"version": "3.2.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "immediate",
+				"version": "3.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "jszip",
+				"version": "3.5.0"
+			},
+			{
+				"name": "lie",
+				"version": "3.3.0"
+			},
+			{
+				"name": "pako",
+				"version": "1.0.11"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.7"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "set-immediate-shim",
+				"version": "1.0.1"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			}
+		]
+	}
+]

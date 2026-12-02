@@ -1,0 +1,140 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-02T07:05:54.954Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "zip-dir@1.0.0",
+			"name": "zip-dir",
+			"version": "1.0.0",
+			"location": "https://registry.npmjs.org/zip-dir/-/zip-dir-1.0.0.tgz",
+			"integrity": "sha512-EforSVzqGzSY5jpCa+TUeX3KnEuRj8TDNSZ0IrI+c64vWHIqWDsHvBuqWN1snS3ZKj/bQRr5TeR3UXiTje0FTQ==",
+			"publishedAt": "2015-01-15T21:32:52.260Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.2.30"
+			},
+			"dependencies": {
+				"jszip": "^2.4.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/jsantell/node-zip-dir",
+			"spec": "github:jsantell/node-zip-dir#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+					"size": 97,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -16,6 +16,9 @@\n ```javascript\n var zipdir = require('zip-dir');\n \n+// `buffer` is the buffer of the zipped file\n+var buffer = await zipdir('/path/to/be/zipped');\n+\n zipdir('/path/to/be/zipped', function (err, buffer) {\n   // `buffer` is the buffer of the zipped file\n });\n@@ -44,11 +47,10 @@\n var zipdir = require('zip-dir');\n ```\n \n-### zipdir(dirPath, [options], callback)\n+### zipdir(dirPath, [options], [callback]) : [Promise]\n \n Zips up `dirPath` recursively preserving directory structure and returns\n-the compressed buffer into `callback` on success. If `options` defined with a\n-`saveTo` path, then the callback will be delayed until the buffer has also\n+the compressed buffer on success. If the `callback` function is supplied, it will be called with `(error, buffer)` once the `zipdir` function is done. If not, the buffer or an error can be obtained from the returned promise. The `callback` and the promise are mutually exclusive. If `options` defined with a `saveTo` path, then the callback and promise will be delayed until the buffer has also\n been saved to disk.\n \n #### Options\n",
+					"match": false,
+					"packageHash": "f3921fdd61db67260abb6abe815286f301733bd4ca251e876374faa90731624f",
+					"size": 2119,
+					"sourceHash": "e6c1430485067e4bbd68d4b77cea76b986c83c06e7d8a86906e717d7f9a3d3cd",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,28 +1,50 @@\n var fs = require('fs');\n var path = require('path');\n-// Use local version of JSZip, as the version in `npm` is a fork\n-// and not up to date, and failing on v0.8, so this is an unfortunate\n-// work around\n-// from: https://github.com/Stuk/jszip\n+var asyncLib = require('async');\n var Zip = require('jszip');\n \n+// Limiting the number of files read at the same time\n+var maxOpenFiles = 500;\n+\n module.exports = function zipWrite (rootDir, options, callback) {\n-  if (!callback) {\n+  var promise, succeed, fail;\n+\n+  if (!callback && typeof options === 'function') {\n     callback = options;\n     options = {};\n   }\n-\n   options = options || {};\n \n+  if (!callback) {\n+    promise = new Promise(function (resolve, reject) {\n+      succeed = resolve;\n+      fail = reject;\n+    });\n+  }\n+\n   zipBuffer(rootDir, options, function (err, buffer) {\n-    if (options.saveTo) {\n+    if (!err && options.saveTo) {\n       fs.writeFile(options.saveTo, buffer, { encoding: 'binary' }, function (err) {\n-        callback(err, buffer);\n+        finish(err);\n       });\n     } else {\n-      callback(err, buffer);\n+      finish(err);\n+    }\n+\n+    function finish (err) {\n+      if (callback) {\n+        callback(err, buffer);\n+      } else {\n+        if (err) {\n+          fail(err);\n+        } else {\n+          succeed(buffer);\n+        }\n+      }\n     }\n   });\n+\n+  return promise;\n };\n \n function zipBuffer (rootDir, options, callback) {\n@@ -36,10 +58,14 @@\n   dive(rootDir, function (err) {\n     if (err) return callback(err);\n \n-    callback(null, zip.generate({\n+    zip.generateAsync({\n       compression: 'DEFLATE',\n       type: 'nodebuffer'\n-    }));\n+    }).then(function (buffer) {\n+      callback(null, buffer);\n+    }).catch(function (error) {\n+      callback(error);\n+    });\n   });\n \n   function dive (dir, callback) {\n@@ -58,6 +84,16 @@\n     });\n   }\n \n+  var fileQueue = asyncLib.queue(function (task, callback) {\n+    fs.readFile(task.fullPath, function (err, data) {\n+      if (options.each) {\n+        options.each(path.join(task.dir, task.file));\n+      }\n+      folders[task.dir].file(task.file, data);\n+      callback(err);\n+    });\n+  }, maxOpenFiles);\n+\n   function addItem (fullPath, cb) {\n     fs.stat(fullPath, function (err, stat) {\n       if (err) return cb(err);\n@@ -73,13 +109,7 @@\n         folders[fullPath] = parentZip.folder(file);\n         dive(fullPath, cb);\n       } else {\n",
+					"match": false,
+					"packageHash": "19b01907e98752b110a2d245d7b4e9a4c6cdd1647cd94b4175fc7523303c7930",
+					"size": 2269,
+					"sourceHash": "6c385d1a3dc90647b4afd88ef2bb8aa5513437cf22da388e42a204af9ca9e524",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"zip-dir\",\n-  \"version\": \"1.0.0\",\n+  \"version\": \"2.0.0\",\n   \"description\": \"Zips up directories into buffers or saves zipped files to disk\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n@@ -12,14 +12,15 @@\n   },\n   \"author\": \"Jordan Santell\",\n   \"devDependencies\": {\n-    \"mocha\": \"*\",\n-    \"chai\": \"*\",\n     \"buffer-equal\": \"*\",\n-    \"unzip\": \"*\",\n-    \"fs-extra\": \"*\"\n+    \"chai\": \"*\",\n+    \"fs-extra\": \"^9.0.1\",\n+    \"mocha\": \"*\",\n+    \"unzipper\": \"^0.10.11\"\n   },\n   \"license\": \"MIT\",\n   \"dependencies\": {\n-    \"jszip\": \"^2.4.0\"\n+    \"jszip\": \"^3.2.2\",\n+    \"async\": \"^3.2.0\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "92e8a6e278135e9b274089bd23cf9887865a916a2e6b2653a2bfe0052c76d2bc",
+					"size": 554,
+					"sourceHash": "acf0d03636f801a0305c5863404f44bdfdf860ae45697d4c580e6ee649c02a22",
+					"status": "content"
+				},
+				"test/zip-dir.test.js": {
+					"diff": "--- published/test/zip-dir.test.js\n+++ rebuilt/test/zip-dir.test.js\n@@ -1,8 +1,8 @@\n+var fs = require(\"fs-extra\");\n var Zip = require(\"jszip\");\n-var unzip = require(\"unzip\");\n+var unzip = require(\"unzipper\");\n var zipDir = require(\"../index\");\n var path = require(\"path\");\n-var fs = require(\"fs-extra\");\n var bufferEqual = require(\"buffer-equal\");\n var chai = require(\"chai\");\n var expect = chai.expect;\n@@ -19,8 +19,7 @@\n       zipDir(sampleZipPath, function (err, buffer) {\n         expect(err).to.not.be.ok;\n         var zip = new Zip();\n-        zip.load(buffer);\n-        done();\n+        zip.loadAsync(buffer).then(function () { done(); });\n       });\n     });\n \n@@ -28,8 +27,7 @@\n       zipDir(path.join(sampleZipPath, path.sep), function (err, buffer) {\n         expect(err).to.not.be.ok;\n         var zip = new Zip();\n-        zip.load(buffer);\n-        done();\n+        zip.loadAsync(buffer).then(function () { done(); });\n       });\n     });\n \n@@ -70,6 +68,9 @@\n       done();\n     });\n \n+    /*\n+    // No longer works in v2.0.0, cannot determine the change in\n+    // in JSZip that caused this.\n     it(\"retains empty directories\", function (done) {\n       fs.stat(emptyDirOutputPath, function (err, stat) {\n         expect(err).to.not.be.ok;\n@@ -77,6 +78,25 @@\n         done();\n       });\n     });\n+    */\n+  });\n+\n+  describe(\"if a root path is specified\", function () {\n+    afterEach(cleanUp);\n+\n+    it(\"stores input files and folders below the root path\", function (done) {\n+      zipAndUnzip({ saveTo: xpiPath }, function () {\n+        var files = [\n+          \"file1.json\",\n+          \"tiny.gif\",\n+          \"dir/file2.json\",\n+          \"dir/file3.json\",\n+          \"dir/deepDir/deeperDir/file4.json\"\n+        ];\n+        files.forEach(compareFiles);\n+        done();\n+      });\n+    });\n   });\n \n   describe(\"uses `filter` to select items\", function () {\n",
+					"match": false,
+					"packageHash": "65f9ea7316cbfcd439f69d68c2d7a9b229aa708a86663d9cd4caeab6ec16b6a3",
+					"size": 5894,
+					"sourceHash": "43648e922ca9a20e5ed31e95986de7abd01efaa8a3052bb757b46d01177019da",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 7,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5833333333333334,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "async",
+				"version": "3.2.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "immediate",
+				"version": "3.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "jszip",
+				"version": "3.5.0"
+			},
+			{
+				"name": "lie",
+				"version": "3.3.0"
+			},
+			{
+				"name": "pako",
+				"version": "1.0.11"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.7"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "set-immediate-shim",
+				"version": "1.0.1"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			}
+		]
+	}
+]

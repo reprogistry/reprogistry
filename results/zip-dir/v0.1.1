@@ -1,0 +1,148 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-02T07:06:05.170Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "zip-dir@0.1.1",
+			"name": "zip-dir",
+			"version": "0.1.1",
+			"location": "https://registry.npmjs.org/zip-dir/-/zip-dir-0.1.1.tgz",
+			"integrity": "sha512-gM+xjy0+ZlxfVcKchc1BbmDwhWbuK3ZTvdO2haRHuWtQs40f8fbu2sXBS80KJ1udlPXf0iOyHb9SBCKM5aCqqQ==",
+			"publishedAt": "2013-12-04T19:37:33.495Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.5"
+			},
+			"dependencies": {
+				"jszip": "*"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/jsantell/node-zip-dir",
+			"spec": "github:jsantell/node-zip-dir#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+					"size": 97,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,4 +1,3 @@\n language: node_js\n node_js:\n-  - 0.8\n   - 0.10\n",
+					"match": false,
+					"packageHash": "2303095d00b06eae42c100a926e77a42c4c3664dfbc22160a4c2fd559636cf8c",
+					"size": 44,
+					"sourceHash": "5e5329df283badd5487a0556f7cfcedd1f80361915cf246795a475074f64cf81",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -2,21 +2,43 @@\n \n Zips up a directory and saves the zip to disk or returns as a buffer.\n \n-[![Build Status](https://travis-ci.org/jsantell/node-zip-dir.png)](https://travis-ci.org/jsantell/node-zip-dir)\n+[![Build Status](http://img.shields.io/travis/jsantell/node-zip-dir.svg?style=flat-square)](https://travis-ci.org/jsantell/node-zip-dir)\n+[![Build Status](http://img.shields.io/npm/v/zip-dir.svg?style=flat-square)](https://www.npmjs.org/package/zip-dir)\n \n-## example\n+## install\n \n ```\n+$ npm install zip-dir\n+```\n+\n+## example\n+\n+```javascript\n var zipdir = require('zip-dir');\n \n+// `buffer` is the buffer of the zipped file\n+var buffer = await zipdir('/path/to/be/zipped');\n+\n zipdir('/path/to/be/zipped', function (err, buffer) {\n   // `buffer` is the buffer of the zipped file\n });\n \n-zipdir('/path/to/be/zipped', '~/myzip.zip', function (err, buffer) {\n+zipdir('/path/to/be/zipped', { saveTo: '~/myzip.zip' }, function (err, buffer) {\n   // `buffer` is the buffer of the zipped file\n   // And the buffer was saved to `~/myzip.zip`\n });\n+\n+// Use a filter option to prevent zipping other zip files!\n+// Keep in mind you have to allow a directory to descend into!\n+zipdir('/path/to/be/zipped', { filter: (path, stat) => !/\\.zip$/.test(path) }, function (err, buffer) {\n+  \n+});\n+\n+// Use an `each` option to call a function everytime a file is added, and receives the path\n+zipdir('/path/to/be/zipped', { each: path => console.log(p, \"added!\"), function (err, buffer) {\n+\n+});\n+  \n ```\n \n ## methods\n@@ -25,20 +47,22 @@\n var zipdir = require('zip-dir');\n ```\n \n-### zipdir(dirPath, [savePath], callback)\n+### zipdir(dirPath, [options], [callback]) : [Promise]\n \n Zips up `dirPath` recursively preserving directory structure and returns\n-the compressed buffer into `callback` on success. If `savePath` defined, the\n-buffer will also be saved to disk at that path, with the callback also firing\n-upon completion with the buffer.\n+the compressed buffer on success. If the `callback` function is supplied, it will be called with `(error, buffer)` once the `zipdir` function is done. If not, the buffer or an error can be obtained from the returned promise. The `callback` and the promise are mutually exclusive. If `options` defined with a `saveTo` path, then the callback and promise will be delayed until the buffer has also\n+been saved to disk.\n \n-## install\n+#### Options\n \n-```\n-$ npm install zip-dir\n-```\n+* `saveTo` A path to save the buffer to.\n+* `filter` A function that is called for all items to determine whether or not they should be added to the zip buffer. Function is called with the `fullPath` and a `stats` object ([fs.Stats](http://nodejs.org/api/fs.html#fs_class_fs_stats)). Return true to add the item; false otherwise. To include files within directories, directories must also pass this filter.\n+* `each` A function that is called everytime a file or directory is added to the zip.\n+\n+## TODO\n+\n+* Add an option to not add empty directories if there are no valid children inside\n \n ## license\n \n MIT\n-\n",
+					"match": false,
+					"packageHash": "ff0743d63550a33abd07d5c44f58cca964c062830593dc0f004b0ff912bb1869",
+					"size": 942,
+					"sourceHash": "e6c1430485067e4bbd68d4b77cea76b986c83c06e7d8a86906e717d7f9a3d3cd",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,41 +1,77 @@\n-var Zip = require('jszip');\n var fs = require('fs');\n var path = require('path');\n+var asyncLib = require('async');\n+var Zip = require('jszip');\n+\n+// Limiting the number of files read at the same time\n+var maxOpenFiles = 500;\n+\n+module.exports = function zipWrite (rootDir, options, callback) {\n+  var promise, succeed, fail;\n+\n+  if (!callback && typeof options === 'function') {\n+    callback = options;\n+    options = {};\n+  }\n+  options = options || {};\n \n-module.exports = function zipWrite (rootDir, saveTo, callback) {\n   if (!callback) {\n-    callback = saveTo;\n-    saveTo = null;\n+    promise = new Promise(function (resolve, reject) {\n+      succeed = resolve;\n+      fail = reject;\n+    });\n   }\n \n-  zipBuffer(rootDir, function (err, buffer) {\n-    if (saveTo) {\n-      fs.writeFile(saveTo, buffer, { encoding: 'binary' }, function (err) {\n-        callback(err, buffer);\n+  zipBuffer(rootDir, options, function (err, buffer) {\n+    if (!err && options.saveTo) {\n+      fs.writeFile(options.saveTo, buffer, { encoding: 'binary' }, function (err) {\n+        finish(err);\n       });\n     } else {\n-      callback(err, buffer);\n+      finish(err);\n+    }\n+\n+    function finish (err) {\n+      if (callback) {\n+        callback(err, buffer);\n+      } else {\n+        if (err) {\n+          fail(err);\n+        } else {\n+          succeed(buffer);\n+        }\n+      }\n     }\n   });\n+\n+  return promise;\n };\n \n-function zipBuffer (rootDir, callback) {\n+function zipBuffer (rootDir, options, callback) {\n   var zip = new Zip();\n   var folders = {};\n+  // Resolve the path so we can remove trailing slash if provided\n+  rootDir = path.resolve(rootDir);\n+\n   folders[rootDir] = zip;\n \n   dive(rootDir, function (err) {\n     if (err) return callback(err);\n \n-    callback(null, zip.generate({\n+    zip.generateAsync({\n       compression: 'DEFLATE',\n       type: 'nodebuffer'\n-    }));\n+    }).then(function (buffer) {\n+      callback(null, buffer);\n+    }).catch(function (error) {\n+      callback(error);\n+    });\n   });\n \n   function dive (dir, callback) {\n     fs.readdir(dir, function (err, files) {\n       if (err) return callback(err);\n+      if (!files.length) return callback();\n       var count = files.length;\n       files.forEach(function (file) {\n         var fullPath = path.resolve(dir, file);\n@@ -48,21 +84,32 @@\n     });\n   }\n \n+  var fileQueue = asyncLib.queue(function (task, callback) {\n+    fs.readFile(task.fullPath, function (err, data) {\n+      if (options.each) {\n+        options.each(path.join(task.dir, task.file));\n",
+					"match": false,
+					"packageHash": "e7f89cfbaf0cbda7e64d157169d6e8c2bfdc452a3dc383ccedb0a561cf23c40b",
+					"size": 1635,
+					"sourceHash": "6c385d1a3dc90647b4afd88ef2bb8aa5513437cf22da388e42a204af9ca9e524",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"zip-dir\",\n-  \"version\": \"0.1.1\",\n+  \"version\": \"2.0.0\",\n   \"description\": \"Zips up directories into buffers or saves zipped files to disk\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n@@ -11,15 +11,16 @@\n     \"url\": \"http://github.com/jsantell/node-zip-dir\"\n   },\n   \"author\": \"Jordan Santell\",\n-  \"dependencies\": {\n-    \"jszip\": \"*\"\n-  },\n   \"devDependencies\": {\n-    \"mocha\": \"*\",\n-    \"chai\": \"*\",\n     \"buffer-equal\": \"*\",\n-    \"unzip\": \"*\",\n-    \"fs-extra\": \"*\"\n+    \"chai\": \"*\",\n+    \"fs-extra\": \"^9.0.1\",\n+    \"mocha\": \"*\",\n+    \"unzipper\": \"^0.10.11\"\n   },\n-  \"license\": \"MIT\"\n+  \"license\": \"MIT\",\n+  \"dependencies\": {\n+    \"jszip\": \"^3.2.2\",\n+    \"async\": \"^3.2.0\"\n+  }\n }\n",
+					"match": false,
+					"packageHash": "9d4133d0d759c7d1bb5c33e590b58892c3b4a750db8b6606400a3d315b2e871e",
+					"size": 549,
+					"sourceHash": "acf0d03636f801a0305c5863404f44bdfdf860ae45697d4c580e6ee649c02a22",
+					"status": "content"
+				},
+				"test/zip-dir.test.js": {
+					"diff": "--- published/test/zip-dir.test.js\n+++ rebuilt/test/zip-dir.test.js\n@@ -1,28 +1,37 @@\n-var Zip = require('jszip');\n-var unzip = require('unzip');\n-var zipDir = require('../index');\n-var path = require('path');\n-var fs = require('fs-extra');\n-var bufferEqual = require('buffer-equal');\n-var chai = require('chai');\n+var fs = require(\"fs-extra\");\n+var Zip = require(\"jszip\");\n+var unzip = require(\"unzipper\");\n+var zipDir = require(\"../index\");\n+var path = require(\"path\");\n+var bufferEqual = require(\"buffer-equal\");\n+var chai = require(\"chai\");\n var expect = chai.expect;\n \n-var sampleZipPath = path.join(__dirname, 'fixtures/sampleZip');\n-var xpiPath = path.join(__dirname, 'my.xpi');\n-var outputPath = path.join(__dirname + 'myxpi/');\n-\n-describe('zip-dir', function () {\n-  describe('creates a zip buffer', function () {\n-    it('returns a usable zip buffer', function (done) {\n+var sampleZipPath = path.join(__dirname, \"fixtures/sampleZip\");\n+var xpiPath = path.join(__dirname, \"my.xpi\");\n+var outputPath = path.join(__dirname, \"myxpi/\");\n+var emptyDirPath = path.join(sampleZipPath, \"emptyDir\");\n+var emptyDirOutputPath = path.join(outputPath, \"emptyDir\");\n+\n+describe(\"zip-dir\", function () {\n+  describe(\"creates a zip buffer\", function () {\n+    it(\"returns a usable zip buffer\", function (done) {\n       zipDir(sampleZipPath, function (err, buffer) {\n         expect(err).to.not.be.ok;\n         var zip = new Zip();\n-        zip.load(buffer);\n-        done();\n+        zip.loadAsync(buffer).then(function () { done(); });\n+      });\n+    });\n+\n+    it(\"works with a trailing `/` in the path\", function (done) {\n+      zipDir(path.join(sampleZipPath, path.sep), function (err, buffer) {\n+        expect(err).to.not.be.ok;\n+        var zip = new Zip();\n+        zip.loadAsync(buffer).then(function () { done(); });\n       });\n     });\n \n-    it('returns an error when dirPath doesn\\'t exist', function (done) {\n+    it(\"returns an error when dirPath doesn\\\"t exist\", function (done) {\n       zipDir(xpiPath, function (err, buffer) {\n         expect(err).to.be.ok;\n         expect(buffer).to.not.be.ok;\n@@ -30,8 +39,8 @@\n       });\n     });\n \n-    it('returns an error when dirPath is a file', function (done) {\n-      zipDir(path.join(sampleZipPath, 'file1.json'), function (err, buffer) {\n+    it(\"returns an error when dirPath is a file\", function (done) {\n+      zipDir(path.join(sampleZipPath, \"file1.json\"), function (err, buffer) {\n         expect(err).to.be.ok;\n         expect(buffer).to.not.be.ok;\n         done();\n@@ -39,20 +48,155 @@\n     });\n   });\n \n-  describe('writes a zip file', function () {\n-    beforeEach(zipAndUnzip);\n+  describe(\"writes a zip file\", function () {\n+    beforeEach(function (done) {\n+      addEmpty(function () {\n+        zipAndUnzip({ saveTo: xpiPath }, done);\n+      });\n+    });\n     afterEach(cleanUp);\n-    it('compresses and unpacks and all files match', function (done) {\n+\n+    it(\"compresses and unpacks and all files match\", function (done) {\n       var files = [\n-        'file1.json',\n-        'tiny.gif',\n-        'dir/file2.json',\n-        'dir/file3.json',\n-        'dir/deepDir/deeperDir/file4.json'\n+        \"file1.json\",\n+        \"tiny.gif\",\n+        \"dir/file2.json\",\n+        \"dir/file3.json\",\n+        \"dir/deepDir/deeperDir/file4.json\"\n       ];\n       files.forEach(compareFiles);\n       done();\n     });\n+\n",
+					"match": false,
+					"packageHash": "c7a6f7fe3f9555dd1fc5ae92445f542c13db07c886c3baa5d431c313b42bb928",
+					"size": 2157,
+					"sourceHash": "43648e922ca9a20e5ed31e95986de7abd01efaa8a3052bb757b46d01177019da",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 5,
+				"matchingFiles": 6,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "async",
+				"version": "3.2.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "immediate",
+				"version": "3.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "jszip",
+				"version": "3.5.0"
+			},
+			{
+				"name": "lie",
+				"version": "3.3.0"
+			},
+			{
+				"name": "pako",
+				"version": "1.0.11"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.7"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "set-immediate-shim",
+				"version": "1.0.1"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			}
+		]
+	}
+]
