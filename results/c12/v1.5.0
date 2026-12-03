@@ -1,0 +1,130 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-03T19:57:46.708Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:9.5.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "c12@1.5.0",
+			"name": "c12",
+			"version": "1.5.0",
+			"location": "https://registry.npmjs.org/c12/-/c12-1.5.0.tgz",
+			"integrity": "sha512-JBFsMoWHzEvSdkgvclw73dzQJxzZj8n+gBbo36bBjTY3qql8i2DpxzbNLvGQIoNLfFfejKSkssv5Ol0G2N5+OQ==",
+			"publishedAt": "2023-10-19T11:51:35.172Z",
+			"publishedWith": {
+				"node": "18.16.0",
+				"npm": "9.5.1"
+			},
+			"dependencies": {
+				"rc9": "^2.1.1",
+				"defu": "^6.1.2",
+				"jiti": "^1.20.0",
+				"mlly": "^1.4.2",
+				"giget": "^1.1.3",
+				"ohash": "^1.1.3",
+				"pathe": "^1.1.1",
+				"dotenv": "^16.3.1",
+				"chokidar": "^3.5.3",
+				"pkg-types": "^1.0.3",
+				"perfect-debounce": "^1.0.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/unjs/c12.git",
+			"spec": "github:unjs/c12#36c652bb07bc1db553be139009acc20831450265"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,46 +1,61 @@\n # ⚙️ c12\n \n-[![npm version][npm-version-src]][npm-version-href]\n-[![npm downloads][npm-downloads-src]][npm-downloads-href]\n-[![Codecov][codecov-src]][codecov-href]\n-[![License][license-src]][license-href]\n+<!-- automd:badges color=yellow codecov -->\n \n-Smart Configuration Loader.\n+[![npm version](https://img.shields.io/npm/v/c12?color=yellow)](https://npmjs.com/package/c12)\n+[![npm downloads](https://img.shields.io/npm/dm/c12?color=yellow)](https://npm.chart.dev/c12)\n+[![codecov](https://img.shields.io/codecov/c/gh/unjs/c12?color=yellow)](https://codecov.io/gh/unjs/c12)\n \n-## Features\n+<!-- /automd -->\n \n-- JSON, CJS, Typescript, and ESM config loader with [unjs/jiti](https://github.com/unjs/jiti)\n-- RC config support with [unjs/rc9](https://github.com/unjs/rc9)\n+c12 (pronounced as /siːtwelv/, like c-twelve) is a smart configuration loader.\n+\n+> [!NOTE]\n+> See the [Migration section](#migration) for upgrading from v3 to v4.\n+\n+## ✅ Features\n+\n+- `.js`, `.ts`, `.mjs`, `.cjs`, `.mts`, `.cts` config loader with customizable import or [unjs/jiti](https://jiti.unjs.io) fallback.\n+- `.json` config loader with `JSON.parse` and `.jsonc`, `.json5`, `.yaml`, `.yml`, `.toml` with [unjs/confbox](https://confbox.unjs.io)\n+- `.config/` directory support ([config dir proposal](https://github.com/pi0/config-dir))\n+- `.rc` config support with [unjs/rc9](https://github.com/unjs/rc9)\n+- `.env` support with variable interpolation and optional `_FILE` references resolution\n - Multiple sources merged with [unjs/defu](https://github.com/unjs/defu)\n-- `.env` support with [dotenv](https://www.npmjs.com/package/dotenv)\n - Reads config from the nearest `package.json` file\n - [Extends configurations](https://github.com/unjs/c12#extending-configuration) from multiple local or git sources\n - Overwrite with [environment-specific configuration](#environment-specific-configuration)\n - Config watcher with auto-reload and HMR support\n+- Create or update configuration files with [magicast](https://github.com/unjs/magicast)\n+\n+## 🦴 Used by\n+\n+- [Hey API](https://github.com/hey-api/openapi-ts)\n+- [Gen API](https://github.com/hairyf/genapi)\n+- [Kysely](https://github.com/kysely-org/kysely-ctl)\n+- [Nitro](https://nitro.build/)\n+- [Nuxt](https://nuxt.com/)\n+- [Prisma](https://github.com/prisma/prisma)\n+- [Trigger.dev](https://github.com/triggerdotdev/trigger.dev)\n+- [UnJS](https://github.com/unjs)\n+- [WXT](https://github.com/wxt-dev/wxt)\n \n ## Usage\n \n Install package:\n \n ```sh\n-# npm\n-npm install c12\n-\n-# yarn\n-yarn add c12\n-\n-# pnpm\n-pnpm install c12\n+# ✨ Auto-detect\n+npx nypm install c12\n ```\n \n Import:\n \n ```js\n-// ESM\n+// ESM import\n import { loadConfig, watchConfig } from \"c12\";\n \n-// CommonJS\n-const { loadConfig, watchConfig } = require(\"c12\");\n+// or using dynamic import\n+const { loadConfig, watchConfig } = await import(\"c12\");\n ```\n \n Load configuration:\n@@ -53,6 +68,16 @@\n const { config, configFile, layers } = await loadConfig({});\n ```\n \n+> [!NOTE]\n+> Merged `config` may share nested object references with `layers[].config`, so mutating `config` can also mutate a layer (and vice versa). If you need to mutate the result, clone it first using a deep clone strategy that fits your config (for example [`klona`](https://github.com/lukeed/klona) or `structuredClone`):\n+>\n+> ```js\n+> import { klona } from \"klona\";\n+>\n+> const { config: _config, layers } = await loadConfig({});\n+> const config = klona(_config);\n+> ```\n+\n ## Loading priority\n \n",
+					"match": false,
+					"packageHash": "00ce5894d7e2d9bd025a7f9e7141abe57d7a04f5fc8aba69296e35c95f8d6293",
+					"size": 8237,
+					"sourceHash": "6fabf512c164edeb38b977f3409e367dc2e8859e1d1ab6b36b198fe1a84202ec",
+					"status": "content"
+				},
+				"dist/index.cjs": {
+					"match": false,
+					"packageHash": "6f22aff893b4ea111f11ea468238efbdf7837fe719d93245e72668ed92b0929e",
+					"size": 12681,
+					"status": "missing-in-source"
+				},
+				"dist/index.d.cts": {
+					"match": false,
+					"packageHash": "d03ea19ea37a3c56adeb9bef136ce6f872103eebe8d9a6219ea7de5921bc7cc9",
+					"size": 5032,
+					"status": "missing-in-source"
+				},
+				"dist/index.d.mts": {
+					"match": false,
+					"packageHash": "d03ea19ea37a3c56adeb9bef136ce6f872103eebe8d9a6219ea7de5921bc7cc9",
+					"size": 5032,
+					"status": "missing-in-source"
+				},
+				"dist/index.d.ts": {
+					"match": false,
+					"packageHash": "d03ea19ea37a3c56adeb9bef136ce6f872103eebe8d9a6219ea7de5921bc7cc9",
+					"size": 5032,
+					"status": "missing-in-source"
+				},
+				"dist/index.mjs": {
+					"match": false,
+					"packageHash": "25adf4eacc81775c39bad1e149a8049ad64f8630b2a45fd1cc15048fbb8be752",
+					"size": 11761,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,57 +1,74 @@\n {\n   \"name\": \"c12\",\n-  \"version\": \"1.5.0\",\n+  \"version\": \"4.0.0-rc.4\",\n   \"description\": \"Smart Config Loader\",\n-  \"repository\": \"unjs/c12\",\n   \"license\": \"MIT\",\n-  \"sideEffects\": false,\n-  \"type\": \"module\",\n-  \"exports\": {\n-    \".\": {\n-      \"import\": \"./dist/index.mjs\",\n-      \"require\": \"./dist/index.cjs\",\n-      \"types\": \"./dist/index.d.ts\"\n-    }\n-  },\n-  \"main\": \"./dist/index.cjs\",\n-  \"module\": \"./dist/index.mjs\",\n-  \"types\": \"./dist/index.d.ts\",\n+  \"repository\": \"unjs/c12\",\n   \"files\": [\n     \"dist\"\n   ],\n+  \"type\": \"module\",\n+  \"sideEffects\": false,\n+  \"types\": \"./dist/index.d.mts\",\n+  \"exports\": {\n+    \".\": \"./dist/index.mjs\",\n+    \"./update\": \"./dist/update.mjs\"\n+  },\n   \"scripts\": {\n-    \"build\": \"unbuild\",\n+    \"build\": \"obuild\",\n     \"dev\": \"vitest dev\",\n-    \"lint\": \"eslint --ext .ts,.js,.mjs,.cjs . && prettier -c src test\",\n-    \"lint:fix\": \"eslint --ext .ts,.js,.mjs,.cjs . --fix && prettier -w src test\",\n-    \"prepack\": \"unbuild\",\n-    \"release\": \"changelogen --release && npm publish && git push --follow-tags\",\n+    \"lint\": \"oxlint . && oxfmt --check src test\",\n+    \"lint:fix\": \"automd && oxlint . --fix && oxfmt src test\",\n+    \"release\": \"pnpm test && pnpm build && changelogen --release --prerelease --push && pnpm publish --tag latest\",\n     \"test\": \"pnpm lint && vitest run --coverage && pnpm test:types\",\n     \"test:types\": \"tsc --noEmit\"\n   },\n   \"dependencies\": {\n-    \"chokidar\": \"^3.5.3\",\n-    \"defu\": \"^6.1.2\",\n-    \"dotenv\": \"^16.3.1\",\n-    \"giget\": \"^1.1.3\",\n-    \"jiti\": \"^1.20.0\",\n-    \"mlly\": \"^1.4.2\",\n-    \"ohash\": \"^1.1.3\",\n-    \"pathe\": \"^1.1.1\",\n-    \"perfect-debounce\": \"^1.0.0\",\n-    \"pkg-types\": \"^1.0.3\",\n-    \"rc9\": \"^2.1.1\"\n+    \"confbox\": \"^0.3.2\",\n+    \"defu\": \"^6.1.7\",\n+    \"exsolve\": \"^1.2.0\",\n+    \"pathe\": \"^2.0.3\",\n+    \"pkg-types\": \"^2.4.0\",\n+    \"rc9\": \"^3.1.0\"\n   },\n   \"devDependencies\": {\n-    \"@vitest/coverage-v8\": \"^0.34.6\",\n-    \"changelogen\": \"^0.5.5\",\n-    \"eslint\": \"^8.51.0\",\n-    \"eslint-config-unjs\": \"^0.2.1\",\n-    \"expect-type\": \"^0.17.3\",\n-    \"prettier\": \"^3.0.3\",\n-    \"typescript\": \"^5.2.2\",\n-    \"unbuild\": \"^2.0.0\",\n-    \"vitest\": \"^0.34.6\"\n+    \"@types/node\": \"^26.6.6\",\n+    \"@vitest/coverage-v8\": \"^5.1.0\",\n+    \"automd\": \"^0.4.3\",\n+    \"changelogen\": \"^0.6.2\",\n+    \"dotenv\": \"^18.0.9\",\n+    \"eslint-config-unjs\": \"^0.6.2\",\n+    \"expect-type\": \"^1.4.0\",\n+    \"giget\": \"^3.3.1\",\n+    \"jiti\": \"^2.7.0\",\n+    \"magicast\": \"^0.5.5\",\n+    \"obuild\": \"^0.4.45\",\n+    \"ohash\": \"^2.0.12\",\n+    \"oxfmt\": \">=0.76.0\",\n+    \"oxlint\": \"^1.91.0\",\n+    \"perfect-debounce\": \"^2.1.0\",\n+    \"typescript\": \"^7.0.2\",\n+    \"vitest\": \"^5.1.0\"\n+  },\n+  \"peerDependencies\": {\n+    \"dotenv\": \"*\",\n+    \"giget\": \">=3.3.1\",\n+    \"jiti\": \"*\",\n+    \"magicast\": \"*\"\n+  },\n",
+					"match": false,
+					"packageHash": "cb82be3f3c716340c7a0c4efa10e98a2b0463268778f6269df9d62982e67aee6",
+					"size": 1489,
+					"sourceHash": "5aa4cc5f717cc83190e029699781d9b2995cef5718c85f5ed93f7ad68c134242",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 0,
+				"missingInSource": 5,
+				"score": 0.125,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "confbox",
+				"version": "0.3.2"
+			},
+			{
+				"name": "defu",
+				"version": "6.1.7"
+			},
+			{
+				"name": "destr",
+				"version": "2.0.5"
+			},
+			{
+				"name": "exsolve",
+				"version": "1.2.0"
+			},
+			{
+				"name": "pathe",
+				"version": "2.0.3"
+			},
+			{
+				"name": "pkg-types",
+				"version": "2.4.0"
+			},
+			{
+				"name": "rc9",
+				"version": "3.1.0"
+			}
+		]
+	}
+]
