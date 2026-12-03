@@ -1,0 +1,113 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-03T19:56:29.340Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "cwebp-bin@0.1.2",
+			"name": "cwebp-bin",
+			"version": "0.1.2",
+			"location": "https://registry.npmjs.org/cwebp-bin/-/cwebp-bin-0.1.2.tgz",
+			"integrity": "sha512-drgsupDukGOJ/zwvU2dF6erLhUKN6NjmlMopuTvAr7NjIVX3xxH7MjJJnKla6B6JwCARuSiB/AVsFpTsxWC4Ag==",
+			"publishedAt": "2014-06-05T08:18:57.091Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.9"
+			},
+			"dependencies": {
+				"chalk": "^0.4.0",
+				"bin-build": "^0.1.0",
+				"bin-wrapper": "^0.3.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/1000ch/node-cwebp-bin.git",
+			"spec": "github:1000ch/node-cwebp-bin#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"cli.js": {
+					"diff": "--- published/cli.js\n+++ rebuilt/cli.js\n@@ -1,9 +1,7 @@\n #!/usr/bin/env node\n-'use strict';\n+import process from 'node:process';\n+import {spawn} from 'node:child_process';\n+import binPath from './index.js';\n \n-var binPath = require('./').path;\n-var spawn = require('child_process').spawn;\n-\n-spawn(binPath, process.argv.slice(2), {\n-  stdio: 'inherit'\n-}).on('exit', process.exit);\n\\ No newline at end of file\n+spawn(binPath, process.argv.slice(2), {stdio: 'inherit'})\n+\t.on('exit', process.exit);\n",
+					"match": false,
+					"packageHash": "bebf51d13268ff62dc6bf678f6d88b2c19634f29fe3e93bcfda36653610a2b6f",
+					"size": 201,
+					"sourceHash": "8f48a3f31c7dc7bd91b7046ac3e5e4e26e4789a4519bbb4d1965d104e07352c7",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,55 +1,3 @@\n-'use strict';\n+import lib from './lib/index.js';\n \n-var BinBuild = require('bin-build');\n-var BinWrapper = require('bin-wrapper');\n-var chalk = require('chalk');\n-var fs = require('fs');\n-var path = require('path');\n-\n-/**\n- * Initialize a new BinWrapper\n- */\n-var bin = new BinWrapper()\n-  .src('https://raw.github.com/1000ch/node-cwebp-bin/master/vendor/osx/cwebp', 'darwin')\n-  .src('https://raw.github.com/1000ch/node-cwebp-bin/master/vendor/linux/cwebp', 'linux')\n-  .src('https://raw.github.com/1000ch/node-cwebp-bin/master/vendor/win/cwebp.exe', 'win64')\n-  .dest(path.join(__dirname, 'vendor'))\n-  .use('cwebp');\n-\n-/**\n- * Only run check if binary doesn't already exist\n- */\n-fs.exists(bin.use(), function (exists) {\n-  if (!exists) {\n-    var args = [\n-      path.join(__dirname, 'test/fixtures/test.png'),\n-      '-o',\n-      path.join(__dirname, 'test/fixtures/test.webp')\n-    ];\n-\n-    bin.run(args, function (error) {\n-      if (error) {\n-        console.log(chalk.red('✗ pre-build test failed, compiling from source...'));\n-\n-        var builder = new BinBuild()\n-          .src('https://webp.googlecode.com/files/libwebp-0.4.0.tar.gz')\n-          .make('./configure && make && mkdir -p ' + bin.dest() + ' && mv ./examples/.libs/cwebp ' + bin.use());\n-\n-        return builder.build(function (error) {\n-          if (error) {\n-            return console.log(chalk.red('✗ ' + error));\n-          }\n-\n-          console.log(chalk.green('✓ cwebp built successfully'));\n-        });\n-      }\n-\n-      console.log(chalk.green('✓ pre-build test passed successfully'));\n-    });\n-  }\n-});\n-\n-/**\n- * Module exports\n- */\n-module.exports.path = bin.use();\n\\ No newline at end of file\n+export default lib.path();\n",
+					"match": false,
+					"packageHash": "28aa1d45d5ec6db282cfe3e77bd22a3618e9d5c130cac78df53fa2a2b6e58343",
+					"size": 1581,
+					"sourceHash": "c7e52a5e1b27614999f44a643529b7865885804e0a13540e98e2b2930fe8ecd2",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,55 +1,50 @@\n {\n-  \"name\": \"cwebp-bin\",\n-  \"version\": \"0.1.2\",\n-  \"description\": \"cwebp node.js wrapper that convert JPG or PNG into WebP\",\n-  \"bin\": {\n-    \"cwebp\": \"cli.js\"\n-  },\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"git://github.com/1000ch/node-cwebp-bin.git\"\n-  },\n-  \"scripts\": {\n-    \"test\": \"mocha --reporter spec --timeout 0\",\n-    \"postinstall\": \"node index.js\"\n-  },\n-  \"bugs\": {\n-    \"url\": \"https://github.com/1000ch/node-cwebp-bin/issues\"\n-  },\n-  \"homepage\": \"https://github.com/1000ch/node-cwebp-bin\",\n-  \"author\": {\n-    \"name\": \"1000ch\",\n-    \"email\": \"shogo.sensui@gmail.com\",\n-    \"url\": \"https://github.com/1000ch\"\n-  },\n-  \"engines\": {\n-    \"node\": \">=0.10.0\"\n-  },\n-  \"licenses\": [{\n-    \"type\": \"BSD\"\n-  }],\n-  \"dependencies\": {\n-    \"bin-build\": \"^0.1.0\",\n-    \"bin-wrapper\": \"^0.3.0\",\n-    \"chalk\": \"^0.4.0\"\n-  },\n-  \"devDependencies\": {\n-    \"bin-check\": \"^0.1.0\",\n-    \"mocha\": \"^1.18.2\",\n-    \"rimraf\": \"^2.2.6\"\n-  },\n-  \"files\": [\n-    \"cli.js\",\n-    \"index.js\",\n-    \"test\"\n-  ],\n-  \"keywords\": [\n-    \"image\",\n-    \"img\",\n-    \"jpg\",\n-    \"jpeg\",\n-    \"png\",\n-    \"gif\",\n-    \"webp\"\n-  ]\n+\t\"name\": \"cwebp-bin\",\n+\t\"version\": \"8.0.0\",\n+\t\"description\": \"cwebp wrapper that makes it seamlessly available as a local dependency\",\n+\t\"license\": \"MIT\",\n+\t\"repository\": \"imagemin/cwebp-bin\",\n+\t\"type\": \"module\",\n+\t\"exports\": \"./index.js\",\n+\t\"funding\": \"https://github.com/imagemin/cwebp-bin?sponsor=1\",\n+\t\"bin\": {\n+\t\t\"cwebp\": \"cli.js\"\n+\t},\n+\t\"engines\": {\n+\t\t\"node\": \"^14.13.1 || >=16.0.0\"\n+\t},\n+\t\"scripts\": {\n+\t\t\"postinstall\": \"node lib/install.js\",\n+\t\t\"test\": \"xo && ava --timeout=180s\"\n+\t},\n+\t\"files\": [\n+\t\t\"cli.js\",\n+\t\t\"index.js\",\n+\t\t\"lib\",\n+\t\t\"vendor/source\"\n+\t],\n+\t\"keywords\": [\n+\t\t\"imagemin\",\n+\t\t\"compress\",\n+\t\t\"image\",\n+\t\t\"img\",\n+\t\t\"jpeg\",\n+\t\t\"jpg\",\n+\t\t\"minify\",\n+\t\t\"optimize\",\n+\t\t\"png\",\n+\t\t\"webp\"\n+\t],\n+\t\"dependencies\": {\n+\t\t\"bin-build\": \"^3.0.0\",\n+\t\t\"bin-wrapper\": \"^4.0.1\"\n+\t},\n+\t\"devDependencies\": {\n+\t\t\"ava\": \"^4.2.0\",\n+\t\t\"bin-check\": \"^4.1.0\",\n",
+					"match": false,
+					"packageHash": "450ddb98b1f916877b93c056c6b213adf0b2c1b1e196223b99fc651cfae00077",
+					"size": 1068,
+					"sourceHash": "b82e86b2ac8a252ddb61bda45ba33974c2c3eac9e474938f2abd0b8b0604cd35",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,127 +1,44 @@\n-# [node-cwebp-bin](https://www.npmjs.org/package/cwebp-bin)\n+# cwebp-bin ![GitHub Actions Status](https://github.com/imagemin/cwebp-bin/workflows/test/badge.svg?branch=main)\n \n-[![Build Status](https://travis-ci.org/1000ch/node-cwebp-bin.svg?branch=master)](https://travis-ci.org/1000ch/node-cwebp-bin)\n-[![NPM version](https://badge.fury.io/js/cwebp-bin.svg)](http://badge.fury.io/js/cwebp-bin)\n-[![Dependency Status](https://david-dm.org/1000ch/node-cwebp-bin.svg)](https://david-dm.org/1000ch/node-cwebp-bin)\n-[![devDependency Status](https://david-dm.org/1000ch/node-cwebp-bin/dev-status.svg)](https://david-dm.org/1000ch/node-cwebp-bin#info=devDependencies)\n+> [WebP](https://developers.google.com/speed/webp/) is a new image format that provides lossless and lossy compression for images on the web. WebP lossless images are 26% smaller in size compared to PNGs. WebP lossy images are 25-34% smaller in size compared to JPEG images at equivalent SSIM index.\n \n-## Dependency\n+You probably want [`imagemin-webp`](https://github.com/imagemin/imagemin-webp) instead.\n \n-WebP requires following libraries. See [detail](https://developers.google.com/speed/webp/docs/compiling).\n \n-### Linux\n+## Install\n \n-```sh\n-$ sudo apt-get install libjpeg-dev libpng-dev libtiff-dev libgif-dev\n ```\n-\n-### Mac OS X\n-\n-```sh\n-$ sudo port install jpeg libpng tiff giflib\n+$ npm install cwebp-bin\n ```\n \n-## Install\n-\n-```sh\n-$ npm install --save cwebp-bin\n-```\n \n ## Usage\n \n-### Command Line\n-\n-```sh\n-$ cwebp input.png -o output.webp\n-```\n-\n-### From source file\n-\n ```js\n-var execFile = require('child_process').execFile;\n-var cwebp = require('cwebp-bin').path;\n+import {execFile} from 'node:child_process';\n+import cwebp from 'cwebp-bin';\n \n-execFile(cwebp, ['input.png', '-o', 'output.webp'], function (error) {\n-  if (error) {\n-    throw error;\n-  }\n+execFile(cwebp, ['input.png', '-o', 'output.webp'], err => {\n+\tif (err) {\n+\t\tthrow err;\n+\t}\n \n-  console.log('Image was converted');\n+\tconsole.log('Image is converted!');\n });\n ```\n \n-### Options\n \n-```sh\n-Usage:\n- cwebp [-preset <...>] [options] in_file [-o out_file]\n-\n-If input size (-s) for an image is not specified, it is assumed to be a PNG, JPEG or TIFF file.\n-options:\n-  -h / -help  ............ short help\n-  -H / -longhelp  ........ long help\n-  -q <float> ............. quality factor (0:small..100:big)\n-  -alpha_q <int> ......... Transparency-compression quality (0..100).\n-  -preset <string> ....... Preset setting, one of:\n-                            default, photo, picture,\n-                            drawing, icon, text\n-     -preset must come first, as it overwrites other parameters.  -z <int> ............... Activates lossless preset with given                            level in [0:fast, ..., 9:slowest]\n-\n-  -m <int> ............... compression method (0=fast, 6=slowest)\n-  -segments <int> ........ number of segments to use (1..4)\n-  -size <int> ............ Target size (in bytes)\n-  -psnr <float> .......... Target PSNR (in dB. typically: 42)\n-\n-  -s <int> <int> ......... Input size (width x height) for YUV\n-  -sns <int> ............. Spatial Noise Shaping (0:off, 100:max)\n-  -f <int> ............... filter strength (0=off..100)\n-  -sharpness <int> ....... filter sharpness (0:most .. 7:least sharp)\n-  -strong ................ use strong filter instead of simple (default).\n-  -nostrong .............. use simple filter instead of strong.\n-  -partition_limit <int> . limit quality to fit the 512k limit on\n-                           the first partition (0=no degradation ... 100=full)\n-  -pass <int> ............ analysis pass number (1..10)\n-  -crop <x> <y> <w> <h> .. crop picture with the given rectangle\n-  -resize <w> <h> ........ resize picture (after any cropping)\n",
+					"match": false,
+					"packageHash": "579deb1d04be6b84b8afb11b37b1897f1c308debf5a95cc089e64450b41bfb87",
+					"size": 5001,
+					"sourceHash": "fadd517b770c398f1c5f40e1d5766c142c4f8c980105c629fc5f19a5375d905c",
+					"status": "content"
+				},
+				"test/fixtures/test.jpg": {
+					"match": false,
+					"packageHash": "338f0a846d53d6291fac55c02aeeaad32eb268b0c616d09cad4c15dca3b1eb07",
+					"size": 44165,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/test.png": {
+					"match": false,
+					"packageHash": "fe80acd0e76ae2b60c026e1dc0b03f39d37707d6fae90390758803a387fbbfcf",
+					"size": 28365,
+					"status": "missing-in-source"
+				},
+				"test/test.js": {
+					"match": false,
+					"packageHash": "6731451992d34c5459661818567026308451d5217d66a9af8d47e1aa0b4752f3",
+					"size": 2057,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/install.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"license": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"vendor/source/libwebp-1.2.1.tar.gz": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 0,
+				"missingInPackage": 4,
+				"missingInSource": 3,
+				"score": 0,
+				"totalFiles": 11
+			}
+		},
+		"prodDependencies": []
+	}
+]
