@@ -1,0 +1,108 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-03T03:09:51.164Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:6.12.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "eslint-plugin-sort-exports@0.3.5",
+			"name": "eslint-plugin-sort-exports",
+			"version": "0.3.5",
+			"location": "https://registry.npmjs.org/eslint-plugin-sort-exports/-/eslint-plugin-sort-exports-0.3.5.tgz",
+			"integrity": "sha512-C7mmjQVNrVf6YYkkfRq3EnwxADUnnASFJkGWfqTO8MXjYD1RUX1SwQ4twNaZP1GPy+Ns79111N5hhnw3AVHqeA==",
+			"publishedAt": "2021-04-11T13:41:03.411Z",
+			"publishedWith": {
+				"node": "12.13.0",
+				"npm": "6.12.0"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/jrdrg/eslint-plugin-sort-exports.git",
+			"spec": "github:jrdrg/eslint-plugin-sort-exports#d9fee780ff2747e0fc1cca882bb778585c302922"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".github/workflows/ci.yml": {
+					"diff": "--- published/.github/workflows/ci.yml\n+++ rebuilt/.github/workflows/ci.yml\n@@ -12,7 +12,7 @@\n       - uses: actions/checkout@v2\n       - uses: actions/setup-node@v1\n         with:\n-          node-version: '12'\n+          node-version: '18'\n       - name: Get yarn cache directory path\n         id: yarn-cache-dir-path\n         run: echo \"::set-output name=dir::$(yarn cache dir)\"\n@@ -43,7 +43,7 @@\n       - uses: actions/checkout@v2\n       - uses: actions/setup-node@v1\n         with:\n-          node-version: '12'\n+          node-version: '18'\n       - name: Get yarn cache directory path\n         id: yarn-cache-dir-path\n         run: echo \"::set-output name=dir::$(yarn cache dir)\"\n@@ -71,7 +71,7 @@\n       - uses: actions/checkout@v2\n       - uses: actions/setup-node@v1\n         with:\n-          node-version: '12'\n+          node-version: '18'\n       - name: Get yarn cache directory path\n         id: yarn-cache-dir-path\n         run: echo \"::set-output name=dir::$(yarn cache dir)\"\n",
+					"match": false,
+					"packageHash": "4e44a256ccc46d5e5a1e12a09973ce2f3017446411d8381027f46f3c00fbb844",
+					"size": 3073,
+					"sourceHash": "17f6e27c0aec2b6fe753fb2ee241e856a9591885426fe153041e1013dc25e5b9",
+					"status": "content"
+				},
+				".prettierrc.js": {
+					"diff": "--- published/.prettierrc.js\n+++ rebuilt/.prettierrc.js\n@@ -1,4 +1,5 @@\n module.exports = {\n-    trailingComma: 'all',\n-    tabWidth: 2\n-}\n+  arrowParens: \"always\",\n+  trailingComma: \"all\",\n+  tabWidth: 2,\n+};\n",
+					"match": false,
+					"packageHash": "1dd8a700d5bc218e08babe5283810853a239038cf6d26d51b744a8f2a677c26b",
+					"size": 63,
+					"sourceHash": "46ceb84b4c4fc4d9814e94479558e21addc2371564b34dcea54a84bda8291124",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -43,7 +43,7 @@\n {\n     \"sort-exports/sort-exports\": [\n         \"error\",\n-        { sortDir: \"asc\", ignoreCase: true }\n+        { sortDir: \"asc\", ignoreCase: true, sortExportKindFirst: \"type\" }\n     ]\n }\n ```\n@@ -52,3 +52,6 @@\n \n - `sortDir`: Can be either `asc` (default) or `desc` signifying ascending or descending sort order, respectively.\n - `ignoreCase`: If true, sorting is case-insensitive.\n+- `sortExportKindFirst`: Can be `type`, `value`, or `none`. Determines whether `export` or `export type` are sorted first, if not `none`.\n+- `disableAutofixer`: If there's a bug in the autofixer and you want to disable it but leave other rules alone, you can set this to true.\n+- `pattern`: Glob pattern to select or exclude specific filenames. E.g. `**/index.ts`. \n",
+					"match": false,
+					"packageHash": "76c316f4acaabaed83b7b349264d486e525a82e5296a9c2a802b8541422f57f7",
+					"size": 1083,
+					"sourceHash": "0e2e648b7abf0baf467c09a2f57737ea04fbc0acd846e0a9eaee6e65387c9741",
+					"status": "content"
+				},
+				"lib/sortExports.js": {
+					"diff": "--- published/lib/sortExports.js\n+++ rebuilt/lib/sortExports.js\n@@ -1,37 +1,66 @@\n+const { minimatch } = require(\"minimatch\");\n+\n module.exports = {\n-  type: \"suggestion\",\n+  meta: {\n+    type: \"suggestion\",\n \n-  docs: {\n-    description: \"Sort export declarations from modules\",\n-    category: \"ECMAScript 6\",\n-    recommended: false,\n+    docs: {\n+      description: \"Sort export declarations from modules\",\n+      category: \"ECMAScript 6\",\n+      recommended: false,\n \n-    url: \"\",\n-  },\n+      url: \"\",\n+    },\n \n-  schema: [\n-    {\n-      type: \"object\",\n-      properties: {\n-        sortDir: {\n-          type: \"string\",\n-          enum: [\"asc\", \"desc\"],\n-        },\n-        ignoreCase: {\n-          type: \"boolean\",\n+    schema: [\n+      {\n+        type: \"object\",\n+        properties: {\n+          pattern: {\n+            type: \"string\",\n+          },\n+          sortDir: {\n+            type: \"string\",\n+            enum: [\"asc\", \"desc\"],\n+          },\n+          ignoreCase: {\n+            type: \"boolean\",\n+          },\n+          sortExportKindFirst: {\n+            type: \"string\",\n+            enum: [\"type\", \"value\", \"none\"],\n+          },\n+          disableAutofixer: {\n+            type: \"boolean\",\n+          },\n         },\n+        additionalProperties: false,\n       },\n-      additionalProperties: false,\n-    },\n-  ],\n+    ],\n+\n+    fixable: \"code\",\n+  },\n \n   create(context) {\n     const config = context.options[0] || {};\n \n-    const { sortDir = \"asc\", ignoreCase = false } = config;\n+    const {\n+      sortDir = \"asc\",\n+      pattern,\n+      ignoreCase = false,\n+      sortExportKindFirst = \"none\",\n+      disableAutofixer = false,\n+    } = config;\n+\n+    const sourceCode = context.getSourceCode();\n \n     let previousExport = null;\n \n+    /**\n+     *\n+     * @param {object} node\n+     * @returns {string}\n+     */\n     function getIdentifier(node) {\n       const { declaration } = node;\n       if (declaration) {\n@@ -49,15 +78,36 @@\n       return \"\";\n     }\n \n+    /**\n+     *\n+     * @param {object} node\n+     * @returns {string|undefined}\n+     */\n+    function getExportKind(node) {\n",
+					"match": false,
+					"packageHash": "e52a9951bfb32392340786845b74f48238b72564fcacf1d41bb588d1f8e2a0b1",
+					"size": 2876,
+					"sourceHash": "b5b1ca9cd390be1b44dd36db2930ee6df33b0c3424644010d661bd8e56ccbf5c",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"eslint-plugin-sort-exports\",\n-  \"version\": \"0.3.5\",\n+  \"version\": \"0.9.1\",\n   \"description\": \"Sort ES6 exports\",\n   \"main\": \"lib/index.js\",\n   \"author\": \"jrdrg\",\n@@ -15,12 +15,16 @@\n     \"url\": \"https://github.com/jrdrg/eslint-plugin-sort-exports.git\"\n   },\n   \"devDependencies\": {\n-    \"@typescript-eslint/parser\": \"^2.5.0\",\n-    \"eslint\": \"^6.5.1\",\n+    \"@typescript-eslint/parser\": \"^4.31.0\",\n+    \"eslint\": \"^7.32.0\",\n     \"husky\": \"^3.0.9\",\n-    \"jest\": \"^24.9.0\",\n+    \"jest\": \"^27.1.1\",\n     \"lint-staged\": \"^9.4.2\",\n-    \"prettier\": \"^1.18.2\"\n+    \"prettier\": \"^1.18.2\",\n+    \"typescript\": \"^4.4.2\"\n+  },\n+  \"dependencies\": {\n+    \"minimatch\": \"^9.0.3\"\n   },\n   \"peerDependencies\": {\n     \"eslint\": \">=5.0.0\"\n",
+					"match": false,
+					"packageHash": "dc53fb9e579eea61e4edd5e3c2b56e04f38c7c44379425c72e2d8e3d4fcac185",
+					"size": 777,
+					"sourceHash": "96dc79b86298fda21d9f68a1c2bbff1efbff9af85e8aae8f24cb7f360af28c03",
+					"status": "content"
+				},
+				"test/sortExports.test.js": {
+					"diff": "--- published/test/sortExports.test.js\n+++ rebuilt/test/sortExports.test.js\n@@ -3,6 +3,7 @@\n const RuleTester = require(\"eslint\").RuleTester;\n \n const ruleTester = new RuleTester({\n+  parser: require.resolve(\"@typescript-eslint/parser\"),\n   parserOptions: {\n     ecmaVersion: 6,\n     sourceType: \"module\",\n@@ -11,43 +12,72 @@\n \n ruleTester.run(\"sort-exports/sort-exports\", rule, {\n   valid: [\n-    {\n-      code: \"export function bar() {}; export function foo() {};\",\n-    },\n-    {\n-      code: \"export function bar() {}; export function Foo() {};\",\n-      options: [{ sortDir: \"asc\", ignoreCase: true }],\n-    },\n-    {\n-      code: \"export function foo() {}; export function bar() {};\",\n-      options: [{ sortDir: \"desc\" }],\n-    },\n-    {\n-      code:\n-        \"export function C() {}; export function a() {}; export function b() {};\",\n-    },\n-    {\n-      code: \"export function bar() {}; export function Foo() {};\",\n-      options: [{ sortDir: \"desc\", ignoreCase: false }],\n-    },\n-    {\n-      code: 'export const a=\"123\"; export const b=\"3\";',\n-    },\n-    {\n-      code: 'export const a=\"123\"; export function b() {}',\n-    },\n-    {\n-      code: 'export {a, b} from \"foo\"',\n-    },\n-    {\n-      code: 'export {a, b, c} from \"foo\"',\n-    },\n-    {\n-      code: 'export {a} from \"foo\"; export function b() {};',\n-    },\n-    {\n-      code: 'export * from \"bar\"; export * from \"foo\";',\n-    },\n+    //   {\n+    //     code: \"export function bar() {}; export function foo() {};\",\n+    //   },\n+    //   {\n+    //     code: \"export function bar() {}; export function Foo() {};\",\n+    //     options: [{ sortDir: \"asc\", ignoreCase: true }],\n+    //   },\n+    //   {\n+    //     code: \"export function foo() {}; export function bar() {};\",\n+    //     options: [{ sortDir: \"desc\" }],\n+    //   },\n+    //   {\n+    //     code:\n+    //       \"export function C() {}; export function a() {}; export function b() {};\",\n+    //   },\n+    //   {\n+    //     code: \"export function bar() {}; export function Foo() {};\",\n+    //     options: [{ sortDir: \"desc\", ignoreCase: false }],\n+    //   },\n+    //   {\n+    //     code: 'export const a=\"123\"; export const b=\"3\";',\n+    //   },\n+    //   {\n+    //     code: 'export const a=\"123\"; export function b() {}',\n+    //   },\n+    //   {\n+    //     code: 'export {a, b} from \"foo\"',\n+    //   },\n+    //   {\n+    //     code: \"const a=1; const b=2; export {a, b};\",\n+    //   },\n+    //   {\n+    //     code: 'export {a, b, c} from \"foo\"',\n+    //   },\n+    //   {\n+    //     code: 'export {a, c} from \"foo\"; export function b() {};',\n+    //   },\n+    //   {\n+    //     code: 'export * from \"bar\"; export * from \"foo\";',\n+    //   },\n+    //   {\n+    //     code: \"export type {Bar}; export {Foo};\",\n+    //   },\n+    //   {\n+    //     code: \"export type {Bar}; export {Baz}; export type {Foo};\",\n+    //   },\n+    //   {\n+    //     code: \"export type {Bar}; export type {Foo}; export {Baz};\",\n+    //     options: [{ sortExportKindFirst: \"type\" }],\n",
+					"match": false,
+					"packageHash": "eeaa597cbcd6d062971e43566c01ae1f19aa097a514e1dbc2a4c3af58972a40c",
+					"size": 2469,
+					"sourceHash": "90d820962e7ad0b705616e685b636890b289656ed5fd4465c3c57816a73a5146",
+					"status": "content"
+				},
+				".github/workflows/npm-publish.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 2,
+				"missingInPackage": 1,
+				"missingInSource": 0,
+				"score": 0.2222222222222222,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "balanced-match",
+				"version": "1.0.0"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "2.0.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "9.0.3"
+			}
+		]
+	}
+]
