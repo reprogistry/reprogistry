@@ -1,0 +1,628 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-04T14:34:47.623Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "i18next-scanner@1.9.0",
+			"name": "i18next-scanner",
+			"version": "1.9.0",
+			"location": "https://registry.npmjs.org/i18next-scanner/-/i18next-scanner-1.9.0.tgz",
+			"integrity": "sha512-QNQ0ReyWJ99dp9++ExjHSoe5TXmoRFMkCGXqJTMGLqngwSWhETjOgupXnLvTXBc/mAmTZvLiNKjkYaz8DLWMAA==",
+			"publishedAt": "2017-07-15T15:49:20.859Z",
+			"publishedWith": {
+				"node": "4.8.3",
+				"npm": "5.3.0"
+			},
+			"dependencies": {
+				"vinyl": "^2.0.2",
+				"lodash": "^4.17.4",
+				"esprima": "^4.0.0",
+				"through2": "^2.0.3",
+				"vinyl-fs": "^2.4.4"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+ssh://git@github.com/i18next/i18next-scanner.git",
+			"spec": "github:i18next/i18next-scanner#c1397c95248c5a784bc42d37d991210076eb66ea"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".babelrc": {
+					"match": false,
+					"packageHash": "25624d54e423107beef67f8568dc8525350805fcc9fec2f031141cb698c1698b",
+					"size": 41,
+					"status": "missing-in-source"
+				},
+				".eslintrc": {
+					"match": false,
+					"packageHash": "f5f4a3585a89dd3c5b18887a8ebc429945b1d55f16511246540328601845214c",
+					"size": 2113,
+					"status": "missing-in-source"
+				},
+				".github/ISSUE_TEMPLATE.md": {
+					"match": false,
+					"packageHash": "c26f93857eb582b336e672b5dc1a52f3beb5c257fe8350bcae1562100ae15161",
+					"size": 132,
+					"status": "missing-in-source"
+				},
+				".npmignore": {
+					"match": false,
+					"packageHash": "64c3c9447f622f1acc1e1bd9883fcf59b90107f327336e3d3dd11b59e16e4db6",
+					"size": 31,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"match": false,
+					"packageHash": "9fac3f07cf8e4b9b3f372dd9ad01aa9475b8f25bfc7881e15c5dacc342ef8f77",
+					"size": 175,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,6 +1,6 @@\n The MIT License (MIT)\n \n-Copyright (c) 2015-2016 Cheton Wu\n+Copyright (c) 2015-2017 Cheton Wu\n \n Permission is hereby granted, free of charge, to any person obtaining a copy\n of this software and associated documentation files (the \"Software\"), to deal\n",
+					"match": false,
+					"packageHash": "607448a791b66c2487282ca5b7775665d08a6d832bd89bc82eb08d3438ad5f28",
+					"size": 1082,
+					"sourceHash": "3fe666e17a28d4f189bc42d51fa8dec9e4e6bd7ad058d6f581e444fce0e4d81b",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -4,6 +4,36 @@\n \n Scan your code, extract translation keys/values, and merge them into i18n resource files.\n \n+Turns your code\n+```js\n+i18n._('Loading...');\n+i18n._('Backslashes in single quote: \\' \\\\ \\'');\n+i18n._('This is \\\n+a multiline \\\n+string');\n+\n+i18n.t('car', { context: 'blue', count: 1 }); // output: 'One blue car'\n+i18n.t('car', { context: 'blue', count: 2 }); // output: '2 blue cars'\n+\n+<Trans i18nKey=\"some.key\">Default text</Trans>\n+```\n+\n+into resource files\n+```js\n+{\n+  \"Loading...\": \"Wird geladen...\", // uses existing translation\n+  \"Backslashes in single quote: ' \\\\ '\": \"__NOT_TRANSLATED__\", // returns a custom string\n+  \"This is a multiline string\": \"this is a multiline string\", // returns the key as the default value\n+  \"car\": \"car\",\n+  \"car_blue\": \"One blue car\",\n+  \"car_blue_plural\": \"{{count}} blue cars\",\n+  \"some\": {\n+    \"key\": \"Default text\"\n+  }\n+}\n+```\n+\n+\n ## Notice\n There is a major breaking change since v1.0, and the API interface and options are not compatible with v0.x.\n \n@@ -11,29 +41,156 @@\n \n ## Features\n * Fully compatible with [i18next](https://github.com/i18next/i18next) - a full-featured i18n javascript library for translating your webapplication.\n-* Support [Key Based Fallback](http://i18next.com/translate/keyBasedFallback/) to write your code without the need to maintain i18n keys. This feature is available since [i18next@^2.1.0](https://github.com/i18next/i18next/blob/master/CHANGELOG.md#210)\n+* Support [react-i18next](https://github.com/i18next/react-i18next) for parsing the <b>Trans</b> component\n+* Support [Key Based Fallback](https://www.i18next.com/principles/fallback#key-fallback/) to write your code without the need to maintain i18n keys. This feature is available since [i18next@^2.1.0](https://github.com/i18next/i18next/blob/master/CHANGELOG.md#210)\n * A standalone parser API\n * A transform stream that works with both Gulp and Grunt task runner.\n * Support custom transform and flush functions.\n \n ## Installation\n-```\n+\n+```sh\n npm install --save-dev i18next-scanner\n ```\n \n+or\n+\n+```sh\n+npm install -g i18next-scanner\n+```\n+\n ## Usage\n \n+### CLI Usage\n+\n+```sh\n+$ i18next-scanner\n+\n+  Usage: i18next-scanner [options] <file ...>\n+\n+\n+  Options:\n+\n+    -V, --version      output the version number\n+    --config <config>  Path to the config file (default: i18next-scanner.config.js)\n+    --output <path>    Path to the output directory (default: .)\n+    -h, --help         output usage information\n+\n+  Examples:\n+\n+    $ i18next-scanner --config i18next-scanner.config.js --output /path/to/output 'src/**/*.{js,jsx}'\n+    $ i18next-scanner --config i18next-scanner.config.js 'src/**/*.{js,jsx}'\n+    $ i18next-scanner '/path/to/src/app.js' '/path/to/assets/index.html'\n+```\n+\n+Globbing patterns are supported for specifying file paths:\n+* `*` matches any number of characters, but not `/`\n+* `?` matches a single character, but not `/`\n+* `**` matches any number of characters, including `/`, as long as it's the only thing in a path part\n+* `{}` allows for a comma-separated list of \"or\" expressions\n+* `!` at the beginning of a pattern will negate the match\n+\n+_Note: Globbing patterns should be wrapped in single quotes._\n+\n+#### Examples\n+\n+* [examples/i18next-scanner.config.js](https://github.com/i18next/i18next-scanner/blob/master/examples/i18next-scanner.config.js)\n+\n",
+					"match": false,
+					"packageHash": "c4653ab0627182305f58e6d1911a0c73b06826ded02273bcee21fab5c9dc6dc8",
+					"size": 15643,
+					"sourceHash": "fa3ceb853a7e2dbb60c3dab621e653353b1ebbab91d62745412c118a7a2e1239",
+					"status": "content"
+				},
+				"bower.json": {
+					"match": false,
+					"packageHash": "bb74bf586587de0c7def3e22d8f30d8c887b3d282d27b0018fdcf49ad51a2c36",
+					"size": 449,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"match": false,
+					"packageHash": "08c6161aa65ae95aa26ed70fbc7bebb9449248ff420666aa19e7d833affe4d27",
+					"size": 3223,
+					"status": "missing-in-source"
+				},
+				"lib/match-recursive-regexp.js": {
+					"match": false,
+					"packageHash": "e5f82b109a45731de7beeb13770a372fcba20ae05b3a9a29c643fb270b5cb5c5",
+					"size": 2084,
+					"status": "missing-in-source"
+				},
+				"lib/match-recursive.js": {
+					"match": false,
+					"packageHash": "4ef5f028ac6e6fd9219f7f92a1aee8a40c161861eb694763e781b60f934ca342",
+					"size": 2276,
+					"status": "missing-in-source"
+				},
+				"lib/parser.js": {
+					"match": false,
+					"packageHash": "adcbf9046dbf6e2ddab1271fe50a5b8b112dce3d9e30946eea25b847e7327665",
+					"size": 26099,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"i18next-scanner\",\n-  \"version\": \"1.9.0\",\n+  \"version\": \"4.8.0\",\n   \"description\": \"Scan your code, extract translation keys/values, and merge them into i18n resource files.\",\n   \"homepage\": \"https://github.com/i18next/i18next-scanner\",\n   \"author\": \"Cheton Wu <cheton@gmail.com>\",\n@@ -11,26 +11,26 @@\n       \"url\": \"https://github.com/cheton\"\n     }\n   ],\n+  \"bin\": \"./bin/cli.js\",\n   \"main\": \"lib/index.js\",\n+  \"packageManager\": \"yarn@4.19.0\",\n   \"scripts\": {\n-    \"prepublish\": \"npm run lint && npm run build && npm test\",\n+    \"prepublishOnly\": \"npm run eslint && npm run build && npm test\",\n     \"build\": \"babel ./src --out-dir ./lib\",\n-    \"test\": \"tap test/*.js --node-arg=--require --node-arg=babel-register --node-arg=--require --node-arg=babel-polyfill\",\n-    \"lint\": \"eslint ./src\",\n-    \"lint:fix\": \"eslint --fix ./src\",\n-    \"precommit-check\": \"npm run lint\",\n-    \"coveralls\": \"tap test/*.js --coverage --coverage-report=text-lcov --nyc-arg=--require --nyc-arg=babel-register --nyc-arg=--require --nyc-arg=babel-polyfill | coveralls\"\n+    \"ci-publish\": \"yarn prepublishOnly && changeset publish\",\n+    \"ci-version\": \"changeset version\",\n+    \"clean\": \"del lib .nyc_output\",\n+    \"eslint\": \"eslint ./src\",\n+    \"eslint-fix\": \"eslint --fix ./src ./test/*.js\",\n+    \"test\": \"jest --no-cache\"\n   },\n-  \"pre-commit\": [\n-    \"precommit-check\"\n-  ],\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git@github.com:i18next/i18next-scanner.git\"\n   },\n   \"license\": \"MIT\",\n   \"engines\": {\n-    \"node\": \">=0.10.x\"\n+    \"node\": \">=12\"\n   },\n   \"keywords\": [\n     \"i18n\",\n@@ -43,27 +43,90 @@\n     \"crc32\",\n     \"md5\"\n   ],\n+  \"files\": [\n+    \"bin\",\n+    \"lib\",\n+    \"tasks\"\n+  ],\n   \"dependencies\": {\n-    \"esprima\": \"^4.0.0\",\n-    \"lodash\": \"^4.17.4\",\n-    \"through2\": \"^2.0.3\",\n-    \"vinyl\": \"^2.0.2\",\n-    \"vinyl-fs\": \"^2.4.4\"\n+    \"acorn\": \"^8.0.4\",\n+    \"acorn-jsx\": \"^5.3.1\",\n+    \"acorn-stage3\": \"^4.0.0\",\n+    \"acorn-walk\": \"^8.0.0\",\n+    \"chalk\": \"^4.1.0\",\n+    \"clone-deep\": \"^4.0.0\",\n+    \"commander\": \"^9.0.0\",\n+    \"deepmerge\": \"^4.0.0\",\n+    \"ensure-type\": \"^1.5.0\",\n+    \"eol\": \"^0.9.1\",\n+    \"esprima-next\": \"^5.7.0\",\n+    \"gulp-sort\": \"^2.0.0\",\n+    \"i18next\": \"^23.16.8\",\n+    \"lodash\": \"^4.0.0\",\n+    \"parse5\": \"^6.0.0\",\n+    \"sortobject\": \"^4.0.0\",\n+    \"through2\": \"^4.0.0\",\n+    \"vinyl\": \"^3.0.0\",\n+    \"vinyl-fs\": \"^4.0.0\"\n   },\n   \"devDependencies\": {\n-    \"babel-cli\": \"^6.24.1\",\n-    \"babel-core\": \"^6.25.0\",\n-    \"babel-eslint\": \"^7.2.3\",\n-    \"babel-preset-es2015\": \"^6.24.1\",\n-    \"babel-preset-stage-0\": \"^6.24.1\",\n-    \"coveralls\": \"^2.13.1\",\n-    \"eslint\": \"^3.17.1\",\n-    \"gulp\": \"^3.9.1\",\n-    \"gulp-tap\": \"^0.1.3\",\n+    \"@babel/cli\": \"^7.17.10\",\n+    \"@babel/core\": \"^7.18.5\",\n+    \"@babel/eslint-parser\": \"^7.18.2\",\n+    \"@babel/eslint-plugin\": \"^7.17.7\",\n+    \"@babel/plugin-transform-runtime\": \"^7.18.5\",\n+    \"@babel/preset-env\": \"^7.18.2\",\n+    \"@babel/preset-react\": \"^7.17.12\",\n+    \"@babel/register\": \"^7.17.7\",\n",
+					"match": false,
+					"packageHash": "33ccaee4669b9a47b591693f9adca21c572e48e9292b78cfc37138f2a7acfb0d",
+					"size": 1880,
+					"sourceHash": "c20354cb0113b78a7516221dc001fe66e811660d7110ee5aa32fd50434a08ff6",
+					"status": "content"
+				},
+				"src/index.js": {
+					"match": false,
+					"packageHash": "ccf12c27447f18aae949cd4ef42f7f00305179747cb3a066cf3229ba0d6acc1e",
+					"size": 2560,
+					"status": "missing-in-source"
+				},
+				"src/parser.js": {
+					"match": false,
+					"packageHash": "3fbb74e7f77527db8fbd9f4aa0bed3900872c650728570176c2fe63fd2b7dbf2",
+					"size": 21102,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/app.html": {
+					"match": false,
+					"packageHash": "1e52bf86205f6bf8aa3d21443633597a56e95c5c873c0cd09b648c97da0d2dc0",
+					"size": 99,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/app.js": {
+					"match": false,
+					"packageHash": "87f7b42e4e0a77033c3ad8516a0df76a276e969e8c32f6beec709ea12672a031",
+					"size": 38,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/context-plural.js": {
+					"match": false,
+					"packageHash": "df1a04f5e9a4e66033341a697ba1059d724ae58f92900484155cacc645ae7c66",
+					"size": 316,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/context.js": {
+					"match": false,
+					"packageHash": "250a3396b74414bdbdbc7715a85397f0fe6dc1066c322558fa6a31fb9bc18b8b",
+					"size": 133,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/escape-sequences.js": {
+					"match": false,
+					"packageHash": "b1145509372079d3343bdb7c24bfea665254e95c0d1cc4b072db2e50cff6a74d",
+					"size": 222,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/de/locale.json": {
+					"match": false,
+					"packageHash": "3429d88ac0437b4342d5f3e923afbaef2fa15c51b5e2b2e7ddc991d8f2312a51",
+					"size": 54,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/de/resource.json": {
+					"match": false,
+					"packageHash": "effabbaed6da9eadf98c605f5d688cd63dfc4ab508154261eefab3faf0df41f3",
+					"size": 198,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/en/locale.json": {
+					"match": false,
+					"packageHash": "d7d0277224c43215cdc7a565cfc9dc11897976d78855b928c189f386d936e972",
+					"size": 55,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/en/resource.json": {
+					"match": false,
+					"packageHash": "6c728ba15f80b79ae8ac6e016257bebc87b59953619e7d7b5f8952e7d1112116",
+					"size": 210,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/es/resource.json": {
+					"match": false,
+					"packageHash": "cb471aceebde46c6095798d1cb14ab152eb55b5e0fb5690d28f4e303d19658fe",
+					"size": 182,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/fr/resource.json": {
+					"match": false,
+					"packageHash": "cf96d6407dab064b530130d8152f70aa6e22f089b8407c18f121a80970e0afb3",
+					"size": 190,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/it/resource.json": {
+					"match": false,
+					"packageHash": "1a40cea60eff5d94f4f26270ef565e5cf44bc6d174e836c1ba97262a3ed79c77",
+					"size": 230,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/i18n/ja/resource.json": {
+					"match": false,
+					"packageHash": "24011ed073e3256e4b6c0880490d5e4a31d7dc0e453d8e07c398e70fbec26d74",
+					"size": 198,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/modules/handlebars-helper-i18n.hbs": {
+					"match": false,
+					"packageHash": "b4ae52c2ba9632091b03f426aafa6738b8b0c76b8204f9c81500fcf99bbb3119",
+					"size": 339,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/modules/index.js": {
+					"match": false,
+					"packageHash": "c1ef23f8106c7a23b1d9ff5cc7d13b83a3a2070aa5eef8331389df08dafd62de",
+					"size": 333,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/multiline-dos.js": {
+					"match": false,
+					"packageHash": "3e529b1c5acee6d7a53881936821b9bfbde924875e3a4000e7d3aeda18a4db6a",
+					"size": 102,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/multiline-unix.js": {
+					"match": false,
+					"packageHash": "3e529b1c5acee6d7a53881936821b9bfbde924875e3a4000e7d3aeda18a4db6a",
+					"size": 96,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/namespace.js": {
+					"match": false,
+					"packageHash": "c99525be19d61ce1b5467e81870d8caa9d7d010ce598aaad618293772e601ab0",
+					"size": 45,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/plural.js": {
+					"match": false,
+					"packageHash": "fa92b6fc9aade69f3fcf6d9f38b69687aa7ebec70a630c26d19432bf308bd471",
+					"size": 611,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/quotes.js": {
+					"match": false,
+					"packageHash": "335261f7a146afd985d0f179575a31392b0efd8967ec40d82e736f0a877fddcb",
+					"size": 341,
+					"status": "missing-in-source"
+				},
+				"test/parser.js": {
+					"match": false,
+					"packageHash": "c598abfd522960a2bb095c8feb5d0cdd9a610372c9839f6ca8faf2a7fe09f501",
+					"size": 14518,
+					"status": "missing-in-source"
+				},
+				"test/transform-stream.js": {
+					"match": false,
+					"packageHash": "167a18a8448392f0982570b254d2056449cff4c246ba6c67d358edea1f040644",
+					"size": 15301,
+					"status": "missing-in-source"
+				},
+				"test/utils/transform.js": {
+					"match": false,
+					"packageHash": "71119ca9327e7e12742115c320ee0b00f90eb17901f77653187399532959ea77",
+					"size": 4774,
+					"status": "missing-in-source"
+				},
+				"bin/cli.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 1,
+				"missingInPackage": 1,
+				"missingInSource": 35,
+				"score": 0.025,
+				"totalFiles": 40
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@babel/runtime",
+				"version": "7.29.17"
+			},
+			{
+				"name": "@gulpjs/to-absolute-glob",
+				"version": "4.0.0"
+			},
+			{
+				"name": "acorn",
+				"version": "8.19.0"
+			},
+			{
+				"name": "acorn-class-fields",
+				"version": "0.3.7"
+			},
+			{
+				"name": "acorn-jsx",
+				"version": "5.3.2"
+			},
+			{
+				"name": "acorn-private-class-elements",
+				"version": "0.2.7"
+			},
+			{
+				"name": "acorn-private-methods",
+				"version": "0.3.3"
+			},
+			{
+				"name": "acorn-stage3",
+				"version": "4.0.0"
+			},
+			{
+				"name": "acorn-static-class-features",
+				"version": "0.2.4"
+			},
+			{
+				"name": "acorn-walk",
+				"version": "8.3.5"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "anymatch",
+				"version": "3.1.3"
+			},
+			{
+				"name": "picomatch",
+				"version": "2.3.2"
+			},
+			{
+				"name": "b4a",
+				"version": "1.9.1"
+			},
+			{
+				"name": "bare-events",
+				"version": "2.10.3"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "bl",
+				"version": "5.1.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "buffer",
+				"version": "6.0.3"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "clone",
+				"version": "2.1.2"
+			},
+			{
+				"name": "clone-deep",
+				"version": "4.0.1"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "commander",
+				"version": "9.5.0"
+			},
+			{
+				"name": "convert-source-map",
+				"version": "2.0.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "deepmerge",
+				"version": "4.3.1"
+			},
+			{
+				"name": "ensure-type",
+				"version": "1.5.1"
+			},
+			{
+				"name": "eol",
+				"version": "0.9.1"
+			},
+			{
+				"name": "esprima-next",
+				"version": "5.8.4"
+			},
+			{
+				"name": "events-universal",
+				"version": "1.0.1"
+			},
+			{
+				"name": "fast-fifo",
+				"version": "1.3.2"
+			},
+			{
+				"name": "fastq",
+				"version": "1.20.3"
+			},
+			{
+				"name": "fs-mkdirp-stream",
+				"version": "2.0.1"
+			},
+			{
+				"name": "glob-stream",
+				"version": "8.0.4"
+			},
+			{
+				"name": "glob-parent",
+				"version": "6.0.2"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.12"
+			},
+			{
+				"name": "gulp-sort",
+				"version": "2.0.0"
+			},
+			{
+				"name": "through2",
+				"version": "2.0.5"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "i18next",
+				"version": "23.16.8"
+			},
+			{
+				"name": "iconv-lite",
+				"version": "0.6.3"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-glob",
+				"version": "4.0.3"
+			},
+			{
+				"name": "is-negated-glob",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-plain-object",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-valid-glob",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isobject",
+				"version": "3.0.1"
+			},
+			{
+				"name": "kind-of",
+				"version": "6.0.3"
+			},
+			{
+				"name": "lead",
+				"version": "4.0.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "normalize-path",
+				"version": "3.0.0"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "parse5",
+				"version": "6.0.1"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "remove-trailing-separator",
+				"version": "1.1.0"
+			},
+			{
+				"name": "resolve-options",
+				"version": "2.0.0"
+			},
+			{
+				"name": "reusify",
+				"version": "1.1.0"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "shallow-clone",
+				"version": "3.0.1"
+			},
+			{
+				"name": "sortobject",
+				"version": "4.17.0"
+			},
+			{
+				"name": "stream-composer",
+				"version": "1.0.2"
+			},
+			{
+				"name": "streamx",
+				"version": "2.28.1"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			},
+			{
+				"name": "teex",
+				"version": "1.0.1"
+			},
+			{
+				"name": "text-decoder",
+				"version": "1.2.7"
+			},
+			{
+				"name": "through2",
+				"version": "4.0.2"
+			},
+			{
+				"name": "to-through",
+				"version": "3.0.0"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "value-or-function",
+				"version": "4.0.0"
+			},
+			{
+				"name": "vinyl",
+				"version": "3.0.1"
+			},
+			{
+				"name": "vinyl-contents",
+				"version": "2.0.0"
+			},
+			{
+				"name": "vinyl-fs",
+				"version": "4.0.2"
+			},
+			{
+				"name": "vinyl-sourcemap",
+				"version": "2.0.0"
+			},
+			{
+				"name": "now-and-later",
+				"version": "3.0.0"
+			},
+			{
+				"name": "replace-ext",
+				"version": "2.0.0"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			}
+		]
+	}
+]
