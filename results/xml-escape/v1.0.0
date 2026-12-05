@@ -1,0 +1,81 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-05T12:47:19.922Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "xml-escape@1.0.0",
+			"name": "xml-escape",
+			"version": "1.0.0",
+			"location": "https://registry.npmjs.org/xml-escape/-/xml-escape-1.0.0.tgz",
+			"integrity": "sha512-gCT82WbwOT9SBI/94j5i0tqHpjHIP/0kP11BS8s2wcBtdcFsDNLS9sLvA+C55fD3hpGhgnE/r7hfeBFkiMATjw==",
+			"publishedAt": "2014-02-14T17:26:37.305Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.14"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/miketheprogrammer/xml-escape.git",
+			"spec": "github:miketheprogrammer/xml-escape#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "d11ca7319245e37c399ba3a881caf35ab073d95bf755351df4ec899077173ba3",
+					"size": 97,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -3,13 +3,36 @@\n \n Escape XML in javascript (NodeJS)\n \n-\n npm install xml-escape\n \n+```javascript\n // Warning escape is a reserved word, so maybe best to use xmlescape for var name\n var xmlescape = require('xml-escape');\n \n-xmlescape('\"hello\" \\'world\\' & false < true > -1')\n+xmlescape('\"hello\" \\'world\\' & false < true > -1');\n \n // output\n-// '&quot;hello&quot; &apos;world&apos; &amp; true &lt; false &gt; -1'\n\\ No newline at end of file\n+// '&quot;hello&quot; &apos;world&apos; &amp; false &lt; true &gt; -1'\n+\n+// don't escape some characters\n+xmlescape('\"hello\" \\'world\\' & false < true > -1', '>\"&')\n+\n+// output\n+// '\"hello\" &apos;world&apos; & false &lt; true > -1'\n+```\n+\n+\n+There is also now an ignore function thanks to @jayflo\n+\n+```javascript\n+esc = require('./');\n+\n+ignore = '\"<&'\n+// note you should never ignore an &\n+output = esc('I am \"<&not>\" escaped', ignore)\n+console.log(output)\n+\n+//I am \"<&not&gt;\" escaped\n+```\n+\n+[![Bitdeli Badge](https://d2weczhvl823v0.cloudfront.net/miketheprogrammer/xml-escape/trend.png)](https://bitdeli.com/free \"Bitdeli Badge\")\n",
+					"match": false,
+					"packageHash": "bcbf833b9e0c7a31c57727b46dbd0fba2a675eb3c1caeb93a6837f939b87fcdf",
+					"size": 337,
+					"sourceHash": "e2ebeabbb169613bcae8f00aa2bcaad07032799d09b6ebdc880ffab1f1b5fbe3",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,7 +1,14 @@\n \n \n-var escape = module.exports = function escape(string) {\n-  return string.replace(/([&\"<>'])/g, function(str, item) {\n+var escape = module.exports = function escape(string, ignore) {\n+  var pattern;\n+\n+  if (string === null || string === undefined) return;\n+\n+  ignore = (ignore || '').replace(/[^&\"<>\\']/g, '');\n+  pattern = '([&\"<>\\'])'.replace(new RegExp('[' + ignore + ']', 'g'), '');\n+\n+  return string.replace(new RegExp(pattern, 'g'), function(str, item) {\n             return escape.map[item];\n           })\n }\n",
+					"match": false,
+					"packageHash": "3c666e2ffff13f6f2c22c06927f226f0653b93033df9c74610f2abf28bd07850",
+					"size": 282,
+					"sourceHash": "a02212b33770e7a33964077f1de606d4abd7ab920d8bb9a0a52763b6f8db7eaf",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"xml-escape\",\n-  \"version\": \"1.0.0\",\n+  \"version\": \"1.1.0\",\n   \"description\": \"Escape XML \",\n   \"main\": \"index.js\",\n   \"scripts\": {\n@@ -18,7 +18,7 @@\n     \"xml-escape\"\n   ],\n   \"author\": \"Michael Hernandez - michael.hernandez1988@gmail.com\",\n-  \"license\": \"MIT License\",\n+  \"license\": \"MIT\",\n   \"bugs\": {\n     \"url\": \"https://github.com/miketheprogrammer/xml-escape/issues\"\n   },\n",
+					"match": false,
+					"packageHash": "e6df16f4ad04bb039dd66a767bf2e460cb216b3203e0adba1b26716a9c08641c",
+					"size": 666,
+					"sourceHash": "b6bbb3ff90f287f5ed83e63d62881bbda41bae614bc8fb6892e2a82c9bcf5f4b",
+					"status": "content"
+				},
+				"test.js": {
+					"diff": "--- published/test.js\n+++ rebuilt/test.js\n@@ -4,4 +4,26 @@\n     t.plan(1);\n \n     t.equals(escape('\" \\' < > &'), '&quot; &apos; &lt; &gt; &amp;');\n-})\n\\ No newline at end of file\n+})\n+\n+test(\"Module should respect ignore string\", function (t) {\n+    t.plan(3);\n+\n+    t.equals(escape('\" \\' < > &', '\"'), '\" &apos; &lt; &gt; &amp;');\n+    t.equals(escape('\" \\' < > &', '>&'), '&quot; &apos; &lt; > &');\n+    t.equals(escape('\" \\' < > &', '\"\\'<>&'), '\" \\' < > &');\n+})\n+\n+test(\"Module should not escape random characters\", function (t) {\n+    t.plan(1);\n+\n+    t.equals(escape('<[whats up]>', '<]what'), '<[whats up]&gt;');\n+})\n+\n+test(\"Module should not crash on null or undefined input\", function (t) {\n+    t.plan(3);\n+\n+    t.equals((escape(\"\")), \"\");\n+    t.doesNotThrow(function(){escape(null);}, TypeError);\n+    t.doesNotThrow(function(){escape(undefined);}, TypeError);\n+})\n",
+					"match": false,
+					"packageHash": "67befd3bc515930fcb2392fff3d1290077c209b1b7194b32a69270a4a02ce404",
+					"size": 209,
+					"sourceHash": "342e6c744447b24a091012ec2987025c613a8a852e7333fb4fdc462cd3b09f5b",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.16666666666666666,
+				"totalFiles": 6
+			}
+		},
+		"prodDependencies": []
+	}
+]
