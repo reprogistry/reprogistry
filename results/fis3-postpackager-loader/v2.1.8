@@ -1,0 +1,72 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-05T03:47:53.064Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.8.6",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fis3-postpackager-loader@2.1.8",
+			"name": "fis3-postpackager-loader",
+			"version": "2.1.8",
+			"location": "https://registry.npmjs.org/fis3-postpackager-loader/-/fis3-postpackager-loader-2.1.8.tgz",
+			"integrity": "sha512-61MoE1VCllX2AYqOYTATUGPV4srxJbWnOrY5Eu005OxzjEl4GILWeF+yP4FKgi2M/aVrBAstFRgpWqq94Q+2/g==",
+			"publishedAt": "2017-12-19T08:55:05.776Z",
+			"publishedWith": {
+				"node": "6.1.0",
+				"npm": "3.8.6"
+			},
+			"dependencies": {
+				"source-map": "^0.5.6"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/fex-team/fis3-postpackager-loader.git",
+			"spec": "github:fex-team/fis3-postpackager-loader#a44161d09f61141994e31a9362e9d342e29b07f2"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "940ef77374cde7c45e6cca7f60d842dec44a01fa48364ddf3f4abe22aa7d7a61",
+					"size": 597,
+					"status": "missing-in-source"
+				},
+				"lib/lang/html.js": {
+					"diff": "--- published/lib/lang/html.js\n+++ rebuilt/lib/lang/html.js\n@@ -1,519 +1,519 @@\n-var rLinkScript = /(<!(?:--)?\\[[\\s\\S]*?<\\!\\[endif\\](?:--)?>|<!--[\\s\\S]*?(?:-->|$))|(?:(\\s*<script([^>]*)>([\\s\\S]*?)<\\/script>)|(?:\\s*(<link([^>]*?)(?:\\/)?>)|(<style([^>]*)>([\\s\\S]*?)<\\/style>)))(<!--ignore-->)?\\n?/ig;\r\n-// var rScript = /(<!(?:--)?\\[[\\s\\S]*?<\\!\\[endif\\](?:--)?>|<!--[\\s\\S]*?(?:-->|$))|(\\s*<script([^>]*)>([\\s\\S]*?)<\\/script>)(<!--ignore-->)?\\n?/ig;\r\n-var rScriptType = /type=('|\")(.*?)\\1/i;\r\n-var rSrcHref = /\\s*(?:src|href)=('|\")(.+?)\\1/i;\r\n-// var rStyle = /(<!(?:--)?\\[[\\s\\S]*?<\\!\\[endif\\](?:--)?>|<!--[\\s\\S]*?(?:-->|$))|(?:\\s*(<link([^>]*?)(?:\\/)?>)|(<style([^>]*)>([\\s\\S]*?)<\\/style>))(<!--ignore-->)?\\n?/ig;\r\n-var rRefStyle = /rel=('|\")stylesheet\\1/i;\r\n-var rLoader = /data\\-loader(?:=('|\").*?\\1)?/i;\r\n-var rFramework = /data\\-framework(?:=('|\").*?\\1)?/i;\r\n-var common = require('../common.js');\r\n-var rHead = /<!--([\\s\\S]+?)(?:-->|$)|<\\/head>/ig;\r\n-var rBody = /<!--([\\s\\S]+?)(?:-->|$)|<\\/body>/ig;\r\n-var path = require('path');\r\n-\r\n-/**\r\n- * 查找 script，找到前端 loader 特殊处理。\r\n- *\r\n- * 以下两种 case 都被认为是前端 loader。\r\n- * 1. mod.js、esl.js或者 require.js\r\n- * 2. <script> 标签带有 data-loader 属性。\r\n- */\r\n-function obtainFramework(content, resource, opts, host) {\r\n-  rLinkScript.lastIndex = rLoader.lastIndex = 0;\r\n-\r\n-  return content.replace(rLinkScript, function(all, comment, script, attrs, body, link, lattrs, style, sattrs, sbody, ignored) {\r\n-\r\n-    // 忽略注释。\r\n-    if (comment || ignored) {\r\n-      return all;\r\n-    }\r\n-\r\n-    if (script && !body.trim() && rSrcHref.test(attrs)) {\r\n-      var src = RegExp.$2;\r\n-      var file = resource.getFileByUrl(src);\r\n-\r\n-      attrs = attrs.replace(rSrcHref, '').replace(/\\s+$/, '');\r\n-\r\n-      if (!file) {\r\n-        file = resource.getFileByUrl(fis.util(path.join(path.dirname(host.release), src)));\r\n-      }\r\n-\r\n-      // 如果 require.js 或者 esl.js 或者是 mod.js\r\n-      // 或者 <script 设置了 data-loader 属性\r\n-      // 则认为此资源为前端loader\r\n-      if (rLoader.test(attrs) || file && ~opts.loaderScripts.indexOf(file.basename)) {\r\n-\r\n-        // 根据 js 自动设置 resourceType。\r\n-        if (opts.resourceType === 'auto' && file) {\r\n-          opts.resourceType = file.basename === 'mod.js' ? 'mod' :\r\n-            (file.basename === 'sea.js' ? 'cmd' :\r\n-              (file.basename === 'system.js' ? 'system' : 'amd'));\r\n-        }\r\n-\r\n-        if (opts.obtainScript) {\r\n-          file ? resource.add(file.id, false, false, attrs) : resource.addJs(src, attrs);\r\n-\r\n-          if (opts.useInlineMap) {\r\n-            if (!~content.indexOf(opts.resourcePlaceHolder)) {\r\n-              var idx = common.search(resource.res, function(item) {\r\n-                return item.content === ('/*resourcemap*/\\n'+opts.resourcePlaceHolder);\r\n-              });\r\n-              ~idx && resource.res.splice(idx, 1);\r\n-\r\n-              resource.addJsEmbed('/*resourcemap*/\\n'+opts.resourcePlaceHolder);\r\n-            }\r\n-          } else if (!~content.indexOf(opts.resourcePlaceHolder)) {\r\n-            var idx = common.search(resource.res, function(item) {\r\n-              return item.uri === 'resourcePlaceHolder';\r\n-            });\r\n-            ~idx && resource.res.splice(idx, 1);\r\n-\r\n-            resource.addJs('resourcePlaceHolder');\r\n-          }\r\n-\r\n-          all = '';\r\n-        } else if (!~content.indexOf(opts.resourcePlaceHolder)) {\r\n-          all += '\\n' + opts.resourcePlaceHolder;\r\n-        }\r\n-\r\n-      } else if (rFramework.test(script) && opts.obtainScript) {\r\n-        file ? resource.add(file.id, false, false, attrs) : resource.addJs(src, attrs);\r\n-      }\r\n-    }\r\n-\r\n-    return all;\r\n-  });\r\n-}\r\n-\r\n-function obtainScriptAndStyle(content, resource, opts, host, includeList) {\r\n-  rLinkScript.lastIndex = 0;\r\n-\r\n-  var obtainStyle = ~content.indexOf(opts.stylePlaceHolder) && opts.obtainStyle;\r\n-  var obtainScript = ~content.indexOf(opts.scriptPlaceHolder) && opts.obtainScript;\r\n-\r\n-  return content.replace(rLinkScript, function(all, comment, script, attrs, body, link, lattrs, style, sattrs, sbody, ignored) {\r\n-\r\n-    if (comment && ~comment.indexOf(opts.dependenciesInjectPlaceHolder)) {\r\n-      host.requires.forEach(function(id) {\r\n",
+					"match": false,
+					"packageHash": "1dd79569757f1eca82b70353cb900b10343bf0c7d6532abbbf06c8788af30aef",
+					"size": 17090,
+					"sourceHash": "94939594ac4e76d3ea1f7a3d6c621f9c4d190fa5bebc00c1acf7d2e06fa297af",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,31 +1,31 @@\n-{\r\n-  \"name\": \"fis3-postpackager-loader\",\r\n-  \"version\": \"2.1.8\",\r\n-  \"description\": \"resouce loader\",\r\n-  \"main\": \"index.js\",\r\n-  \"scripts\": {\r\n-    \"test\": \"mocha test/index.js\"\r\n-  },\r\n-  \"repository\": {\r\n-    \"type\": \"git\",\r\n-    \"url\": \"https://github.com/fex-team/fis3-postpackager-loader.git\"\r\n-  },\r\n-  \"keywords\": [\r\n-    \"fis3\",\r\n-    \"loader\"\r\n-  ],\r\n-  \"author\": \"fis\",\r\n-  \"license\": \"BSD\",\r\n-  \"bugs\": {\r\n-    \"url\": \"https://github.com/fex-team/fis3-postpackager-loader/issues\"\r\n-  },\r\n-  \"homepage\": \"https://github.com/fex-team/fis3-postpackager-loader\",\r\n-  \"devDependencies\": {\r\n-    \"chai\": \"^3.2.0\",\r\n-    \"fis3\": \"^3.0.17\",\r\n-    \"mocha\": \"^2.2.5\"\r\n-  },\r\n-  \"dependencies\": {\r\n-    \"source-map\": \"^0.5.6\"\r\n-  }\r\n-}\r\n+{\n+  \"name\": \"fis3-postpackager-loader\",\n+  \"version\": \"2.1.7\",\n+  \"description\": \"resouce loader\",\n+  \"main\": \"index.js\",\n+  \"scripts\": {\n+    \"test\": \"mocha test/index.js\"\n+  },\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"https://github.com/fex-team/fis3-postpackager-loader.git\"\n+  },\n+  \"keywords\": [\n+    \"fis3\",\n+    \"loader\"\n+  ],\n+  \"author\": \"fis\",\n+  \"license\": \"BSD\",\n+  \"bugs\": {\n+    \"url\": \"https://github.com/fex-team/fis3-postpackager-loader/issues\"\n+  },\n+  \"homepage\": \"https://github.com/fex-team/fis3-postpackager-loader\",\n+  \"devDependencies\": {\n+    \"chai\": \"^3.2.0\",\n+    \"fis3\": \"^3.0.17\",\n+    \"mocha\": \"^2.2.5\"\n+  },\n+  \"dependencies\": {\n+    \"source-map\": \"^0.5.6\"\n+  }\n+}\n",
+					"match": false,
+					"packageHash": "68c6cea988e6ff0678cd1f0be4ac2ebe322e7d18088542df1fb8f25348350531",
+					"size": 709,
+					"sourceHash": "323ccd10feb131e533e0d37fba7ebf48dbcf4ebf8cceb7ffddbad09960d7474a",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 21,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.875,
+				"totalFiles": 24
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			}
+		]
+	}
+]

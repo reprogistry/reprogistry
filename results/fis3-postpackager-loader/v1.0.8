@@ -1,0 +1,73 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-05T02:24:43.152Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.7.4",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fis3-postpackager-loader@1.0.8",
+			"name": "fis3-postpackager-loader",
+			"version": "1.0.8",
+			"location": "https://registry.npmjs.org/fis3-postpackager-loader/-/fis3-postpackager-loader-1.0.8.tgz",
+			"integrity": "sha512-3aNqAwIkuBD1u4byA/TyvKHTyicg0MI+3t12uLvbJ8wrXdUdJWlOca0thAvaHgpvV8kXW7sbEpFH/55Cs+emPQ==",
+			"publishedAt": "2015-05-21T10:31:08.911Z",
+			"publishedWith": {
+				"node": "0.12.2",
+				"npm": "2.7.5"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/fex-team/fis3-postpackager-loader.git",
+			"spec": "github:fex-team/fis3-postpackager-loader#80dcc14b1396487d4639faa3f64e4c4482e8e9ba"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "b3a03ca1f57dc23f14910361e25608ed23c968e3eb77b5656e17ea7690c4adfb",
+					"size": 526,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,4 +1,4 @@\n-var createResource = require('./lib/resource.js');\n+var createResouce = require('./lib/resource.js');\n var allInOnePack = require('./lib/pack.js');\n \n /**\n@@ -30,18 +30,26 @@\n       return;\n     }\n \n-    var resource = createResource(ret, file);\n-    processor.init && processor.init(file, resource, settings);\n+    var resouce = createResouce(ret, file);\n+    processor.init && processor.init(file, resouce, settings);\n \n-    processor.beforePack && processor.beforePack(file, resource, settings);\n+    file.requires.forEach(function(id) {\n+      resouce.add(id);\n+    });\n+\n+    file.asyncs.forEach(function(id) {\n+      resouce.add(id, true);\n+    });\n+\n+    processor.beforePack && processor.beforePack(file, resouce, settings);\n \n     if (settings.allInOne) {\n-      allInOnePack(file, resource, ret, settings.allInOne === true ? {} : settings.allInOne);\n+      allInOnePack(file, resouce, ret, settings.allInOne === true ? {} : settings.allInOne);\n     }\n \n-    processor.before && processor.before(file, resource, settings);\n-    processor(file, resource, settings);\n-    processor.after && processor.after(file, resource, settings);\n+    processor.before && processor.before(file, resouce, settings);\n+    processor(file, resouce, settings);\n+    processor.after && processor.after(file, resouce, settings);\n   });\n }\n \n@@ -58,14 +66,14 @@\n   stylePlaceHolder: '<!--STYLE_PLACEHOLDER-->',\n \n   // 资源占位符\n-  resourcePlaceHolder: '<!--RESOURCEMAP_PLACEHOLDER-->',\n+  resoucePlaceHolder: '<!--RESOURCEMAP_PLACEHOLDER-->',\n \n   // 资源表格式。\n   // 可选：\n   // - `auto` 根据用户选择的 js 来自动设置。\n   // - `mod` 生成适合 mod.js 的版本。\n   // - `amd` 生成适合 require.js 的版本。\n-  resourceType: 'auto',\n+  resouceType: 'auto',\n \n   // 页面类型\n   // 可选：\n@@ -89,7 +97,7 @@\n   // 捕获后，会合并部分资源，统一放在页首。\n   obtainStyle: true,\n \n-  // 生成的 resourcemap 是内联呢？还是生成 js 文件外链？\n+  // 生成的 resoucemap 是内联呢？还是生成 js 文件外链？\n   useInlineMap: false\n };\n \n",
+					"match": false,
+					"packageHash": "5dfc8a09e5f530090e58084098b1255a97e818c439665efaa75be5212f6bf44f",
+					"size": 2731,
+					"sourceHash": "c5331d7daef0067ccc2c621a85de9fc21d1274699f90f50648c3e18a7489e324",
+					"status": "content"
+				},
+				"lib/lang/html.js": {
+					"diff": "--- published/lib/lang/html.js\n+++ rebuilt/lib/lang/html.js\n@@ -5,7 +5,6 @@\n var rRefStyle = /rel=('|\")stylesheet\\1/i;\n var rLoader = /data\\-loader(?:=('|\").*?\\1)?/i;\n var common = require('../common.js');\n-var DEPS_PLACEHOLDER = '<!--DEPS_PLACEHOLDER-->';\n \n /**\n  * 查找 script，找到前端 loader 特殊处理。\n@@ -34,8 +33,8 @@\n       if (rLoader.test(script) || file && ~['require.js', 'esl.js', 'mod.js'].indexOf(file.basename)) {\n \n         // 根据 js 自动设置 resourceType。\n-        if (opts.resourceType === 'auto') {\n-          opts.resourceType = file && file.basename === 'mod.js' ? 'mod' : 'amd';\n+        if (opts.resouceType === 'auto') {\n+          opts.resouceType = file && file.basename === 'mod.js' ? 'mod' : 'amd';\n         }\n \n         if (opts.obtainScript) {\n@@ -60,15 +59,11 @@\n   });\n }\n \n-function obtainScript(content, resource, opts, host) {\n+function obtainScript(content, resource, opts) {\n   rScript.lastIndex = 0;\n   return content.replace(rScript, function(all, comment, script, body) {\n \n     if (comment) {\n-      if (all === DEPS_PLACEHOLDER) {\n-        loadDeps(host, resource);\n-        all = '';\n-      }\n       return all;\n     }\n \n@@ -87,14 +82,10 @@\n   });\n }\n \n-function obtainStyle(content, resource, opts, host) {\n+function obtainStyle(content, resource) {\n   rStyle.lastIndex = 0;\n   return content.replace(rStyle, function(all, comment, link, style, body) {\n     if (comment) {\n-      if (all === DEPS_PLACEHOLDER) {\n-        loadDeps(host, resource);\n-        all = '';\n-      }\n       return all;\n     }\n \n@@ -113,21 +104,7 @@\n   });\n }\n \n-function loadDeps(file, resource) {\n-  file.requires.forEach(function(id) {\n-    resource.add(id);\n-  });\n-\n-  file.asyncs.forEach(function(id) {\n-    resource.add(id, true);\n-  });\n-}\n-\n function insertPlaceHolder(content, opts) {\n-  if (!~content.indexOf(DEPS_PLACEHOLDER)) {\n-    content = content.replace(/<\\/head>/i, DEPS_PLACEHOLDER + '\\n</head>');\n-  }\n-\n   // 插入  style placeholder\n   if (!~content.indexOf(opts.stylePlaceHolder)) {\n     content = content.replace(/<\\/head>/i, opts.stylePlaceHolder + '\\n</head>');\n@@ -151,11 +128,11 @@\n   var content = file.getContent();\n \n   if (~content.indexOf(opts.scriptPlaceHolder) && opts.obtainScript) {\n-    content = process.obtainScript(content, resource, opts, file);\n+    content = process.obtainScript(content, resource, opts);\n   }\n \n   if (~content.indexOf(opts.stylePlaceHolder) && opts.obtainStyle) {\n-    content = process.obtainStyle(content, resource, opts, file);\n+    content = process.obtainStyle(content, resource, opts);\n   }\n \n   file.setContent(content);\n@@ -169,7 +146,7 @@\n     });\n \n     if (~idx) {\n-      var resoucemap = resource[opts.resourceType === 'mod' ? 'buildResourceMap' : 'buildAMDPath']();\n+      var resoucemap = resource[opts.resouceType === 'mod' ? 'buildResourceMap' : 'buildAMDPath']();\n       if (!resoucemap) {\n         resource.res.splice(idx, 1);\n       } else {\n@@ -274,7 +251,7 @@\n",
+					"match": false,
+					"packageHash": "32475060cde0da80cc206416f24e02d75b65732ca96c7efe8eddf809c4c512be",
+					"size": 9409,
+					"sourceHash": "408136cce1982264f8a0651bc5dba725ee81b0fd966aaf28d9ef3085fbdcc826",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"fis3-postpackager-loader\",\n-  \"version\": \"1.0.8\",\n+  \"version\": \"1.0.7\",\n   \"description\": \"resouce loader\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n",
+					"match": false,
+					"packageHash": "b98ad92d1bff11a51f5ae307ca506d3a15703267ba45ac55cb2ad831f14d3bbc",
+					"size": 555,
+					"sourceHash": "96b7d1654f03c3efc521f5c056696629fd7c9cc5f93b28e9584e2593cf84a985",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 5,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5555555555555556,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": []
+	}
+]
