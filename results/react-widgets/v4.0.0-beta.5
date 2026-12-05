@@ -1,0 +1,696 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-05T14:55:36.215Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.10.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "react-widgets@4.0.0-beta.5",
+			"name": "react-widgets",
+			"version": "4.0.0-beta.5",
+			"location": "https://registry.npmjs.org/react-widgets/-/react-widgets-4.0.0-beta.5.tgz",
+			"integrity": "sha512-EjJq+rsDrQkXdaWwbZc4CX2DG+LFNocv+RA5fX5+lkITGvwYZH1S5ESxbf0QYjidbyUc1yZR5SVyDi8pTBVeYQ==",
+			"publishedAt": "2016-11-27T15:49:25.893Z",
+			"publishedWith": {
+				"node": "6.3.1",
+				"npm": "3.10.3"
+			},
+			"dependencies": {
+				"warning": "^2.0.0",
+				"invariant": "^2.1.0",
+				"classnames": "^2.1.2",
+				"dom-helpers": "^3.0.0",
+				"loose-envify": "^1.2.0",
+				"uncontrollable": "^4.0.0",
+				"date-arithmetic": "^3.0.0",
+				"spy-on-component": "^1.0.2",
+				"react-component-managers": "^2.0.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/jquense/react-widgets.git",
+			"spec": "github:jquense/react-widgets#a12028bfb2dc0591e880895ba140820623267f74"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"CHANGELOG.md": {
+					"match": false,
+					"packageHash": "492e223f984f0972a6b87e503f08fe38070bcc990e70dbe0679547cb1592ac8f",
+					"size": 7041,
+					"status": "missing-in-source"
+				},
+				"dist/react-widgets.js": {
+					"diff": "--- published/dist/react-widgets.js\n+++ rebuilt/dist/react-widgets.js\n@@ -83,16 +83,16 @@\n \n \tmodule.exports = _extends({}, configure, {\n \t  DropdownList: __webpack_require__(20),\n-\t  Combobox: __webpack_require__(65),\n-\t  Calendar: __webpack_require__(70),\n-\t  DateTimePicker: __webpack_require__(84),\n-\t  NumberPicker: __webpack_require__(87),\n-\t  Multiselect: __webpack_require__(90),\n-\t  SelectList: __webpack_require__(94),\n+\t  Combobox: __webpack_require__(64),\n+\t  Calendar: __webpack_require__(69),\n+\t  DateTimePicker: __webpack_require__(83),\n+\t  NumberPicker: __webpack_require__(86),\n+\t  Multiselect: __webpack_require__(89),\n+\t  SelectList: __webpack_require__(93),\n \n \t  utils: {\n-\t    ReplaceTransitionGroup: __webpack_require__(83),\n-\t    SlideTransition: __webpack_require__(81)\n+\t    ReplaceTransitionGroup: __webpack_require__(82),\n+\t    SlideTransition: __webpack_require__(80)\n \t  }\n \t});\n \n@@ -1205,23 +1205,19 @@\n \n \tvar _compat2 = _interopRequireDefault(_compat);\n \n-\tvar _focusManager = __webpack_require__(57);\n-\n-\tvar _focusManager2 = _interopRequireDefault(_focusManager);\n-\n \tvar _propTypes = __webpack_require__(41);\n \n \tvar _propTypes2 = _interopRequireDefault(_propTypes);\n \n-\tvar _scrollManager = __webpack_require__(58);\n+\tvar _scrollManager = __webpack_require__(57);\n \n \tvar _scrollManager2 = _interopRequireDefault(_scrollManager);\n \n-\tvar _withRightToLeft = __webpack_require__(63);\n+\tvar _withRightToLeft = __webpack_require__(62);\n \n \tvar _withRightToLeft2 = _interopRequireDefault(_withRightToLeft);\n \n-\tvar _shallowCompare = __webpack_require__(64);\n+\tvar _shallowCompare = __webpack_require__(63);\n \n \tvar _shallowCompare2 = _interopRequireDefault(_shallowCompare);\n \n@@ -1341,8 +1337,12 @@\n \t    _this.mounted = (0, _reactComponentManagers.mountManager)(_this);\n \t    _this.timeouts = (0, _reactComponentManagers.timeoutManager)(_this);\n \t    _this.handleScroll = (0, _scrollManager2.default)(_this);\n-\t    _this.focusManager = (0, _focusManager2.default)(_this, {\n-\t      didHandle: _this.handleFocusChanged\n+\t    _this.focusManager = (0, _reactComponentManagers.focusManager)(_this, {\n+\t      didHandle: _this.handleFocusChanged,\n+\t      onChange: function onChange(focused) {\n+\t        return _this.setState({ focused: focused });\n+\t      },\n+\t      fireEventHandlers: true\n \t    });\n \n \t    _this.state = _this.getStateFromProps(_this.props);\n@@ -1714,6 +1714,7 @@\n \n \t    return function (e) {\n \t      (0, _widgetHelpers.notify)(_this8.props.onKeyPress, [e]);\n+\n \t      if (e.defaultPrevented) return;\n \n \t      if (!(_this8.props.filter && _this8.props.open)) _this8.search(String.fromCharCode(e.which), function (item) {\n@@ -2043,7 +2044,6 @@\n \t'use strict';\n \n \texports.__esModule = true;\n-\texports.callFocusEventHandler = callFocusEventHandler;\n \texports.default = createFocusManager;\n \n \tvar _reactDom = __webpack_require__(28);\n@@ -2058,24 +2058,22 @@\n \n \tfunction _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }\n \n-\tfunction callFocusEventHandler(inst, focused, e) {\n-\t  var handler = inst.props[focused ? 'onFocus' : 'onBlur'];\n-\t  handler && handler(e);\n-\t}\n-\n \tfunction createFocusManager(instance, _ref) {\n \t  var willHandle = _ref.willHandle;\n \t  var didHandle = _ref.didHandle;\n \t  var onChange = _ref.onChange;\n-\t  var _ref$isDisabled = _ref.isDisabled;\n-\t  var isDisabled = _ref$isDisabled === undefined ? function () {\n",
+					"match": false,
+					"packageHash": "0739c8645b1929d407eb3f43e97af44cec1ee543fc7b171133b8e684d3d82bee",
+					"size": 402051,
+					"sourceHash": "88acb77a642c9374e6058d2df98584fcc1a06b4d61e5f0cb46954403c85d88ad",
+					"status": "content"
+				},
+				"lib/Button.js": {
+					"match": false,
+					"packageHash": "83fbcc38f620d42a71f4d7b7aaf4d00578e3d936e00acc05d1ad2ccbde5bf35b",
+					"size": 3810,
+					"status": "missing-in-source"
+				},
+				"lib/Calendar.js": {
+					"match": false,
+					"packageHash": "10d563608fed3aaaebb72a233ead8fa7cbcca61e2b5279419d4648495a19641d",
+					"size": 21868,
+					"status": "missing-in-source"
+				},
+				"lib/CalendarView.js": {
+					"match": false,
+					"packageHash": "d34a7624e7dba1ef1dab21c5719800de1a305664b54e9dd02c473c33051ea736",
+					"size": 6941,
+					"status": "missing-in-source"
+				},
+				"lib/Century.js": {
+					"match": false,
+					"packageHash": "854d359db4be935ab96b12433d0785d41618cde1ad4772c177812b837fb56e16",
+					"size": 5420,
+					"status": "missing-in-source"
+				},
+				"lib/Combobox.js": {
+					"match": false,
+					"packageHash": "c16f6dbccb656c77cbaaf61f3f900c0a39004183702c10c62c45d47ea884902a",
+					"size": 18530,
+					"status": "missing-in-source"
+				},
+				"lib/ComboboxInput.js": {
+					"match": false,
+					"packageHash": "b654a88d9a60fd8440eaf0368c3188d89d945e207823d7a1ea79c773715a7080",
+					"size": 4810,
+					"status": "missing-in-source"
+				},
+				"lib/DateTimePicker.js": {
+					"match": false,
+					"packageHash": "388a12b85da08a4a6ce19288418c0a492002b9fa7cfe661c3035863bb73c21d1",
+					"size": 23435,
+					"status": "missing-in-source"
+				},
+				"lib/DateTimePickerInput.js": {
+					"match": false,
+					"packageHash": "42327528a0380c64da678d39782e38261dcf37a6aa1377b170ae5f3763b4b3d4",
+					"size": 5579,
+					"status": "missing-in-source"
+				},
+				"lib/Decade.js": {
+					"match": false,
+					"packageHash": "a33f101dd7834f8be3cef7a4e0fde2db516233b2cc9152edc343c827f8292b9f",
+					"size": 5330,
+					"status": "missing-in-source"
+				},
+				"lib/DropdownList.js": {
+					"match": false,
+					"packageHash": "d29a08d98b4574faa9e8e67443856aea3bef66291b9615c2439e23fa66a88478",
+					"size": 20160,
+					"status": "missing-in-source"
+				},
+				"lib/DropdownListInput.js": {
+					"match": false,
+					"packageHash": "90b00a26004c3f5a0e81550b898d7b6724c11b1a04885fd5f165b8dd56777aa7",
+					"size": 2538,
+					"status": "missing-in-source"
+				},
+				"lib/Footer.js": {
+					"match": false,
+					"packageHash": "f82b716dc3651c00e8ed99a63a7b21f52eba959812564efcd9cb15b570b9a54f",
+					"size": 1414,
+					"status": "missing-in-source"
+				},
+				"lib/Header.js": {
+					"match": false,
+					"packageHash": "bcb95341b4049f6488e08dd39a26ef5567b2d8febafa16987122937b09b12df8",
+					"size": 3782,
+					"status": "missing-in-source"
+				},
+				"lib/Input.js": {
+					"match": false,
+					"packageHash": "c8709f8a989eb5b72351bfa249ebaea4cdb5dd8f0cc5ac04d27ad58bdc1ede13",
+					"size": 3211,
+					"status": "missing-in-source"
+				},
+				"lib/List.js": {
+					"match": false,
+					"packageHash": "012eb2f1abdfcf6b9e32f8c15471f8564021fc910cb259ecbdeb364394eaf596",
+					"size": 5092,
+					"status": "missing-in-source"
+				},
+				"lib/ListGroupable.js": {
+					"match": false,
+					"packageHash": "20f43ba9202cb73a0a2193174d25196546d878bff880b7911ab681265de11af1",
+					"size": 8385,
+					"status": "missing-in-source"
+				},
+				"lib/ListOption.js": {
+					"match": false,
+					"packageHash": "83b302bb189a33b11684126efaebca43f09918a286432cdf18d3972b21e8249d",
+					"size": 3177,
+					"status": "missing-in-source"
+				},
+				"lib/Month.js": {
+					"match": false,
+					"packageHash": "738867b70ed6e3a02ce051382218b716f59b1dbe01423e9012e3299ed06da8fe",
+					"size": 6476,
+					"status": "missing-in-source"
+				},
+				"lib/Multiselect.js": {
+					"match": false,
+					"packageHash": "c568d3af6872dff0595949474a9154cea4bad03586988d7f538d62612f93149e",
+					"size": 25059,
+					"status": "missing-in-source"
+				},
+				"lib/MultiselectInput.js": {
+					"match": false,
+					"packageHash": "fe26143732934eb1606269398a37d8cbdbf954b312a7f41ea240b678d101714b",
+					"size": 3240,
+					"status": "missing-in-source"
+				},
+				"lib/MultiselectTag.js": {
+					"match": false,
+					"packageHash": "04dd9c2724074091ed9f2c0bdb81753d0011efafa217da17b34d0b2e4b323c67",
+					"size": 3930,
+					"status": "missing-in-source"
+				},
+				"lib/MultiselectTagList.js": {
+					"match": false,
+					"packageHash": "43c6964493dbd3146a431b750ec58018b6683a23f1db60c49c28022eee444a48",
+					"size": 6018,
+					"status": "missing-in-source"
+				},
+				"lib/NumberInput.js": {
+					"match": false,
+					"packageHash": "83edd37432fe4a67506eacb70e5fce605c15a325813f1f506c8d9813371b68c4",
+					"size": 7481,
+					"status": "missing-in-source"
+				},
+				"lib/NumberPicker.js": {
+					"match": false,
+					"packageHash": "870507edd6d48ca36d928be25f828e2a663659490736c87ffb7b518834845dbc",
+					"size": 14123,
+					"status": "missing-in-source"
+				},
+				"lib/Popup.js": {
+					"match": false,
+					"packageHash": "2e83e3146b3162e20216d07aef0e3321085a4fc26b21f1d684ff4faa5f016ce0",
+					"size": 10228,
+					"status": "missing-in-source"
+				},
+				"lib/ReplaceTransitionGroup.js": {
+					"match": false,
+					"packageHash": "0673d2150a71f28018e83693457db8dcb6f1a80d0fce3d78f4afcbac9f715d3c",
+					"size": 8219,
+					"status": "missing-in-source"
+				},
+				"lib/Select.js": {
+					"match": false,
+					"packageHash": "8142484999ce50e2a864ff115823106093d0a602fa950a996ff319c64b2a8465",
+					"size": 2959,
+					"status": "missing-in-source"
+				},
+				"lib/SelectList.js": {
+					"match": false,
+					"packageHash": "9f0fc17c0e81ef36f71398ecf64475ef6dd7da969ef67787eaaa933529c20c39",
+					"size": 15262,
+					"status": "missing-in-source"
+				},
+				"lib/SelectListItem.js": {
+					"match": false,
+					"packageHash": "4e172b2f1811b95cb503bac9fcfa0fa496c8e7ce6b536e272d3b828a6a33c025",
+					"size": 4314,
+					"status": "missing-in-source"
+				},
+				"lib/SlideTransition.js": {
+					"match": false,
+					"packageHash": "b87a676b3494b8a7ed01c321ea8c2eb4a03d64ffc23a27a275a278fd40f9d3cf",
+					"size": 6915,
+					"status": "missing-in-source"
+				},
+				"lib/TimeList.js": {
+					"match": false,
+					"packageHash": "7e6a129071ea31623de49acba77f291a0d14722da2d723a4e0c0d65ab29dca7b",
+					"size": 8899,
+					"status": "missing-in-source"
+				},
+				"lib/Widget.js": {
+					"match": false,
+					"packageHash": "9f9572f3f18251be08360d5652c38110b9af21bd1e6ca8c948ca51f7b9f8f103",
+					"size": 3051,
+					"status": "missing-in-source"
+				},
+				"lib/WidgetPicker.js": {
+					"match": false,
+					"packageHash": "49b3cba2282178b889aec17c44e2fc4e983f4bbf85fd62239f301982a2db9630",
+					"size": 3153,
+					"status": "missing-in-source"
+				},
+				"lib/Year.js": {
+					"match": false,
+					"packageHash": "5ea38a645e7426afa69ddb73f21fc4c5c9da8c34de4738cd87c1427128295081",
+					"size": 5245,
+					"status": "missing-in-source"
+				},
+				"lib/configure.js": {
+					"match": false,
+					"packageHash": "bf5f6d6ae6f7d6e1b049b7c28657fcce5af182d6cf00cb7a2de1c4c8618037fc",
+					"size": 1078,
+					"status": "missing-in-source"
+				},
+				"lib/fonts/rw-widgets.eot": {
+					"match": false,
+					"packageHash": "23c00be4de96f16300e46b90a0be0547ca4d6df85b753eab4bdc6975966e83f0",
+					"size": 5816,
+					"status": "missing-in-source"
+				},
+				"lib/fonts/rw-widgets.svg": {
+					"match": false,
+					"packageHash": "4eec03a4c1a7e04fa18cdc9bd381ed8d558fae2d4771efea705505b4bc425291",
+					"size": 2688,
+					"status": "missing-in-source"
+				},
+				"lib/fonts/rw-widgets.ttf": {
+					"match": false,
+					"packageHash": "4d4fd13fe90468fbc0f54d7be65bfda94696762355bb1fe7dc9e9bde2c209a41",
+					"size": 5640,
+					"status": "missing-in-source"
+				},
+				"lib/fonts/rw-widgets.woff": {
+					"match": false,
+					"packageHash": "c8b9041899718df43ca34e63e49d1d829475c4765fb72f0d9331768de2aaa55b",
+					"size": 3332,
+					"status": "missing-in-source"
+				},
+				"lib/img/loader-big.gif": {
+					"match": false,
+					"packageHash": "b5bea0b1b8d1ea3f811cee4b45fb53af4156899056c1360047019ea915092a78",
+					"size": 23284,
+					"status": "missing-in-source"
+				},
+				"lib/img/loading.gif": {
+					"match": false,
+					"packageHash": "d24043d57ed7f603eb9fb2ac930b54f6e850b68b27d5cefc2af7b5a6c1ebb9f3",
+					"size": 673,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"match": false,
+					"packageHash": "409e6e2ead6a0ca55994fdbf73b9fe9a9216ad402bbe18f67121e652c90c5154",
+					"size": 1132,
+					"status": "missing-in-source"
+				},
+				"lib/less/button.less": {
+					"match": false,
+					"packageHash": "b95c4a8f5294d095b3e6683c4de342749653d449feb8813db94281c7bb3db0ba",
+					"size": 637,
+					"status": "missing-in-source"
+				},
+				"lib/less/calendar.less": {
+					"match": false,
+					"packageHash": "0aa9ea3164cf6f9e6c2470d89a57d6cb6782755a6cc2ca5ddbef12a94bc44906",
+					"size": 1264,
+					"status": "missing-in-source"
+				},
+				"lib/less/dropdown-list.less": {
+					"match": false,
+					"packageHash": "4600f0241bf84040ead78683fad080d4a6b3112e67588aa5f4691f9ee61db2e4",
+					"size": 768,
+					"status": "missing-in-source"
+				},
+				"lib/less/icons.less": {
+					"match": false,
+					"packageHash": "62f8d711d50c09464b31ecdb1315ab6dfc9c45b28afd79ec941f4800f4e56b6b",
+					"size": 1011,
+					"status": "missing-in-source"
+				},
+				"lib/less/list.less": {
+					"match": false,
+					"packageHash": "a0f668ee407a8b6f7b8d55e74fe8fbfc55ee26f79cc3b3e38b08d40f52d764ba",
+					"size": 720,
+					"status": "missing-in-source"
+				},
+				"lib/less/mixins.less": {
+					"match": false,
+					"packageHash": "4874739f9205155553116eaf07c0a919a32c4a1dbcf935d17587a7e2de7d2c89",
+					"size": 2427,
+					"status": "missing-in-source"
+				},
+				"lib/less/multiselect.less": {
+					"match": false,
+					"packageHash": "a0671724bf87600e41be4b26cbf17ad4206d0686d1ddc5fe7115e5268cdeae03",
+					"size": 1798,
+					"status": "missing-in-source"
+				},
+				"lib/less/normalize.less": {
+					"match": false,
+					"packageHash": "323ce04f5aa92b0abdaa562f2a8d591dd44d0322e87249ce10964b4cdc10b70f",
+					"size": 744,
+					"status": "missing-in-source"
+				},
+				"lib/less/number-picker.less": {
+					"match": false,
+					"packageHash": "cd1a42e67bce7cfd5335395a8b9db23bb5890221763e2fea7a88a93883f0ccd9",
+					"size": 370,
+					"status": "missing-in-source"
+				},
+				"lib/less/popup.less": {
+					"match": false,
+					"packageHash": "30e88bb7f3df608998ebe60a081265ac0e4c57fbdfd310ee2eeac6d41f7a3901",
+					"size": 969,
+					"status": "missing-in-source"
+				},
+				"lib/less/react-widgets.less": {
+					"match": false,
+					"packageHash": "1b5ee5a92a4f5ed4fb2e1cea72ce3c80804d33f263f29aed675b316264ca8b9f",
+					"size": 380,
+					"status": "missing-in-source"
+				},
+				"lib/less/select-list.less": {
+					"match": false,
+					"packageHash": "1d7e2f6c2757d0e0873ca44645c945b0fcee0f8ebbe056b37954f5d35a70784d",
+					"size": 910,
+					"status": "missing-in-source"
+				},
+				"lib/less/state.less": {
+					"match": false,
+					"packageHash": "81c49fb9324f618a43ad37c9b0d29be4fb7941f226afd535ec91b9c7c43fdcfa",
+					"size": 126,
+					"status": "missing-in-source"
+				},
+				"lib/less/variables.less": {
+					"match": false,
+					"packageHash": "3554bdb9fa8d305d6e18e78246e153a0c5444d45a674cc9f5a4433ec5f1f7061",
+					"size": 3272,
+					"status": "missing-in-source"
+				},
+				"lib/less/widget.less": {
+					"match": false,
+					"packageHash": "544383bc32d38c58c3a22fd0f652e25e6359e1b6c91db86ed8fbc62220072f04",
+					"size": 2604,
+					"status": "missing-in-source"
+				},
+				"lib/localizers/globalize.js": {
+					"match": false,
+					"packageHash": "ba97672ebd38bb6030ecbeff522d6250102f022f2aaaaafe0cfa712f8d357834",
+					"size": 6024,
+					"status": "missing-in-source"
+				},
+				"lib/localizers/moment.js": {
+					"match": false,
+					"packageHash": "e1033f6ed2d3017cff8c0feb993331e9617fc2c1d9da6fa3caab6b7738e5b871",
+					"size": 2164,
+					"status": "missing-in-source"
+				},
+				"lib/localizers/simple-number.js": {
+					"match": false,
+					"packageHash": "e53d105c88ed8ef7344f88a2ffcbcdd4f5c2bd835c196febef444d0efca0f0a6",
+					"size": 2747,
+					"status": "missing-in-source"
+				},
+				"lib/mixins/ListMovementMixin.js": {
+					"match": false,
+					"packageHash": "7da60f823b33756e819d9a8f26b5fd8b33c42d82a56bddccc70a01ff20206e50",
+					"size": 2177,
+					"status": "missing-in-source"
+				},
+				"lib/scss/button.scss": {
+					"match": false,
+					"packageHash": "193624c80cb29c35f42a39d679fb9814b5c00085a1726140cf9a72783ccfbbf5",
+					"size": 669,
+					"status": "missing-in-source"
+				},
+				"lib/scss/calendar.scss": {
+					"match": false,
+					"packageHash": "3ddfc9cd50fec45ced487c58c6bdc3f016818d3d9744314d4b2382ce5ea69b31",
+					"size": 1272,
+					"status": "missing-in-source"
+				},
+				"lib/scss/dropdown-list.scss": {
+					"match": false,
+					"packageHash": "fd85444c00b08d2268539b014e53650b1d5a0603f1acae097859ceca4e57183e",
+					"size": 776,
+					"status": "missing-in-source"
+				},
+				"lib/scss/icons.scss": {
+					"match": false,
+					"packageHash": "db480bdc05a49fe95d6976911af7d445ea078e1d43f3f8f29df7e91812fdad42",
+					"size": 1021,
+					"status": "missing-in-source"
+				},
+				"lib/scss/list.scss": {
+					"match": false,
+					"packageHash": "22abe5e62a2361b80a7593d974b56ac2021595d7f39e306784418eaa98a296d5",
+					"size": 744,
+					"status": "missing-in-source"
+				},
+				"lib/scss/mixins.scss": {
+					"match": false,
+					"packageHash": "394c39417eec752d07dbd94b975d673549acc59100521ef392733277a9cedbae",
+					"size": 2518,
+					"status": "missing-in-source"
+				},
+				"lib/scss/multiselect.scss": {
+					"match": false,
+					"packageHash": "e53e270c4fa74505f758d4a4a79c5854bb0106dd734a9aca5f99bfc777cac805",
+					"size": 1830,
+					"status": "missing-in-source"
+				},
+				"lib/scss/normalize.scss": {
+					"match": false,
+					"packageHash": "323ce04f5aa92b0abdaa562f2a8d591dd44d0322e87249ce10964b4cdc10b70f",
+					"size": 744,
+					"status": "missing-in-source"
+				},
+				"lib/scss/number-picker.scss": {
+					"match": false,
+					"packageHash": "ade29ad51abc0c51feaa67188067b51154c37366c22445e09582df6270a83a17",
+					"size": 387,
+					"status": "missing-in-source"
+				},
+				"lib/scss/popup.scss": {
+					"match": false,
+					"packageHash": "d4f62ca99cb10447089c68b5914263f72a3d0b41d5ebbf3c966df9e553b5e5aa",
+					"size": 1001,
+					"status": "missing-in-source"
+				},
+				"lib/scss/react-widgets.scss": {
+					"match": false,
+					"packageHash": "fe31f84caf757f20a8cb4002ad35ef5eb3d3d06269ec0180c91d7f4d97f8df09",
+					"size": 380,
+					"status": "missing-in-source"
+				},
+				"lib/scss/select-list.scss": {
+					"match": false,
+					"packageHash": "9ea0de7abdd9ed4328298ce0e234ee370d6fa6b331662fa4925cb9d2bfee6c10",
+					"size": 918,
+					"status": "missing-in-source"
+				},
+				"lib/scss/state.scss": {
+					"match": false,
+					"packageHash": "3a8011c43ac9e4f01a6c3d8a3f4bd32c9a2a51454ca613a6346a75e13f1fb745",
+					"size": 150,
+					"status": "missing-in-source"
+				},
+				"lib/scss/variables.scss": {
+					"match": false,
+					"packageHash": "41c46a282b0eca1dd28287644ce7c1f3a10520bdea256fb67ce808d4344eefbe",
+					"size": 3858,
+					"status": "missing-in-source"
+				},
+				"lib/scss/widget.scss": {
+					"match": false,
+					"packageHash": "d2c7e943546c1d794addfa78199babbfbde6994994df02e31dc2f2fd41b1c33f",
+					"size": 2662,
+					"status": "missing-in-source"
+				},
+				"lib/util/Filter.js": {
+					"match": false,
+					"packageHash": "07718e5cddc1992f7c5ea837f6b6a42dd73cb131ef7074d01dedc8ac0c69694c",
+					"size": 4741,
+					"status": "missing-in-source"
+				},
+				"lib/util/Props.js": {
+					"match": false,
+					"packageHash": "0aaa3e41a4fbdb8e10b3061a82a2cdd2914ca644b31ab9739e710c2afda50310",
+					"size": 905,
+					"status": "missing-in-source"
+				},
+				"lib/util/_.js": {
+					"match": false,
+					"packageHash": "0194846422496b13c8ce5b218096a84f9f3ba385cd59d7ad850edf899bdfc861",
+					"size": 2282,
+					"status": "missing-in-source"
+				},
+				"lib/util/caret.js": {
+					"match": false,
+					"packageHash": "83e64d51549cdd94c458f90ee3ac6faeb8856c17add6de48c5d135da95ca14b7",
+					"size": 1255,
+					"status": "missing-in-source"
+				},
+				"lib/util/compat.js": {
+					"match": false,
+					"packageHash": "124e97d5bdd420501f979d1b9b18cf6f33bd85823d4fd4408918a416fe6b7722",
+					"size": 708,
+					"status": "missing-in-source"
+				},
+				"lib/util/configuration.js": {
+					"match": false,
+					"packageHash": "477326ddd478cc543a61a668293664db0c4a038e7edce69952b6ea867bb216d4",
+					"size": 336,
+					"status": "missing-in-source"
+				},
+				"lib/util/constants.js": {
+					"match": false,
+					"packageHash": "b9f3053eca5005addf807586b46aaf47265cc36b970d05c8baea45884a4fc2b8",
+					"size": 837,
+					"status": "missing-in-source"
+				},
+				"lib/util/dataHelpers.js": {
+					"match": false,
+					"packageHash": "9a9010d84a014b388e15f0f064d470d07ed8929c169c25f68b8fd9a904f3f8cc",
+					"size": 1793,
+					"status": "missing-in-source"
+				},
+				"lib/util/dates.js": {
+					"match": false,
+					"packageHash": "970379a9c19d4655f95117f5b3ca21e85617661ee04f3fffc2597f717473a286",
+					"size": 3404,
+					"status": "missing-in-source"
+				},
+				"lib/util/dom/support.js": {
+					"match": false,
+					"packageHash": "a11f93b1b9c36d8b1d7e2a2e706c09a74bf3854b3a6be3e90a3066b71e1ca9a3",
+					"size": 250,
+					"status": "missing-in-source"
+				},
+				"lib/util/focusManager.js": {
+					"match": false,
+					"packageHash": "4e0e2a179e12e6afe611b46290f4bc22a4d6a3a1fc158f91dfbb7a8e85f403e4",
+					"size": 1032,
+					"status": "missing-in-source"
+				},
+				"lib/util/interaction.js": {
+					"match": false,
+					"packageHash": "ea01b99e2ab03a8bb6c554b4a5a182a8669b89e1adafa6665a69e1bba463ce64",
+					"size": 2353,
+					"status": "missing-in-source"
+				},
+				"lib/util/localizers.js": {
+					"match": false,
+					"packageHash": "60e1eb1899f6d8ad1f5d65db4cc2648f1af55121aaa60b75ffc81ec269b4a394",
+					"size": 6243,
+					"status": "missing-in-source"
+				},
+				"lib/util/propTypes.js": {
+					"match": false,
+					"packageHash": "06bff8f400c7527847e4619f708b3a322cdc7301388817de7797043e25a54819",
+					"size": 2667,
+					"status": "missing-in-source"
+				},
+				"lib/util/repeater.js": {
+					"match": false,
+					"packageHash": "1098df2ec3e44e88445d48a90bbb8f8d1a340ab2c536cbc6c8c49b850fe42bc0",
+					"size": 563,
+					"status": "missing-in-source"
+				},
+				"lib/util/scrollManager.js": {
+					"match": false,
+					"packageHash": "5cae18b73d7fa6df3d9c69164d0cca81b207219042feee99bc9be3f5dce1c7c2",
+					"size": 1676,
+					"status": "missing-in-source"
+				},
+				"lib/util/shallowCompare.js": {
+					"match": false,
+					"packageHash": "9f009936006a03452ffbded6041bd2ae6dbb8c750321cf4c073f15ee874b798b",
+					"size": 270,
+					"status": "missing-in-source"
+				},
+				"lib/util/validateListInterface.js": {
+					"match": false,
+					"packageHash": "c96dcce6150ad8a3f5ead86907c09dc13631326f09a0af9f8d728dc8273fe791",
+					"size": 639,
+					"status": "missing-in-source"
+				},
+				"lib/util/widgetHelpers.js": {
+					"match": false,
+					"packageHash": "ce640006d13712ea6436a6737d250f09b7100521ecdbb11905ceec0adf2c3d50",
+					"size": 724,
+					"status": "missing-in-source"
+				},
+				"lib/util/withRightToLeft.js": {
+					"match": false,
+					"packageHash": "e316c0428848dce55b897f2ef916a57e07a89905ea105435d6eaf691b5c2b179",
+					"size": 785,
+					"status": "missing-in-source"
+				}
+			},
+			"summary": {
+				"differentFiles": 1,
+				"matchingFiles": 13,
+				"missingInPackage": 0,
+				"missingInSource": 97,
+				"score": 0.11711711711711711,
+				"totalFiles": 111
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@babel/runtime",
+				"version": "7.29.17"
+			},
+			{
+				"name": "classnames",
+				"version": "2.5.1"
+			},
+			{
+				"name": "date-arithmetic",
+				"version": "3.1.0"
+			},
+			{
+				"name": "deconstruct-number-format",
+				"version": "0.0.1"
+			},
+			{
+				"name": "dom-helpers",
+				"version": "3.4.0"
+			},
+			{
+				"name": "format-number",
+				"version": "2.0.2"
+			},
+			{
+				"name": "format-number-with-string",
+				"version": "0.0.2"
+			},
+			{
+				"name": "invariant",
+				"version": "2.2.4"
+			},
+			{
+				"name": "js-tokens",
+				"version": "3.0.2"
+			},
+			{
+				"name": "loose-envify",
+				"version": "1.4.0"
+			},
+			{
+				"name": "react-component-managers",
+				"version": "2.0.0"
+			},
+			{
+				"name": "spy-on-component",
+				"version": "1.1.3"
+			},
+			{
+				"name": "warning",
+				"version": "2.1.0"
+			}
+		]
+	}
+]

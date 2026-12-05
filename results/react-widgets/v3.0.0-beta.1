@@ -1,0 +1,227 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-05T14:51:05.368Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.14.4",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "react-widgets@3.0.0-beta.1",
+			"name": "react-widgets",
+			"version": "3.0.0-beta.1",
+			"location": "https://registry.npmjs.org/react-widgets/-/react-widgets-3.0.0-beta.1.tgz",
+			"integrity": "sha512-J0kNf/80FlYVxhTDEl7Tp7CyM6dUYXIOcp7xBuZ9oeSg+TwooD5AKkq9lXKjttXGWk7WChpCr3S0+fPBlhTHew==",
+			"publishedAt": "2015-10-12T13:13:07.961Z",
+			"publishedWith": {
+				"node": "4.1.2",
+				"npm": "2.14.7"
+			},
+			"dependencies": {
+				"warning": "^2.0.0",
+				"invariant": "^2.1.0",
+				"classnames": "^2.1.2",
+				"dom-helpers": "^2.2.4",
+				"uncontrollable": "^3.0.2",
+				"date-arithmetic": "^3.0.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/jquense/react-widgets.git",
+			"spec": "github:jquense/react-widgets#6ec06b814e8dcefc060e77ec6b998ef3ccf7aa2f"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"dist/css/react-widgets.css": {
+					"match": false,
+					"packageHash": "6cea4295064fa31cee082a68bdf128b553342938cea6fe7714e1910691430583",
+					"size": 13712,
+					"status": "missing-in-source"
+				},
+				"dist/react-widgets-globalize.js": {
+					"diff": "--- published/dist/react-widgets-globalize.js\n+++ rebuilt/dist/react-widgets-globalize.js\n@@ -1,4 +1,5 @@\n /*! (c) 2015 Jason Quense | https://github.com/jquense/react-widgets/blob/master/License.txt */\n+var ReactWidgetLocalizer =\n /******/ (function(modules) { // webpackBootstrap\n /******/ \t// The module cache\n /******/ \tvar installedModules = {};\n@@ -139,11 +140,7 @@\n \t    },\n \n \t    format: function format(value, _format2, culture) {\n-\t      if (value == null) return value;\n-\n-\t      if (_format2 && _format2.currency) return locale(culture).formatCurrency(value, _format2.currency, _format2);\n-\n-\t      return locale(culture).formatNumber(value, _format2);\n+\t      return value == null ? value : locale(culture).formatNumber(value, _format2);\n \t    },\n \n \t    precision: function precision(format) {\n@@ -168,8 +165,10 @@\n \t  function shortDay(dayOfTheWeek) {\n \t    var culture = getCulture(arguments[1]),\n \t        name = culture.name,\n+\t        start = firstOfWeek(culture),\n \t        days = function days() {\n-\t      return culture.calendar.days.namesShort.slice();\n+\t      var days = culture.calendar.days.namesShort.slice();\n+\t      return start === 0 ? days : days.concat(days.splice(0, start));\n \t    };\n \n \t    var names = shortNames[name] || (shortNames[name] = days());\n",
+					"match": false,
+					"packageHash": "d46df62a4649ef72103c0b82792dbc80059ded692d3aa7319b50a2974f470c27",
+					"size": 10396,
+					"sourceHash": "f2197d19e9712f811bc34629374744c4c423129afc89beec8aa594c32b66cebf",
+					"status": "content"
+				},
+				"dist/react-widgets-moment.js": {
+					"diff": "--- published/dist/react-widgets-moment.js\n+++ rebuilt/dist/react-widgets-moment.js\n@@ -1,4 +1,5 @@\n /*! (c) 2015 Jason Quense | https://github.com/jquense/react-widgets/blob/master/License.txt */\n+var ReactWidgetLocalizer =\n /******/ (function(modules) { // webpackBootstrap\n /******/ \t// The module cache\n /******/ \tvar installedModules = {};\n@@ -111,7 +112,7 @@\n \t    },\n \n \t    format: function format(value, _format, culture) {\n-\t      return getMoment(culture, value).format(_format);\n+\t      return getMoment(culture, value, _format).format(_format);\n \t    }\n \t  };\n \n",
+					"match": false,
+					"packageHash": "3a45b1de9ff87a12dee0153afddc326573e18752591b762c92b5e021eae29edb",
+					"size": 6899,
+					"sourceHash": "c8a90a5d491c97dbd91b6f3fe1cd6cf9bc585e3e9c45d19801e22dbf485301bd",
+					"status": "content"
+				},
+				"dist/react-widgets-simple-number.js": {
+					"diff": "--- published/dist/react-widgets-simple-number.js\n+++ rebuilt/dist/react-widgets-simple-number.js\n@@ -1,4 +1,5 @@\n /*! (c) 2015 Jason Quense | https://github.com/jquense/react-widgets/blob/master/License.txt */\n+var ReactWidgetLocalizer =\n /******/ (function(modules) { // webpackBootstrap\n /******/ \t// The module cache\n /******/ \tvar installedModules = {};\n@@ -221,247 +222,247 @@\n /* 4 */\n /***/ function(module, exports, __webpack_require__) {\n \n-\t'use strict';\r\n-\r\n-\tvar deconstructNumberFormat = __webpack_require__(5);\r\n-\tvar formatFactory = __webpack_require__(6);\r\n-\r\n-\texports = module.exports = function formatNumberWithString(value, requiredFormat, overrideOptions) {\r\n-\r\n-\t  var deconstructedFormat = []\r\n-\r\n-\t  if (requiredFormat) deconstructedFormat = deconstructNumberFormat(requiredFormat.trim());\r\n-\t  \r\n-\t  value = (value === null ? '' : value);\r\n-\t  value = value + ''; //make a string\r\n-\t  value = value.length ? value.trim() : '';\r\n-\t  \r\n-\t  var options = [];\r\n-\t  \r\n-\t  var format = formatFactory({\r\n-\t    negativeType: deconstructedFormat.negativeType,\r\n-\t    negativeLeftSymbol: deconstructedFormat.negativeLeftSymbol,\r\n-\t    negativeRightSymbol: deconstructedFormat.negativeRightSymbol,\r\n-\t    negativeLeftOut: deconstructedFormat.negativeLeftPos === 0,\r\n-\t    negativeRightOut: deconstructedFormat.negativeRightPos === 0,\r\n-\t    prefix: deconstructedFormat.prefix,\r\n-\t    suffix: deconstructedFormat.suffix,\r\n-\t    integerSeparator: deconstructedFormat.integerSeparator,\r\n-\t    decimalsSeparator: deconstructedFormat.decimalsSeparator,\r\n-\t    decimal: deconstructedFormat.decimalChar,\r\n-\t    padLeft: deconstructedFormat.padLeft,\r\n-\t    padRight: deconstructedFormat.padRight,\r\n-\t    round: deconstructedFormat.maxRight,\r\n-\t    truncate: null\r\n-\t  })\r\n-\r\n-\t  return format(value, overrideOptions);\r\n-\r\n+\t'use strict';\n+\n+\tvar deconstructNumberFormat = __webpack_require__(5);\n+\tvar formatFactory = __webpack_require__(6);\n+\n+\texports = module.exports = function formatNumberWithString(value, requiredFormat, overrideOptions) {\n+\n+\t  var deconstructedFormat = []\n+\n+\t  if (requiredFormat) deconstructedFormat = deconstructNumberFormat(requiredFormat.trim());\n+\t  \n+\t  value = (value === null ? '' : value);\n+\t  value = value + ''; //make a string\n+\t  value = value.length ? value.trim() : '';\n+\t  \n+\t  var options = [];\n+\t  \n+\t  var format = formatFactory({\n+\t    negativeType: deconstructedFormat.negativeType,\n+\t    negativeLeftSymbol: deconstructedFormat.negativeLeftSymbol,\n+\t    negativeRightSymbol: deconstructedFormat.negativeRightSymbol,\n+\t    negativeLeftOut: deconstructedFormat.negativeLeftPos === 0,\n+\t    negativeRightOut: deconstructedFormat.negativeRightPos === 0,\n+\t    prefix: deconstructedFormat.prefix,\n+\t    suffix: deconstructedFormat.suffix,\n+\t    integerSeparator: deconstructedFormat.integerSeparator,\n+\t    decimalsSeparator: deconstructedFormat.decimalsSeparator,\n+\t    decimal: deconstructedFormat.decimalChar,\n+\t    padLeft: deconstructedFormat.padLeft,\n+\t    padRight: deconstructedFormat.padRight,\n+\t    round: deconstructedFormat.maxRight,\n+\t    truncate: null\n+\t  })\n+\n+\t  return format(value, overrideOptions);\n+\n \t};\n \n /***/ },\n /* 5 */\n /***/ function(module, exports) {\n \n-\t'use strict';\r\n-\r\n-\r\n-\texports = module.exports = function deconstructNumberFormat(requiredFormat) {\r\n-\r\n-\r\n-\t  var format= requiredFormat || '-9,999.90';\r\n-\r\n-\t  format=format.trim(); //ignore leading and trailing spaces\r\n-\t  \r\n",
+					"match": false,
+					"packageHash": "4309b33620f096464d7e128333898b21eb9b9c282d437f4e4d82db5691f777f8",
+					"size": 24636,
+					"sourceHash": "1f66787ab1a8fea0653dce92e25e442ab7e09f1abeae81c8419ed1cd397b222a",
+					"status": "content"
+				},
+				"dist/react-widgets.js": {
+					"match": false,
+					"packageHash": "894e2f25b239571d8d5c9cb8187e095e9b96570a23fe6b702a6136633b2338e6",
+					"size": 275812,
+					"status": "missing-in-source"
+				},
+				"lib/Combobox.js": {
+					"diff": "--- published/lib/Combobox.js\n+++ rebuilt/lib/Combobox.js\n@@ -287,6 +287,7 @@\n         suggest: suggest,\n         name: name,\n         role: 'combobox',\n+        autoFocus: this.props.autoFocus,\n         'aria-owns': listID,\n         'aria-busy': !!busy,\n         'aria-autocomplete': completeType,\n@@ -402,10 +403,6 @@\n         selectedItem = this.state.selectedItem,\n         isOpen = this.props.open;\n \n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (key === 'End') if (isOpen) this.setState({ focusedItem: list.last() });else select(list.last(), true);else if (key === 'Home') if (isOpen) this.setState({ focusedItem: list.first() });else select(list.first(), true);else if (key === 'Escape' && isOpen) this.close();else if (key === 'Enter' && isOpen) {\n       select(this.state.focusedItem, true);\n     } else if (key === 'ArrowDown') {\n@@ -418,6 +415,8 @@\n       }\n     }\n \n+    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n+\n     function select(item, fromList) {\n       if (!item) return self.change(_utilCompat2['default'].findDOMNode(self.refs.input).value, false);\n \n",
+					"match": false,
+					"packageHash": "d93bef602be848714cdd7ce0c23fd76b1ec100075cc51df5cb781c56b4b3a095",
+					"size": 15895,
+					"sourceHash": "900e1d907977a10fdf4d7d97da99e97823369161308602e959df6b17640001d3",
+					"status": "content"
+				},
+				"lib/DateTimePicker.js": {
+					"diff": "--- published/lib/DateTimePicker.js\n+++ rebuilt/lib/DateTimePicker.js\n@@ -396,10 +396,6 @@\n     var calendar = _props3.calendar;\n     var time = _props3.time;\n \n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (e.key === 'Escape' && open) this.close();else if (e.altKey) {\n       e.preventDefault();\n \n@@ -410,6 +406,8 @@\n       if (open === popups.CALENDAR) this.refs.calPopup._keyDown(e);\n       if (open === popups.TIME) this.refs.timePopup._keyDown(e);\n     }\n+\n+    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n   }\n }, {\n   key: '_focus',\n",
+					"match": false,
+					"packageHash": "c41ef92325844ef48e3d8efdadcd166597a351081473ce5bdc96fa08217f486d",
+					"size": 17315,
+					"sourceHash": "adcc5e7be6f97c6373ecf0dbb1846391b198a46d484c836f518e510a3365493b",
+					"status": "content"
+				},
+				"lib/DropdownList.js": {
+					"diff": "--- published/lib/DropdownList.js\n+++ rebuilt/lib/DropdownList.js\n@@ -378,10 +378,6 @@\n       _this4.close(), _utilCompat2['default'].findDOMNode(_this4).focus();\n     };\n \n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (key === 'End') {\n       if (isOpen) this.setState({ focusedItem: list.last() });else change(list.last());\n       e.preventDefault();\n@@ -402,6 +398,8 @@\n       isOpen ? _this4.setState({ focusedItem: item }) : change(item);\n     });\n \n+    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n+\n     function change(item, fromList) {\n       if (!item) return;\n       fromList ? self._onSelect(item) : self.change(item);\n",
+					"match": false,
+					"packageHash": "d33147f7a4eb5dd2d9a3de08e74ec239ea40b079437486e5c4afb6fc600843b2",
+					"size": 15431,
+					"sourceHash": "82e06912c1505b19acdb564afc1b90cc6acb20c890fdc7d80b3eae06b33815d8",
+					"status": "content"
+				},
+				"lib/Month.js": {
+					"diff": "--- published/lib/Month.js\n+++ rebuilt/lib/Month.js\n@@ -176,7 +176,7 @@\n     return week.map(function (date) {\n       return _react2['default'].createElement(\n         'th',\n-        { key: 'header_' + _utilDates2['default'].weekday(date, undefined, _utilLocalizers.date.startOfWeek(culture)) },\n+        { key: 'header_' + _utilDates2['default'].weekday(date) },\n         _utilLocalizers.date.format(date, format, culture)\n       );\n     });\n",
+					"match": false,
+					"packageHash": "3a19ca647c6038ddcfb865a6f9bc3d821853f97e382fc06068690ff9e71abe6d",
+					"size": 5701,
+					"sourceHash": "d8e2fb8fb62b9f6deaffe39f53575a5acc7ea3d2c0d4d89979d16f4af538902b",
+					"status": "content"
+				},
+				"lib/Multiselect.js": {
+					"diff": "--- published/lib/Multiselect.js\n+++ rebuilt/lib/Multiselect.js\n@@ -216,6 +216,7 @@\n     var textField = _props2.textField;\n     var groupBy = _props2.groupBy;\n     var messages = _props2.messages;\n+    var data = _props2.data;\n     var busy = _props2.busy;\n     var dropUp = _props2.dropUp;\n     var open = _props2.open;\n@@ -350,7 +351,7 @@\n             onSelect: this._onSelect,\n             onMove: this._scrollTo,\n             messages: {\n-              emptyList: this._lengthWithoutValues ? messages.emptyFilter : messages.emptyList\n+              emptyList: data.length ? messages.emptyFilter : messages.emptyList\n             }\n           })), shouldShowCreate && _react2['default'].createElement(\n             'ul',\n@@ -473,10 +474,6 @@\n \n     var nullTag = { focusedTag: null };\n \n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (key === 'ArrowDown') {\n       var next = list.next(focusedItem),\n           creating = this._shouldShowCreate() && focusedItem === next || focusedItem === null;\n@@ -496,6 +493,8 @@\n     } else if (key === 'Home') {\n       if (isOpen) this.setState(babelHelpers._extends({ focusedItem: list.first() }, nullTag));else tagList && this.setState({ focusedTag: tagList.first() });\n     } else if (isOpen && key === 'Enter') ctrlKey && this.props.onCreate || focusedItem === null ? this._onCreate(this.props.searchTerm) : this._onSelect(this.state.focusedItem);else if (key === 'Escape') isOpen ? this.close() : tagList && this.setState(nullTag);else if (noSearch && key === 'ArrowLeft') tagList && this.setState({ focusedTag: tagList.prev(focusedTag) });else if (noSearch && key === 'ArrowRight') tagList && this.setState({ focusedTag: tagList.next(focusedTag) });else if (noSearch && key === 'Delete') tagList && tagList.remove(focusedTag);else if (noSearch && key === 'Backspace') tagList && tagList.removeNext();\n+\n+    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n   }\n }, {\n   key: 'change',\n",
+					"match": false,
+					"packageHash": "215a078c48baddc0770ce4d540c9cfcf4f87403428a651645c781a580f473605",
+					"size": 19769,
+					"sourceHash": "fe86806676c5f668eec073cf9992e5b224a2c9e5289bf20bc92a6f07dab57f8f",
+					"status": "content"
+				},
+				"lib/NumberPicker.js": {
+					"diff": "--- published/lib/NumberPicker.js\n+++ rebuilt/lib/NumberPicker.js\n@@ -135,10 +135,11 @@\n     var _$omit = _util_2['default'].omit(this.props, Object.keys(propTypes));\n \n     var className = _$omit.className;\n+    var onKeyDown = _$omit.onKeyDown;\n     var onKeyPress = _$omit.onKeyPress;\n     var onKeyUp = _$omit.onKeyUp;\n     var autoFocus = _$omit.autoFocus;\n-    var props = babelHelpers.objectWithoutProperties(_$omit, ['className', 'onKeyPress', 'onKeyUp', 'autoFocus']);\n+    var props = babelHelpers.objectWithoutProperties(_$omit, ['className', 'onKeyDown', 'onKeyPress', 'onKeyUp', 'autoFocus']);\n     var val = this.constrainValue(this.props.value);\n \n     return _react2['default'].createElement(\n@@ -213,6 +214,7 @@\n         name: this.props.name,\n         role: 'spinbutton',\n         min: this.props.min,\n+        autoFocus: this.props.autoFocus,\n         'aria-valuenow': val,\n         'aria-valuemin': isFinite(this.props.min) ? this.props.min : null,\n         'aria-valuemax': isFinite(this.props.max) ? this.props.max : null,\n@@ -221,6 +223,7 @@\n         disabled: this.props.disabled,\n         readOnly: this.props.readOnly,\n         onChange: this.change,\n+        onKeyDown: onKeyDown,\n         onKeyPress: onKeyPress,\n         onKeyUp: onKeyUp })\n     );\n@@ -268,11 +271,6 @@\n   value: function _keyDown(e) {\n     var key = e.key;\n \n-    console.log('hiii');\n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (key === 'End' && isFinite(this.props.max)) this.change(this.props.max);else if (key === 'Home' && isFinite(this.props.min)) this.change(this.props.min);else if (key === 'ArrowDown') {\n       e.preventDefault();\n       this.decrement();\n",
+					"match": false,
+					"packageHash": "f505cb1bfe42c6de3228574e802638f12e31c30de1afc675dd8b1566e1fd22cd",
+					"size": 10689,
+					"sourceHash": "dec49d9bc72975d3d413f8000d2ad680a6b91f432dc34f305b5b20d260f4ff82",
+					"status": "content"
+				},
+				"lib/SelectList.js": {
+					"diff": "--- published/lib/SelectList.js\n+++ rebuilt/lib/SelectList.js\n@@ -233,10 +233,6 @@\n       : true);\n     };\n \n-    _utilWidgetHelpers.notify(this.props.onKeyDown, [e]);\n-\n-    if (e.defaultPrevented) return;\n-\n     if (key === 'End') {\n       e.preventDefault();\n \n",
+					"match": false,
+					"packageHash": "cd49ea1204d399abd5b35ae9d80f2de27d365edd2f8380d65d5f93418b75d6d0",
+					"size": 13094,
+					"sourceHash": "f83cbc3edae306232f8b715a62d5f601b6ffdb884b2d1f15348ea375ce84cc9b",
+					"status": "content"
+				},
+				"lib/TimeList.js": {
+					"diff": "--- published/lib/TimeList.js\n+++ rebuilt/lib/TimeList.js\n@@ -70,10 +70,9 @@\n         focusedItem = this._closestDate(data, nextProps.value),\n         valChanged = !_utilDates2['default'].eq(nextProps.value, this.props.value, 'minutes'),\n         minChanged = !_utilDates2['default'].eq(nextProps.min, this.props.min, 'minutes'),\n-        maxChanged = !_utilDates2['default'].eq(nextProps.max, this.props.max, 'minutes'),\n-        localeChanged = this.props.format !== nextProps.format || this.props.culture !== nextProps.culture;\n+        maxChanged = !_utilDates2['default'].eq(nextProps.max, this.props.max, 'minutes');\n \n-    if (valChanged || minChanged || maxChanged || localeChanged) {\n+    if (valChanged || minChanged || maxChanged) {\n       this.setState({\n         focusedItem: focusedItem || data[0],\n         dates: data\n",
+					"match": false,
+					"packageHash": "b7e622551258e56b7eb24a717be75709a355bfce4592e8a527156884f11a247d",
+					"size": 6592,
+					"sourceHash": "f7af1c07fd6faa797e288fa20738c0cb12b0e55639cbcbea1e42ec333635fa52",
+					"status": "content"
+				},
+				"lib/localizers/globalize.js": {
+					"diff": "--- published/lib/localizers/globalize.js\n+++ rebuilt/lib/localizers/globalize.js\n@@ -92,11 +92,7 @@\n     },\n \n     format: function format(value, _format2, culture) {\n-      if (value == null) return value;\n-\n-      if (_format2 && _format2.currency) return locale(culture).formatCurrency(value, _format2.currency, _format2);\n-\n-      return locale(culture).formatNumber(value, _format2);\n+      return value == null ? value : locale(culture).formatNumber(value, _format2);\n     },\n \n     precision: function precision(format) {\n@@ -121,8 +117,10 @@\n   function shortDay(dayOfTheWeek) {\n     var culture = getCulture(arguments[1]),\n         name = culture.name,\n+        start = firstOfWeek(culture),\n         days = function days() {\n-      return culture.calendar.days.namesShort.slice();\n+      var days = culture.calendar.days.namesShort.slice();\n+      return start === 0 ? days : days.concat(days.splice(0, start));\n     };\n \n     var names = shortNames[name] || (shortNames[name] = days());\n",
+					"match": false,
+					"packageHash": "43f5652b067102618358d9f7b6f7b5d7556868bb9fa86dffb049b5f8c96f64f0",
+					"size": 5504,
+					"sourceHash": "8dfabd266ef7f7150d562dc774da9d8155cde85a47692fcca659d7ee98da213e",
+					"status": "content"
+				},
+				"lib/localizers/moment.js": {
+					"diff": "--- published/lib/localizers/moment.js\n+++ rebuilt/lib/localizers/moment.js\n@@ -64,7 +64,7 @@\n     },\n \n     format: function format(value, _format, culture) {\n-      return getMoment(culture, value).format(_format);\n+      return getMoment(culture, value, _format).format(_format);\n     }\n   };\n \n",
+					"match": false,
+					"packageHash": "46ec2e28b87f6efeabd8fac66a370765212caae046d34e0f153a9ada4e3a548a",
+					"size": 2182,
+					"sourceHash": "e014bf83a90aeacc17549c600a4497b0b1c37d9135533a196f8573ad917b772c",
+					"status": "content"
+				},
+				"lib/util/configuration.js": {
+					"diff": "--- published/lib/util/configuration.js\n+++ rebuilt/lib/util/configuration.js\n@@ -8,5 +8,24 @@\n \n var _domAnimate2 = babelHelpers.interopRequireDefault(_domAnimate);\n \n-exports['default'] = { animate: _domAnimate2['default'] };\n+function error() {\n+  throw new Error('[React Widgets] You are attempting to use a widget that requires localization (DateTimePicker, NumberPicker)' + 'but there is no localizer set. In order to use these widgets please install a localizer');\n+}\n+\n+var dummy = {\n+  formats: error,\n+  parse: error,\n+  format: error,\n+  firstOfWeek: error\n+};\n+\n+exports['default'] = {\n+\n+  animate: _domAnimate2['default'],\n+\n+  locale: {\n+    date: dummy,\n+    number: dummy\n+  }\n+};\n module.exports = exports['default'];\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "3a292d5608943514228033e409b4882a8a89af4250ae7950967c99de51e609fe",
+					"size": 302,
+					"sourceHash": "9a93f04546bc65d3329cd9ceebaf0b5baa1a21a980d1b02fc0c0e8f2b8681364",
+					"status": "content"
+				},
+				"lib/util/localizers.js": {
+					"diff": "--- published/lib/util/localizers.js\n+++ rebuilt/lib/util/localizers.js\n@@ -36,7 +36,7 @@\n   });\n }\n \n-var _numberLocalizer = createWrapper('NumberPicker');\n+var _numberLocalizer = {};\n \n function setNumber(_ref) {\n   var _format2 = _ref.format;\n@@ -70,7 +70,7 @@\n   };\n }\n \n-var _dateLocalizer = createWrapper('DateTimePicker');\n+var _dateLocalizer = {};\n \n function setDate(spec) {\n   _invariant2['default'](typeof spec.format === 'function', 'date localizer `format(..)` must be a function');\n@@ -147,18 +147,4 @@\n };\n \n exports.date = date;\n-exports['default'] = { number: number, date: date };\n-\n-function createWrapper() {\n-  var dummy = {};\n-\n-  ['formats', 'parse', 'format', 'firstOfWeek', 'precision'].forEach(function (name) {\n-    return Object.defineProperty(dummy, name, {\n-      enumerable: true,\n-      get: function get() {\n-        throw new Error('[React Widgets] You are attempting to use a widget that requires localization ' + '(Calendar, DateTimePicker, NumberPicker). ' + 'However there is no localizer set. Please configure a localizer. \\n\\n' + 'see http://jquense.github.io/react-widgets/docs/#/i18n for more info.');\n-      }\n-    });\n-  });\n-  return dummy;\n-}\n\\ No newline at end of file\n+exports['default'] = { number: number, date: date };\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "8477f4c2ce31e3635bbcbba36046f96afb892cbc713e275ceb4881b82d9b5f28",
+					"size": 5617,
+					"sourceHash": "624f15dfd8b068f068b454c2ec39cb0a188e349db6830e51d8b234e2d460e5db",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 15,
+				"matchingFiles": 121,
+				"missingInPackage": 0,
+				"missingInSource": 2,
+				"score": 0.8768115942028986,
+				"totalFiles": 138
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "classnames",
+				"version": "2.5.1"
+			},
+			{
+				"name": "date-arithmetic",
+				"version": "3.1.0"
+			},
+			{
+				"name": "deconstruct-number-format",
+				"version": "0.0.1"
+			},
+			{
+				"name": "dom-helpers",
+				"version": "2.4.0"
+			},
+			{
+				"name": "format-number",
+				"version": "2.0.2"
+			},
+			{
+				"name": "format-number-with-string",
+				"version": "0.0.1"
+			},
+			{
+				"name": "invariant",
+				"version": "2.2.4"
+			},
+			{
+				"name": "loose-envify",
+				"version": "1.4.0"
+			},
+			{
+				"name": "js-tokens",
+				"version": "4.0.0"
+			},
+			{
+				"name": "uncontrollable",
+				"version": "3.3.1"
+			},
+			{
+				"name": "warning",
+				"version": "2.1.0"
+			}
+		]
+	}
+]
