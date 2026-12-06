@@ -1,0 +1,626 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-06T19:58:05.462Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:6.4.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fast-sort@1.5.6",
+			"name": "fast-sort",
+			"version": "1.5.6",
+			"location": "https://registry.npmjs.org/fast-sort/-/fast-sort-1.5.6.tgz",
+			"integrity": "sha512-/UihlqTK3c6uie43pn5+tciRncoUBgMFXcxrqqmeZrBTmTQM+TeZ4YW2sZlTyzMICg4skHBTbMlK3OvEIy11ew==",
+			"publishedAt": "2019-03-02T18:34:25.189Z",
+			"publishedWith": {
+				"node": "10.15.1",
+				"npm": "6.4.1"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/snovakovic/js-flock.git",
+			"spec": "github:snovakovic/js-flock#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,133 +1,537 @@\n-# fast-sort\n+# js-flock\n \n [![Build Status](https://travis-ci.org/snovakovic/js-flock.svg?branch=master)](https://travis-ci.org/snovakovic/js-flock)\n-[![Code quality](https://api.codacy.com/project/badge/grade/fe5f8741eaed4c628bca3761c32c3b68)](https://www.codacy.com/app/snovakovic/js-flock/dashboard?bid=4653162)\n-[![Codacy Badge](https://api.codacy.com/project/badge/Coverage/f0ea30fd63bd4bc88ea3b0965094ced1)](https://www.codacy.com/app/snovakovic/js-flock?utm_source=github.com&utm_medium=referral&utm_content=snovakovic/js-flock&utm_campaign=Badge_Coverage)\n+[![Git Stars](http://githubbadges.com/star.svg?user=snovakovic&repo=js-flock)](http://github.com/snovakovic/js-flock/stargazers)\n+[![Code Quality](https://api.codacy.com/project/badge/grade/fe5f8741eaed4c628bca3761c32c3b68)](https://www.codacy.com/app/snovakovic/js-flock/dashboard?bid=4653162)\n+[![Code Coverage](https://api.codacy.com/project/badge/Coverage/f0ea30fd63bd4bc88ea3b0965094ced1)](https://www.codacy.com/app/snovakovic/js-flock?utm_source=github.com&utm_medium=referral&utm_content=snovakovic/js-flock&utm_campaign=Badge_Coverage)\n+[![Known Vulnerabilities](https://snyk.io/test/github/snovakovic/js-flock/badge.svg)](https://snyk.io/test/github/snovakovic/js-flock)\n [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://opensource.org/)\n [![MIT Licence](https://badges.frapsoft.com/os/mit/mit.svg?v=103)](https://opensource.org/licenses/mit-license.php)\n \n-[![NPM Package](https://nodei.co/npm/fast-sort.png)](https://www.npmjs.com/package/fast-sort)\n+[![NPM Package](https://nodei.co/npm/js-flock.png)](https://www.npmjs.com/package/js-flock)\n \n \n-Blazing fast array sorting that **outperforms other popular sort libraries even up to 20x.**\n-Take a look at the benchmark section for more information about performance.\n+Collection of neat modular utilities for bumping up development in NODE and Browser.\n \n-### Quick example\n+## Including library\n+\n+Library is modular so you can include only modules that you need/use (recommended way of using library). **By default unmodified ES6 code is loaded**, optionally you can include transpiled ES5 code (recommended for browser environment).\n+Transpiled code is wrapped in [UMD](https://davidbcalhoun.com/2014/what-is-amd-commonjs-and-umd/) and can be loaded in Browser as CommonJs, AMD or as global var.\n \n ```javascript\n-  // Sort flat array\n-  sort([1,4,2]).asc(); // => [1, 2, 4]\n+  // Load unmodified ES6 sort module (recommended for node environment).\n+  // In same way we can include any other library module e.g ('js-flock/toEnum', 'js-flock/deepFreeze'...)\n+  const sort = require('js-flock/sort');\n+\n+  // Load transpiled/minified ES5 sort module (recommended for browser).\n+  const sort = require('js-flock/es5/sort');\n+\n+  // Load whole unmodified ES6 library\n+  const jsFlock = require('js-flock');\n+\n+  // Load whole transpiled/minified ES5 library\n+  // Note recommended in browser as bundle can be larger than we need\n+  const jsFlock = require('js-flock/es5');\n+```\n \n-  // Sort array of objects\n-  sort(users).desc(u => u.firstName);\n+## Methods:\n+* [last](#last)\n+* [empty](#empty)\n+* [single](#single)\n+* [sort](#sort)\n+* [numberIterator](#numberiterator)\n+* [castBoolean](#castboolean)\n+* [toEnum](#toenum)\n+* [singular](#singular)\n+* [waitFor](#waitfor)\n+* [rerun](#rerun)\n+* [delay](#delay)\n+* [promiseAll](#promiseall)\n+* [promisify](#promisify)\n+* [promisify.all](#promisifyall)\n+* [collar](#collar)\n+* [deepFreeze](#deepfreeze) / [deepSeal](#deepseal) / [deepPreventExtensions](#deeppreventextensions)\n \n-  // Sort on multiple properties\n-  sort(users).asc([\n-    u => u.firstName,\n-    u => u.lastName\n-  ]);\n+### last\n \n-  // Sort in multiple directions\n-  sort(users).by([\n-    { asc: u => u.name },\n-    { desc: u => u.age }\n-  ]);\n+Get the last element of an array. If condition is provided get the last element of an array that meets provided condition or undefined.\n+\n+##### since: v2.2.0\n+\n+```javascript\n+const last = require('js-flock/last');\n+\n+last([1, 4, 2]); // => 2\n+\n+const persons = [{ id: 1, name: 'john'}, { id: 2, name: 'john'}, { id: 3, name: 'doe'}]\n+\n+last(persons) // =>  { id: 3, name: 'doe'}\n+last(persons, (p) => p.name === 'john') // => { id: 2, name: 'john'}\n+last(persons, (p) => p.name === 'no-name') // => undefined\n ```\n \n-### Fast sort highlights\n \n-* Sort array of objects by one or more properties\n-* Sort flat arrays\n",
+					"match": false,
+					"packageHash": "f4aefbcf1536344fcbd88dffa3bd828d22338dde0413ae450f8557a4462df9dc",
+					"size": 4561,
+					"sourceHash": "fb844e9cd9596afe1561d8d0e0568d1d1283d988bbc511906c001132c70b5f43",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1 +1,91 @@\n-{\"name\":\"fast-sort\",\"version\":\"1.5.6\",\"description\":\"Fast and powerful array sorting. Sort by any property in any direction with easy to read syntax.\",\"main\":\"sort.js\",\"author\":\"Stefan Novakovic <stefan.novakovich@gmail.com>\",\"license\":\"MIT\",\"homepage\":\"https://github.com/snovakovic/fast-sort#readme\",\"scripts\":{\"test\":\"node integration_test/index.js\",\"publish\":\"node publish\"},\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/snovakovic/js-flock.git\"},\"bugs\":{\"url\":\"https://github.com/snovakovic/js-flock/issues\"},\"keywords\":[\"sort\",\"sortBy\",\"order\",\"orderBy\"]}\n+{\n+  \"name\": \"js-flock\",\n+  \"version\": \"3.14.0\",\n+  \"description\": \"Collection of neat modular utilities for bumping up development in NODE and Browser.\",\n+  \"main\": \"index.js\",\n+  \"author\": \"Stefan Novakovic <stefan.novakovich@gmail.com>\",\n+  \"contributors\": [\n+    \"Daniel Roguljic <droguljic@extensionengine.com>\"\n+  ],\n+  \"license\": \"MIT\",\n+  \"homepage\": \"https://github.com/snovakovic/js-flock#readme\",\n+  \"engines\": {\n+    \"node\": \">=6.0.0\"\n+  },\n+  \"bugs\": {\n+    \"url\": \"https://github.com/snovakovic/js-flock/issues\"\n+  },\n+  \"scripts\": {\n+    \"build\": \"node build\",\n+    \"publish\": \"node publish\",\n+    \"test:integration\": \"node test/integration/index.js\",\n+    \"test\": \"istanbul cover --include-all-sources --config ./test/config/istanbul.yml _mocha -- --opts ./test/config/mocha.opts\",\n+    \"codacy:coverage\": \"npm test && cat ./coverage/lcov.info | ./node_modules/.bin/codacy-coverage\"\n+  },\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"git+https://github.com/snovakovic/js-flock.git\"\n+  },\n+  \"keywords\": [\n+    \"deep-freeze\",\n+    \"deepFreeze\",\n+    \"deepPreventExtensions\",\n+    \"deepSeal\",\n+    \"delay\",\n+    \"enum\",\n+    \"es2015\",\n+    \"es6\",\n+    \"freeze\",\n+    \"helpers\",\n+    \"last\",\n+    \"lastBy\",\n+    \"order\",\n+    \"order-by\",\n+    \"orderBy\",\n+    \"poll\",\n+    \"castBoolean\",\n+    \"preventExtensions\",\n+    \"promise\",\n+    \"promises\",\n+    \"promisify\",\n+    \"promisifyAll\",\n+    \"seal\",\n+    \"single\",\n+    \"sort\",\n+    \"sort-array\",\n+    \"sort-by\",\n+    \"sortBy\",\n+    \"then\",\n+    \"thenify\",\n+    \"toEnum\",\n+    \"utility\",\n+    \"wait\",\n+    \"waitFor\"\n+  ],\n+  \"dependencies\": {\n+    \"fast-sort\": \"^2.2.0\"\n+  },\n+  \"devDependencies\": {\n+    \"@babel/core\": \"^7.9.6\",\n+    \"@babel/preset-env\": \"^7.9.6\",\n+    \"chai\": \"^4.2.0\",\n+    \"codacy-coverage\": \"^3.4.0\",\n+    \"eslint\": \"^7.0.0\",\n+    \"eslint-config-airbnb-base\": \"^14.1.0\",\n+    \"eslint-plugin-import\": \"^2.20.2\",\n+    \"fs-extra\": \"^9.0.0\",\n+    \"istanbul\": \"^1.1.0-alpha.1\",\n+    \"mocha\": \"^7.1.2\",\n+    \"mocha-lcov-reporter\": \"^1.3.0\",\n+    \"rollup\": \"^2.8.2\",\n+    \"rollup-plugin-babel\": \"^4.4.0\",\n+    \"rollup-plugin-commonjs\": \"^10.1.0\",\n+    \"rollup-plugin-eslint\": \"^7.0.0\",\n+    \"rollup-plugin-node-resolve\": \"^5.2.0\",\n+    \"rollup-plugin-uglify\": \"^6.0.4\",\n+    \"sinon\": \"^9.0.2\",\n+    \"sinon-chai\": \"^3.5.0\"\n+  },\n+  \"//\": \"WARNING: Do not remove!.  Private is used to prevent accidental npm publish. Publish should be done only with npm run publish\",\n+  \"private\": true\n+}\n",
+					"match": false,
+					"packageHash": "8457aa8ad5cda8564a9ad43a5b156c4620d4e5bed072208e1f5676892097f36d",
+					"size": 573,
+					"sourceHash": "a3e259e42d7d3f2171d06945c6ebd785e4eba57b0bf428d7c5cb8fae0d64d9f5",
+					"status": "content"
+				},
+				"sort.es5.js": {
+					"match": false,
+					"packageHash": "1812d3c542b7e22f1d5677b3bd904e8ea8375308f3648d68b0ad90d6fc36365d",
+					"size": 6042,
+					"status": "missing-in-source"
+				},
+				"sort.es5.min.js": {
+					"match": false,
+					"packageHash": "cd8ddee9f62ccc2d797467b2e5dc3bc3faa18e49a880ea09eb19813657752898",
+					"size": 2296,
+					"status": "missing-in-source"
+				},
+				"sort.js": {
+					"match": false,
+					"packageHash": "e0b2882775a71a0f907ca43b2623f09bd91603bbe8f9791524c6c78a2798be30",
+					"size": 4450,
+					"status": "missing-in-source"
+				},
+				".babelrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".editorconfig": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/codeql-analysis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"build.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/Ensurer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/NumberIterator.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/castBoolean.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/collar.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/deepFreeze.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/deepPreventExtensions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/deepSeal.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/delay.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/empty.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/Ensurer.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/Ensurer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/Ensurer.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/NumberIterator.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/NumberIterator.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/NumberIterator.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/castBoolean.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/castBoolean.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/castBoolean.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/collar.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/collar.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/collar.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepFreeze.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepFreeze.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepFreeze.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepPreventExtensions.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepPreventExtensions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepPreventExtensions.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepSeal.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepSeal.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/deepSeal.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/delay.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/delay.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/delay.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/empty.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/empty.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/empty.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/index.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/index.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/last.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/last.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/last.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promiseAll.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promiseAll.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promiseAll.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promisify.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promisify.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/promisify.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/rerun.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/rerun.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/rerun.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/single.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/single.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/single.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/singular.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/singular.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/singular.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/sort.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/sort.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/sort.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/toEnum.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/toEnum.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/toEnum.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/waitFor.full.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/waitFor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/es5/waitFor.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/internals/assertType.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/internals/deep.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/internals/isNativeObject.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/last.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/promiseAll.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/promisify.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/rerun.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/single.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/singular.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/sort.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/toEnum.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/waitFor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/Ensurer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/NumberIterator.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/castBoolean.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/collar.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/deepFreeze.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/deepPreventExtensions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/deepSeal.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/delay.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/empty.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/internals/assertType.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/internals/deep.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/internals/isNativeObject.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/last.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/promiseAll.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/promisify.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rerun.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/single.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/singular.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/sort.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/toEnum.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/waitFor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/.eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/config/istanbul.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/config/mocha.opts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/integration/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/integration/package-lock.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/integration/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/castBoolean.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/collar.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/deep.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/delay.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/empty.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/ensurer.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/index.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/internals/isNativeObject.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/last.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/numberIterator.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/promiseAll.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/promisify.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/rerun.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/single.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/singular.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/sort.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/toEnum.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/waitFor.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/utils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 136,
+				"missingInSource": 3,
+				"score": 0.007042253521126761,
+				"totalFiles": 142
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "fast-sort",
+				"version": "2.2.0"
+			}
+		]
+	}
+]
