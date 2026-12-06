@@ -1,0 +1,126 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-06T15:00:40.163Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "simpleunit@0.0.4",
+			"name": "simpleunit",
+			"version": "0.0.4",
+			"location": "https://registry.npmjs.org/simpleunit/-/simpleunit-0.0.4.tgz",
+			"integrity": "sha512-7Px3WS+b3s5swTBa2ev/bbCKArRVMxaJ83iQvF1XRBuDJaSvDFZM1M3jfYPrHYvU1feU+f24c7kZEgDj+Y9x1g==",
+			"publishedAt": "2014-03-02T21:57:56.799Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.24"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/ajlopez/SimpleUnit.git",
+			"spec": "github:ajlopez/SimpleUnit#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "dd2786459698b1757ceb8e7b7cb883872787fb7e35649471ed7a5ffbe0f79925",
+					"size": 10,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -19,11 +19,14 @@\n ## Usage\r\n \r\n ```\r\n-simpleunit <name> [<name> ... ]\r\n+simpleunit <name> [<name> ... ] [-r | --recursive]\r\n ```\r\n where `name` is a directory or a `.js` file. If `name` is a directory, it processes all the `.js` files in\r\n directory.\r\n \r\n+The options `-r`, `--recursive` indicates to process all directories in the tree. Without this option, if a directory is specified,\r\n+only the files in the directory are processed, without processing the files in subdirectories.\r\n+\r\n Each `.js` is a module that exports functions receiving a parameter, ie `test`:\r\n \r\n ```\r\n@@ -59,10 +62,14 @@\n \r\n ## Versions\r\n \r\n-- 0.0.1: Published\r\n-- 0.0.2: Published;  asynchronous support via  `test.async`, `test.done` functions\r\n-- 0.0.3: Published; fixed bin to load library\r\n-- 0.0.4: Published: strange error in line feeds bin file\r\n+- 0.0.1: initial version\r\n+- 0.0.2: asynchronous support via  `test.async`, `test.done` functions\r\n+- 0.0.3: fixed bin to load library\r\n+- 0.0.4: strange error in line feeds bin file\r\n+- 0.0.5: adding color and print test name\r\n+- 0.0.6: timeout in test.async\r\n+- 0.0.7: recursive option\r\n+- 0.0.8: async/await support\r\n \r\n ## Inception\r\n \r\n@@ -76,4 +83,3 @@\n \r\n If you submit a pull request, please be sure to add or update corresponding\r\n test cases, and ensure that `npm test` continues to pass.\r\n-\r\n",
+					"match": false,
+					"packageHash": "b3b30a88b96a3829f7fbfa2bbb2b75df70bf0448048d6a55b98f221882d1c84c",
+					"size": 1545,
+					"sourceHash": "61e476c9267a03da816a28a235960970afd6458f5e547e0c8e1aaeeaa8de84db",
+					"status": "content"
+				},
+				"bin/simpleunit": {
+					"diff": "--- published/bin/simpleunit\n+++ rebuilt/bin/simpleunit\n@@ -11,6 +11,11 @@\n \n var args = process.argv.slice(2);\n \n+var options = { verbose: true };\n+\n+if (args.indexOf('-r') >= 0 || args.indexOf('--recursive') >= 0)\n+    options.recursive = true;\n+\n processFile();\n \n function processFile() {\n@@ -19,5 +24,8 @@\n         \n     var arg = args.shift();\n     \n-    simpleunit.test(arg, processFile, { verbose: true });\n+    if (arg[0] === '-')\n+        setImmediate(processFile);\n+    else\n+        simpleunit.test(arg, processFile, options);\n }\n",
+					"match": false,
+					"packageHash": "19c71fe05078006e15ce23a5675b94e18e4f8a2bc196c52e1ba6996cb524461b",
+					"size": 434,
+					"sourceHash": "6378bf709bad7cf419d3174200cefe28ec767a30e0be1b36be724fbaee85ac82",
+					"status": "content"
+				},
+				"lib/simpleunit.js": {
+					"diff": "--- published/lib/simpleunit.js\n+++ rebuilt/lib/simpleunit.js\n@@ -1,7 +1,8 @@\n \r\n-var test = require('./test'),\r\n-    path = require('path'),\r\n-    fs = require('fs');\r\n+var test = require('./test');\r\n+var path = require('path');\r\n+var fs = require('fs');\r\n+var colors = require('colors');\r\n \r\n function isFile(filename)\r\n {\r\n@@ -38,6 +39,17 @@\n         while (filenames.length) {\r\n             var filename = filenames.shift();\r\n             filename = path.join(dirname, filename);\r\n+            \r\n+            if (options.recursive && isDirectory(filename)) {\r\n+                console.log();\r\n+                console.log(path.basename(filename));\r\n+                testDirectory(filename, function () { \r\n+                    console.log(path.basename(filename) + \": pass\");\r\n+                    console.log(); \r\n+                    processFile(); \r\n+                }, options);\r\n+                return;\r\n+            }\r\n \r\n             if (!isFile(filename))\r\n                 continue;\r\n@@ -45,9 +57,7 @@\n             if (path.extname(filename) !== '.js')\r\n                 continue;\r\n                 \r\n-            testFile(filename, function() {\r\n-                processFile();\r\n-            }, options);\r\n+            testFile(filename, processFile, options);\r\n             \r\n             return;\r\n         }\r\n@@ -62,6 +72,8 @@\n     if (isDirectory(filename))\r\n         return testDirectory(filename, cb, options);\r\n         \r\n+    console.log(path.basename(filename));\r\n+    \r\n     var file = require(path.resolve(filename));\r\n     \r\n     var fns = [];\r\n@@ -81,24 +93,36 @@\n     function doTest() {\r\n         while (fns.length) {\r\n             var fn = fns.shift();\r\n+            process.stdout.write((' ' + fn.name + ' ').grey);\r\n             fntest = test();\r\n         \r\n-            fn.fn(fntest);\r\n+            var result = fn.fn(fntest);\r\n+\r\n+            if (result && typeof result.then === 'function')\r\n+                fntest.isAsync = true;\r\n             \r\n             if (fntest.isAsync && !fntest.isDone) {\r\n+                if (fntest.timeout)\r\n+                    counter = Math.floor(fntest.timeout / 100);\r\n+                else\r\n+                    counter = 50;\r\n+                    \r\n                 setTimeout(doStep, 100);\r\n+                \r\n                 return;                \r\n             }\r\n+            else\r\n+                console.log(\"OK\".green);\r\n         }\r\n         \r\n-        if (options.verbose)\r\n-            console.log(path.basename(filename) + ': pass');\r\n+        console.log(path.basename(filename) + ': pass');\r\n             \r\n         cb(null, null);\r\n     }    \r\n \r\n     var doStep = function () {\r\n         if (fntest.isDone) {\r\n+            console.log(\"OK\".green);\r\n             doTest();\r\n             return;\r\n         }\r\n@@ -106,6 +130,7 @@\n         counter--;\r\n         \r\n         if (counter <= 0) {\r\n+            console.log(\"Error\".red);\r\n             console.log(path.basename(filename) + ': error');\r\n             cb('error', null);\r\n             return;\r\n",
+					"match": false,
+					"packageHash": "51f6dca4b459ad0ffe9bc5466fd08fc33dafc5da76a8126c9de2139947d4b22a",
+					"size": 2591,
+					"sourceHash": "0854a796da793894c4e88db0f18de1c35e0289cd54ec34f933d7b9f9be90b9f6",
+					"status": "content"
+				},
+				"lib/test.js": {
+					"diff": "--- published/lib/test.js\n+++ rebuilt/lib/test.js\n@@ -17,9 +17,12 @@\n         }\r\n     }\r\n     \r\n-    this.async = function () {\r\n+    this.async = function (timeout) {\r\n         this.isAsync = true;\r\n         this.isDone = false;\r\n+        \r\n+        if (timeout)\r\n+            this.timeout = timeout;\r\n     }\r\n     \r\n     this.done = function () {\r\n@@ -29,4 +32,5 @@\n \r\n module.exports = function () {\r\n     return new Test();\r\n-};\n\\ No newline at end of file\n+};\r\n+\r\n",
+					"match": false,
+					"packageHash": "b5f6eb91c511adc17ed0816ac9104707a2d34d9dd97686028d9a43197c119498",
+					"size": 619,
+					"sourceHash": "afb07b58c43cd7a6e1d8a3a60cd3cdb37386176c5f2742ec2bf04494ddbb8004",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,19 +1,30 @@\n-{ \"name\": \"simpleunit\"\r\n-, \"description\": \"Simple test framework for JavaScript/Node.js\"\r\n-, \"keywords\": [ \"test\", \"javascript\", \"node\", \"framework\" ]\r\n-, \"version\": \"0.0.4\"\r\n-, \"author\": \"Angel 'Java' Lopez <webmaster@ajlopez.com> (http://www.ajlopez.com)\"\r\n-, \"repository\": { \"type\": \"git\", \"url\": \"git://github.com/ajlopez/SimpleUnit.git\" }\r\n-, \"main\": \"./lib/simpleunit.js\"\r\n-, \"engines\": { \"node\": \">= 0.6.0 && < 0.11.0\" }\r\n-, \"scripts\": {\r\n-    \"test\": \"node ./test.js\"\r\n-  }\r\n-, \"bin\": {\r\n-    \"simpleunit\": \"./bin/simpleunit\"\r\n-  }\r\n-, \"dependencies\": {\r\n-  }\r\n-, \"devDependencies\": {\r\n-  }\r\n-}\r\n+{\n+    \"name\": \"simpleunit\",\n+    \"description\": \"Simple test framework for JavaScript/Node.js\",\n+    \"keywords\": [\n+        \"test\",\n+        \"javascript\",\n+        \"node\",\n+        \"framework\"\n+    ],\n+    \"version\": \"0.0.8\",\n+    \"author\": \"Angel 'Java' Lopez <webmaster@ajlopez.com> (http://www.ajlopez.com)\",\n+    \"repository\": {\n+        \"type\": \"git\",\n+        \"url\": \"git://github.com/ajlopez/SimpleUnit.git\"\n+    },\n+    \"main\": \"./lib/simpleunit.js\",\n+    \"engines\": {\n+        \"node\": \">= 8.0.0\"\n+    },\n+    \"scripts\": {\n+        \"test\": \"node ./test.js\"\n+    },\n+    \"bin\": {\n+        \"simpleunit\": \"./bin/simpleunit\"\n+    },\n+    \"dependencies\": {\n+        \"colors\": \"0.6.x\"\n+    },\n+    \"devDependencies\": {}\n+}\n",
+					"match": false,
+					"packageHash": "2a5194b51d6eb0c37ee4bc01e4ef37294c3269bbb29b319a72538615236feb62",
+					"size": 586,
+					"sourceHash": "8047afa963b3ff19bd6c340a76b9d67eb120a2e8da6b0efc26cf2e6a91d3c0c7",
+					"status": "content"
+				},
+				"test/files/asyncfunction.js": {
+					"diff": "--- published/test/files/asyncfunction.js\n+++ rebuilt/test/files/asyncfunction.js\n@@ -1 +1 @@\n-\rexports.asynccounter = 0;\r\rexports['one function'] = function (test) {\r    test.async();\r    \r    setTimeout(function () {\r        test.ok(1);\r        exports.asynccounter++;\r        test.done();\r    }, 100);\r};\r\r\n\\ No newline at end of file\n+\rexports.asynccounter = 0;\r\rexports['one function'] = function (test) {\r    test.async();\r    \r    setTimeout(function () {\r        test.ok(1);\r        exports.asynccounter++;\r        test.done();\r    }, 100);\r};\r\r    \n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "ee90f116447948c59fdd0fc3fdc7d88365ec3910d23db84aeb9875739271cdb9",
+					"size": 214,
+					"sourceHash": "ad90e57bcad2086c7c998802476408eac1b9e5783d07901f669b55f1d7acb2bf",
+					"status": "content"
+				},
+				"test/testfile.js": {
+					"diff": "--- published/test/testfile.js\n+++ rebuilt/test/testfile.js\n@@ -7,8 +7,18 @@\n \r\n var onefunction = require('./files/onefunction');\r\n var twofunctions = require('./files/twofunctions');\r\n+var threefunctions = require('./files/subdir/threefunctions');\r\n+var asyncfunction = require('./files/asyncfunction');\r\n+var asyncawaitfunction = require('./files/asyncawaitfunction');\r\n \r\n assert.equal(onefunction.counter, 0);\r\n+assert.equal(twofunctions.counter1, 0);\r\n+assert.equal(twofunctions.counter2, 0);\r\n+assert.equal(threefunctions.counter1, 0);\r\n+assert.equal(threefunctions.counter2, 0);\r\n+assert.equal(threefunctions.counter3, 0);\r\n+assert.equal(asyncfunction.asynccounter, 0);\r\n+assert.equal(asyncawaitfunction.asyncawaitcounter, 0);\r\n \r\n simpleunit.test(path.resolve(__dirname, './files/onefunction.js'), function (err, result) {\r\n     assert.equal(err, null);\r\n@@ -38,5 +48,27 @@\n         assert.equal(onefunction.counter, 2);\r\n         assert.equal(twofunctions.counter1, 2);\r\n         assert.equal(twofunctions.counter2, 2);\r\n+        assert.equal(threefunctions.counter1, 0);\r\n+        assert.equal(threefunctions.counter2, 0);\r\n+        assert.equal(threefunctions.counter3, 0);\r\n+        assert.equal(asyncfunction.asynccounter, 1);\r\n+        assert.equal(asyncawaitfunction.asyncawaitcounter, 1);\r\n+        step4();\r\n     });\r\n }\r\n+\r\n+// test modules in directory and subdirectory\r\n+\r\n+function step4() {\r\n+    simpleunit.test(path.resolve(__dirname, './files'), function (err, result) {\r\n+        assert.equal(err, null);\r\n+        assert.equal(onefunction.counter, 3);\r\n+        assert.equal(twofunctions.counter1, 3);\r\n+        assert.equal(twofunctions.counter2, 3);\r\n+        assert.equal(threefunctions.counter1, 1);\r\n+        assert.equal(threefunctions.counter2, 1);\r\n+        assert.equal(threefunctions.counter3, 1);\r\n+        assert.equal(asyncfunction.asynccounter, 2);\r\n+        assert.equal(asyncawaitfunction.asyncawaitcounter, 2);\r\n+    }, { recursive: true });\r\n+}\r\n",
+					"match": false,
+					"packageHash": "c33ad66767190624eaa5c87b7d72239271741653290fa056dac0fe13faaddec9",
+					"size": 1209,
+					"sourceHash": "ac292bb95ab245743209a9d8a0d871519fc5d1551b6ff25018a40ffa8950a80e",
+					"status": "content"
+				},
+				"test.js": {
+					"diff": "--- published/test.js\n+++ rebuilt/test.js\n@@ -21,7 +21,7 @@\n \tproc.stdin.end();\r\n \r\n \tproc.on('exit', function(code) {\r\n-\t\tif ((stdout !== 'pass\\n' && stdout !== '') || stderr !== '') {\r\n+\t\tif (stdout.indexOf(\"Error\") >= 0 || stderr !== '') {\r\n \t\t\treturn cb(new Error(\r\n \t\t\t\t\t'Test `'+ test+ '` failed.\\n'+\r\n \t\t\t\t\t'code: '+ code+ '\\n'+\r\n",
+					"match": false,
+					"packageHash": "992cddef5b6d0953b071edea3b19f8c7601c64a46b87491fd9e117ae57b7d61d",
+					"size": 1296,
+					"sourceHash": "e5fc5b7e7b86e027e79f4079610e2124b3682f4d189cfd9941992d101f01d5d8",
+					"status": "content"
+				},
+				"test/files/asyncawaitfunction.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/subdir/threefunctions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 8,
+				"matchingFiles": 5,
+				"missingInPackage": 2,
+				"missingInSource": 1,
+				"score": 0.3125,
+				"totalFiles": 16
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "colors",
+				"version": "0.6.2"
+			}
+		]
+	}
+]

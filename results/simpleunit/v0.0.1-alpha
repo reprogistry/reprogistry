@@ -1,0 +1,122 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-06T15:02:18.581Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "simpleunit@0.0.1-alpha",
+			"name": "simpleunit",
+			"version": "0.0.1-alpha",
+			"location": "https://registry.npmjs.org/simpleunit/-/simpleunit-0.0.1alpha.tgz",
+			"integrity": "sha512-jqshsMiEF9Uxg8HFfuIa2PCCCRkpsSmj8BrQWowD5VukqspvyGsQtaY+39uWW7aOdJOxdHTHk6nQ/LtTydPkGA==",
+			"publishedAt": "2013-08-18T13:19:37.898Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.2.18"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/ajlopez/SimpleUnit.git",
+			"spec": "github:ajlopez/SimpleUnit#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "dd2786459698b1757ceb8e7b7cb883872787fb7e35649471ed7a5ffbe0f79925",
+					"size": 10,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -10,9 +10,37 @@\n npm install simpleunit\r\n ```\r\n \r\n+or globally\r\n+\r\n+```\r\n+npm install simpleunit -g\r\n+```\r\n \r\n ## Usage\r\n \r\n+```\r\n+simpleunit <name> [<name> ... ] [-r | --recursive]\r\n+```\r\n+where `name` is a directory or a `.js` file. If `name` is a directory, it processes all the `.js` files in\r\n+directory.\r\n+\r\n+The options `-r`, `--recursive` indicates to process all directories in the tree. Without this option, if a directory is specified,\r\n+only the files in the directory are processed, without processing the files in subdirectories.\r\n+\r\n+Each `.js` is a module that exports functions receiving a parameter, ie `test`:\r\n+\r\n+```\r\n+exports['one function'] = function (test) {\r\n+    test.ok(1);\r\n+};\r\n+\r\n+exports['another function'] = function (test) {\r\n+    test.ok(1);\r\n+};\r\n+```\r\n+\r\n+The `test` argument has all the functions available for builtin `assert`.\r\n+\r\n Reference in your program:\r\n \r\n ```js\r\n@@ -32,9 +60,20 @@\n \r\n TBD\r\n \r\n-## References\r\n+## Versions\r\n \r\n-TBD\r\n+- 0.0.1: initial version\r\n+- 0.0.2: asynchronous support via  `test.async`, `test.done` functions\r\n+- 0.0.3: fixed bin to load library\r\n+- 0.0.4: strange error in line feeds bin file\r\n+- 0.0.5: adding color and print test name\r\n+- 0.0.6: timeout in test.async\r\n+- 0.0.7: recursive option\r\n+- 0.0.8: async/await support\r\n+\r\n+## Inception\r\n+\r\n+Inspired by [node-unit](https://github.com/caolan/nodeunit), but simpler.\r\n \r\n ## Contribution\r\n \r\n@@ -44,4 +83,3 @@\n \r\n If you submit a pull request, please be sure to add or update corresponding\r\n test cases, and ensure that `npm test` continues to pass.\r\n-\r\n",
+					"match": false,
+					"packageHash": "0f6632eba279cb1f62107608d3c146e362dfe76b1a54982b511af465901660be",
+					"size": 723,
+					"sourceHash": "61e476c9267a03da816a28a235960970afd6458f5e547e0c8e1aaeeaa8de84db",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,16 +1,30 @@\n-{ \"name\": \"simpleunit\"\r\n-, \"description\": \"Simple test framework for JavaScript/Node.js\"\r\n-, \"keywords\": [ \"test\", \"javascript\", \"node\", \"framework\" ]\r\n-, \"version\": \"0.0.1alpha\"\r\n-, \"author\": \"Angel 'Java' Lopez <webmaster@ajlopez.com> (http://www.ajlopez.com)\"\r\n-, \"repository\": { \"type\": \"git\", \"url\": \"git://github.com/ajlopez/SimpleUnit.git\" }\r\n-, \"main\": \"./lib/simpleunit.js\"\r\n-, \"engines\": { \"node\": \">= 0.6.0 && < 0.11.0\" }\r\n-, \"scripts\": {\r\n-    \"test\": \"node ./test.js\"\r\n-  }\r\n-, \"dependencies\": {\r\n-  }\r\n-, \"devDependencies\": {\r\n-  }\r\n-}\r\n+{\n+    \"name\": \"simpleunit\",\n+    \"description\": \"Simple test framework for JavaScript/Node.js\",\n+    \"keywords\": [\n+        \"test\",\n+        \"javascript\",\n+        \"node\",\n+        \"framework\"\n+    ],\n+    \"version\": \"0.0.8\",\n+    \"author\": \"Angel 'Java' Lopez <webmaster@ajlopez.com> (http://www.ajlopez.com)\",\n+    \"repository\": {\n+        \"type\": \"git\",\n+        \"url\": \"git://github.com/ajlopez/SimpleUnit.git\"\n+    },\n+    \"main\": \"./lib/simpleunit.js\",\n+    \"engines\": {\n+        \"node\": \">= 8.0.0\"\n+    },\n+    \"scripts\": {\n+        \"test\": \"node ./test.js\"\n+    },\n+    \"bin\": {\n+        \"simpleunit\": \"./bin/simpleunit\"\n+    },\n+    \"dependencies\": {\n+        \"colors\": \"0.6.x\"\n+    },\n+    \"devDependencies\": {}\n+}\n",
+					"match": false,
+					"packageHash": "05420299fab20fafb26ca9e5cdf53a95c9c05b754359e0e2bb4f88ee85f2c07b",
+					"size": 536,
+					"sourceHash": "8047afa963b3ff19bd6c340a76b9d67eb120a2e8da6b0efc26cf2e6a91d3c0c7",
+					"status": "content"
+				},
+				"test.js": {
+					"diff": "--- published/test.js\n+++ rebuilt/test.js\n@@ -21,7 +21,7 @@\n \tproc.stdin.end();\r\n \r\n \tproc.on('exit', function(code) {\r\n-\t\tif ((stdout !== 'pass\\n' && stdout !== '') || stderr !== '') {\r\n+\t\tif (stdout.indexOf(\"Error\") >= 0 || stderr !== '') {\r\n \t\t\treturn cb(new Error(\r\n \t\t\t\t\t'Test `'+ test+ '` failed.\\n'+\r\n \t\t\t\t\t'code: '+ code+ '\\n'+\r\n",
+					"match": false,
+					"packageHash": "992cddef5b6d0953b071edea3b19f8c7601c64a46b87491fd9e117ae57b7d61d",
+					"size": 1296,
+					"sourceHash": "e5fc5b7e7b86e027e79f4079610e2124b3682f4d189cfd9941992d101f01d5d8",
+					"status": "content"
+				},
+				"bin/simpleunit": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/simpleunit.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"simple.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/asyncawaitfunction.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/asyncfunction.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/onefunction.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/subdir/threefunctions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/files/twofunctions.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/testfile.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 1,
+				"missingInPackage": 11,
+				"missingInSource": 1,
+				"score": 0.0625,
+				"totalFiles": 16
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "colors",
+				"version": "0.6.2"
+			}
+		]
+	}
+]
