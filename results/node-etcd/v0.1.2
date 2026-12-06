@@ -1,0 +1,329 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-06T01:03:40.081Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "node-etcd@0.1.2",
+			"name": "node-etcd",
+			"version": "0.1.2",
+			"location": "https://registry.npmjs.org/node-etcd/-/node-etcd-0.1.2.tgz",
+			"integrity": "sha512-djEAXBcwhjpH+89+qb4cVU1HUG8J8gYUqOfRl7k7fjpq6/c/4Lmz5bPun+PE3HbW6Yguy+UFX+zTE9UZWlYGBw==",
+			"publishedAt": "2013-08-12T15:40:43.631Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.5"
+			},
+			"dependencies": {
+				"underscore": "*",
+				"request": "*"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/stianeikeland/node-etcd.git",
+			"spec": "github:stianeikeland/node-etcd#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "40073ec936a31a4f04634732eed1e4dac8012b6cc859a599beb355f462f7ab4f",
+					"size": 39,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,17 +1,527 @@\n # node-etcd\n \n-A work in progress nodejs library for [etcd](http://github.com/coreos/etcd)\n+A nodejs library for [ETCD v2](https://coreos.com/etcd/docs/latest/v2/api.html), written in coffee-script.\n \n-## Example\n+[![Travis](https://img.shields.io/travis/stianeikeland/node-etcd.svg)](https://travis-ci.org/stianeikeland/node-etcd)\n \n-```coffeescript\n-EtcdClient = require 'node-etcd'\n+[![npm](https://img.shields.io/npm/v/node-etcd.svg)](https://www.npmjs.com/package/node-etcd)\n \n-c = new EtcdClient\n+## Install\n \n-c.set \"/key\", \"value\", (err, val) ->\n-\tconsole.log err, val\n+For nodes >= 6.x:\n \n-c.get \"/key\", (err, val) ->\n-\tconsole.log err, val\n ```\n+$ npm install node-etcd\n+```\n+\n+For nodes 4.x <= node < 6.x:\n+\n+```\n+$ npm install node-etcd@6\n+```\n+\n+For 0.10.x <= nodejs <= 4.x and iojs:\n+\n+```\n+$ npm install node-etcd@5.1.0\n+```\n+\n+For nodejs == 0.8:\n+\n+```\n+$ npm install node-etcd@3.0.2\n+```\n+\n+## Changes\n+- 7.0.0\n+  - Fixing vulnerabilities\n+  - Drop support for nodejs version 4 &4\n+- 6.0.0\n+  - Migrate from underscore to lodash for performance / @derektbrown\n+  - Updated package versions / @derektbrown\n+  - Update deasync call for newer node versions / @derektbrown\n+  - Add istanbul coverage reporting / @derektbrown\n+\n+- 5.1.0\n+  - Upgrade deasync dep (caused build problems on newer node) #67 / @jefflembeck\n+  - Upgrade request dep (security vulnerability) #71 / @esatterwhite\n+  - Sync functions no longer mutate input opts.\n+- 5.0.3\n+  - Fix bug #56 (exception when calling mkdir with no options or callback)\n+- 5.0.2\n+  - Update deasync dependency, possible fix for #47.\n+- 5.0.1\n+  - Was forced to publish 5.0.0 as 5.0.1 because of previous beta tag.\n+- 5.0.0\n+  - Supports basic auth, timeout, etc. See options.\n+  - **Breaking**: Constructor changes (see below)\n+  - **Breaking**: Must provide https url to use https\n+  - **Breaking**: Uses new default port 2379.\n+- 4.2.1\n+  - Newer deasync fixes issues with iojs 3.3.0 and nodejs 4.0.0.\n+- 4.1.0\n+  - Bumps [request](https://github.com/request/request) library version to\n+  v2.60.0, this solves an issue with HTTP proxies. `HTTP_PROXY` and `NO_PROXY`\n+  env variables should now work as expected for all requests. See issue #40\n+- 4.0.2\n+  - 307 redirects from etcd 0.4.x clusters when using SSL didn't work properly\n+  because of a change in the underlying request library. See issue #39\n+- 4.0.1\n+  - Minor fixes for syncronous operations, better handling of server failure.\n+- 4.0.0\n+  - Adds support for synchronous operations (@brockwood) - See\n+    [Synchronous Operations](#synchronous-operations).\n+  - Adds support for iojs.\n+  - Drops support for nodejs 0.8 (use v3.x.x).\n+  - Upgrade dependencies.\n+- 3.0.2 - Handle cluster leader election periods better (etcd will disconnect us\n+  and reject new connections until a new leader is chosen). The client will now\n+  retry 3 times with exp backoff if it believes a cluster election is in\n+  progress. Retry count is controllable via the `{ maxRetries: x }` option for a\n+  request. (npm failed on me and I had to publish as 3.0.2)\n+- 3.0.0 - Added cluster support, library now accepts a list of servers to\n+  connect to, see constructor changes below. All requests now return a\n+  cancellation token, meaning you can cancel requests by calling .cancel() or\n+  .abort(). This release might break something if you've previously depended on\n+  the leaky abstraction to the request library (request object from request\n+  library was returned on all api calls - this has been replaced by the\n+  cancellation token - the current request is still available under .req on the\n",
+					"match": false,
+					"packageHash": "bd3f64248c8cdf3040facbf0dd5f0bb2bb2b9e737f5980269c3749a4507d65c9",
+					"size": 286,
+					"sourceHash": "7922efd426e6c7341b4201d9dbfa4d81a57ade2f88657d2069e5d81a9559198c",
+					"status": "content"
+				},
+				"example.coffee": {
+					"match": false,
+					"packageHash": "ff4fb3a92a2c77ce573279d13b9ff23b4cb0438d90e8bc5aea7908372fde8fef",
+					"size": 438,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"match": false,
+					"packageHash": "80192612372ebe444f095486a9851245cf9678477bda671361c8029145c428d1",
+					"size": 2122,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,11 +1,15 @@\n {\n   \"name\": \"node-etcd\",\n-  \"version\": \"0.1.2\",\n-  \"description\": \"etcd library for node.js\",\n+  \"version\": \"7.0.0\",\n+  \"description\": \"etcd library for node.js (etcd v2 api)\",\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"http://github.com/stianeikeland/node-etcd.git\"\n+  },\n   \"licenses\": [\n     {\n-      \"type\": \"BSD\",\n-      \"url\": \"http://www.opensource.org/licenses/bsd-license.php\"\n+      \"type\": \"BSD 3-Clause\",\n+      \"url\": \"http://opensource.org/licenses/BSD-3-Clause\"\n     }\n   ],\n   \"maintainers\": [\n@@ -15,25 +19,61 @@\n       \"web\": \"http://eikeland.se/\"\n     }\n   ],\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"http://github.com/stianeikeland/node-etcd.git\"\n-  },\n+  \"contribuitors\": [\n+    {\n+      \"name\": \"Stian Eikeland\",\n+      \"url\": \"https://github.com/stianeikeland\"\n+    },\n+    {\n+      \"name\": \"Derek Brown\",\n+      \"email\": \"mail@derektbrown.com\",\n+      \"url\": \"derektbrown.com\"\n+    },\n+    {\n+      \"name\": \"Jon Morehouse\",\n+      \"email\": \"morehousej09@gmail.com\",\n+      \"url\": \"https://github.com/jonmorehouse\"\n+    },\n+    {\n+      \"name\": \"Bryan Rockwood\",\n+      \"email\": \"bryan.rockwood@c2fo.com\",\n+      \"url\": \"https://github.com/brockwood\"\n+    }\n+  ],\n   \"engines\": {\n-    \"node\": \">= 0.8.0\"\n+    \"node\": \">= 6.0.0\"\n   },\n   \"main\": \"lib/index.js\",\n   \"scripts\": {\n-    \"build\": \"coffee --bare --compile --output lib/ src/*.coffee\",\n-    \"prepublish\": \"coffee --bare --compile --output lib/ src/*.coffee\",\n-    \"postpublish\": \"rm -rf lib\"\n+    \"build\": \"node_modules/.bin/coffee --bare --compile --output lib/ src/*.coffee\",\n+    \"prepublish\": \"node_modules/.bin/coffee --bare --compile --output lib/ src/*.coffee\",\n+    \"test\": \"node_modules/.bin/mocha --require coffee-coverage/register-istanbul --compilers coffee:coffee-script/register test/\",\n+    \"coverage\": \"node_modules/.bin/nyc npm test\",\n+    \"watch\": \"node_modules/.bin/mocha --compilers coffee:coffee-script/register --watch\"\n+  },\n+  \"nyc\": {\n+    \"check-coverage\": true,\n+    \"include\": [\n+      \"src/**/*.js\"\n+    ]\n   },\n   \"dependencies\": {\n-    \"underscore\": \"*\",\n-    \"request\": \"*\"\n+    \"deasync\": \"^0.1.13\",\n+    \"lodash\": \"^4.17.10\",\n+    \"request\": \"^2.87.0\",\n+    \"url-parse\": \"^1.4.3\"\n   },\n   \"devDependencies\": {\n-    \"coffee-script\": \"*\"\n+    \"coffee-coverage\": \"2.0.1\",\n+    \"coffee-script\": \"1.12.7\",\n+    \"mocha\": \"^4.0.0\",\n+    \"nock\": \"^9.4.4\",\n+    \"nyc\": \"^12.0.0\",\n+    \"should\": \"11.2.1\",\n+    \"simple-mock\": \"0.8.0\"\n   },\n-  \"keywords\": [\"etcd\"]\n+  \"keywords\": [\n+    \"etcd\",\n+    \"raft\"\n+  ]\n }\n",
+					"match": false,
+					"packageHash": "943b4f2ec4c9cf6c32b326b99fb42305fd0825b899a37e18f4906b8631ca4764",
+					"size": 857,
+					"sourceHash": "b5cb04a45efd15a4a69ed6e6eb40fcf884bb391af922fca64f6e763cb2287150",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/client.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/index.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/watcher.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/client.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/index.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/watcher.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 0,
+				"missingInPackage": 7,
+				"missingInSource": 3,
+				"score": 0,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "ajv",
+				"version": "5.5.2"
+			},
+			{
+				"name": "asn1",
+				"version": "0.2.4"
+			},
+			{
+				"name": "assert-plus",
+				"version": "1.0.0"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.7.0"
+			},
+			{
+				"name": "aws4",
+				"version": "1.8.0"
+			},
+			{
+				"name": "bcrypt-pbkdf",
+				"version": "1.0.2"
+			},
+			{
+				"name": "bindings",
+				"version": "1.2.1"
+			},
+			{
+				"name": "caseless",
+				"version": "0.12.0"
+			},
+			{
+				"name": "co",
+				"version": "4.6.0"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.7"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "dashdash",
+				"version": "1.14.1"
+			},
+			{
+				"name": "deasync",
+				"version": "0.1.13"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ecc-jsbn",
+				"version": "0.1.2"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "extsprintf",
+				"version": "1.3.0"
+			},
+			{
+				"name": "fast-deep-equal",
+				"version": "1.1.0"
+			},
+			{
+				"name": "fast-json-stable-stringify",
+				"version": "2.0.0"
+			},
+			{
+				"name": "forever-agent",
+				"version": "0.6.1"
+			},
+			{
+				"name": "form-data",
+				"version": "2.3.2"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.6"
+			},
+			{
+				"name": "getpass",
+				"version": "0.1.7"
+			},
+			{
+				"name": "har-schema",
+				"version": "2.0.0"
+			},
+			{
+				"name": "har-validator",
+				"version": "5.1.0"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.2.0"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isstream",
+				"version": "0.1.2"
+			},
+			{
+				"name": "jsbn",
+				"version": "0.1.1"
+			},
+			{
+				"name": "json-schema",
+				"version": "0.2.3"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "0.3.1"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsprim",
+				"version": "1.4.1"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.13"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.36.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.20"
+			},
+			{
+				"name": "nan",
+				"version": "2.11.1"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.9.0"
+			},
+			{
+				"name": "performance-now",
+				"version": "2.1.0"
+			},
+			{
+				"name": "psl",
+				"version": "1.1.29"
+			},
+			{
+				"name": "punycode",
+				"version": "1.4.1"
+			},
+			{
+				"name": "qs",
+				"version": "6.5.2"
+			},
+			{
+				"name": "querystringify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "request",
+				"version": "2.88.0"
+			},
+			{
+				"name": "requires-port",
+				"version": "1.0.0"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "sshpk",
+				"version": "1.15.1"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.4.3"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.6.0"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "0.14.5"
+			},
+			{
+				"name": "url-parse",
+				"version": "1.4.3"
+			},
+			{
+				"name": "uuid",
+				"version": "3.3.2"
+			},
+			{
+				"name": "verror",
+				"version": "1.10.0"
+			}
+		]
+	}
+]

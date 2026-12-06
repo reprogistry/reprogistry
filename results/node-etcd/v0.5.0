@@ -1,0 +1,347 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-06T01:02:11.138Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "node-etcd@0.5.0",
+			"name": "node-etcd",
+			"version": "0.5.0",
+			"location": "https://registry.npmjs.org/node-etcd/-/node-etcd-0.5.0.tgz",
+			"integrity": "sha512-Ev3uAj3HC00psJjmHKdH/CSPDPv9P1DJzs3MM+kH8xpE+Jhp6zOSjzE95ThufwmZ31/hEDebl9XL/g0xbv0TvQ==",
+			"publishedAt": "2013-10-14T15:01:54.191Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.11"
+			},
+			"dependencies": {
+				"underscore": "~1.5.0",
+				"request": "~2.27.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/stianeikeland/node-etcd.git",
+			"spec": "github:stianeikeland/node-etcd#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "e3792e2df8138331ab308e8848e155b3bd09cebb6f2ed8014a138b7143817580",
+					"size": 61,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,79 +1,527 @@\n # node-etcd\n \n-A nodejs library for [etcd](http://github.com/coreos/etcd), written in coffee-script.\n+A nodejs library for [ETCD v2](https://coreos.com/etcd/docs/latest/v2/api.html), written in coffee-script.\n \n-[![NPM](https://nodei.co/npm/node-etcd.png)](https://nodei.co/npm/node-etcd/)\n+[![Travis](https://img.shields.io/travis/stianeikeland/node-etcd.svg)](https://travis-ci.org/stianeikeland/node-etcd)\n \n-Travis-CI: [![Build Status](https://travis-ci.org/stianeikeland/node-etcd.png?branch=master)](https://travis-ci.org/stianeikeland/node-etcd)\n+[![npm](https://img.shields.io/npm/v/node-etcd.svg)](https://www.npmjs.com/package/node-etcd)\n \n ## Install\n \n+For nodes >= 6.x:\n+\n ```\n $ npm install node-etcd\n ```\n \n-## Usage\n+For nodes 4.x <= node < 6.x:\n+\n+```\n+$ npm install node-etcd@6\n+```\n+\n+For 0.10.x <= nodejs <= 4.x and iojs:\n+\n+```\n+$ npm install node-etcd@5.1.0\n+```\n+\n+For nodejs == 0.8:\n+\n+```\n+$ npm install node-etcd@3.0.2\n+```\n+\n+## Changes\n+- 7.0.0\n+  - Fixing vulnerabilities\n+  - Drop support for nodejs version 4 &4\n+- 6.0.0\n+  - Migrate from underscore to lodash for performance / @derektbrown\n+  - Updated package versions / @derektbrown\n+  - Update deasync call for newer node versions / @derektbrown\n+  - Add istanbul coverage reporting / @derektbrown\n+\n+- 5.1.0\n+  - Upgrade deasync dep (caused build problems on newer node) #67 / @jefflembeck\n+  - Upgrade request dep (security vulnerability) #71 / @esatterwhite\n+  - Sync functions no longer mutate input opts.\n+- 5.0.3\n+  - Fix bug #56 (exception when calling mkdir with no options or callback)\n+- 5.0.2\n+  - Update deasync dependency, possible fix for #47.\n+- 5.0.1\n+  - Was forced to publish 5.0.0 as 5.0.1 because of previous beta tag.\n+- 5.0.0\n+  - Supports basic auth, timeout, etc. See options.\n+  - **Breaking**: Constructor changes (see below)\n+  - **Breaking**: Must provide https url to use https\n+  - **Breaking**: Uses new default port 2379.\n+- 4.2.1\n+  - Newer deasync fixes issues with iojs 3.3.0 and nodejs 4.0.0.\n+- 4.1.0\n+  - Bumps [request](https://github.com/request/request) library version to\n+  v2.60.0, this solves an issue with HTTP proxies. `HTTP_PROXY` and `NO_PROXY`\n+  env variables should now work as expected for all requests. See issue #40\n+- 4.0.2\n+  - 307 redirects from etcd 0.4.x clusters when using SSL didn't work properly\n+  because of a change in the underlying request library. See issue #39\n+- 4.0.1\n+  - Minor fixes for syncronous operations, better handling of server failure.\n+- 4.0.0\n+  - Adds support for synchronous operations (@brockwood) - See\n+    [Synchronous Operations](#synchronous-operations).\n+  - Adds support for iojs.\n+  - Drops support for nodejs 0.8 (use v3.x.x).\n+  - Upgrade dependencies.\n+- 3.0.2 - Handle cluster leader election periods better (etcd will disconnect us\n+  and reject new connections until a new leader is chosen). The client will now\n+  retry 3 times with exp backoff if it believes a cluster election is in\n+  progress. Retry count is controllable via the `{ maxRetries: x }` option for a\n+  request. (npm failed on me and I had to publish as 3.0.2)\n+- 3.0.0 - Added cluster support, library now accepts a list of servers to\n+  connect to, see constructor changes below. All requests now return a\n+  cancellation token, meaning you can cancel requests by calling .cancel() or\n+  .abort(). This release might break something if you've previously depended on\n+  the leaky abstraction to the request library (request object from request\n+  library was returned on all api calls - this has been replaced by the\n+  cancellation token - the current request is still available under .req on the\n+  token if you really need it.).\n+- 2.1.5 - Watcher: try to resync if etcd reports cleared index\n+- 2.1.4 - Don't wait before reconnecting if Etcd server times out our watcher.\n+- 2.1.3 - Etcd sends an empty response on timeout in recent versions. Parsing\n+  the empty message caused watcher to emit error. Now it reconnects instead.\n",
+					"match": false,
+					"packageHash": "b0d1c761867bb89c6430d1836f76fc823db43b8f8bdf99d4e515880a9de317c6",
+					"size": 1821,
+					"sourceHash": "7922efd426e6c7341b4201d9dbfa4d81a57ade2f88657d2069e5d81a9559198c",
+					"status": "content"
+				},
+				"example.coffee": {
+					"match": false,
+					"packageHash": "0509ae4476d771a14a1a889b49ca83c966b34dada7f44b63550218e299f8ceb6",
+					"size": 1859,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"match": false,
+					"packageHash": "e935d3d0931847727d53c3541c0682e8ad08e7f896c94853ba59398f6d3da093",
+					"size": 4930,
+					"status": "missing-in-source"
+				},
+				"lib/watcher.js": {
+					"match": false,
+					"packageHash": "95aaf99cfe493f85f9f5a650ddd73fc43157ddb61ea54ccefd665845385df4ba",
+					"size": 1762,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,11 @@\n {\n   \"name\": \"node-etcd\",\n-  \"version\": \"0.5.0\",\n-  \"description\": \"etcd library for node.js\",\n+  \"version\": \"7.0.0\",\n+  \"description\": \"etcd library for node.js (etcd v2 api)\",\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"http://github.com/stianeikeland/node-etcd.git\"\n+  },\n   \"licenses\": [\n     {\n       \"type\": \"BSD 3-Clause\",\n@@ -15,29 +19,61 @@\n       \"web\": \"http://eikeland.se/\"\n     }\n   ],\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"http://github.com/stianeikeland/node-etcd.git\"\n-  },\n+  \"contribuitors\": [\n+    {\n+      \"name\": \"Stian Eikeland\",\n+      \"url\": \"https://github.com/stianeikeland\"\n+    },\n+    {\n+      \"name\": \"Derek Brown\",\n+      \"email\": \"mail@derektbrown.com\",\n+      \"url\": \"derektbrown.com\"\n+    },\n+    {\n+      \"name\": \"Jon Morehouse\",\n+      \"email\": \"morehousej09@gmail.com\",\n+      \"url\": \"https://github.com/jonmorehouse\"\n+    },\n+    {\n+      \"name\": \"Bryan Rockwood\",\n+      \"email\": \"bryan.rockwood@c2fo.com\",\n+      \"url\": \"https://github.com/brockwood\"\n+    }\n+  ],\n   \"engines\": {\n-    \"node\": \">= 0.8.0\"\n+    \"node\": \">= 6.0.0\"\n   },\n   \"main\": \"lib/index.js\",\n   \"scripts\": {\n-    \"build\": \"coffee --bare --compile --output lib/ src/*.coffee\",\n-    \"prepublish\": \"coffee --bare --compile --output lib/ src/*.coffee\",\n-    \"postpublish\": \"rm -rf lib\",\n-    \"test\": \"node_modules/mocha/bin/mocha --compilers coffee:coffee-script\"\n+    \"build\": \"node_modules/.bin/coffee --bare --compile --output lib/ src/*.coffee\",\n+    \"prepublish\": \"node_modules/.bin/coffee --bare --compile --output lib/ src/*.coffee\",\n+    \"test\": \"node_modules/.bin/mocha --require coffee-coverage/register-istanbul --compilers coffee:coffee-script/register test/\",\n+    \"coverage\": \"node_modules/.bin/nyc npm test\",\n+    \"watch\": \"node_modules/.bin/mocha --compilers coffee:coffee-script/register --watch\"\n+  },\n+  \"nyc\": {\n+    \"check-coverage\": true,\n+    \"include\": [\n+      \"src/**/*.js\"\n+    ]\n   },\n   \"dependencies\": {\n-    \"underscore\": \"~1.5.0\",\n-    \"request\": \"~2.27.0\"\n+    \"deasync\": \"^0.1.13\",\n+    \"lodash\": \"^4.17.10\",\n+    \"request\": \"^2.87.0\",\n+    \"url-parse\": \"^1.4.3\"\n   },\n   \"devDependencies\": {\n-    \"coffee-script\": \"~1.6.0\",\n-    \"mocha\": \"~1.13.0\",\n-    \"should\": \"~1.3.0\",\n-    \"nock\": \"~0.22.0\"\n+    \"coffee-coverage\": \"2.0.1\",\n+    \"coffee-script\": \"1.12.7\",\n+    \"mocha\": \"^4.0.0\",\n+    \"nock\": \"^9.4.4\",\n+    \"nyc\": \"^12.0.0\",\n+    \"should\": \"11.2.1\",\n+    \"simple-mock\": \"0.8.0\"\n   },\n-  \"keywords\": [\"etcd\"]\n+  \"keywords\": [\n+    \"etcd\",\n+    \"raft\"\n+  ]\n }\n",
+					"match": false,
+					"packageHash": "0ee43790e982dff6d6bbc4235d874fc9ec6a008948c62464b5fb62315082a583",
+					"size": 1023,
+					"sourceHash": "b5cb04a45efd15a4a69ed6e6eb40fcf884bb391af922fca64f6e763cb2287150",
+					"status": "content"
+				},
+				"src/index.coffee": {
+					"diff": "--- published/src/index.coffee\n+++ rebuilt/src/index.coffee\n@@ -1,141 +1,256 @@\n-request = require 'request'\n-_       = require 'underscore'\n-Watcher = require './watcher'\n+_          = require 'lodash'\n+Watcher    = require './watcher'\n+Client     = require './client'\n HttpsAgent = (require 'https').Agent\n+URL        = require 'url-parse'\n \n+# Etcd client for etcd protocol version 2\n class Etcd\n \n-\t# Constructor, set etcd host and port.\n-\t# For https: provide {ca, crt, key} as sslopts.\n-\tconstructor: (@host = '127.0.0.1', @port = '4001', @sslopts = null) ->\n-\n-\t# Get value for given key\n-\tget: (key, callback) ->\n-\t\topt = @_prepareOpts \"keys/\" + @_stripSlashPrefix(key)\n-\t\trequest.get opt, @_responseHandler callback\n-\n-\t# Set key to value\n-\tset: (key, value, callback) ->\n-\t\t@setCustom key, value, {}, callback\n-\n-\t# Set key to value with expirey\n-\tsetTTL: (key, value, ttl, callback) ->\n-\t\t@setCustom key, value, {ttl: ttl}, callback\n-\n-\t# Atomic test and set value\n-\tsetTest: (key, value, prevValue, callback) ->\n-\t\t@setCustom key, value, {prevValue: prevValue}, callback\n-\n-\t# Atomic test and set value with ttl\n-\tsetTestTTL: (key, value, prevValue, ttl, callback) ->\n-\t\t@setCustom key, value, {prevValue: prevValue, ttl: ttl}, callback\n-\n-\t# Set key to value with exta options (ttl, prevValue, etc)\n-\tsetCustom: (key, value, extraopts, callback) ->\n-\t\topt = @_prepareOpts \"keys/\" + @_stripSlashPrefix(key)\n-\n-\t\t_.extend opt, {\n-\t\t\tform: { value: value }\n-\t\t}\n-\n-\t\tif extraopts?\n-\t\t\t_.extend opt.form, extraopts\n-\n-\t\t@_postRedirectHandler opt, @_responseHandler callback\n-\n-\t# Delete given key\n-\tdel: (key, callback) ->\n-\t\topt = @_prepareOpts \"keys/\" + @_stripSlashPrefix(key)\n-\t\trequest.del opt, @_responseHandler callback\n-\n-\t# Watch for value changes on a key\n-\twatch: (key, callback) ->\n-\t\topt = @_prepareOpts \"watch/\" + @_stripSlashPrefix(key)\n-\t\trequest.get opt, @_responseHandler callback\n-\n-\t# Watch for value changes on a key since a specific index\n-\twatchIndex: (key, index, callback) ->\n-\t\t@watchCustom key, {index: index}, callback\n-\n-\t# Watch with custom options\n-\twatchCustom: (key, opts, callback) ->\n-\t\topt = @_prepareOpts \"watch/\" + @_stripSlashPrefix(key)\n-\n-\t\t_.extend opt, {\n-\t\t\tform: opts\n-\t\t} if opts?\n-\n-\t\trequest.post opt, @_responseHandler callback\n-\n-\t# Returns an eventemitter that watches a key, emits 'change' on value change\n-\t# or 'reconnect' when trying to recover from errors.\n-\twatcher: (key, index = null) =>\n-\t\treturn new Watcher this, key, index\n-\n-\t# Get the etcd cluster machines\n-\tmachines: (callback) ->\n-\t\topt = @_prepareOpts \"keys/_etcd/machines\"\n-\t\trequest.get opt, @_responseHandler callback\n-\n-\t# Get the current cluster leader\n-\tleader: (callback) ->\n-\t\topt = @_prepareOpts \"leader\"\n-\t\trequest.get opt, @_responseHandler callback\n-\n-\t# Get statistics about the leader\n-\tleaderStats: (callback) ->\n-\t\topt = @_prepareOpts \"stats/leader\"\n-\t\trequest.get opt, @_responseHandler callback\n-\n-\t# Get statistics about the currently connected entity\n-\tselfStats: (callback) ->\n-\t\topt = @_prepareOpts \"stats/self\"\n",
+					"match": false,
+					"packageHash": "d4e93be9fd35d68840c85b5a5b9f37c7c3ceba348568579ae4518ff9994d8afa",
+					"size": 4023,
+					"sourceHash": "4aeac04c64933ffdf6245a1ba7d294196c6782c7d05742f6ba328f77ed20b0f4",
+					"status": "content"
+				},
+				"src/watcher.coffee": {
+					"diff": "--- published/src/watcher.coffee\n+++ rebuilt/src/watcher.coffee\n@@ -2,36 +2,96 @@\n \n # A eventemitter for watching changes on a given key for etcd.\n # Emits:\n-# \t'change' - on value change\n-# \t'reconnect' - on errors/timeouts\n+#   'change' - on value change\n+#   'reconnect' - on errors/timeouts\n+#   '<etcd action>' - the etcd action that triggered the watcher (set, delete, etc)\n #\n-# \tAutomatically reconnects and backs off on errors.\n+#   Automatically reconnects and backs off on errors.\n #\n class Watcher extends EventEmitter\n \n-\tconstructor: (@etcd, @key, @index = null) ->\n-\t\t@retryAttempts = 0\n-\t\t@_watch()\n-\n-\t_watch: () =>\n-\t\tif @index is null\n-\t\t\t@etcd.watch @key, @_respHandler\n-\t\telse\n-\t\t\t@etcd.watchIndex @key, @index, @_respHandler\n-\n-\t_respHandler: (err, val) =>\n-\t\tif val?.index?\n-\t\t\t@retryAttempts = 0\n-\t\t\t@index = val.index + 1\n-\t\t\t@emit 'change', val\n-\t\t\t@_watch()\n-\n-\t\tif err isnt null\n-\t\t\t@emit 'reconnect', { error: err, reconnectcount: @retryAttempts }\n-\t\t\t@_retry()\n-\n-\t_retry: () =>\n-\t\tsetTimeout @_watch, 500 * @retryAttempts\n-\t\t@retryAttempts++\n+  constructor: (@etcd, @key, @index = null, @options = {}) ->\n+    @stopped = false\n+    @retryAttempts = 0\n+    @_watch()\n+\n+\n+  stop: () =>\n+    @stopped = true\n+    @request.abort()\n+    @emit 'stop', \"Watcher for '#{@key}' aborted.\"\n+\n+\n+  _watch: () =>\n+    if @index is null\n+      @request = @etcd.watch @key, @options, @_respHandler\n+    else\n+      @request = @etcd.watchIndex @key, @index, @options, @_respHandler\n+\n+\n+  _error: (err) =>\n+    # Something went wrong, most likely on the network,\n+    # maybe disconnected, or similar.\n+    error = new Error 'Connection error, reconnecting.'\n+    error.error = err\n+    error.reconnectCount = @retryAttempts\n+    @emit 'reconnect', error\n+    @_retry()\n+\n+\n+  _missingValue: (headers) =>\n+    # Etcd sent us an empty response, it seems to do this when\n+    # it times out a watching client.\n+    error = new Error 'Etcd timed out watcher, reconnecting.'\n+    error.headers = headers\n+    @retryAttempts = 0\n+    @emit 'reconnect', error\n+    @_watch()\n+\n+\n+  _valueChanged: (val, headers) =>\n+    # Valid data received, value was changed.\n+    @retryAttempts = 0\n+    @index = val.node.modifiedIndex + 1\n+    @emit 'change', val, headers\n+    @emit val.action, val, headers if val.action?\n+    @_watch()\n+\n+\n+  _unexpectedData: (val, headers) =>\n+    # Unexpected data received\n+    error = new Error 'Received unexpected response'\n+    error.response = val;\n+    @emit 'error', error\n+    @_retry()\n+\n+\n+  _resync: (err) =>\n+    @index = err.error.index\n+    @retryAttempts = 0\n",
+					"match": false,
+					"packageHash": "9fb9339591df62c490b9e4c57c14e3a85aed6fad3c8edac66cfaaa86c7bbca99",
+					"size": 818,
+					"sourceHash": "b1a29749f1844654c8dde29ebab1be88e1bc878933e7a28b83c15ed1c2a383f4",
+					"status": "content"
+				},
+				"test/index.coffee": {
+					"diff": "--- published/test/index.coffee\n+++ rebuilt/test/index.coffee\n@@ -1,134 +1,443 @@\n should = require 'should'\n nock = require 'nock'\n+simple = require 'simple-mock'\n Etcd = require '../src/index.coffee'\n \n-# Tests for utility functions\n \n-describe 'Utility', () ->\n \n-\tetcd = new Etcd\n+# Set env var to skip timeouts\n+process.env.RUNNING_UNIT_TESTS = true\n+\n+# Helpers\n+\n+getNock = (host = 'http://127.0.0.1:2379') ->\n+  nock host\n+\n+\n+beforeEach () ->\n+  nock.cleanAll()\n+\n+# Tests for utility functions\n+\n+describe 'Utility', ->\n \n-\tdescribe '#_stripSlashPrefix()', () ->\n-\t\tit 'should strip prefix-/ from key', () ->\n-\t\t\tetcd._stripSlashPrefix(\"/key/\").should.equal(\"key/\")\n-\t\t\tetcd._stripSlashPrefix(\"key/\").should.equal(\"key/\")\n-\n-\tdescribe '#_prepareOpts()', () ->\n-\t\tit 'should return default request options', () ->\n-\t\t\tetcd._prepareOpts('keypath/key').should.include {\n-\t\t\t\tjson: true\n-\t\t\t\turl: 'http://127.0.0.1:4001/v1/keypath/key'\n-\t\t\t}\n-\n-\tdescribe '#_responseHandler()', () ->\n-\n-\t\tit 'should handle responses', () ->\n-\t\t\thandler = etcd._responseHandler (err, val) ->\n-\t\t\t\terr.should.equal 'err'\n-\t\t\t\tval.should.equal 'body'\n-\t\t\thandler 'err', '', 'body'\n-\n-\t\tit 'should handle errors', () ->\n-\t\t\thandler = etcd._responseHandler (err, val) ->\n-\t\t\t\terr.should.include {errorCode: 1}\n-\t\t\t\tval.should.equal ''\n-\t\t\thandler 'err', '', {errorCode: 1}\n-\n-\n-# Tests for exposed api functions\n-\n-describe 'Basic functions', () ->\n-\n-\tetcd = new Etcd\n-\n-\tgetNock = () ->\n-\t\tnock 'http://127.0.0.1:4001'\n-\n-\tcheckVal = (done) ->\n-\t\t(err, val) ->\n-\t\t\tval.should.include { value: \"value\" }\n-\t\t\tdone err, val\n-\n-\tdescribe '#get()', () ->\n-\t\tit 'should return entry from etcd', (done) ->\n-\t\t\tgetNock()\n-\t\t\t\t.get('/v1/keys/key')\n-\t\t\t\t.reply(200, '{\"action\":\"GET\",\"key\":\"/key\",\"value\":\"value\",\"index\":1}')\n-\t\t\tetcd.get 'key', checkVal done\n-\n-\tdescribe '#set()', () ->\n-\t\tit 'should post key=value to etcd', (done) ->\n-\t\t\tgetNock()\n-\t\t\t\t.post('/v1/keys/key', { value: \"value\" })\n-\t\t\t\t.reply(200, '{\"action\":\"SET\",\"key\":\"/key\",\"prevValue\":\"value\",\"value\":\"value\",\"index\":1}')\n-\t\t\tetcd.set 'key', 'value', checkVal done\n-\n-\t\tit 'should follow 307 redirects', (done) ->\n-\t\t\t(nock 'http://127.0.0.1:4002')\n-\t\t\t\t.post('/v1/keys/key', { value: \"value\" })\n-\t\t\t\t.reply(200, '{\"action\":\"SET\",\"key\":\"/key\",\"prevValue\":\"value\",\"value\":\"value\",\"index\":1}')\n-\n-\t\t\t(nock 'http://127.0.0.1:4001')\n-\t\t\t\t.post('/v1/keys/key', { value: \"value\" })\n-\t\t\t\t.reply(307, \"\", { location: \"http://127.0.0.1:4002/v1/keys/key\" })\n-\n-\t\t\tetcd.set 'key', 'value', checkVal done\n-\n-\tdescribe '#setTest()', () ->\n-\t\tit 'should set key=value with prevValue as formdata', (done) ->\n-\t\t\tgetNock()\n-\t\t\t\t.post('/v1/keys/key', { value: \"new\", prevValue: \"old\" })\n-\t\t\t\t.reply(200, '{\"action\":\"SET\",\"key\":\"/key\",\"prevValue\":\"prev\",\"value\":\"value\",\"index\":1}')\n",
+					"match": false,
+					"packageHash": "78d75d7317d41bfa02c87e5ed9223b56aeea2322ad9ad688de41e9a3ccbc4c27",
+					"size": 4270,
+					"sourceHash": "80c27a27407c141ac02385e5ec5663f78f0f05dd7d770910e9992c068a54f304",
+					"status": "content"
+				},
+				"test/watcher.coffee": {
+					"diff": "--- published/test/watcher.coffee\n+++ rebuilt/test/watcher.coffee\n@@ -1,63 +1,161 @@\n-require 'should'\n+should = require 'should'\n+nock = require 'nock'\n+\n+Etcd = require '../src/index'\n Watcher = require '../src/watcher.coffee'\n \n class FakeEtcd\n-\tconstructor: () ->\n-\t\t@cb = () ->\n+  constructor: ->\n+    @stopped = false\n+    @cb = ->\n+\n+  abort: -> {abort: => @stopped = true}\n+\n+  watch: (key, options, cb) ->\n+    key.should.equal 'key'\n+    @cb = cb\n+    return @abort()\n+\n+  watchIndex: (key, index, options, cb) ->\n+    key.should.equal 'key'\n+    @cb = cb\n+    return @abort()\n+\n+  change: (err, val, header = {}) ->\n+    @cb err, val, header\n+\n+\n+describe 'Watcher', ->\n+  it 'should emit change on watch change', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n+\n+    w.on 'change', (val) ->\n+      val.should.containEql { node: { modifiedIndex: 0 } }\n+      done()\n+\n+    etcd.change null, { node: { modifiedIndex: 0 } }\n+\n+  it 'should emit reconnect event on error', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n+\n+    w.on 'reconnect', (err) ->\n+      err.should.containEql { error: \"error\" }\n+      done()\n+\n+    etcd.change \"error\", null\n+\n+  it 'should emit error if received content is invalid', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n+    w.on 'error', -> done()\n+\n+    etcd.change null, 'invalid content', {}\n+\n+  it 'should emit error object on error', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n+    w.on 'error', (err) ->\n+      err.should.be.an.instanceOf Error\n+      done()\n+\n+    etcd.change null, 'invalid content', {}\n+\n+  it 'should use provided options', (done) ->\n+    etcd = new FakeEtcd\n+\n+    etcd.watch = (key, opt, cb) ->\n+      opt.should.containEql { recursive: true }\n+      done()\n+\n+    w = new Watcher etcd, 'key', null, { recursive: true }\n+\n+  it 'should emit action on event', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n+    w.on 'set', (res) -> done()\n+\n+    etcd.change null, { action: 'set', node: { key: '/key', value: 'value', modifiedIndex: 1, createdIndex: 1 } }\n \n-\twatch: (key, cb) ->\n-\t\tkey.should.equal 'key'\n-\t\t@cb = cb\n+  it 'should reconnect (call watch again) on error', (done) ->\n+    etcd = new FakeEtcd\n+    w = new Watcher etcd, 'key'\n \n-\twatchIndex: (key, index, cb) ->\n-\t\tkey.should.equal 'key'\n-\t\t@cb = cb\n+    etcd.watch = (key, cb) ->\n+      w.retryAttempts.should.equal 1\n+      done()\n \n",
+					"match": false,
+					"packageHash": "ff6949d89b5c69ab0f781ffa95745a3863ee497eab9589d5ea1e4728f8642773",
+					"size": 1195,
+					"sourceHash": "9bd1feb2c963ca7e55c9c9b4fd08c1224d43efab88a1f6af71bbf15ac4a0d09c",
+					"status": "content"
+				},
+				"src/client.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/client.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 1,
+				"missingInPackage": 2,
+				"missingInSource": 4,
+				"score": 0.07692307692307693,
+				"totalFiles": 13
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "ajv",
+				"version": "5.5.2"
+			},
+			{
+				"name": "asn1",
+				"version": "0.2.4"
+			},
+			{
+				"name": "assert-plus",
+				"version": "1.0.0"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.7.0"
+			},
+			{
+				"name": "aws4",
+				"version": "1.8.0"
+			},
+			{
+				"name": "bcrypt-pbkdf",
+				"version": "1.0.2"
+			},
+			{
+				"name": "bindings",
+				"version": "1.2.1"
+			},
+			{
+				"name": "caseless",
+				"version": "0.12.0"
+			},
+			{
+				"name": "co",
+				"version": "4.6.0"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.7"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "dashdash",
+				"version": "1.14.1"
+			},
+			{
+				"name": "deasync",
+				"version": "0.1.13"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ecc-jsbn",
+				"version": "0.1.2"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "extsprintf",
+				"version": "1.3.0"
+			},
+			{
+				"name": "fast-deep-equal",
+				"version": "1.1.0"
+			},
+			{
+				"name": "fast-json-stable-stringify",
+				"version": "2.0.0"
+			},
+			{
+				"name": "forever-agent",
+				"version": "0.6.1"
+			},
+			{
+				"name": "form-data",
+				"version": "2.3.2"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.6"
+			},
+			{
+				"name": "getpass",
+				"version": "0.1.7"
+			},
+			{
+				"name": "har-schema",
+				"version": "2.0.0"
+			},
+			{
+				"name": "har-validator",
+				"version": "5.1.0"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.2.0"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isstream",
+				"version": "0.1.2"
+			},
+			{
+				"name": "jsbn",
+				"version": "0.1.1"
+			},
+			{
+				"name": "json-schema",
+				"version": "0.2.3"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "0.3.1"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsprim",
+				"version": "1.4.1"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.13"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.36.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.20"
+			},
+			{
+				"name": "nan",
+				"version": "2.11.1"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.9.0"
+			},
+			{
+				"name": "performance-now",
+				"version": "2.1.0"
+			},
+			{
+				"name": "psl",
+				"version": "1.1.29"
+			},
+			{
+				"name": "punycode",
+				"version": "1.4.1"
+			},
+			{
+				"name": "qs",
+				"version": "6.5.2"
+			},
+			{
+				"name": "querystringify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "request",
+				"version": "2.88.0"
+			},
+			{
+				"name": "requires-port",
+				"version": "1.0.0"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "sshpk",
+				"version": "1.15.1"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.4.3"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.6.0"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "0.14.5"
+			},
+			{
+				"name": "url-parse",
+				"version": "1.4.3"
+			},
+			{
+				"name": "uuid",
+				"version": "3.3.2"
+			},
+			{
+				"name": "verror",
+				"version": "1.10.0"
+			}
+		]
+	}
+]
