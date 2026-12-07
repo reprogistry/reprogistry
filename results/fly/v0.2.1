@@ -1,0 +1,974 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-07T19:31:23.962Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.5.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fly@0.2.1",
+			"name": "fly",
+			"version": "0.2.1",
+			"location": "https://registry.npmjs.org/fly/-/fly-0.2.1.tgz",
+			"integrity": "sha512-3qYwqB0vmpsgAvGSOsdVdlO7nEA7/0F2Pn2TFaQlMSnW5L9rj4CErvBCeOE/Ie9enW1tlZvfzqXi0hf6aHbNXA==",
+			"publishedAt": "2015-07-11T06:13:37.153Z",
+			"publishedWith": {
+				"node": "0.12.1",
+				"npm": "2.12.1"
+			},
+			"dependencies": {
+				"co": "^4.5.4",
+				"mz": "^2.0.0",
+				"clor": "^1.0.0",
+				"glob": "^5.0.13",
+				"mkdirp": "^0.5.1",
+				"parsec": "^0.0.8",
+				"rimraf": "^2.4.0",
+				"fly-util": "^2.0.0",
+				"babel-core": "^5.6.15",
+				"dateformat": "^1.0.11",
+				"prettyjson": "^1.1.2",
+				"yieldables": "^0.2.0",
+				"babel-runtime": "^5.4.7"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/flyjs/fly.git",
+			"spec": "github:flyjs/fly#fd004ad82c5a50c6824446fb298c43fc68185f00"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".eslintignore": {
+					"match": false,
+					"packageHash": "d5c0cf909bc703d660eea511da227da92cb91fb71f58e62e6a1b9b9db193d0f8",
+					"size": 31,
+					"status": "missing-in-source"
+				},
+				".eslintrc": {
+					"match": false,
+					"packageHash": "4b47495ccc54269c0d7cc88ba01931a31190deaedd998cb0745a3f0010fa69ef",
+					"size": 342,
+					"status": "missing-in-source"
+				},
+				".npmignore": {
+					"match": false,
+					"packageHash": "ea8ed1dd6820f402bca5f29aad8c0415d4c40c54823031a8b6bf93d7db4b48c6",
+					"size": 420,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,5 +1,6 @@\n language: node_js\n node_js:\n-  - iojs\n-  - \"0.12\"\n-script: \"npm test\"\n+  - node\n+install:\n+  - npm install -g codecov\n+  - npm install\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "f8d4e681b6c794c5c455b2e46163da07d322ef12081e4708a26ae34624235a43",
+					"size": 66,
+					"sourceHash": "77fd6fe9ebdadf53eef7e5f007fd3218fd008a740493e25183fa240d9631b7ba",
+					"status": "content"
+				},
+				"CHANGELOG.md": {
+					"diff": "--- published/CHANGELOG.md\n+++ rebuilt/CHANGELOG.md\n@@ -1,283 +1,17 @@\n-<div align=\"center\">\n-  <a href=\"http://github.com/flyjs/fly\">\n-    <img width=120px  src=\"https://cloud.githubusercontent.com/assets/8317250/8430194/35c6043a-1f6a-11e5-8cbd-af6cc86baa84.png\">\n-  </a>\n-</div>\n-\n # Changelog\n \n-+ [v0.2.0](#v020)\n-  + [Async Transformers](#async-transformers)\n-+ [v0.1.11](#v0111)\n-+ [v0.1.10](#v0110)\n-+ [v0.1.9](#v019)\n-+ [v0.1.8](#v018)\n-+ [v0.1.7](#v017)\n-  + [Cascading Tasks](#cascading-tasks)\n-+ [v0.1.6](#v016)\n-+ [v0.1.5](#v015)\n-+ [v0.1.4](#v014)\n-+ [v0.1.3](#v013)\n-+ [v0.1.2](#v012)\n-+ [v0.1.1](#v011)\n-+ [v0.1.0](#v010)\n-  + [Multi-Flyfile Support](#multi-flyfile-support)\n-  + [Plugins API update](#plugins-api-update)\n-  + [`watch` API update](#watch-api-update)\n-+ [v0.0.1](#001)\n-\n-## v0.2.0\n-\n-### Async Transformers\n-\n-+ This version introduces direct API support to work with async transformers. For example, if you have a filter such as `myFilter(source, cb)`, where `cb` is a callback run by `myFilter` when it's finished transforming the source, you can plug this functionality into Fly as follows:\n-\n-```js\n-this.filter(\"myPlugin\", (source, options) => {\n-  return this.defer(myFilter).call(this, source, options)\n-  //or→ return this.defer(myFilter)(source, options)\n-})\n-```\n-\n-If you need more advanced error handling you can return a promise yourself:\n-\n-```js\n-this.filter(\"myPlugin\", function (source, options) {\n-  return new Promise((resolve, reject) => {\n-    myFilter(source, function (data, error) {\n-      // advanced error handling\n-      else resolve(data)\n-    })\n-  })\n-})\n-```\n-\n-Before this landed only sync transformers were supported by plugins.\n-\n-+ Now plugins can specify the file extension transformed files should have.\n-\n-```js\n-this.filter(\"myFilter\", (source, options) => {}, {\n-  extension: \".html\"\n-})\n-```\n-\n-+ Fix a bug in the `npm` scripts that was causing the build to fail due to the tests not being able to find the `dist/` directory. Now `npm run build` only compiles the project.\n-\n-+ Default tasks named `main` will no longer work as the _default_ task, please rename to `default` or export a default task.\n-\n-ES5\n-```js\n-module.exports = function* () { ... }\n-```\n-\n-ES6~\n-```js\n-export default function* () { ... }\n-```\n-\n-+ We are now back to using `co` at the CLI bootstraper `bin/index.js` and having `src/index.js` simply export a generator.\n-\n-## v0.1.10\n-\n-+ Bump interpret version with correct support for Earl Grey.\n-\n-## v0.1.10\n-\n-+ Bugfix: Same bug as [v0.1.8](#v018), but this is correctly fixed by adding `babel-core` to dependencies. `babel` is still kept in `devDependencies` as you will need it to compile Fly during development.\n-\n-+ Fix links in `CHANGELOG.md` versions.\n-\n-## v0.1.9\n-\n-+ Improve deploy script to add pushing to the origin as well.\n-\n-## v0.1.8\n-\n-+ Bugfix: Fly was not correctly transpiling ES6/ES7 Flyfiles using the `export` keyword in new installations. The cause was the npm build script was missing the  `--modules common` flag.\n",
+					"match": false,
+					"packageHash": "2edaf62f1aca10c87407f61a1272880885f4dbc7a96c33ac3d7dc1552cc705e1",
+					"size": 10520,
+					"sourceHash": "f4016c4aacfc4bcc5b2d3b7209bc47fd4ae3fe722fe44ec0d7a17723c2d2ab41",
+					"status": "content"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"packageHash": "d6270ea0955f8e95bd8c4869a015bc535fe8cec2ca768f370fa4352a0d52e6b4",
+					"size": 2090,
+					"status": "missing-in-source"
+				},
+				"Flyfile.babel.js": {
+					"match": false,
+					"packageHash": "face21d90d69ab76197488bd4534ef1b7c227567471c0a7e66d5f2a850a9e10b",
+					"size": 317,
+					"status": "missing-in-source"
+				},
+				"Flyfile.js": {
+					"match": false,
+					"packageHash": "fc6475c55bf373e6a1eac210d767a5233b1e5c41f8b8f9aa4c4dc347f2f667f4",
+					"size": 233,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,24 +1,21 @@\n-The MIT License (MIT)\n+MIT License\n \n-Copyright (c) 2015 Jorge Bucaran\n+Copyright (c) 2018 wendux\n \n-Permission is hereby granted, free of charge, to any person\n-obtaining a copy of this software and associated documentation\n-files (the \"Software\"), to deal in the Software without\n-restriction, including without limitation the rights to use,\n-copy, modify, merge, publish, distribute, sublicense, and/or sell\n-copies of the Software, and to permit persons to whom the\n-Software is furnished to do so, subject to the following\n-conditions:\n+Permission is hereby granted, free of charge, to any person obtaining a copy\n+of this software and associated documentation files (the \"Software\"), to deal\n+in the Software without restriction, including without limitation the rights\n+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n+copies of the Software, and to permit persons to whom the Software is\n+furnished to do so, subject to the following conditions:\n \n-The above copyright notice and this permission notice shall be\n-included in all copies or substantial portions of the Software.\n+The above copyright notice and this permission notice shall be included in all\n+copies or substantial portions of the Software.\n \n-THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES\n-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT\n-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\n-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\n-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\n-OTHER DEALINGS IN THE SOFTWARE.\n+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+SOFTWARE.\n",
+					"match": false,
+					"packageHash": "d0813e68c2738631fc77f54368de99a49fb180a90ac875064d78692e0047b787",
+					"size": 1080,
+					"sourceHash": "d161ac491d3555f2eb6e0d5915ab86a592ca88b04a2b61ec3f6f9bedfb7a74f8",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,99 +1,677 @@\n-> New Generation Build System\n+[English](https://github.com/wendux/fly/blob/master/README-EN.md)|中文简体\n \n-[![][fly-badge]][fly]\n-[![npm package][npm-ver-link]][fly]\n-[![][dl-badge]][npm-pkg-link]\n-[![][TravisLogo]][Travis]\n-![][mit-badge]\n+[![fly.js](https://github.com/wendux/fly/raw/master/fly.png)](https://wendux.github.io/dist/#/doc/flyio/readme)\n \n+[![npm version](https://img.shields.io/npm/v/flyio.svg)](https://www.npmjs.org/package/flyio)\n+[![build status](https://travis-ci.org/wendux/fly.svg?branch=master)](https://travis-ci.org/wendux/fly)\n+[![coverage](https://img.shields.io/codecov/c/github/wendux/fly/master.svg)](https://codecov.io/github/wendux/fly?branch=master)\n+[![size](https://img.shields.io/github/size/wendux/fly/dist/fly.min.js.svg)](https://unpkg.com/flyio@0.3.1/dist/fly.min.js)\n+![platform](https://img.shields.io/badge/platforms-All%20JavaScript%20Runtimes-blue.svg)\n \n-<p align=\"center\">\n-  <a href=\"http://github.com/flyjs/fly\">\n-    <img width=280px  src=\"https://cloud.githubusercontent.com/assets/8317250/8430194/35c6043a-1f6a-11e5-8cbd-af6cc86baa84.png\">\n-  </a>\n-</p>\n+## Fly.js\n \n+一个支持所有JavaScript运行环境的基于Promise的、支持请求转发、强大的http请求库。可以让您在多个端上尽可能大限度的实现代码复用。\n \n-<p align=\"center\">\n-  <b><a href=\"#about\">About</a></b>\n-  |\n-  <b><a href=\"#usage\">Usage</a></b>\n-  |\n-  <b><a href=\"/docs/README.md\">Documentation</a></b>\n-  |\n-  <b><a href=\"https://github.com/flyjs/fly/wiki#plugins\">Plugins</a></b>\n-  |\n-  <b><a href=\"#contributing\">Contributing</a></b>\n \n-  <p align=\"center\">\n-    <a href=\"https://gitter.im/flyjs/fly?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge\">\n-      <img src=\"https://badges.gitter.im/Join%20Chat.svg\">\n-    </a>\n-  </p>\n-</p>\n+### 浏览器支持\n \n-<br>\n+| ![Chrome](https://raw.github.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png) | ![Firefox](https://raw.github.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png) | ![Safari](https://raw.github.com/alrra/browser-logos/master/src/safari/safari_48x48.png) | ![Opera](https://raw.github.com/alrra/browser-logos/master/src/opera/opera_48x48.png) | ![Edge](https://raw.github.com/alrra/browser-logos/master/src/edge/edge_48x48.png) | ![IE](https://raw.github.com/alrra/browser-logos/master/src/archive/internet-explorer_9-11/internet-explorer_9-11_48x48.png) |\n+| ---------------------------------------- | ---------------------------------------- | ---------------------------------------- | ---------------------------------------- | ---------------------------------------- | ---------------------------------------- |\n+| ✔                                        | ✔                                        | ✔                                        | ✔                                        | ✔                                        | > 8                                      |\n \n-## About\n \n-_Fly_ is a modern [build system](https://en.wikipedia.org/wiki/Build_automation) for [Node](https://nodejs.org/) based in [_co_-routines](https://medium.com/@tjholowaychuk/callbacks-vs-coroutines-174f1fe66127), [generators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*) and [promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise). See [why](https://github.com/flyjs/fly/issues/3) _Fly_ is good.\n \n-_Fly_ has [robust error handling](https://medium.com/@tjholowaychuk/callbacks-vs-coroutines-174f1fe66127), [callback _heaven_](http://jakearchibald.com/2014/es7-async-functions/), [cascading tasks](https://github.com/flyjs/fly/blob/master/CHANGELOG.md#cascading-tasks), [parallel execution](https://github.com/flyjs/fly/blob/master/docs/README.md#features) and a simple [API](https://github.com/flyjs/fly/blob/master/docs/README.md#api).\n+### 其它支持的平台\n+<table>\n+    <tbody>\n+    <tr>\n+        <td align=\"center\" valign=\"middle\">\n+            <a href=\"https://nodejs.org/\">\n+                <img  src=\"https://github.com/wendux/fly/raw/master/imgs/node.png\" alt=\"node logo\">\n+            </a>\n+        </td>\n+        <td align=\"center\" valign=\"middle\">\n+            <a href=\"https://mp.weixin.qq.com/\">\n+                <img  src=\"https://github.com/wendux/fly/raw/master/imgs/mp.png\" alt=\"Mini Program logo\">\n+            </a>\n+        </td>\n+        <td align=\"center\" valign=\"middle\">\n+            <a href=\"http://facebook.github.io/react-native/\">\n+                <img  src=\"https://github.com/wendux/fly/raw/master/imgs/rn.png\" alt=\"mpvue logo\">\n+            </a>\n+        </td>\n+        <td align=\"center\" valign=\"middle\">\n+            <a href=\"http://weex.apache.org/\">\n+                <img  src=\"https://github.com/wendux/fly/raw/master/imgs/weex.png\" alt=\"weex logo\">\n+            </a>\n+        </td>\n+        <td align=\"center\" valign=\"middle\">\n+            <a href=\"https://www.quickapp.cn/\">\n+                <img  src=\"https://github.com/wendux/fly/raw/master/imgs/hp.png\" alt=\"quick app logo\">\n+            </a>\n+</td>\n+<td align=\"center\" valign=\"middle\">\n+            <a href=\"https://mini.open.alipay.com/channel/miniIndex.htm\">\n+<img width=\"40\" src=\"https://gw.alipayobjects.com/zos/rmsportal/kjenedafWxLSvoQqNxUF.png\" alt=\"支付宝小程序\"> 支付宝小程序\n+            </a>\n+        </td>\n+    </tr>\n+    </tbody>\n+</table>  \n \n-See the [documentation](/docs/README.md) to learn more about how to use Fly and write your own [plugins](/docs/README.md#plugins).\n+目前Fly.js支持的平台包括：[Node.js](https://nodejs.org/) 、[微信小程序](https://mp.weixin.qq.com/cgi-bin/wx) 、[Weex](http://weex.apache.org/) 、[React Native](http://facebook.github.io/react-native/) 、[Quick App](https://www.quickapp.cn/) 和浏览器，这些平台的 JavaScript 运行时都是不同的。更多的平台正在持续添加中，请保持关注。\n \n-## Usage\n-### Install\n",
+					"match": false,
+					"packageHash": "84bd1c6f96427b243c6b51f0a581f66be4650295a42e7558588dfb6107c61758",
+					"size": 3531,
+					"sourceHash": "8f224679149cacbeb53bf20185e70b140f4dc152cc387c1a85def66ddfc25ccd",
+					"status": "content"
+				},
+				"bin/index.js": {
+					"match": false,
+					"packageHash": "f908a3b8fbc34a92e05fc79f551f26638c89b01e6b0ed7ee556faf8898db3ec2",
+					"size": 460,
+					"status": "missing-in-source"
+				},
+				"dist/cli/help.js": {
+					"match": false,
+					"packageHash": "5453315c0de83735194dc4749f8b22ffa7081e4fa4dc46675d9a488e20c30e59",
+					"size": 919,
+					"status": "missing-in-source"
+				},
+				"dist/cli/index.js": {
+					"match": false,
+					"packageHash": "43ca853757d6c60f152576475e57a3ba864b9fd489b4f2cfd6f849c43247afa4",
+					"size": 673,
+					"status": "missing-in-source"
+				},
+				"dist/cli/list.js": {
+					"match": false,
+					"packageHash": "c946135dcb9fbb3440a5c48975a5d15b1c86cbcdab8c12fe63caf6144f0925d6",
+					"size": 1297,
+					"status": "missing-in-source"
+				},
+				"dist/cli/spawn.js": {
+					"match": false,
+					"packageHash": "7823637fe6ea1cda9369a34e862f7a4d42ec8f29de539d1121febeaff6012c91",
+					"size": 1723,
+					"status": "missing-in-source"
+				},
+				"dist/cli/version.js": {
+					"match": false,
+					"packageHash": "7a47b02e6269fcee5636b798eabdfd3f1d0013fe67c5993c61dff23aed11aa3b",
+					"size": 248,
+					"status": "missing-in-source"
+				},
+				"dist/emitter.js": {
+					"match": false,
+					"packageHash": "fd0fc3b8635bb05ba7cc83b85985914647c5d7d6bb2db1aee6c1385dfc997ac4",
+					"size": 1097,
+					"status": "missing-in-source"
+				},
+				"dist/fly.js": {
+					"diff": "--- published/dist/fly.js\n+++ rebuilt/dist/fly.js\n@@ -1,726 +1,541 @@\n-\"use strict\";\n-\n-var _inherits = require(\"babel-runtime/helpers/inherits\")[\"default\"];\n-\n-var _get = require(\"babel-runtime/helpers/get\")[\"default\"];\n-\n-var _createClass = require(\"babel-runtime/helpers/create-class\")[\"default\"];\n-\n-var _classCallCheck = require(\"babel-runtime/helpers/class-call-check\")[\"default\"];\n-\n-var _Object$assign = require(\"babel-runtime/core-js/object/assign\")[\"default\"];\n-\n-var _Object$keys = require(\"babel-runtime/core-js/object/keys\")[\"default\"];\n-\n-var _regeneratorRuntime = require(\"babel-runtime/regenerator\")[\"default\"];\n-\n-var _getIterator = require(\"babel-runtime/core-js/get-iterator\")[\"default\"];\n-\n-var _Promise = require(\"babel-runtime/core-js/promise\")[\"default\"];\n-\n-var _Symbol$iterator = require(\"babel-runtime/core-js/symbol/iterator\")[\"default\"];\n-\n-var _interopRequireDefault = require(\"babel-runtime/helpers/interop-require-default\")[\"default\"];\n-\n-var _interopRequireWildcard = require(\"babel-runtime/helpers/interop-require-wildcard\")[\"default\"];\n-\n-Object.defineProperty(exports, \"__esModule\", {\n-  value: true\n-});\n-\n-var _co = require(\"co\");\n-\n-var _co2 = _interopRequireDefault(_co);\n-\n-var _mzFs = require(\"mz/fs\");\n-\n-var _mzFs2 = _interopRequireDefault(_mzFs);\n-\n-var _mkdirp = require(\"mkdirp\");\n-\n-var _mkdirp2 = _interopRequireDefault(_mkdirp);\n-\n-var _rimraf = require(\"rimraf\");\n-\n-var _rimraf2 = _interopRequireDefault(_rimraf);\n-\n-var _path = require(\"path\");\n-\n-var _emitter = require(\"./emitter\");\n-\n-var _emitter2 = _interopRequireDefault(_emitter);\n-\n-var _fmt = require(\"./fmt\");\n-\n-var _fmt2 = _interopRequireDefault(_fmt);\n-\n-var _flyUtil = require(\"fly-util\");\n-\n-var _ = _interopRequireWildcard(_flyUtil);\n-\n-var Fly = (function (_Emitter) {\n-  /**\n-   * Create a new instance of Fly. Use fly.start(...) to run tasks.\n-   * @param {Object} Flyfile, also known as host\n-   * @param {String} relative base path / root\n-   * @param {Array} list of plugins to load.\n-   */\n-\n-  function Fly(_ref) {\n-    var _this = this;\n-\n-    var host = _ref.host;\n-    var _ref$root = _ref.root;\n-    var root = _ref$root === undefined ? \"./\" : _ref$root;\n-    var _ref$plugins = _ref.plugins;\n-    var plugins = _ref$plugins === undefined ? [] : _ref$plugins;\n-\n-    _classCallCheck(this, Fly);\n-\n-    _get(Object.getPrototypeOf(Fly.prototype), \"constructor\", this).call(this);\n-    this.defer = _.defer;\n-    this.encoding = process.env.ENCODING || \"utf8\";\n-    this.host = this.tasks = host instanceof Function ? _Object$assign(host, { \"default\": host }) : host;\n-\n-    _Object$keys(host).forEach(function (task) {\n-      return _this.tasks[task] = _this.host[task] = host[task].bind(_this);\n-    });\n+/******/ (function(modules) { // webpackBootstrap\n+/******/ \t// The module cache\n+/******/ \tvar installedModules = {};\n+/******/\n+/******/ \t// The require function\n+/******/ \tfunction __webpack_require__(moduleId) {\n+/******/\n+/******/ \t\t// Check if module is in cache\n+/******/ \t\tif(installedModules[moduleId]) {\n+/******/ \t\t\treturn installedModules[moduleId].exports;\n",
+					"match": false,
+					"packageHash": "b8ae9e6dff32e9ce14bac7733e3bbc3ec1fee7480ac950497193e2d1067a0906",
+					"size": 26282,
+					"sourceHash": "de00ae611313f5c2a5c6ac587451c4a12f2865aa368d5b6795e8af9fb7e8ff44",
+					"status": "content"
+				},
+				"dist/fmt.js": {
+					"match": false,
+					"packageHash": "da508e6ccae4c11de758dcfdcf422661824f1965593ea2db03f4c9e6fb874108",
+					"size": 1080,
+					"status": "missing-in-source"
+				},
+				"dist/index.js": {
+					"match": false,
+					"packageHash": "78bc50a3b601b0b863259dd27916a9920993191723ddc03af4e6cc098bccc39e",
+					"size": 2656,
+					"status": "missing-in-source"
+				},
+				"dist/reporter.js": {
+					"match": false,
+					"packageHash": "d6d0f5e38f48a66aafa17ed258b7955bda8ee627bdf3aecf5419e229c4d046b5",
+					"size": 2195,
+					"status": "missing-in-source"
+				},
+				"docs/README.ja.md": {
+					"match": false,
+					"packageHash": "4e22f7641105bcc9a1130ae40b5b9df287e62092573cc4383794a418f6062e80",
+					"size": 9076,
+					"status": "missing-in-source"
+				},
+				"docs/README.md": {
+					"match": false,
+					"packageHash": "d0186ab0d4d8e48f9e9ac37533e675b5ea274e9389986c254c707c843582ca53",
+					"size": 8455,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile-Start.babel.js": {
+					"match": false,
+					"packageHash": "f9b5097f76e33610bd55574f55518535c95ffccd30bc8293f7e6bcf1c38f43e6",
+					"size": 207,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile.babel.js": {
+					"match": false,
+					"packageHash": "3e90065f6d45911707c804178d03eca7270d0a2f6837f3b9af2c41f08a4eff93",
+					"size": 1394,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile.coffee": {
+					"match": false,
+					"packageHash": "4fe681f90e3fe7394cad4bc62ee29bf80a597f175963eabf805d9978dc76d42e",
+					"size": 747,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile.eg": {
+					"match": false,
+					"packageHash": "e8dacf77ea411db803c6461041c46569363a0500524bc165ae2e6112a38b2029",
+					"size": 371,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile.example.js": {
+					"match": false,
+					"packageHash": "157eec20aaada2be4dd1cf3db53a26f48a06a1004236c322e6998de4a70da5e0",
+					"size": 401,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile.js": {
+					"match": false,
+					"packageHash": "a913bfb1d269ca939ef0b6f62366fcccc1f9796306a48ea6eb20654957d22445",
+					"size": 1240,
+					"status": "missing-in-source"
+				},
+				"examples/Flyfile7.babel.js": {
+					"match": false,
+					"packageHash": "21205520b2486ced7fee0c2d89df9d68ebbdef443b736ee452af9330ff07431f",
+					"size": 970,
+					"status": "missing-in-source"
+				},
+				"examples/README.md": {
+					"match": false,
+					"packageHash": "71d0d92dba3c5b477a5b8dab2ab7998164b1a126a8ced4c9bc7c1049aeb5c370",
+					"size": 1077,
+					"status": "missing-in-source"
+				},
+				"examples/babel/dist/index.js": {
+					"match": false,
+					"packageHash": "42f782d50523dfcde0f05f8f55a1025086c3cabebcacb623fe8e6cdb8e2f51e8",
+					"size": 672,
+					"status": "missing-in-source"
+				},
+				"examples/babel/src/index.js": {
+					"match": false,
+					"packageHash": "8d0fc6a5bf66a304fd349a74c1e9f6d94aedb453e656790a7f6b8b2c1dab93b3",
+					"size": 286,
+					"status": "missing-in-source"
+				},
+				"examples/coffee/dist/all.min.js": {
+					"match": false,
+					"packageHash": "2688aafc3041ea92e6dc8c6860fec5428e677a118a58be48815dd92e6c773076",
+					"size": 140,
+					"status": "missing-in-source"
+				},
+				"examples/coffee/src/lib/index.coffee": {
+					"match": false,
+					"packageHash": "567d4f85a266bc7243620ca92ae7db9b4d9e699bf6d128b842f12fc21249f643",
+					"size": 45,
+					"status": "missing-in-source"
+				},
+				"examples/coffee/src/main.coffee": {
+					"match": false,
+					"packageHash": "b2f57597414736bd9ff330f1ee71d2edc5576526eb24faf262af42f3f8d24f3f",
+					"size": 70,
+					"status": "missing-in-source"
+				},
+				"examples/dummies/dummy": {
+					"match": false,
+					"packageHash": "dec1a30f5c37f73d1da006ae635eef26562b0c73cc0d03c806981d7dfabc2ace",
+					"size": 19,
+					"status": "missing-in-source"
+				},
+				"examples/dummy": {
+					"match": false,
+					"packageHash": "dec1a30f5c37f73d1da006ae635eef26562b0c73cc0d03c806981d7dfabc2ace",
+					"size": 19,
+					"status": "missing-in-source"
+				},
+				"examples/earl/build/js/all.js": {
+					"match": false,
+					"packageHash": "28dbdb85b655bcc80d6bb82aeafa5b32f7143245cbd894b99a18f53c5e41b358",
+					"size": 1538,
+					"status": "missing-in-source"
+				},
+				"examples/earl/src/index.eg": {
+					"match": false,
+					"packageHash": "41c98ee6b6bdceb470a2350051e188bfec975b7e425b3ed917a2bdd32379eed5",
+					"size": 166,
+					"status": "missing-in-source"
+				},
+				"examples/egcache/Flyfile.js": {
+					"match": false,
+					"packageHash": "7f28800ba8f6fcfc87bad9c10881005fac5375026c428275d54262111a5ebae0",
+					"size": 2141,
+					"status": "missing-in-source"
+				},
+				"examples/egcache/Flyfile.js.map": {
+					"match": false,
+					"packageHash": "57fe2030fab264db9f3e1ec889fcae6ca5e28c88028a19966d926ef0179c2f31",
+					"size": 816,
+					"status": "missing-in-source"
+				},
+				"examples/egcache/Flyfile.json": {
+					"match": false,
+					"packageHash": "a210d64ce6af63f5e56b07471edc19d2b178b8c8326122b4b46d3b29ae890c41",
+					"size": 48,
+					"status": "missing-in-source"
+				},
+				"examples/jade/dist/index.html": {
+					"match": false,
+					"packageHash": "549a641dced532ace9d99b8cdbc28afbbc0e2cf1901e60498980e581bc94a612",
+					"size": 340,
+					"status": "missing-in-source"
+				},
+				"examples/jade/index.jade": {
+					"match": false,
+					"packageHash": "e2de549c60898c9a3386915f51268c6c7c6194cc6530aedae8035778762bf6a2",
+					"size": 393,
+					"status": "missing-in-source"
+				},
+				"examples/lint/bad.js": {
+					"match": false,
+					"packageHash": "efe725c4af30c5e6f1b9d921f457cb637f7a5a1c27b2de3b63c84dd4f4eb5730",
+					"size": 79,
+					"status": "missing-in-source"
+				},
+				"examples/lint/good.js": {
+					"match": false,
+					"packageHash": "340985b341ee93b6c33a9d29faa703cbe06228b9d287931baa30ddd522983bf8",
+					"size": 110,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file1": {
+					"match": false,
+					"packageHash": "88192cc75fc7c3799c438b04274db4e5c087e2be96167159f78ea48b83f6b2b3",
+					"size": 15,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file2": {
+					"match": false,
+					"packageHash": "f39d7fa40ae8c8968ad6032d761ba9a030269f40598cd874c155be3b2c0e3d19",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file3": {
+					"match": false,
+					"packageHash": "9fe91855d9addb5f183637ff981825e104a3c48ae4720baf0f7b8d822be31793",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file4": {
+					"match": false,
+					"packageHash": "3198574aefaeeb25e800ee9d34907d25d8210f47d6de5e39d6360d0706a6b783",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file5": {
+					"match": false,
+					"packageHash": "77fe553c3680dc72dda12c6f5aa1408f284232fbadc197e8ee6d2cfc8220acff",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/dist/file6": {
+					"match": false,
+					"packageHash": "b28b045074be49972b13bfa0028ef2bece09c6d800da039e1216e3beab2d5e22",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file1": {
+					"match": false,
+					"packageHash": "60ee59c678b0465e8acf3947ae4ffb0356b03d64cc1261d8c5584a6052deeac7",
+					"size": 15,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file2": {
+					"match": false,
+					"packageHash": "d39cc6367ce087291cec7a6e26a5e4dd0cb0026c5bc00ae1083a9db8782b26bc",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file3": {
+					"match": false,
+					"packageHash": "d272da0c731be7655d05b9be7110c452875db6f94498d729d071a11d9b28b090",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file4": {
+					"match": false,
+					"packageHash": "a7bbd13d50d95bad40f313b507f0944759ea6ba0cac47061a8cfdffd63a9a763",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file5": {
+					"match": false,
+					"packageHash": "cb1760b2f34bbe561bda3545978f3d04273da09c04ccdf3bd79c6e25debe3042",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/map/src/file6": {
+					"match": false,
+					"packageHash": "43cdad9d283eb4fa718adeeeca610ddcf583688ccbf28af7a3646067c6bdf17f",
+					"size": 12,
+					"status": "missing-in-source"
+				},
+				"examples/package.json": {
+					"match": false,
+					"packageHash": "593bc0967753d26a0b7364ce688088d0b7dcce55394893b82ef826ee079d6079",
+					"size": 625,
+					"status": "missing-in-source"
+				},
+				"examples/plain/a.x": {
+					"match": false,
+					"packageHash": "6f50d1619aec8d87cfda85a39fc9a71a7c270dd263d26a610b5c86c04fb70592",
+					"size": 6,
+					"status": "missing-in-source"
+				},
+				"examples/plain/b.x": {
+					"match": false,
+					"packageHash": "52b14881d4f68c53395c8c3db5ac0a7e37465ef5062a4f53abcfdab8f8a6fc3c",
+					"size": 6,
+					"status": "missing-in-source"
+				},
+				"examples/plain/c.y": {
+					"match": false,
+					"packageHash": "7cc744f8a470f6b2ef8d49c307b97f57d603446912a0223aef75808d08d975eb",
+					"size": 6,
+					"status": "missing-in-source"
+				},
+				"examples/spec/anotherSpec.js": {
+					"match": false,
+					"packageHash": "8e3d2514d0362d6c8f912ddd2a689e286f27ed7a6e0b07cc91f098785b1755ee",
+					"size": 338,
+					"status": "missing-in-source"
+				},
+				"examples/spec/indexSpec.js": {
+					"match": false,
+					"packageHash": "c147acfd0083071f5df1ce8d0e6eb67fcc9107e8e2c4d81b7c45a210091821ed",
+					"size": 277,
+					"status": "missing-in-source"
+				},
+				"examples/styles/dist/style.styl": {
+					"match": false,
+					"packageHash": "eb045d78d273107348b0300c01d29b7552d622abbc6faf81b3ec55359aa9950c",
+					"size": 9,
+					"status": "missing-in-source"
+				},
+				"examples/styles/style.styl": {
+					"match": false,
+					"packageHash": "5d6c35c05cfadcd079c92bbe0e71d8e71323d380838189f6405e7f2de4adfb39",
+					"size": 272,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,62 +1,56 @@\n {\n-  \"name\": \"fly\",\n-  \"version\": \"0.2.1\",\n-  \"description\": \"Modern Build System\",\n-  \"main\": \"dist/index.js\",\n-  \"bin\": {\n-    \"fly\": \"./bin/index.js\"\n-  },\n-  \"dependencies\": {\n-    \"babel-core\": \"^5.6.15\",\n-    \"babel-runtime\": \"^5.4.7\",\n-    \"clor\": \"^1.0.0\",\n-    \"co\": \"^4.5.4\",\n-    \"dateformat\": \"^1.0.11\",\n-    \"fly-util\": \"^2.0.0\",\n-    \"glob\": \"^5.0.13\",\n-    \"mkdirp\": \"^0.5.1\",\n-    \"mz\": \"^2.0.0\",\n-    \"parsec\": \"^0.0.8\",\n-    \"prettyjson\": \"^1.1.2\",\n-    \"rimraf\": \"^2.4.0\",\n-    \"yieldables\": \"^0.2.0\"\n-  },\n-  \"devDependencies\": {\n-    \"babel\": \"^5.6.14\",\n-    \"babel-eslint\": \"^3.1.9\",\n-    \"coffee-script\": \"^1.9.3\",\n-    \"eslint\": \"^0.21.2\",\n-    \"fly-babel\": \"0.2.0\",\n-    \"fly-eslint\": \"0.2.0\",\n-    \"tap-spec\": \"^4.0.2\",\n-    \"tape\": \"^4.0.0\"\n-  },\n-  \"scripts\": {\n-    \"setup\": \"npm i && npm run test\",\n-    \"lint\": \"eslint src/\",\n-    \"test\": \"npm run build && npm run lint && npm run harmony-test | tspec\",\n-    \"build\": \"babel --optional runtime src/ -d ./dist\",\n-    \"deploy\": \"npm run test && git push origin master && npm publish\",\n-    \"harmony-test\": \"node --harmony --harmony_arrow_functions ./node_modules/tape/bin/tape test/*.js\"\n-  },\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"git+https://github.com/flyjs/fly.git\"\n+  \"name\": \"flyio\",\n+  \"version\": \"0.6.14\",\n+  \"main\": \"node-index.js\",\n+  \"browser\": \"index.js\",\n+  \"weapp\": \"dist/npm/wx.js\",\n+  \"author\": {\n+    \"name\": \"wendux\",\n+    \"email\": \"824783146@qq.com\",\n+    \"url\": \"https://github.com/wendux/fly\"\n   },\n+  \"license\": \"MIT\",\n+  \"description\": \"Lightweigh Promise based HTTP client for the browser and node.js\",\n   \"keywords\": [\n-    \"build system\",\n-    \"promise pipeline\",\n-    \"task runner\",\n-    \"task automation\"\n+    \"flyjs\",\n+    \"fly.js\"\n   ],\n-  \"author\": \"Jorge Bucaran\",\n-  \"license\": \"MIT\",\n+  \"respository\": {\n+    \"type\": \"git\",\n+    \"url\": \"https://github.com/wendux/fly\"\n+  },\n+  \"homepage\": \"https://github.com/wendux/fly\",\n   \"bugs\": {\n-    \"url\": \"https://github.com/flyjs/fly/issues\"\n+    \"url\": \"https://github.com/wendux/fly/issues\"\n   },\n-  \"engines\": {\n-    \"node\": \">= 0.11.16\",\n-    \"iojs\": \">= 1.0.0\"\n+  \"scripts\": {\n+    \"dev\": \"node build.js dev\",\n+    \"build\": \"node build.js npm && node build.js cdn && node build.js cdn-min && node build.js umd\",\n+    \"nodeTest\": \"node ./demon/nodeTest.js\",\n+    \"test\": \"karma start && codecov\",\n+    \"report-coverage\": \"codecov\"\n+  },\n+  \"typings\": \"./index.d.ts\",\n+  \"devDependencies\": {\n+    \"babel-core\": \"^6.0.0\",\n+    \"babel-loader\": \"^6.0.0\",\n+    \"babel-plugin-transform-runtime\": \"^6.0.0\",\n+    \"babel-preset-es2015\": \"^6.0.0\",\n+    \"babel-preset-es2017\": \"^6.24.1\",\n+    \"karma\": \"^2.0.2\",\n+    \"karma-babel-preprocessor\": \"^7.0.0\",\n+    \"karma-coverage\": \"^1.1.1\",\n+    \"karma-mocha\": \"^1.3.0\",\n+    \"karma-phantomjs-launcher\": \"^1.0.4\",\n",
+					"match": false,
+					"packageHash": "cc51e07d8f2a9fd708514ed56c331aa64b4172f8b313bd946cb5801f92e77890",
+					"size": 1562,
+					"sourceHash": "97e0a8392b3647bf43c10340df3ffbf5393ac4d08039eeca6af3cfe8a0eb3dff",
+					"status": "content"
+				},
+				"src/cli/help.js": {
+					"match": false,
+					"packageHash": "cdeb484e1cb8cba2389abb59e54cbf04ae4fcb811356b767d8eab9541efde575",
+					"size": 554,
+					"status": "missing-in-source"
+				},
+				"src/cli/index.js": {
+					"match": false,
+					"packageHash": "18f448bd90554d52e0dff4e1f927a3422f230e4e90a39592b9f23e53f10ddcd6",
+					"size": 159,
+					"status": "missing-in-source"
+				},
+				"src/cli/list.js": {
+					"match": false,
+					"packageHash": "f8523796d2230bf95d074ba3c8f99df4bce00e7b42adccf31391bfd912e9790a",
+					"size": 741,
+					"status": "missing-in-source"
+				},
+				"src/cli/spawn.js": {
+					"match": false,
+					"packageHash": "7b55bec2cf4bd33358f6f3915a01daa5953fec124702e24b9b0f44d662279272",
+					"size": 617,
+					"status": "missing-in-source"
+				},
+				"src/cli/version.js": {
+					"match": false,
+					"packageHash": "b6448e5670b1ddd16da0d34072a438fd436172087dcf3b604029b7c2a15d1ee2",
+					"size": 103,
+					"status": "missing-in-source"
+				},
+				"src/emitter.js": {
+					"match": false,
+					"packageHash": "696ddd16199e6c12c791e2de9bc3e0b503e101dd8cdf540fe45bbc6c03a42e0d",
+					"size": 517,
+					"status": "missing-in-source"
+				},
+				"src/fly.js": {
+					"diff": "--- published/src/fly.js\n+++ rebuilt/src/fly.js\n@@ -1,192 +1,369 @@\n-import co from \"co\"\n-import fs from \"mz/fs\"\n-import mkdirp from \"mkdirp\"\n-import rimraf from \"rimraf\"\n-import { dirname, join, parse } from \"path\"\n-import Emitter from \"./emitter\"\n-import fmt from \"./fmt\"\n-import * as _ from \"fly-util\"\n-\n-export default class Fly extends Emitter {\n-  /**\n-   * Create a new instance of Fly. Use fly.start(...) to run tasks.\n-   * @param {Object} Flyfile, also known as host\n-   * @param {String} relative base path / root\n-   * @param {Array} list of plugins to load.\n-   */\n-  constructor ({ host, root = \"./\", plugins = [] }) {\n-    super()\n-    this.defer = _.defer\n-    this.encoding = process.env.ENCODING || \"utf8\"\n-    this.host = this.tasks = host instanceof Function\n-      ? Object.assign(host, { default: host }) : host\n-\n-    Object.keys(host).forEach((task) =>\n-      this.tasks[task] = this.host[task] = host[task].bind(this))\n-\n-    process.chdir(this.root = root)\n-    plugins.forEach((plugin) => plugin.call(this))\n-  }\n-  /**\n-   * Log a message with a time stamp.\n-   */\n-  log (...args) {\n-    _.log(`[${fmt.time}] ${args}`)\n-    return this\n-  }\n-  /**\n-   * Rimraf paths.\n-   * @param {...String} paths\n-   */\n-  clear (...paths) {\n-    const _clear = this.defer(rimraf)\n-    return paths.map((path) => _clear(path))\n-  }\n-  /**\n-   * Concatenates files read via source.\n-   * @param {String} name of the concatenated file\n-   * @TODO: by default this operation should clear the target file to concat\n-   */\n-  concat (name) {\n-    this.write(function* ({ path, source }) {\n-      mkdirp.sync(path)\n-      yield fs.appendFile(join(path, name), source, this.encoding)\n-    })\n-    return this\n-  }\n-  /**\n-   * Append a writer to be applied after the globs are expanded and sources\n-   * read. Examples of writers are the default IO writer and concat.\n-   * @param {Generator} function yielding a promise.\n-   */\n-  write (writer) {\n-    this._writers.push(writer.bind(this))\n-    return this\n-  }\n-  /**\n-   * Add a transformer filter. If specified by name and Fly.prototype[name]\n-   * is undefined, extends prototype with a method closing on filter.\n-   * @param\n-   *   {String} name of the filter.\n-   *   {Object} { filter, options } object.\n-   *   {Function} filter function.\n-   * @param [{Function}] filter function.\n-   */\n-  filter (name, filter, ext = \"\") {\n-    if (name instanceof Function) {\n-      this.filter({ filter: name })\n-    } else if (typeof name === \"object\") {\n-      this._filters.push(name)\n-    } else {\n-      if (this[name] instanceof Function)\n-        throw new Error(`${name} method already defined in instance.`)\n-      this[name] = (options) => this.filter({ filter, options, ext })\n-    }\n-    return this\n-  }\n-  /**\n-   * Watch for IO events in globs and run tasks.\n-   * @param {Array:String} glob patterns to observe for changes\n-   * @param {Array:String} list of tasks to run on changes\n-   */\n-  watch (globs, tasks) {\n-    this.notify(\"fly_watch\").start(tasks)\n-      .then(() => _.watch(globs, { ignoreInitial: true })\n-        .on(\"all\", () => this.start(tasks)))\n-    return this\n-  }\n",
+					"match": false,
+					"packageHash": "3235b4669585d8de8df674d5e15cb8b294350e47fd0661496e93c59c6a2d3f39",
+					"size": 6395,
+					"sourceHash": "0a0f7b1ccdc78a05316dd29bdb109a684616c9d3c9bc19109f4f1b6f3fe685b0",
+					"status": "content"
+				},
+				"src/fmt.js": {
+					"match": false,
+					"packageHash": "93fc565f44cd583653398bbc7a27a98fc73ba626f601e38739caacf772467d89",
+					"size": 502,
+					"status": "missing-in-source"
+				},
+				"src/index.js": {
+					"match": false,
+					"packageHash": "b94c3200a58be6261b552a0acbd6122c99b95b2d2139819519d88d46c393dbea",
+					"size": 738,
+					"status": "missing-in-source"
+				},
+				"src/reporter.js": {
+					"match": false,
+					"packageHash": "cf89df033594850d30121c6e45904c49b8ecfd24304e5f58e85610c67d554e94",
+					"size": 1058,
+					"status": "missing-in-source"
+				},
+				"test/index.js": {
+					"match": false,
+					"packageHash": "1daccee662256678318b4c7d7cc1c7f430719d6fb15d48eaac8831fad0c03ff7",
+					"size": 162,
+					"status": "missing-in-source"
+				},
+				"README-EN.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"_.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"coverage/coverage-final.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"coverage/lcov.info": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/adapter/dsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/adapter/dsbridge.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/adapter/webviewjsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/adapter/webviewjsbridge.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/engine-wrapper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/engine-wrapper.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/fly.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/adapter/dsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/adapter/hap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/adapter/webviewjsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/ap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/engine-wrapper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/fly.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/hap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/weex.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/npm/wx.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/adapter/dsbridge.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/adapter/webviewjsbridge.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/ap.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/engine-wrapper.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/fly.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/hap.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/weex.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/umd/wx.umd.min.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"fly.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/fly.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/hp.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/mp.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/node.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/rn.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"imgs/weex.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"karma.conf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"miniprogram_dist/engine-wrapper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"miniprogram_dist/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"node-index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/ap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/dsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/hap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/node.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/webviewjsbridge.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/weex.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/adapter/wx.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/ap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/engine-wrapper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/hap.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/README.MD": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/utils/ImgBase64Handler.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/utils/utils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/weex.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/wx.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"upload.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"v.png": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 7,
+				"matchingFiles": 0,
+				"missingInPackage": 60,
+				"missingInSource": 72,
+				"score": 0,
+				"totalFiles": 139
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "ajv",
+				"version": "6.15.0"
+			},
+			{
+				"name": "asn1",
+				"version": "0.2.6"
+			},
+			{
+				"name": "assert-plus",
+				"version": "1.0.0"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.7.0"
+			},
+			{
+				"name": "aws4",
+				"version": "1.13.2"
+			},
+			{
+				"name": "bcrypt-pbkdf",
+				"version": "1.0.2"
+			},
+			{
+				"name": "caseless",
+				"version": "0.12.0"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.8"
+			},
+			{
+				"name": "dashdash",
+				"version": "1.14.1"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ecc-jsbn",
+				"version": "0.1.2"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "extsprintf",
+				"version": "1.3.0"
+			},
+			{
+				"name": "fast-deep-equal",
+				"version": "3.1.3"
+			},
+			{
+				"name": "fast-json-stable-stringify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "forever-agent",
+				"version": "0.6.1"
+			},
+			{
+				"name": "form-data",
+				"version": "2.3.3"
+			},
+			{
+				"name": "getpass",
+				"version": "0.1.7"
+			},
+			{
+				"name": "har-schema",
+				"version": "2.0.0"
+			},
+			{
+				"name": "har-validator",
+				"version": "5.1.5"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.2.0"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isstream",
+				"version": "0.1.2"
+			},
+			{
+				"name": "jsbn",
+				"version": "0.1.1"
+			},
+			{
+				"name": "json-schema",
+				"version": "0.4.0"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "0.4.1"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsprim",
+				"version": "1.4.2"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.52.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.35"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.9.0"
+			},
+			{
+				"name": "performance-now",
+				"version": "2.1.0"
+			},
+			{
+				"name": "psl",
+				"version": "1.15.0"
+			},
+			{
+				"name": "punycode",
+				"version": "2.3.1"
+			},
+			{
+				"name": "request",
+				"version": "2.88.2"
+			},
+			{
+				"name": "qs",
+				"version": "6.5.5"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "sshpk",
+				"version": "1.18.0"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.5.0"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.6.0"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "0.14.5"
+			},
+			{
+				"name": "uri-js",
+				"version": "4.4.1"
+			},
+			{
+				"name": "uuid",
+				"version": "3.4.0"
+			},
+			{
+				"name": "verror",
+				"version": "1.10.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			}
+		]
+	}
+]
