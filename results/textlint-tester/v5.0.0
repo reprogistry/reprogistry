@@ -1,0 +1,2432 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-07T14:47:42.833Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:5.6.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "textlint-tester@5.0.0",
+			"name": "textlint-tester",
+			"version": "5.0.0",
+			"location": "https://registry.npmjs.org/textlint-tester/-/textlint-tester-5.0.0.tgz",
+			"integrity": "sha512-eEzTHuE7Pu0WRBxX4aTHlWIg1Yno7va4zJA1IuqBu2bYLf+1OqHXL6INiplNX9DFuhKr2OKKX/PyYnkaE2NZ8w==",
+			"publishedAt": "2018-07-22T14:12:22.599Z",
+			"publishedWith": {
+				"node": "10.0.0",
+				"npm": "6.2.0"
+			},
+			"dependencies": {
+				"textlint": "^11.0.0",
+				"@textlint/kernel": "^3.0.0",
+				"@textlint/feature-flag": "^3.0.5"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/textlint/textlint.git",
+			"spec": "github:textlint/textlint#5.0.0"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"CHANGELOG.md": {
+					"match": false,
+					"packageHash": "bc8e70adf14b4f9ceb4d255f1a261f18c0bf933cd2622d0003ca77be4d0268ee",
+					"size": 8536,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,4 +1,4 @@\n-Copyright (c) 2015 azu\n+Copyright (c) 2014 azu\n \n Permission is hereby granted, free of charge, to any person obtaining a copy\n of this software and associated documentation files (the \"Software\"), to deal\n",
+					"match": false,
+					"packageHash": "d1ff68b313b5b44635a4ff21399af8bca1d949b2663ade036b2112707f5e174e",
+					"size": 1047,
+					"sourceHash": "2718f253dde42b091ca01b5babaef6f8cbe13643ac6086114ed7725b121a941d",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,242 +1,260 @@\n-# textlint-tester\n+# textlint [![Build Status](https://travis-ci.org/textlint/textlint.svg)](https://travis-ci.org/textlint/textlint)\n \n-[Mocha](http://mochajs.org/ \"Mocha\") test helper library for [textlint](https://github.com/textlint/textlint \"textlint\") [rule](../../docs/rule.md).\n+The pluggable linting tool for text(plain text and markdown).\n+\n+It is similar to [ESLint](http://eslint.org/ \"ESLint\").\n \n ## Installation\n \n-    npm install --save-dev textlint-tester mocha\n+```\n+$ npm install textlint -g\n+```\n \n ## Usage\n \n-1. Write tests by using `textlint-tester`\n-2. Run tests by [Mocha](http://mochajs.org/ \"Mocha\")\n+textlint has not default rule!!\n+\n+Should use textlint with `--rule` or `--ruledir`.\n+\n+![todo:lint result](http://monosnap.com/image/9FeIQr95kXjGPWFjZFRq6ZFG16YscF.png)\n+\n+- [ ]  more more document\n+\n+:information_source: See [examples/cli](examples/cli)\n \n ```sh\n-$(npm bin)/mocha test/\n+# install textlint rule\n+npm install --save-dev textlint-rule-no-todo\n+# use with `textlint-rule-no-todo` rule\n+# shorten `textlint-rule-no-todo` to `no-todo`.\n+textlint --rule no-todo README.md\n ```\n \n-### TextLintTester\n-\n-`TextLintTester#run` has two signatures.\n \n-- If you want to test single rule, use first method (`TextLintTester#run(ruleName, rule, {valid=[], invalid=[]})`)\n-- If you want to test multiple rules and/or plugins, use second method (`TextLintTester#run(testName, testConfig, {valid=[], invalid=[]})`)\n+## CLI\n \n-#### TextLintTester#run(ruleName, rule, {valid=[], invalid=[]})\n+See command help.\n \n-- `{string} ruleName` ruleName is a name of the rule.\n-- `{TextlintRuleCreator} rule` rule is textlint rule.\n+```\n+$ textlint -h\n+  textlint [options] file.md [file.txt] [dir]\n+  \n+  Options:\n+    -h, --help                 Show help.\n+    -c, --config path::String  Use configuration from this file or sharable config.\n+    --rule [path::String]      Set rule package name and set all default rules to off.\n+    --rulesdir [path::String]  Set rules from this directory and set all default rules to off.\n+    -f, --format String        Use a specific output format. - default: stylish\n+    -v, --version              Outputs the version number.\n+    --ext [String]             Specify text file extensions.\n+    --no-color                 Enable color in piped output.\n+    -o, --output-file path::String  Enable report to be written to a file.\n+    --quiet                    Report errors only. - default: false\n+    --stdin                    Lint code provided on <STDIN>. - default: false\n+```\n \n-#### TextLintTester#run(testName, testConfig, {valid=[], invalid=[]})\n+Allow to use with multiple rules.\n \n-- `{string} testName` testName is a name of the test.\n-- `{TestConfig} testConfig` testConfig is the configuration object for the test.\n+```sh\n+$ textlint --rule no-todo --rule very-nice-rule README.md\n+```\n \n-##### TestConfig object\n+### .textlintrc\n \n-`TestConfig` is defined as follows:\n+`.textlintrc` is config file that is loaded as YAML, JSON or JS via [MoOx/rc-loader](https://github.com/MoOx/rc-loader \"MoOx/rc-loader\").\n \n-```typescript\n-export declare type TestConfig = {\n-    plugins?: {\n-        pluginId: string; // name of plugin\n-        plugin: TextlintPluginCreator; // textlint plugin\n-        options?: any; // options for plugin\n-    }[];\n-    rules: {\n-        ruleId: string; // name of rule\n-        rule: TextlintRuleCreator; // textlint rule\n-        options?: any; // options for rule\n-    }[];\n-};\n",
+					"match": false,
+					"packageHash": "041e3f36d4fb1b7192bd77b4850dfca3c5e3d8b5725a41a5bab8433dc22604ef",
+					"size": 6234,
+					"sourceHash": "f1fdb582da5d96c9d1ae25718234823592a974d00bef54f49328c3761db9ffda",
+					"status": "content"
+				},
+				"lib/@textlint/ast-node-types/src/index.d.ts": {
+					"match": false,
+					"packageHash": "34d4306d654af475867841db7b531e76f1323ed192fdaa98fce9bc15d4c184e7",
+					"size": 1909,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/ast-node-types/src/index.js": {
+					"match": false,
+					"packageHash": "32d1d487913ac1c5e5974ccd4777e77724ddc2a8d925a47d4db9768c807a63b3",
+					"size": 1225,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/ast-node-types/src/index.js.map": {
+					"match": false,
+					"packageHash": "658aeef73d98a015a359c420449eca6b76007bae7cddf27039120131877f936d",
+					"size": 619,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/fixer-formatter/src/index.d.ts": {
+					"match": false,
+					"packageHash": "62dc92205ae32f9d0708a60900bb601de2c24079eda195dc06c93f3300807263",
+					"size": 395,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/fixer-formatter/src/index.js": {
+					"match": false,
+					"packageHash": "6f18407e4c726c15812c1aac759367ff332b2455746ea68281f46e0b0ac306bb",
+					"size": 2129,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/fixer-formatter/src/index.js.map": {
+					"match": false,
+					"packageHash": "3aaba04dc38c0251ac6178dec4e6c6648b6be4c093c16c34c232209d82844499",
+					"size": 1946,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/BaseRuleContext.d.ts": {
+					"match": false,
+					"packageHash": "8e9a8b45e3aba993c3f96f89d1ecd97ffc3983cc1afcffb0b6d37c6fbaba1ca1",
+					"size": 1563,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/BaseRuleContext.js": {
+					"match": false,
+					"packageHash": "3513e3b465c458dac26480df7e8aa6913b48000091029a224efe608d8a925825",
+					"size": 287,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/BaseRuleContext.js.map": {
+					"match": false,
+					"packageHash": "c48875cb10fd009e90fd31f0115f6f436a9e299048147c1693d217ae60268f4a",
+					"size": 227,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/filter-rule-context.d.ts": {
+					"match": false,
+					"packageHash": "d3d87e6821df9be5e0aa75493e9cad077f1fd32b1e19de010622aec0420ad78e",
+					"size": 2890,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/filter-rule-context.js": {
+					"match": false,
+					"packageHash": "d5a35f975a533a3325e4326f6b1315f16d426ed5114c2d540a857e3f620e88e0",
+					"size": 3824,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/filter-rule-context.js.map": {
+					"match": false,
+					"packageHash": "27e4f8423dea7a4dbe51ca95b366805374971c194b4ee91815a2d1a75b136312",
+					"size": 1673,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-context.d.ts": {
+					"match": false,
+					"packageHash": "db970a0be4de0210ffcd5f06844d59561bd8c2bef336fc536a1cae939477342d",
+					"size": 3313,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-context.js": {
+					"match": false,
+					"packageHash": "8da1728810bec610ab322aa300c6a62e55a84fc0f6f29ff0ba919600855c9369",
+					"size": 4758,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-context.js.map": {
+					"match": false,
+					"packageHash": "01bdda7076a17c064895779d2e4df43157de9f15eb1f53f80de7530cd430e6c0",
+					"size": 2175,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-error.d.ts": {
+					"match": false,
+					"packageHash": "f758478b99a0ff1480e1abf75d63e11f733817f05d8081f25ed8ad48113245ca",
+					"size": 736,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-error.js": {
+					"match": false,
+					"packageHash": "990e24f3b66dbf7b84d22ac5ca2bd71d62ffbcfe9ab93440da44a6f0ecc92ca6",
+					"size": 1647,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/rule-error.js.map": {
+					"match": false,
+					"packageHash": "a83b840c8b3c984a785c215fc8ab97ba5e593adc8570a0d6fdd3f9885e8f27a1",
+					"size": 875,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-code.d.ts": {
+					"match": false,
+					"packageHash": "e28a2a0f3d5ec04e95391ecbdba649b65051084ef69f78e4ef203fcc1d8ed0ab",
+					"size": 2271,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-code.js": {
+					"match": false,
+					"packageHash": "04c676bc4b44c5792e5fe898eafa0cb0242bd303fbb6f230bec89b9bcff9df14",
+					"size": 3697,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-code.js.map": {
+					"match": false,
+					"packageHash": "585235b6f141bb9f333f3b06f13e49befde02016c9b817c2c35c2e79e376e127",
+					"size": 2090,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-location.d.ts": {
+					"match": false,
+					"packageHash": "7e0ccf3e629d010a982eb2204875d46e382e729334a267437295a4dcc859a45c",
+					"size": 943,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-location.js": {
+					"match": false,
+					"packageHash": "b40f14f1265a5272f4a207ef17a70aeb9d34c91a39521bc9966d8330cd6c1c05",
+					"size": 6341,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/core/source-location.js.map": {
+					"match": false,
+					"packageHash": "2512925afb4936e2bcfc8a8e867ddd8d30ac1e2790fdf952599fab9a26eafc64",
+					"size": 3509,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/Descriptor.d.ts": {
+					"match": false,
+					"packageHash": "45e7b8f1dab00548a7354db4b4e9e0bf0367d907e3b0f1a46434f55db954e957",
+					"size": 105,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/Descriptor.js": {
+					"match": false,
+					"packageHash": "abdb4b416f6daf9092dd56eb24511eb4d75af40a16788703486657c9d265937b",
+					"size": 115,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/Descriptor.js.map": {
+					"match": false,
+					"packageHash": "bdb8393147d113f6170306a6f310c266c9d0bebefe9d3f41bc72bc31d996317e",
+					"size": 155,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorUtil.d.ts": {
+					"match": false,
+					"packageHash": "efe1c1d1210f049bead7886149d2a25c6d74c698a53c750211f4af68402aea97",
+					"size": 256,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorUtil.js": {
+					"match": false,
+					"packageHash": "2aa71b571fe307abb8ec551c61788b1a0b17bd9d099e3a1e9d508d44be70b0c3",
+					"size": 653,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorUtil.js.map": {
+					"match": false,
+					"packageHash": "cb5800abfee4c453b43db0381a749db105f9e633af7bcb339d4b26f99155d94a",
+					"size": 538,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorsFactory.d.ts": {
+					"match": false,
+					"packageHash": "f549e752ccacf01aa831b45140b1893cdd33942d4438102ae79bbeed4f1f8077",
+					"size": 692,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorsFactory.js": {
+					"match": false,
+					"packageHash": "cdd75b8b73c3538cd86981219bf7833f6d0824ad4660bce9eeca991360693149",
+					"size": 1755,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/DescriptorsFactory.js.map": {
+					"match": false,
+					"packageHash": "d12676db4625a93987f0a0ad8fb58a63b92c7e536136eee0928362d60d72e97c",
+					"size": 960,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptor.d.ts": {
+					"match": false,
+					"packageHash": "9d7329dd6964844aa8696c504180c2ba931dabbdb1fc8b956bb9d1eed08f750a",
+					"size": 1145,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptor.js": {
+					"match": false,
+					"packageHash": "3564101e04089811f54d4c82b52c5189457518136b8b0d64fe272e4ecc5d290e",
+					"size": 3057,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptor.js.map": {
+					"match": false,
+					"packageHash": "84bdba3bcfffc80db4f8de4475ce789cd9a95619209ca3676aad9f6aeb9c8d9f",
+					"size": 1348,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptors.d.ts": {
+					"match": false,
+					"packageHash": "a5e92f9de36f7cee3df0d9228bd313a4bf9dc10d187c3e94a555a634edc37727",
+					"size": 888,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptors.js": {
+					"match": false,
+					"packageHash": "16c5577347a8a8a04fecad7e0e069fa54e13d817fe51413f0b838202d21282ba",
+					"size": 2013,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFilterRuleDescriptors.js.map": {
+					"match": false,
+					"packageHash": "d31b73b58e0ddf18b4bdae651847ee1c182b206f66c9d5a441314792194c012c",
+					"size": 944,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFixableRuleDescriptor.d.ts": {
+					"match": false,
+					"packageHash": "0063f56d250374a04d5a6c00e91dada4ffd0d2eea3399559d2d26d3091db188b",
+					"size": 531,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFixableRuleDescriptor.js": {
+					"match": false,
+					"packageHash": "c43972e320f3bea19f27a3b534876c1441416743040725e0b387d5f9270702c3",
+					"size": 1721,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintFixableRuleDescriptor.js.map": {
+					"match": false,
+					"packageHash": "3d9b7f13ffd2c6ebce7e3b317e248d706edb7d0b292ade68a9ed83405fce730f",
+					"size": 460,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintKernelDescriptor.d.ts": {
+					"match": false,
+					"packageHash": "1e0d32cc9a0d38d886f0f3e786da18ed8fd576e9e33218c78f89f21f68ddd6bd",
+					"size": 1525,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintKernelDescriptor.js": {
+					"match": false,
+					"packageHash": "c2ebece93d83d58f1e57c9bb070c7ceea4c52296b79dfa59a37d2faf357b0633",
+					"size": 2044,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintKernelDescriptor.js.map": {
+					"match": false,
+					"packageHash": "d3c1b3580dcf182a927878b523007c4940987f270d82141ca715a595932048ee",
+					"size": 827,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintLintableRuleDescriptor.d.ts": {
+					"match": false,
+					"packageHash": "a4e18afb06b7fb5b2e38e0c3b612a0bbe35c30ba1ded0ec04d37d13881e3eb67",
+					"size": 1090,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintLintableRuleDescriptor.js": {
+					"match": false,
+					"packageHash": "c3252042a0295f9bf47aaf191ffad756be12ea237dd744d6deb90d344107fdca",
+					"size": 3229,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintLintableRuleDescriptor.js.map": {
+					"match": false,
+					"packageHash": "54636c5f973d50228b28b0af3f18adff24ff380b7db1eeeda904bc439fdaf7ae",
+					"size": 1407,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptor.d.ts": {
+					"match": false,
+					"packageHash": "23c0addaf4d8b28817d4fc68fa70b19c7ab2ebe065d2804f911c1827b176584b",
+					"size": 822,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptor.js": {
+					"match": false,
+					"packageHash": "8cbdacafb5093d7acbc163fce49a1f28150e27633bede3d4bdaa3cb50ef5aff2",
+					"size": 3415,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptor.js.map": {
+					"match": false,
+					"packageHash": "4838cbb5e65331bc13877b24fe4af2d91a540160b7fa9846eba8c44202c86f81",
+					"size": 1835,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptors.d.ts": {
+					"match": false,
+					"packageHash": "b0b17eae8dfd93eeb9e2cb3864793bb9f885a1f865049f1d6e8e78e72a123f09",
+					"size": 1165,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptors.js": {
+					"match": false,
+					"packageHash": "3f18932271601d7cc1e0d537ebd62a9df1f36fd36c789a842ab21761e389e73a",
+					"size": 2703,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintPluginDescriptors.js.map": {
+					"match": false,
+					"packageHash": "c47608c728805eb0f68410025dce0189534c88734aa810ed1fecad725ad8063a",
+					"size": 1279,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintRuleDescriptors.d.ts": {
+					"match": false,
+					"packageHash": "a369162ee120d6fd466f393d98417e7b49192a735986518d44ea5c58e03a916f",
+					"size": 1307,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintRuleDescriptors.js": {
+					"match": false,
+					"packageHash": "0aef26d60bc229e799f119e90331ded09011a06e79d446948b92f1c496acb023",
+					"size": 2980,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/TextlintRuleDescriptors.js.map": {
+					"match": false,
+					"packageHash": "f7c8a42c3898b081f603928b4a5afa832c40da0502d7825148a1ea6eb4cab31c",
+					"size": 1272,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/index.d.ts": {
+					"match": false,
+					"packageHash": "fd5559a24b38fb7a35e5a7f22d373b497546bf6711998ce422259c7027baeb37",
+					"size": 608,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/index.js": {
+					"match": false,
+					"packageHash": "faff1f04403ce709cdf7f6f9a008dac541a3ac416997c84d503434f6dff9ca2c",
+					"size": 1490,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/index.js.map": {
+					"match": false,
+					"packageHash": "116257cb9948e728fe7a1fb5d9bf37c90cfa251fe812aebc61df84f3620cb78d",
+					"size": 441,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/rule-creator-helper.d.ts": {
+					"match": false,
+					"packageHash": "55da4190894f2991bb0f83948fb4f2919b4d5c4594b1259ff02ea7f82414c78d",
+					"size": 1555,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/rule-creator-helper.js": {
+					"match": false,
+					"packageHash": "c9032c493a593c0c49417ad479e11f52790be68ff9d18d9ade2fe844e08e4e1a",
+					"size": 2969,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/descriptor/rule-creator-helper.js.map": {
+					"match": false,
+					"packageHash": "ff335ecf1e5c3bbd3fbf664409df6c05622a5740e7a2910ef44566d6f6dfdab0",
+					"size": 1601,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/fixer-processor.d.ts": {
+					"match": false,
+					"packageHash": "ff85a6384ce87dfe862a0aa9a9daff96cb4cdd6faae87a5588de2e34f3506aad",
+					"size": 1313,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/fixer-processor.js": {
+					"match": false,
+					"packageHash": "eb67bf6d790ef8891cdbb7c496753a9d22d7c144bff97e89ca43efcf30b254ce",
+					"size": 4995,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/fixer-processor.js.map": {
+					"match": false,
+					"packageHash": "e8bafb80436227dcc50b28c8a2b5f0fa36e846b38c4dc98af84b070fa3bf79e3",
+					"size": 2898,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/rule-fixer.d.ts": {
+					"match": false,
+					"packageHash": "288c6de8c1e641a3c01ec4ba39b2cf92dc51388fa6428c91312f7d1f18404f88",
+					"size": 4776,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/rule-fixer.js": {
+					"match": false,
+					"packageHash": "d5248ece031d7fcc9b0c88323b12062aed86bf984dbcd7ba36e73250272def8a",
+					"size": 5587,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/rule-fixer.js.map": {
+					"match": false,
+					"packageHash": "84657c96035103d0e7932994dae1d88edbf3b61fd516ecda9e190cfa040f5b88",
+					"size": 1659,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/source-code-fixer.d.ts": {
+					"match": false,
+					"packageHash": "b1c7b3830fdf86bce09cb16446684b383ff91302d1d304cce72ad312d4974dc2",
+					"size": 1516,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/source-code-fixer.js": {
+					"match": false,
+					"packageHash": "cf8da538f49fc5977589e7731caab2eaf03853d7f6c13a819f32d289134ef618",
+					"size": 5448,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/fixer/source-code-fixer.js.map": {
+					"match": false,
+					"packageHash": "212cf0c7385face8c98eb8b73b110259f69f961179e3faed6bfb86ef97ac4ebc",
+					"size": 3573,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/index.d.ts": {
+					"match": false,
+					"packageHash": "dd3529ba9762cd14035990926a93954dad06df222e60649789582255facc79c4",
+					"size": 499,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/index.js": {
+					"match": false,
+					"packageHash": "2a5979d3adcba2770cebece82a01be073192f328927700aa3b95f91d4d2e1e28",
+					"size": 562,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/index.js.map": {
+					"match": false,
+					"packageHash": "3a33ed403f328e54330bfa483cb188472038ace97aa9f0880f8b77930634b0cb",
+					"size": 253,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/linter/linter-processor.d.ts": {
+					"match": false,
+					"packageHash": "46961be09e167400baef52f35b8973dac9cc300baaaaafd21c6ce424d7cdd3fc",
+					"size": 1062,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/linter/linter-processor.js": {
+					"match": false,
+					"packageHash": "d5291d8c7b5963ad0295889cda737f21ad4d7baad389694515b54e8ece45e035",
+					"size": 2030,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/linter/linter-processor.js.map": {
+					"match": false,
+					"packageHash": "2ee7415513422c96c91f549cb2d6f6a7e66ff37643b8cd4ebfc94235aea52c43",
+					"size": 1243,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/MessageProcessManager.d.ts": {
+					"match": false,
+					"packageHash": "5a1e0701c33c5820c5a72bb221b1fc85fcfae6c55074ae06a266c9af7277e79c",
+					"size": 930,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/MessageProcessManager.js": {
+					"match": false,
+					"packageHash": "104bfa6b5f7dd1618befa7df929df92d5729c7c4513fb876b6c71e6c57f6877d",
+					"size": 1573,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/MessageProcessManager.js.map": {
+					"match": false,
+					"packageHash": "bfcce3e66d5f240e4882f04a77536d78f5c93dc135ffebf5d4e06f1717329fba",
+					"size": 1194,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-duplicated-process.d.ts": {
+					"match": false,
+					"packageHash": "504cc50dc2c47c39713c3edc50802c640a8aad5fdf974489c49f0c63b3dd3804",
+					"size": 290,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-duplicated-process.js": {
+					"match": false,
+					"packageHash": "dafee59593f452813596977d4c7f3ee83448b39f47065ea1c50a6a846991ae5a",
+					"size": 945,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-duplicated-process.js.map": {
+					"match": false,
+					"packageHash": "5a52016c502a1b3f243f03422db29b47b89f8d4639c7da6bf5113e4253932843",
+					"size": 749,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-ignored-process.d.ts": {
+					"match": false,
+					"packageHash": "644a975fa40f83f3b1ffd403bd9b31943331825af6acdf5a15af06713cf648d2",
+					"size": 340,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-ignored-process.js": {
+					"match": false,
+					"packageHash": "719afc8080b2f6571c1f046b612ef2e2b0dbae9c9fbd47512b52e739fdb74e4f",
+					"size": 1595,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-ignored-process.js.map": {
+					"match": false,
+					"packageHash": "de1db4c364ada9e7015d1f2a0c0ff20dc7f25b5fb6bbcd9807c56dc6db565ea1",
+					"size": 1128,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-severity-process.d.ts": {
+					"match": false,
+					"packageHash": "cec047bed5cd619ccf783cfa1408a8cc5d07b6674e25b37b4bf2041489ab808e",
+					"size": 763,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-severity-process.js": {
+					"match": false,
+					"packageHash": "e0f12b37f3d6a4f9d5c4094c73283163594a3c2935a80331781910d15cef02e2",
+					"size": 1169,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/filter-severity-process.js.map": {
+					"match": false,
+					"packageHash": "f87674af81fdd3356e2c55417ffb71ee162547e2320935bed2936e50dc411fcf",
+					"size": 647,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/sort-messages-process.d.ts": {
+					"match": false,
+					"packageHash": "c7c9589012fbd62794b685cbf290060f9a8b56a715e08236cbc8ed37457c567b",
+					"size": 269,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/sort-messages-process.js": {
+					"match": false,
+					"packageHash": "2b0c86d477565469cb7523536fcd696e211d75ebe796347b69f5597cda0dcbfc",
+					"size": 590,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/messages/sort-messages-process.js.map": {
+					"match": false,
+					"packageHash": "7b22976524d9806d32d824f80d4e136debaa34ea05be81d4ab073cf58c278571",
+					"size": 519,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/rule-severity.d.ts": {
+					"match": false,
+					"packageHash": "58d8551f3b496bc23ff04a37c35f599e787f9d4fec50138d7bd95cedc5259f95",
+					"size": 263,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/rule-severity.js": {
+					"match": false,
+					"packageHash": "5daf410cd81061be65e4cca5d7d31e34cc5e23e9feff6cc52a2f54732d1f8f09",
+					"size": 951,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/rule-severity.js.map": {
+					"match": false,
+					"packageHash": "cffceb76f90aae8a4a4d98b3d15c38475e6ef8c01b0db7368b39075577e41aa2",
+					"size": 664,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/MessageType.d.ts": {
+					"match": false,
+					"packageHash": "6f2c17097772acd3bf7e9c9ffc123840f402fff28aa5ad70161ac130406ae017",
+					"size": 92,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/MessageType.js": {
+					"match": false,
+					"packageHash": "8b3183da90e20f2cd397ae8aeb35519c7a890f9c053baaed33bcc5f68086d064",
+					"size": 360,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/MessageType.js.map": {
+					"match": false,
+					"packageHash": "66321c674c81ed43fcb5ad5dc74cff13726b4c7c5925b4cbf82935b174bd99e7",
+					"size": 263,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/SeverityLevel.d.ts": {
+					"match": false,
+					"packageHash": "1611101b9615beb779e6d9247dcce1e0638ee43a190cc8a73dcfe72a73999fb4",
+					"size": 283,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/SeverityLevel.js": {
+					"match": false,
+					"packageHash": "5ea4d934ab0709ff3acc82c9bb39c17b934ced2fb369252bfe9a02658786ed4b",
+					"size": 322,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/shared/type/SeverityLevel.js.map": {
+					"match": false,
+					"packageHash": "54da5a99311a6e2700a9629dbce4cef23386b95e6c23c8689adb907f35013f3c",
+					"size": 337,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/fixer-task.d.ts": {
+					"match": false,
+					"packageHash": "42f0befd0a3b3586253fdf3a933f4ac478e27262561768c8e9d650ee9f565819",
+					"size": 971,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/fixer-task.js": {
+					"match": false,
+					"packageHash": "b037d279aee360125e336e626155ded7d25006638a7273da5c84008ebcec3ddc",
+					"size": 3097,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/fixer-task.js.map": {
+					"match": false,
+					"packageHash": "354d1d8b28d4794b04c93592da4375333bf996e3192030c8f1924dabd2f8c2df",
+					"size": 1675,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/linter-task.d.ts": {
+					"match": false,
+					"packageHash": "04d07ce19da288db53f9d989f15c05f9ed1ce7a97dc127c93eeb754bad56a9bd",
+					"size": 956,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/linter-task.js": {
+					"match": false,
+					"packageHash": "5b96fce8f7f6572a1d780303a6590279f82b49fe207b52337e8f4f3f9c1554f1",
+					"size": 3301,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/linter-task.js.map": {
+					"match": false,
+					"packageHash": "70f18d2c19b7fd5b3bfeec61c47c0738d21ad1951a945b4bd4ac42bd6d57734b",
+					"size": 1778,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/promise-event-emitter.d.ts": {
+					"match": false,
+					"packageHash": "da4814a712e9720911cb1374508871642e6d64cda7141c959f5ae485511394ea",
+					"size": 420,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/promise-event-emitter.js": {
+					"match": false,
+					"packageHash": "ab085665963f1cbe8fe33cf532e39bab3c8dd2c9adb568071c9637bb21263315",
+					"size": 1198,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/promise-event-emitter.js.map": {
+					"match": false,
+					"packageHash": "244957bcbb3466f1f5d205361496d640144b2f2a059153f8089425a0cb2452c4",
+					"size": 942,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/task-runner.d.ts": {
+					"match": false,
+					"packageHash": "a410595cadb066c424f6c30344677a969ddc65f895c08bf0140b0d7991708720",
+					"size": 364,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/task-runner.js": {
+					"match": false,
+					"packageHash": "ddb555325d0276ae593e8de531f173b2760a6b6b184ec7209aff9df856098403",
+					"size": 1063,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/task-runner.js.map": {
+					"match": false,
+					"packageHash": "02f72beef83225456c8e5d9b4653f3475cd038046649299f370887bf6cd2c8c4",
+					"size": 818,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/textlint-core-task.d.ts": {
+					"match": false,
+					"packageHash": "d45c5dd0674d6346d0187ddce49fd47f0a927abe93a81789bf25ae6a9fed9915",
+					"size": 3494,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/textlint-core-task.js": {
+					"match": false,
+					"packageHash": "a035e2a91c05a674c46db3a85b6cc7ce566ae1953e76ad005eacd36065c135e2",
+					"size": 8069,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/task/textlint-core-task.js.map": {
+					"match": false,
+					"packageHash": "e607f956ade97a4bc64b67e1ed266db81b26d114bae1c5f0a366e165c584f7fc",
+					"size": 4683,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel-interface.d.ts": {
+					"match": false,
+					"packageHash": "1d25e20a8ba0d4d106af5ed00086b6526eb22648aeefd6f523836cec183bb52e",
+					"size": 4349,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel-interface.js": {
+					"match": false,
+					"packageHash": "afa287efdb505f352a6d55cd938a433366d41e58de7792a897b439158b162d2d",
+					"size": 130,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel-interface.js.map": {
+					"match": false,
+					"packageHash": "281b45f8bc875390f092fe42c720e0a63930aac37665e1f95a854d5331ed84d2",
+					"size": 171,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel.d.ts": {
+					"match": false,
+					"packageHash": "d200e489201d2e59656d044028f58036256931576c8e17038904b5617df144b0",
+					"size": 2116,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel.js": {
+					"match": false,
+					"packageHash": "16cee453f82ee9f8507c19ce0c9d101b906b4ea963eddfdfa992bd19c83fea10",
+					"size": 7215,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/textlint-kernel.js.map": {
+					"match": false,
+					"packageHash": "8dbc56e558181c93a2203cc6c110b10325de91cdb770808b2e14e072085c6185",
+					"size": 3853,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/logger.d.ts": {
+					"match": false,
+					"packageHash": "3624e0f9615aadc74e38dce8988ea72dca9483c691a9177840821e7b5d8113fe",
+					"size": 277,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/logger.js": {
+					"match": false,
+					"packageHash": "287028c4c78baf0cc01df6752dc9f036d4c981e72a045a6da396be5f7c129f92",
+					"size": 1041,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/logger.js.map": {
+					"match": false,
+					"packageHash": "cec0a719011e4733fa64f9c25758f9a3059a81e7e013352f27ecd6207536bb1e",
+					"size": 650,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/timing.d.ts": {
+					"match": false,
+					"packageHash": "208619b4c6cc60e62f499737c402abc5f040e5fee626f9ff66fe2ba1a0c393a0",
+					"size": 129,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/timing.js": {
+					"match": false,
+					"packageHash": "f588d917a86883e4badaf01562f0c1685e79455863f36ec0a408e177fd2f39a8",
+					"size": 3265,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/kernel/src/util/timing.js.map": {
+					"match": false,
+					"packageHash": "0483cc24b276a43b976fd22c28c4da925f81a360fdee861b37a38ff62f739723",
+					"size": 3225,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/linter-formatter/src/index.d.ts": {
+					"match": false,
+					"packageHash": "387eabb06ff80313d545d0f2ce5b1903183e52374b4dd4a26cfaac532570e1dd",
+					"size": 374,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/linter-formatter/src/index.js": {
+					"match": false,
+					"packageHash": "73ef7792e14db570f5eeccc5254aca9c744ca721e9972867f0e1568a872f6863",
+					"size": 2024,
+					"status": "missing-in-source"
+				},
+				"lib/@textlint/linter-formatter/src/index.js.map": {
+					"match": false,
+					"packageHash": "233d4e6572e4455956b7aea7206acb772e28ed5f7353b323e06a12a3bde61dad",
+					"size": 1908,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/cli.d.ts": {
+					"match": false,
+					"packageHash": "4f666c789214f77e5029bd58f9410869dfe72d116af07e5955143eac8dbef8e6",
+					"size": 364,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/cli.js": {
+					"match": false,
+					"packageHash": "262fe0244da8dd239b63c330fc4847266bd57355dd931d0f9fd6933aa0d7a88f",
+					"size": 6092,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/cli.js.map": {
+					"match": false,
+					"packageHash": "da9fc753e30950bbae26d247002fe03a66bd6029390ca9695091cc71f16be2e9",
+					"size": 4006,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-initializer.d.ts": {
+					"match": false,
+					"packageHash": "93799d8a00338e3de12e54aa81839c0acf967707e45998dab80d649d7654be1d",
+					"size": 330,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-initializer.js": {
+					"match": false,
+					"packageHash": "d0dab879081e5ac6623d4b423854e1538313b9564acf52903935ba9deeb61662",
+					"size": 3166,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-initializer.js.map": {
+					"match": false,
+					"packageHash": "cdb2e6ce02a29a93703713ba5b8ea1908ebf111cba0fdb67d0d16d13ee9714e0",
+					"size": 2732,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-loader.d.ts": {
+					"match": false,
+					"packageHash": "fd1061350de78643d487aabbf072595685971accd08689ac60ed3f23c363da64",
+					"size": 464,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-loader.js": {
+					"match": false,
+					"packageHash": "3bed7789ab00ae23f57c69490c26275ee55b7d380934be410df3a0272ef13cff",
+					"size": 1345,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config-loader.js.map": {
+					"match": false,
+					"packageHash": "eaa65f69aca6d2b8e895945901f82611f5315ee4e3d051ae6990bfa9bf5df61a",
+					"size": 911,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config.d.ts": {
+					"match": false,
+					"packageHash": "b4a4e3a2209b893bbe994689a3c7898d092d737e66e9fe6403917468eb8065b6",
+					"size": 2281,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config.js": {
+					"match": false,
+					"packageHash": "cfa501cfa43794784c94c5f18029caf028891c7774b9bea9877ca62ddb11ef2f",
+					"size": 15781,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/config.js.map": {
+					"match": false,
+					"packageHash": "4f6b2af87fecef6c10f3d4e80f4f55ea2c42186b382a38a0c8836749865dbf8b",
+					"size": 10050,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/plugin-loader.d.ts": {
+					"match": false,
+					"packageHash": "de94f12ae99ea5a6a4dc7d57e4187a7d18e5c929e1ba1ab47bc031147e93c8bd",
+					"size": 984,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/plugin-loader.js": {
+					"match": false,
+					"packageHash": "aaffee2ae54b3bcdae2dc659afd32ce44d3ceda2783a5d01c799c7a380278a29",
+					"size": 2417,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/plugin-loader.js.map": {
+					"match": false,
+					"packageHash": "375ec0cf77c51a73b06098e44d88f5ada8193c7106cde3ac64dfb3b5c286985d",
+					"size": 1643,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/preset-loader.d.ts": {
+					"match": false,
+					"packageHash": "0a1f10be1b2e5b4212cb7b6693fb867828a043d26e664cf52f7e57ef10c8524d",
+					"size": 546,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/preset-loader.js": {
+					"match": false,
+					"packageHash": "990cd6de7c73e20de907122c1c031100c41e74c7789181be003fa685813ea96b",
+					"size": 1707,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/preset-loader.js.map": {
+					"match": false,
+					"packageHash": "1ddce6103537356336f6db64ab2268a7e7dc215ce65c6aa6f552222d52908d03",
+					"size": 1148,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/separate-by-config-option.d.ts": {
+					"match": false,
+					"packageHash": "354dcb9b9c089b100894b1c84e84d7af78b7d5fc9125282b2b8393fa639c318d",
+					"size": 324,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/separate-by-config-option.js": {
+					"match": false,
+					"packageHash": "8b223bd4b629955b26dc9eeb84ee10b1d102b5314de672c663a6f295a18819ca",
+					"size": 1301,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/config/separate-by-config-option.js.map": {
+					"match": false,
+					"packageHash": "0ba4707e57164896dfa29adeb829636eb8c3d69e8ea58230ebcbbe8faca96d9b",
+					"size": 999,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backer-manager.d.ts": {
+					"match": false,
+					"packageHash": "9b0718bead5263c01f264fef742b2426c9a74042615bbafb477204c17e0a9bb8",
+					"size": 846,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backer-manager.js": {
+					"match": false,
+					"packageHash": "f779cdbfb01d584e93200887b130e06a912331dacc386ccd8aed441504dc2ee5",
+					"size": 2546,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backer-manager.js.map": {
+					"match": false,
+					"packageHash": "f5701c5d6534cbe054713664b8669baf49096a6e70a7696abc58b02ad5253598",
+					"size": 1813,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/abstruct-backer.d.ts": {
+					"match": false,
+					"packageHash": "c95566e6ae3eeee21010e5f17c5845007437383972e1804de93cab201b2acc37",
+					"size": 517,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/abstruct-backer.js": {
+					"match": false,
+					"packageHash": "caed128d9fffcb17bca7a156dc01b2634293719d5fb899ed732c9064c647bf8a",
+					"size": 322,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/abstruct-backer.js.map": {
+					"match": false,
+					"packageHash": "94faa916b30d034d41d325b9518200bc942c9ea275510c233bd8bed8e2adf5db",
+					"size": 282,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/cache-backer.d.ts": {
+					"match": false,
+					"packageHash": "d284bec364019ec6913c21d18c168f283c7c984353b5d8eb8ef20977abb79960",
+					"size": 722,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/cache-backer.js": {
+					"match": false,
+					"packageHash": "731642c7b60d778950b83e09be9f2c4a2047db24e0fc101213bdf17fc81aa10d",
+					"size": 2432,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/execute-file-backers/cache-backer.js.map": {
+					"match": false,
+					"packageHash": "f6eeb75c114d75e00f5485dddc211f9d662b16f7eb90657eb828135174558c1f",
+					"size": 1641,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/processor-map.d.ts": {
+					"match": false,
+					"packageHash": "ee672b17605c78374a5850cb73853054eb470a118aca78341b22f530bdf85766",
+					"size": 155,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/processor-map.js": {
+					"match": false,
+					"packageHash": "3e6baed82ee61fe4c4972d38ec0a73c89b95651aef3800d8e89dc49b0bbc10ce",
+					"size": 1158,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/processor-map.js.map": {
+					"match": false,
+					"packageHash": "23730845d04e899a6e7ae62b37d8a14506662f41421e3caa49113156bb04895d",
+					"size": 483,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-loader.d.ts": {
+					"match": false,
+					"packageHash": "43a727427d2bc1757f30d154142050fb51f686e39d1505a270eb7a6e674879d2",
+					"size": 406,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-loader.js": {
+					"match": false,
+					"packageHash": "efb1078190c5f0b295ae08d73c7e90806e96064cee8bcf8e42dc82e5ffe56994",
+					"size": 1197,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-loader.js.map": {
+					"match": false,
+					"packageHash": "38c27a180ad467f003b4dc4cd05f9e4bf09dec55a13cc386f060ee53cb6c6e45",
+					"size": 982,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-map.d.ts": {
+					"match": false,
+					"packageHash": "e5a0d2690291e337503d1bd91098eeff35c8bf3ad6847bdc5fe329a23cbd4da3",
+					"size": 763,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-map.js": {
+					"match": false,
+					"packageHash": "f31fa4c4e9b7fcbac5ddfe31388bd9bc7756385dde492505b7e601aaa42e0a06",
+					"size": 2060,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/rule-map.js.map": {
+					"match": false,
+					"packageHash": "6266e083fec9fd24bce1cc86df8f2249f4b042b8cf25c83ca3750e5f7795f24e",
+					"size": 1054,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-engine-core.d.ts": {
+					"match": false,
+					"packageHash": "7455364edc7553fcaff41276ff45d3e332ec0c34691dae2fb30814d88c3d1fd3",
+					"size": 4888,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-engine-core.js": {
+					"match": false,
+					"packageHash": "87b2668c80613ffb1be5d4ba3a461d8e44af449fe7a6f046323f803ebcd1d13b",
+					"size": 10828,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-engine-core.js.map": {
+					"match": false,
+					"packageHash": "659cc3835d02edc71b14a8b72c7b741be3ae5a65017031bf905978934b72c0fa",
+					"size": 5112,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-loader.d.ts": {
+					"match": false,
+					"packageHash": "2aa94bc1b0197a9c86bf3b1fb45816a48d1452264c4ffa55ff57c2d3d5f09277",
+					"size": 1509,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-loader.js": {
+					"match": false,
+					"packageHash": "78d5c6462ce9b37e6b21639e5651887c0bd5223f24902eace4c000227af5af3f",
+					"size": 9863,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-loader.js.map": {
+					"match": false,
+					"packageHash": "5ef8def6f268da6504ecdfb04d58bcc02524a090260cd493668401ca31b2c462",
+					"size": 5430,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-mapper.d.ts": {
+					"match": false,
+					"packageHash": "c3cf570711bd14a9ec3b2064e3c67fdba6dde1514708837b3f294cec0a35205f",
+					"size": 1063,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-mapper.js": {
+					"match": false,
+					"packageHash": "69759228a48c8bc746da99cc2165ff701d77a549944dde52e8c5c54a971fb570",
+					"size": 1928,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-mapper.js.map": {
+					"match": false,
+					"packageHash": "853ccefb1f99e0f2bda47d95a635b866cfc002946e143ae74ffeea499fe5d5f7",
+					"size": 942,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-resolver.d.ts": {
+					"match": false,
+					"packageHash": "5866c2c011c457664597600a24cd2426e02dff20adca43c752883c6e60befa89",
+					"size": 2369,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-resolver.js": {
+					"match": false,
+					"packageHash": "06252d8c285b68ed07ab31f43333307f2a0ee8d73d7f3bcd83bcffd771a27629",
+					"size": 8886,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/engine/textlint-module-resolver.js.map": {
+					"match": false,
+					"packageHash": "073944440fc1503bad0032117e5b6ed78f708a5c8b559236c9aab81507f04d8c",
+					"size": 4383,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/fixer/textlint-fixer.d.ts": {
+					"match": false,
+					"packageHash": "c9c05d9b434c3dc6517c6589bf902a1de72101cd5ddf8fe6ab5981c2fa27e571",
+					"size": 355,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/fixer/textlint-fixer.js": {
+					"match": false,
+					"packageHash": "df8b5a0bfc9f863be8b6bfd94f0d2ae929c215c0215988c134913657e1422fec",
+					"size": 1000,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/fixer/textlint-fixer.js.map": {
+					"match": false,
+					"packageHash": "ccc43a43b8ce89f4bd3acc363c22d8a4154466efb17825917b4170509146f335",
+					"size": 779,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/index.d.ts": {
+					"match": false,
+					"packageHash": "be0e3f79c446d9620ac5b4fcc9896ec3313701948034312c17793a2a3dc89a24",
+					"size": 218,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/index.js": {
+					"match": false,
+					"packageHash": "bb10db47de998498e5d33e8ec988244ce629adc47107e9ba85dc4f8c89cfddb5",
+					"size": 1336,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/index.js.map": {
+					"match": false,
+					"packageHash": "3fcb8a5806ba998f9e9349e1254dc18bc6d92a2f778d9d3ea52ce4b8bee71aee",
+					"size": 516,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/options.d.ts": {
+					"match": false,
+					"packageHash": "5ae5ca9e00cca32ff359de1796ea85c1a98fd1781faf5de2a9afb4fcf12d9a73",
+					"size": 35,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/options.js": {
+					"match": false,
+					"packageHash": "cd5f5b7648c570901211cf1d0259cf7274fd1ead4a4d9a74cb45764402b88db7",
+					"size": 5495,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/options.js.map": {
+					"match": false,
+					"packageHash": "6e71b9b733155132ec504b53fdd98e9a2cc4e6da1de0591fba3556bc9f8333f6",
+					"size": 2947,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/shared/type/SeverityLevel.d.ts": {
+					"match": false,
+					"packageHash": "b0d9b237934251d0c9c821330e18d6d8116aa2ff822cfdcb80990abc405f4a7d",
+					"size": 221,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/shared/type/SeverityLevel.js": {
+					"match": false,
+					"packageHash": "938ed83ce9042bfa450db3e422d22c39af3a20395f99dabd9fd9dd78f4788f10",
+					"size": 323,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/shared/type/SeverityLevel.js.map": {
+					"match": false,
+					"packageHash": "6f12db3492cc1f0a0fea3078bdf2055f2b38f3ece03c937bd369f202d0597e02",
+					"size": 306,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textfix-engine.d.ts": {
+					"match": false,
+					"packageHash": "5ac54ffd393c30c57cde5260335cd0e8b0453764df96292a43d9c36c295e130d",
+					"size": 1018,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textfix-engine.js": {
+					"match": false,
+					"packageHash": "5f31d8584f62be789ab81746dd92b63f7074968e939abe290696e1cd6764c3d7",
+					"size": 2544,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textfix-engine.js.map": {
+					"match": false,
+					"packageHash": "df4585eeb9c0e292efa2b6429c95ce776123536e829be6e0699561096c728dec",
+					"size": 720,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-core.d.ts": {
+					"match": false,
+					"packageHash": "3de9055e00519df14cd6744a362c7fc6461916645545c6b6bc884a2faac01e30",
+					"size": 3090,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-core.js": {
+					"match": false,
+					"packageHash": "9e933466ec5b125082f1721a06f7e87c8122e7731886817644400a851fecbfb9",
+					"size": 8018,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-core.js.map": {
+					"match": false,
+					"packageHash": "67e8dc06bd644a738946af9d8abe0420874f851e78cfbd4979b907d848002622",
+					"size": 4250,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-engine.d.ts": {
+					"match": false,
+					"packageHash": "7b5dda4742b30c5a9098f41ba5fd6b9b53207a851b290d300c45141c244b1f61",
+					"size": 1004,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-engine.js": {
+					"match": false,
+					"packageHash": "6b120d6e51f4284542354df8586c1513634743cef54f0c0a394efa09dfba31c9",
+					"size": 2665,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-engine.js.map": {
+					"match": false,
+					"packageHash": "2dc18a36e559c5543aefc3d300f19798dc5596b16ec747901f84c6789842aca5",
+					"size": 728,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-interface.d.ts": {
+					"match": false,
+					"packageHash": "51117465b9fb362e566e7d8cc16b7e53ae5b6e1ba97e4589e8c627deceb0f1e7",
+					"size": 212,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-interface.js": {
+					"match": false,
+					"packageHash": "7b7ac61cf5998fbce9b536764b6df097add96cfabd9d9e08781d6974bf3cb434",
+					"size": 123,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint-interface.js.map": {
+					"match": false,
+					"packageHash": "ac4976e0c13c2fe91ed5e42908d5972bdf45630a7d23de83c9326ab96b920b6f",
+					"size": 146,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint.d.ts": {
+					"match": false,
+					"packageHash": "dacdaf27d242fc3e3a924b6e42886922725b80b407952cf7009a49672b8c2c2f",
+					"size": 93,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint.js": {
+					"match": false,
+					"packageHash": "49b597f8f5c7203be0ed643b161dbd47819ff01fdc58f7809c9bf4e228b9092a",
+					"size": 1027,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/textlint.js.map": {
+					"match": false,
+					"packageHash": "8b8500b59352c2744e9dc5c13a08921b168888653604fbe2759d8f8e490c6703",
+					"size": 263,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/config-util.d.ts": {
+					"match": false,
+					"packageHash": "7fdf408051844d6a61c06c0409dd7d7f48e8aa595cacfd01faf1f41848572845",
+					"size": 126,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/config-util.js": {
+					"match": false,
+					"packageHash": "67f6438c38ccbbcee7be559568fd88e8ae6183deb426a40e98055fa68ce819f8",
+					"size": 754,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/config-util.js.map": {
+					"match": false,
+					"packageHash": "f097e41708c4800d7affafa16ae84cf24a76c5ada3cf8f707b2c9c854fd4d29d",
+					"size": 746,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/find-util.d.ts": {
+					"match": false,
+					"packageHash": "676c0577f00ee8210ec4cc92dd0437ea8c6e71868b532350360161bb7b1cd84f",
+					"size": 837,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/find-util.js": {
+					"match": false,
+					"packageHash": "e8226ea609a2568d1ec8fadcbc976172739431d6056ffb8af0496baf89de53f3",
+					"size": 2674,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/find-util.js.map": {
+					"match": false,
+					"packageHash": "8f073507e9e77edd64f11a8eb97abc3168cfa53ab3c61ce4f39c53be7efdbe2b",
+					"size": 2114,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/fs-promise.d.ts": {
+					"match": false,
+					"packageHash": "74ee78990b52847922dd3fe9b9d579f443d0349067994d4de41deed081197096",
+					"size": 64,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/fs-promise.js": {
+					"match": false,
+					"packageHash": "4dcaa78aaa07ba1ca1139c888e95c9c4e57622150e374c4436f5466210678d14",
+					"size": 496,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/fs-promise.js.map": {
+					"match": false,
+					"packageHash": "2e66523501b8848bbd08de35fb7bf1e5011b9c30cafeb786da0d2f25761ee888",
+					"size": 544,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/logger.d.ts": {
+					"match": false,
+					"packageHash": "369757f78ce5a56058d74dfe42935674e7f4c7194c8f4ae48219d17f2c613c79",
+					"size": 262,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/logger.js": {
+					"match": false,
+					"packageHash": "0bec9436cfca4f861d48491b3fa7f12e6ebce908fa18538171d9bc9c834e4939",
+					"size": 1040,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/logger.js.map": {
+					"match": false,
+					"packageHash": "11d342d137d3a6f6130be6b0a3dba504c6514934227729af97f3b44fe7dedd6b",
+					"size": 650,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/object-to-kernel-format.d.ts": {
+					"match": false,
+					"packageHash": "25488695336db803e90a3cd7ba43fe8f4aa1fdc97cfb658b3d373f6293a74b0f",
+					"size": 1280,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/object-to-kernel-format.js": {
+					"match": false,
+					"packageHash": "79b9d6c256d263e12b7746075afb5d3c4ee2d5c8face48853cf029e5e3bff986",
+					"size": 1271,
+					"status": "missing-in-source"
+				},
+				"lib/textlint/src/util/object-to-kernel-format.js.map": {
+					"match": false,
+					"packageHash": "4922952fddc4c1a036f6586147806f9d0c0a11444dbe6ef5908e729f1058a3fe",
+					"size": 968,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/index.d.ts": {
+					"match": false,
+					"packageHash": "f7cd9d038fa646b73b785982e8864b172ec45ffc33cf7e1b12b2d22e74d91a25",
+					"size": 77,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/index.js": {
+					"match": false,
+					"packageHash": "1bb60a268171e6f4743ab272f9655976b2ca52b2906e923f04d6d7f3baf4f722",
+					"size": 152,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/index.js.map": {
+					"match": false,
+					"packageHash": "7bd1cc748bd4e11f242832fca9a403b6025f2457844b5b90e086642e97e71eca",
+					"size": 143,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/test-util.d.ts": {
+					"match": false,
+					"packageHash": "351df675a62ee720583eb12afc96c999fa5798fe426da121ebc57014a9c4fd96",
+					"size": 799,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/test-util.js": {
+					"match": false,
+					"packageHash": "61b2140e15601c297a091720a544cef430cca7474045788a2e3ece8ddaed0ac8",
+					"size": 5367,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/test-util.js.map": {
+					"match": false,
+					"packageHash": "c96dd5367b05ba929d2a21463ad2c455cc67a81d14f5cd55971038f1b8207aa3",
+					"size": 3670,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/textlint-tester.d.ts": {
+					"match": false,
+					"packageHash": "d786cc6fe6e2718a3468c789770d960a510e6ebab13721a3cff933ccc19b856f",
+					"size": 1833,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/textlint-tester.js": {
+					"match": false,
+					"packageHash": "ccdd1e851371fc9a33026df471b226295d41ea1f39c5a42a1903f8dcbf3cdf59",
+					"size": 8308,
+					"status": "missing-in-source"
+				},
+				"lib/textlint-tester/src/textlint-tester.js.map": {
+					"match": false,
+					"packageHash": "fbb702eb3ac05fb127ea6bd4f1969a761eabc3f27697983b95a1a5445d4d234a",
+					"size": 6548,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,65 +1,73 @@\n {\n-  \"name\": \"textlint-tester\",\n+  \"name\": \"textlint\",\n+  \"description\": \"plugable text lint tool(support markdown).\",\n   \"version\": \"5.0.0\",\n-  \"description\": \"testing tool for textlint rule.\",\n+  \"homepage\": \"https://github.com/textlint/textlint/\",\n   \"keywords\": [\n-    \"test\",\n-    \"testing\",\n-    \"textlint\"\n+    \"plugable\",\n+    \"text\",\n+    \"textlint\",\n+    \"markdown\",\n+    \"lint\",\n+    \"linting\",\n+    \"AST\"\n   ],\n-  \"homepage\": \"https://github.com/textlint/textlint/tree/master/packages/textlint-tester/\",\n-  \"bugs\": {\n-    \"url\": \"https://github.com/textlint/textlint/issues\"\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"https://github.com/textlint/textlint.git\"\n   },\n-  \"license\": \"MIT\",\n-  \"author\": \"azu\",\n+  \"main\": \"lib/index.js\",\n   \"files\": [\n+    \"bin\",\n     \"lib\",\n     \"src\"\n   ],\n-  \"main\": \"lib/textlint-tester/src/index.js\",\n-  \"types\": \"lib/textlint-tester/src/index.d.ts\",\n-  \"directories\": {\n-    \"test\": \"test\"\n-  },\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"git+https://github.com/textlint/textlint.git\"\n+  \"bin\": {\n+    \"textlint\": \"./bin/textlint.js\"\n   },\n   \"scripts\": {\n-    \"build\": \"cross-env NODE_ENV=production tsc -p .\",\n-    \"clean\": \"rimraf lib/ out/\",\n+    \"build\": \"babel src --out-dir lib --source-maps\",\n+    \"watch\": \"babel src --out-dir lib --watch --source-maps\",\n     \"prepublish\": \"npm run --if-present build\",\n-    \"test\": \"mocha \\\"test/**/*.{js,ts}\\\"\",\n-    \"watch\": \"tsc -p . --watch\"\n+    \"test:example\": \"./test/example-test.sh\",\n+    \"test\": \"mocha test/*.js && jscs src && npm run test:example\",\n+    \"perf\": \"cd perf && npm run perf\"\n   },\n-  \"dependencies\": {\n-    \"@textlint/feature-flag\": \"^3.0.5\",\n-    \"@textlint/kernel\": \"^3.0.0\",\n-    \"textlint\": \"^11.0.0\"\n+  \"directories\": {\n+    \"test\": \"test/\"\n+  },\n+  \"author\": \"azu\",\n+  \"license\": \"MIT\",\n+  \"bugs\": {\n+    \"url\": \"https://github.com/textlint/textlint/issues\"\n   },\n   \"devDependencies\": {\n-    \"@types/mocha\": \"^5.2.0\",\n-    \"@types/node\": \"^9.3.0\",\n-    \"analyze-desumasu-dearu\": \"^3.1.0\",\n-    \"babel-cli\": \"^6.10.1\",\n-    \"babel-preset-env\": \"^1.4.0\",\n-    \"babel-preset-jsdoc-to-assert\": \"^4.0.0\",\n-    \"babel-preset-power-assert\": \"^1.0.0\",\n-    \"babel-register\": \"^6.9.0\",\n-    \"cross-env\": \"^5.1.3\",\n-    \"match-index\": \"^1.0.1\",\n-    \"mocha\": \"^5.1.1\",\n-    \"power-assert\": \"^1.4.1\",\n-    \"rimraf\": \"^2.6.2\",\n-    \"textlint\": \"^11.0.0\",\n-    \"textlint-plugin-html\": \"^0.1.7\",\n-    \"textlint-rule-helper\": \"^2.0.0\",\n-    \"textlint-rule-max-number-of-lines\": \"^1.0.2\",\n-    \"textlint-rule-no-todo\": \"^2.0.0\",\n-    \"ts-node\": \"^7.0.0\",\n-    \"ts-node-test-register\": \"^4.0.0\",\n-    \"typescript\": \"~2.8.4\"\n+    \"babel\": \"^5.8.23\",\n+    \"clone\": \"^1.0.0\",\n+    \"espower-babel\": \"^3.3.0\",\n+    \"jscs\": \"^2.1.0\",\n+    \"mocha\": \"^2.3.3\",\n+    \"power-assert\": \"^1.0.1\",\n",
+					"match": false,
+					"packageHash": "48cfb128dea0909923c6b3a3b8e416a0f719e28b6814982a0e2f7d4ce3f89289",
+					"size": 1766,
+					"sourceHash": "1acf04fc1ac724754b5fb0ca7dd91baf6d40c6e3ab3e6daac94be44aa55081ce",
+					"status": "content"
+				},
+				"src/index.ts": {
+					"match": false,
+					"packageHash": "051a97631ea739c226aec0ca4fbc8a291db0fa2ed726ba95ca083ce5f20a54c7",
+					"size": 78,
+					"status": "missing-in-source"
+				},
+				"src/test-util.ts": {
+					"match": false,
+					"packageHash": "6241bae7119324d75ce812ae254ba91c22dda44747bb5b1753b71ffdaf384985",
+					"size": 5683,
+					"status": "missing-in-source"
+				},
+				"src/textlint-tester.ts": {
+					"match": false,
+					"packageHash": "4963ee39932c42b2e51608224e88d4dd8d127869be7de3c2d8f3bdc93c871621",
+					"size": 9534,
+					"status": "missing-in-source"
+				},
+				"bin/textlint.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/cli.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/config/config-loader.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/config/config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/config/plugin-loader.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/options.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/parser/union-syntax.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rule/load-rules.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rule/rule-context-agent.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rule/rule-context.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rule/rule-error.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/rule/rule-manager.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/textlint-core.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/textlint-engine.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/textlint.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/util/find-util.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/util/plugin-uil.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/util/proccesor-helper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/util/timing.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/util/traverse.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 21,
+				"missingInSource": 238,
+				"score": 0,
+				"totalFiles": 262
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@azu/format-text",
+				"version": "1.0.2"
+			},
+			{
+				"name": "@azu/style-format",
+				"version": "1.0.1"
+			},
+			{
+				"name": "@types/node",
+				"version": "26.6.11"
+			},
+			{
+				"name": "ajv",
+				"version": "4.11.8"
+			},
+			{
+				"name": "ajv-keywords",
+				"version": "1.5.1"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "2.1.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "2.2.1"
+			},
+			{
+				"name": "argparse",
+				"version": "1.0.10"
+			},
+			{
+				"name": "array-buffer-byte-length",
+				"version": "1.0.2"
+			},
+			{
+				"name": "arraybuffer.prototype.slice",
+				"version": "1.0.4"
+			},
+			{
+				"name": "async-function",
+				"version": "1.0.0"
+			},
+			{
+				"name": "available-typed-arrays",
+				"version": "1.0.7"
+			},
+			{
+				"name": "bail",
+				"version": "1.0.5"
+			},
+			{
+				"name": "bluebird",
+				"version": "3.7.2"
+			},
+			{
+				"name": "boundary",
+				"version": "1.0.1"
+			},
+			{
+				"name": "buffer-from",
+				"version": "1.1.2"
+			},
+			{
+				"name": "call-bind",
+				"version": "1.0.9"
+			},
+			{
+				"name": "call-bind-apply-helpers",
+				"version": "1.0.2"
+			},
+			{
+				"name": "call-bound",
+				"version": "1.0.4"
+			},
+			{
+				"name": "carrack",
+				"version": "0.0.3"
+			},
+			{
+				"name": "ccount",
+				"version": "1.1.0"
+			},
+			{
+				"name": "chalk",
+				"version": "1.1.3"
+			},
+			{
+				"name": "character-entities",
+				"version": "1.2.4"
+			},
+			{
+				"name": "character-entities-html4",
+				"version": "1.1.4"
+			},
+			{
+				"name": "character-entities-legacy",
+				"version": "1.1.4"
+			},
+			{
+				"name": "character-reference-invalid",
+				"version": "1.1.4"
+			},
+			{
+				"name": "co",
+				"version": "4.6.0"
+			},
+			{
+				"name": "code-point-at",
+				"version": "1.1.0"
+			},
+			{
+				"name": "collapse-white-space",
+				"version": "1.0.6"
+			},
+			{
+				"name": "concat-stream",
+				"version": "1.6.2"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "data-view-buffer",
+				"version": "1.0.2"
+			},
+			{
+				"name": "data-view-byte-length",
+				"version": "1.0.2"
+			},
+			{
+				"name": "data-view-byte-offset",
+				"version": "1.0.1"
+			},
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "deep-extend",
+				"version": "0.6.0"
+			},
+			{
+				"name": "deep-is",
+				"version": "0.1.4"
+			},
+			{
+				"name": "define-data-property",
+				"version": "1.1.4"
+			},
+			{
+				"name": "define-properties",
+				"version": "1.2.1"
+			},
+			{
+				"name": "dunder-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "es-abstract",
+				"version": "1.24.2"
+			},
+			{
+				"name": "es-abstract-get",
+				"version": "1.0.0"
+			},
+			{
+				"name": "es-define-property",
+				"version": "1.0.1"
+			},
+			{
+				"name": "es-errors",
+				"version": "1.3.0"
+			},
+			{
+				"name": "es-object-atoms",
+				"version": "1.1.2"
+			},
+			{
+				"name": "es-set-tostringtag",
+				"version": "2.1.0"
+			},
+			{
+				"name": "es-to-primitive",
+				"version": "1.3.4"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "esprima",
+				"version": "2.7.3"
+			},
+			{
+				"name": "eval",
+				"version": "0.1.8"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "fast-levenshtein",
+				"version": "1.0.7"
+			},
+			{
+				"name": "for-each",
+				"version": "0.3.5"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.2"
+			},
+			{
+				"name": "function.prototype.name",
+				"version": "1.2.0"
+			},
+			{
+				"name": "functions-have-names",
+				"version": "1.2.3"
+			},
+			{
+				"name": "generator-function",
+				"version": "2.0.1"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.3.0"
+			},
+			{
+				"name": "get-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "get-symbol-description",
+				"version": "1.1.0"
+			},
+			{
+				"name": "globalthis",
+				"version": "1.0.4"
+			},
+			{
+				"name": "gopd",
+				"version": "1.2.0"
+			},
+			{
+				"name": "has",
+				"version": "1.0.4"
+			},
+			{
+				"name": "has-ansi",
+				"version": "2.0.0"
+			},
+			{
+				"name": "has-bigints",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-property-descriptors",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-proto",
+				"version": "1.2.0"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.2"
+			},
+			{
+				"name": "hasown",
+				"version": "2.0.4"
+			},
+			{
+				"name": "inherit",
+				"version": "2.2.7"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "internal-slot",
+				"version": "1.1.0"
+			},
+			{
+				"name": "interop-require",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-alphabetical",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-alphanumerical",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-array-buffer",
+				"version": "3.0.5"
+			},
+			{
+				"name": "is-async-function",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-bigint",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-boolean-object",
+				"version": "1.2.2"
+			},
+			{
+				"name": "is-callable",
+				"version": "1.2.7"
+			},
+			{
+				"name": "is-data-view",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-date-object",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-decimal",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-document.all",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-finalizationregistry",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-generator-function",
+				"version": "1.1.2"
+			},
+			{
+				"name": "is-hexadecimal",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-map",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-negative-zero",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-number-object",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-regex",
+				"version": "1.2.1"
+			},
+			{
+				"name": "is-set",
+				"version": "2.0.3"
+			},
+			{
+				"name": "is-shared-array-buffer",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-string",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-symbol",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-typed-array",
+				"version": "1.1.15"
+			},
+			{
+				"name": "is-weakmap",
+				"version": "2.0.2"
+			},
+			{
+				"name": "is-weakref",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-weakset",
+				"version": "2.0.4"
+			},
+			{
+				"name": "js-yaml",
+				"version": "3.4.6"
+			},
+			{
+				"name": "json-stable-stringify",
+				"version": "1.3.0"
+			},
+			{
+				"name": "isarray",
+				"version": "2.0.5"
+			},
+			{
+				"name": "jsonify",
+				"version": "0.0.1"
+			},
+			{
+				"name": "levn",
+				"version": "0.2.5"
+			},
+			{
+				"name": "longest-streak",
+				"version": "1.0.0"
+			},
+			{
+				"name": "markdown-table",
+				"version": "0.4.0"
+			},
+			{
+				"name": "markdown-to-ast",
+				"version": "3.4.0"
+			},
+			{
+				"name": "math-intrinsics",
+				"version": "1.1.0"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "mkdirp",
+				"version": "0.5.6"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "number-is-nan",
+				"version": "1.0.1"
+			},
+			{
+				"name": "object-assign",
+				"version": "4.1.1"
+			},
+			{
+				"name": "object-inspect",
+				"version": "1.14.0"
+			},
+			{
+				"name": "object-keys",
+				"version": "1.1.1"
+			},
+			{
+				"name": "object.assign",
+				"version": "4.1.7"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "optionator",
+				"version": "0.6.0"
+			},
+			{
+				"name": "own-keys",
+				"version": "1.0.2"
+			},
+			{
+				"name": "parse-entities",
+				"version": "1.2.2"
+			},
+			{
+				"name": "pluralize",
+				"version": "2.0.0"
+			},
+			{
+				"name": "possible-typed-array-names",
+				"version": "1.1.0"
+			},
+			{
+				"name": "prelude-ls",
+				"version": "1.1.2"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "rc",
+				"version": "1.2.8"
+			},
+			{
+				"name": "rc-loader",
+				"version": "1.0.0"
+			},
+			{
+				"name": "strip-json-comments",
+				"version": "2.0.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "reflect.getprototypeof",
+				"version": "1.0.10"
+			},
+			{
+				"name": "regexp.prototype.flags",
+				"version": "1.5.4"
+			},
+			{
+				"name": "remark",
+				"version": "5.1.0"
+			},
+			{
+				"name": "remark-parse",
+				"version": "1.1.0"
+			},
+			{
+				"name": "remark-stringify",
+				"version": "1.1.0"
+			},
+			{
+				"name": "unified",
+				"version": "4.2.1"
+			},
+			{
+				"name": "repeat-string",
+				"version": "1.6.1"
+			},
+			{
+				"name": "require-like",
+				"version": "0.1.2"
+			},
+			{
+				"name": "safe-array-concat",
+				"version": "1.1.4"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "safe-push-apply",
+				"version": "1.0.0"
+			},
+			{
+				"name": "safe-regex-test",
+				"version": "1.1.0"
+			},
+			{
+				"name": "set-function-length",
+				"version": "1.2.2"
+			},
+			{
+				"name": "set-function-name",
+				"version": "2.0.2"
+			},
+			{
+				"name": "set-proto",
+				"version": "1.0.0"
+			},
+			{
+				"name": "side-channel",
+				"version": "1.1.1"
+			},
+			{
+				"name": "side-channel-list",
+				"version": "1.0.1"
+			},
+			{
+				"name": "side-channel-map",
+				"version": "1.0.1"
+			},
+			{
+				"name": "side-channel-weakmap",
+				"version": "1.0.2"
+			},
+			{
+				"name": "slice-ansi",
+				"version": "0.0.4"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.0.3"
+			},
+			{
+				"name": "stop-iteration-iterator",
+				"version": "1.1.0"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "string-width",
+				"version": "1.0.2"
+			},
+			{
+				"name": "string.prototype.padstart",
+				"version": "3.1.7"
+			},
+			{
+				"name": "string.prototype.trim",
+				"version": "1.2.11"
+			},
+			{
+				"name": "string.prototype.trimend",
+				"version": "1.0.10"
+			},
+			{
+				"name": "string.prototype.trimstart",
+				"version": "1.0.8"
+			},
+			{
+				"name": "stringify-entities",
+				"version": "1.3.2"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "3.0.1"
+			},
+			{
+				"name": "strip-json-comments",
+				"version": "1.0.4"
+			},
+			{
+				"name": "structured-source",
+				"version": "3.0.2"
+			},
+			{
+				"name": "supports-color",
+				"version": "2.0.0"
+			},
+			{
+				"name": "table",
+				"version": "3.8.3"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "3.0.1"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "2.0.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "string-width",
+				"version": "2.1.1"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "4.0.0"
+			},
+			{
+				"name": "text-table",
+				"version": "0.2.0"
+			},
+			{
+				"name": "textlint-formatter",
+				"version": "1.8.0"
+			},
+			{
+				"name": "fast-levenshtein",
+				"version": "2.0.6"
+			},
+			{
+				"name": "levn",
+				"version": "0.3.0"
+			},
+			{
+				"name": "optionator",
+				"version": "0.8.3"
+			},
+			{
+				"name": "textlint-plugin-markdown",
+				"version": "1.1.0"
+			},
+			{
+				"name": "textlint-plugin-text",
+				"version": "1.1.4"
+			},
+			{
+				"name": "traverse",
+				"version": "0.6.14"
+			},
+			{
+				"name": "trim",
+				"version": "0.0.1"
+			},
+			{
+				"name": "trim-trailing-lines",
+				"version": "1.1.4"
+			},
+			{
+				"name": "trough",
+				"version": "1.0.5"
+			},
+			{
+				"name": "try-resolve",
+				"version": "1.0.1"
+			},
+			{
+				"name": "txt-ast-traverse",
+				"version": "1.2.1"
+			},
+			{
+				"name": "txt-to-ast",
+				"version": "1.1.0"
+			},
+			{
+				"name": "type-check",
+				"version": "0.3.2"
+			},
+			{
+				"name": "typed-array-buffer",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typed-array-byte-length",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typed-array-byte-offset",
+				"version": "1.0.5"
+			},
+			{
+				"name": "typed-array-length",
+				"version": "1.0.8"
+			},
+			{
+				"name": "typedarray",
+				"version": "0.0.6"
+			},
+			{
+				"name": "typedarray.prototype.slice",
+				"version": "1.0.6"
+			},
+			{
+				"name": "unbox-primitive",
+				"version": "1.1.0"
+			},
+			{
+				"name": "undici-types",
+				"version": "8.9.0"
+			},
+			{
+				"name": "unherit",
+				"version": "1.1.3"
+			},
+			{
+				"name": "unique-concat",
+				"version": "0.2.2"
+			},
+			{
+				"name": "unist-util-is",
+				"version": "3.0.0"
+			},
+			{
+				"name": "unist-util-remove-position",
+				"version": "1.1.4"
+			},
+			{
+				"name": "unist-util-visit",
+				"version": "1.4.1"
+			},
+			{
+				"name": "unist-util-visit-parents",
+				"version": "2.1.2"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "vfile",
+				"version": "1.4.0"
+			},
+			{
+				"name": "vfile-location",
+				"version": "2.0.6"
+			},
+			{
+				"name": "which-boxed-primitive",
+				"version": "1.1.1"
+			},
+			{
+				"name": "which-builtin-type",
+				"version": "1.2.1"
+			},
+			{
+				"name": "which-collection",
+				"version": "1.0.2"
+			},
+			{
+				"name": "which-typed-array",
+				"version": "1.1.24"
+			},
+			{
+				"name": "word-wrap",
+				"version": "1.2.5"
+			},
+			{
+				"name": "wordwrap",
+				"version": "0.0.3"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "xml-escape",
+				"version": "1.1.0"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			}
+		]
+	}
+]
