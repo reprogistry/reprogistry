@@ -1,0 +1,83 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-07T20:46:45.669Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "ngeohash@0.1.0",
+			"name": "ngeohash",
+			"version": "0.1.0",
+			"location": "https://registry.npmjs.org/ngeohash/-/ngeohash-0.1.0.tgz",
+			"integrity": "sha512-I91tJAtb7GPwxyIiU56iQmELYsT8W1+A2YrI/vBVsqMFeShZM3IzfojzatmR0OktB06+98n79JcoHNwfpzJ/Dg==",
+			"publishedAt": "2011-06-23T11:55:58.222Z",
+			"publishedWith": {
+				"node": "v0.4.7",
+				"npm": "1.0.6"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/sunng87/node-geohash",
+			"spec": "github:sunng87/node-geohash#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -3,32 +3,125 @@\n \n Geohash library for nodejs.\n \n-Usage\n------\n+[![Build Status](https://travis-ci.org/sunng87/node-geohash.svg)](https://travis-ci.org/sunng87/node-geohash)\n+[![NPM version](https://badge.fury.io/js/ngeohash.svg)](http://badge.fury.io/js/ngeohash)\n+![Dependencies](https://david-dm.org/sunng87/node-geohash.png)\n+[![Donate](https://img.shields.io/badge/donate-liberapay-yellow.svg)](https://liberapay.com/Sunng/donate)\n \n-    var geohash = require('geohash');\n-    sys.puts(geohash.encode(37.8324, 112.5584));\n-    // prints ww8p1r4t8\n-    var latlon = geohash.decode('ww8p1r4t8');\n-    sys.puts(latlon.latitude);\n-    sys.puts(latlon.longitude);\n+## Install\n \n-### geohash.encode \n+```bash\n+npm install ngeohash\n+```\n \n-Encode a pair of latitude and longitude into geohash. The third argument is\n-optional, you can specify a length of this hash string, which also affect on\n-the precision of the geohash.\n \n-### geohash.decode\n+## Usage\n \n-Decode a hash string into pair of latitude and longitude. A javascript object\n-is returned with key `latitude` and `longitude`.\n+```javascript\n+var geohash = require('ngeohash');\n+console.log(geohash.encode(37.8324, 112.5584));\n+// prints ww8p1r4t8\n+var latlon = geohash.decode('ww8p1r4t8');\n+console.log(latlon.latitude);\n+console.log(latlon.longitude);\n+```\n \n \n-About Geohash\n--------------\n+## Basic Methods\n \n-Check [Wikipedia](http://en.wikipedia.org/wiki/Geohash \"Wiki page for geohash\")\n-for more information.\n-    \n+### geohash.encode (latitude, longitude, precision=9)\n+\n+Encode a pair of latitude and longitude values into a geohash. The third argument is optional, you can specify a length of this hash string, which also affects the precision of the geohash.\n+\n+\n+### geohash.decode (hashstring)\n+\n+Decode a hash string into pair of latitude and longitude values. A javascript object is returned with `latitude` and `longitude` keys.\n+\n+\n+### geohash.decode_bbox (hashstring)\n+\n+Decode hashstring into a bounding box that matches it. Data is returned as a four-element array: `[minlat, minlon, maxlat, maxlon]`.\n+\n+\n+### geohash.bboxes (minlat, minlon, maxlat, maxlon, precision=9)\n+\n+Get all hashstringes between `[minlat, minlon]` and `[maxlat, maxlon]`. These keys can be used to find a poi stored in the cache with hashstring keys. eg. show all points in the visible range of map. `[minlat, minlon]` correspond to the southwest starting hash, whereas `[maxlat, maxlon]` correspond to the northeast starting hash.\n+\n+\n+### geohash.neighbor (hashstring, direction)\n+\n+Find the neighbor of a geohash string in certain direction. Direction is a two-element array, i.e. `[1,0]` means north, `[-1,-1]` means southwest.\n+\n+\n+### geohash.neighbors (hashstring)\n+\n+Find all 8 geohash neighbors `[n, ne, e, se, s, sw, w, nw]` of a geohash string. This method is more efficient than running the geohash.neighbor method multiple times for all directions. array: `[hashstr1, hashstr2, ... ]`\n+\n+\n+\n+\n+## Integer Methods\n+\n+Note that integer precision is capped at 52bits in Javscript. These are just regular javascript floating point numbers, but the functionality should mimic other uint64 geohash functions in geohash libraries for other languages and are compatible with the geohash integers produced by them, however any geohash integer encoded in anything more than 52bits will be resolved to 52bits resolution.\n+\n+\n+### geohash.encode_int (latitude, longitude, bitDepth=52)\n+\n+Encode a pair of latitude and longitude values into a geohash integer. The third argument is optional, you can specify the `bitDepth` of this number, which affects the precision of the geohash but also **must be used consistently when decoding**. Bit depth must be even.\n+\n+\n+### geohash.decode_int (hashinteger, bitDepth=52)\n+\n+Decode a integer geohashed number into pair of latitude and longitude value approximations. A javascript object is returned with `latitude` and `longitude` keys. You should also provide the `bitDepth` at which to decode the number (ie. what bitDepth the number was originally produced with), but will default to 52.\n+\n+\n+### geohash.decode_bbox_int (hashinteger, bitDepth=52)\n",
+					"match": false,
+					"packageHash": "e828a320cd0efbbece66ef51afcc2ae53d47d42acf63a554943b3ec6bba78533",
+					"size": 781,
+					"sourceHash": "978a383b6c410ad5d79247c28b88a1c50d31a9d4fc06c63079cb31e69f2259c8",
+					"status": "content"
+				},
+				"main.js": {
+					"diff": "--- published/main.js\n+++ rebuilt/main.js\n@@ -1,114 +1,552 @@\n /**\n  * Copyright (c) 2011, Sun Ning.\n  *\n- * Permission is hereby granted, free of charge, to any person obtaining a copy\n- * of this software and associated documentation files (the \"Software\"), to deal\n- * in the Software without restriction, including without limitation the rights\n- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n- * copies of the Software, and to permit persons to whom the Software is\n+ * Permission is hereby granted, free of charge, to any person\n+ * obtaining a copy of this software and associated documentation\n+ * files (the \"Software\"), to deal in the Software without\n+ * restriction, including without limitation the rights to use, copy,\n+ * modify, merge, publish, distribute, sublicense, and/or sell copies\n+ * of the Software, and to permit persons to whom the Software is\n  * furnished to do so, subject to the following conditions:\n  *\n- * The above copyright notice and this permission notice shall be included in all\n- * copies or substantial portions of the Software.\n+ * The above copyright notice and this permission notice shall be\n+ * included in all copies or substantial portions of the Software.\n  *\n- * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+ * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\n+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\n+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS\n+ * BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN\n+ * ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\n+ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n  * SOFTWARE.\n- * \n+ *\n  */\n \n var BASE32_CODES = \"0123456789bcdefghjkmnpqrstuvwxyz\";\n var BASE32_CODES_DICT = {};\n-for(var i=0; i<BASE32_CODES.length; i++) {\n-    BASE32_CODES_DICT[BASE32_CODES.charAt(i)]=i;\n+for (var i = 0; i < BASE32_CODES.length; i++) {\n+  BASE32_CODES_DICT[BASE32_CODES.charAt(i)] = i;\n }\n \n-var encode = function(latitude, longitude, numberOfChars){\n-    numberOfChars = numberOfChars || 9;\n-    var chars = [], bits = 0;\n-    var hash_value = 0;\n-\n-    var maxlat = 90, minlat = -90;\n-    var maxlon = 180, minlon = -180;\n-\n-    var mid;\n-    var islon = true;\n-    while(chars.length < numberOfChars) {\n-        if (islon){\n-            mid = (maxlon+minlon)/2;\n-            if(longitude > mid){\n-                hash_value = (hash_value << 1) + 1;\n-                minlon=mid;\n-            } else {\n-                hash_value = (hash_value << 1) + 0;\n-                maxlon=mid;\n-            }\n+var ENCODE_AUTO = 'auto';\n+\n+var MIN_LAT = -90;\n+var MAX_LAT = 90;\n+var MIN_LON = -180;\n+var MAX_LON = 180;\n+/**\n+ * Significant Figure Hash Length\n+ *\n+ * This is a quick and dirty lookup to figure out how long our hash\n+ * should be in order to guarantee a certain amount of trailing\n+ * significant figures. This was calculated by determining the error:\n+ * 45/2^(n-1) where n is the number of bits for a latitude or\n+ * longitude. Key is # of desired sig figs, value is minimum length of\n+ * the geohash.\n+ * @type Array\n+ */\n+//     Desired sig figs:  0  1  2  3  4   5   6   7   8   9  10\n+var SIGFIG_HASH_LENGTH = [0, 5, 7, 8, 11, 12, 13, 15, 16, 17, 18];\n+/**\n+ * Encode\n+ *\n+ * Create a Geohash out of a latitude and longitude that is\n+ * `numberOfChars` long.\n+ *\n+ * @param {Number|String} latitude\n+ * @param {Number|String} longitude\n+ * @param {Number} numberOfChars\n+ * @returns {String}\n+ */\n",
+					"match": false,
+					"packageHash": "f1672f717dbb4d17c983306b4d59c6370fde69f5967fdbf115d6aa499aca42e0",
+					"size": 3482,
+					"sourceHash": "d2b46038628796d3ebc96e8f05ae44a683f62915bcea0a6c62cb00b151f8d6b1",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,8 +1,20 @@\n {\n-  \"author\": \"Sun Ning <classicning@gmail.com> (http://sunng.info/)\",\n+  \"author\": \"Ning Sun <classicning@gmail.com> (https://sunng.info/)\",\n+  \"contributors\": [\n+    \"Arjun Mehta <arjunmeht@gmail.com> (http://www.arjunmehta.net/)\",\n+    \"Seth Miller <seth@four43.com> (http://www.four43.com)\",\n+    \"Zhu Zhe <zhuzhe1983@gmail.com>\"\n+  ],\n   \"name\": \"ngeohash\",\n   \"description\": \"geohash library for nodejs\",\n-  \"version\": \"0.1.0\",\n+  \"keywords\": [\n+    \"geohash\",\n+    \"uint64\",\n+    \"geohasher\",\n+    \"geocode\",\n+    \"geolocation\"\n+  ],\n+  \"version\": \"0.6.3\",\n   \"repository\": {\n     \"url\": \"https://github.com/sunng87/node-geohash\"\n   },\n@@ -10,6 +22,16 @@\n     \"node\": \">=v0.2.0\"\n   },\n   \"dependencies\": {},\n-  \"devDependencies\": {},\n-  \"main\": \"./main\"\n+  \"devDependencies\": {\n+    \"assert\": \">=1.0\",\n+    \"nodeunit\": \">=0.8\",\n+    \"browserify\": \">=5.0\"\n+  },\n+  \"scripts\": {\n+    \"test\": \"nodeunit tests/test.js\",\n+    \"browserify\": \"browserify . -o ngeohash.js -s ngeohash\"\n+  },\n+  \"main\": \"./main\",\n+  \"license\": \"MIT\",\n+  \"readmeFilename\": \"README.md\"\n }\n",
+					"match": false,
+					"packageHash": "f3715c29c52b667ab90cf64ee11a53b47410cbd97c85ee33bb584d1ce318389a",
+					"size": 349,
+					"sourceHash": "0f3cf070235780e0337527e4d901d253fa0485bcf2811e1ad026458bc70093ff",
+					"status": "content"
+				},
+				"tests/test.js": {
+					"diff": "--- published/tests/test.js\n+++ rebuilt/tests/test.js\n@@ -1,13 +1,268 @@\n-var geohash = require('../main.js');\n-var assert = require('assert');\n+var geohash = require('../');\n+var test = require('assert');\n \n var longitude = 112.5584;\n var latitude = 37.8324;\n \n-var hashstring = geohash.encode(37.8324, 112.5584, 9);\n-assert.equal(hashstring, 'ww8p1r4t8');\n+exports.testEncodeBasic = function (test) {\n+  var hashString = geohash.encode(37.8324, 112.5584);\n+  test.equal(hashString, 'ww8p1r4t8');\n \n-var latlon = geohash.decode('ww8p1r4t8');\n-assert.ok(Math.abs(37.8324-latlon.latitude) < 0.0001);\n-assert.ok(Math.abs(112.5584-latlon.longitude) < 0.0001 );\n+  hashString = geohash.encode(32, 117, 3);\n+  test.equal(hashString, 'wte');\n+  test.done();\n+};\n \n+exports.testIntEncodeBasic = function (test) {\n+  var hashStringUInt = geohash.encode_int(37.8324, 112.5584, 52);\n+  test.equal(hashStringUInt, 4064984913515641);\n+  test.done();\n+};\n+\n+exports.testDecodeBasic = function (test) {\n+  var latLon = geohash.decode('ww8p1r4t8');\n+  test.ok(Math.abs(37.8324 - latLon.latitude) < 0.0001);\n+  test.ok(Math.abs(112.5584 - latLon.longitude) < 0.0001);\n+  test.done();\n+};\n+\n+exports.testDecodeIntBasic = function (test) {\n+  var latLonUInt = geohash.decode_int(4064984913515641);\n+  test.ok(Math.abs(37.8324 - latLonUInt.latitude) < 0.0001, \"(37.8324 - \"+latLonUInt.latitude+\" was >= 0.0001\");\n+  test.ok(Math.abs(112.5584 - latLonUInt.longitude) < 0.0001, \"(112.5584 - \"+latLonUInt.longitude+\" was >= 0.0001\");\n+  test.done();\n+};\n+\n+exports.teshEncodeAutoBasic = function (test) {\n+  //Simple Auto Test\n+  test.throws(function(){\n+    geohash.encode(44.97, -93.26, geohash.ENCODE_AUTO);\n+  });\n+\n+  hashString = geohash.encode('44.97', '-93.26', geohash.ENCODE_AUTO);\n+  test.equal(hashString, '9zvxvfd');\n+\n+  hashString = geohash.encode('44.978120', '-93.263536', geohash.ENCODE_AUTO);\n+  test.equal(hashString, '9zvxvsp8d170t');\n+  test.done();\n+};\n+\n+exports.testEncodeAuto = function (test) {\n+  var hashString;\n+  //Multi Auto Test\n+  for (var i = 0; i < 25; i++) {\n+    var lat = (Math.random() * 180 - 90).toString();\n+    var lon = (Math.random() * 360 - 180).toString();\n+    var length = Math.floor(Math.random() * 5);\n+    lat = lat.substr(0, 5 + length);\n+    lon = lon.substr(0, 5 + length);\n+\n+    hashString = geohash.encode(lat, lon, geohash.ENCODE_AUTO);\n+    latlon = geohash.decode(hashString);\n+\n+    var decodedLat = latlon.latitude.toString();\n+    var decodedLon = latlon.longitude.toString();\n+\n+    var latLength = lat.split('.')[1].length;\n+    var lonLength = lon.split('.')[1].length;\n+\n+    var roundedDecodedLat = Math.round(decodedLat * Math.pow(10, latLength)) / Math.pow(10, latLength);\n+    var roundedDecodedLon = Math.round(decodedLon * Math.pow(10, lonLength)) / Math.pow(10, lonLength);\n+    for (var j in lat) {\n+      test.equal(\n+        lat,\n+        roundedDecodedLat,\n+        lat + \" didn't equal \" + roundedDecodedLat + \" (latLength: \" + latLength + \")\");\n+      test.equal(\n+        lon,\n+        roundedDecodedLon,\n+        lon + \" didn't equal \" + roundedDecodedLon + \" (lonLength: \" + lonLength + \")\");\n+    }\n+  }\n+  test.done();\n+};\n+\n+exports.testNeighbor = function (test) {\n+  var north = geohash.neighbor('dqcjq', [1, 0]);\n+  test.equal(north, 'dqcjw');\n+\n+  var southwest = geohash.neighbor('DQCJQ', [-1, -1]);\n+  test.equal(southwest, 'dqcjj');\n",
+					"match": false,
+					"packageHash": "22cf345a4154d38063521a8bcb50911bb66444283e84eb65e139abc7da5f1862",
+					"size": 372,
+					"sourceHash": "17184f91822953faa8181a54ca2a80849147a47fb8c12c756cf1c7e38d9ced8b",
+					"status": "content"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 0,
+				"missingInPackage": 2,
+				"missingInSource": 0,
+				"score": 0,
+				"totalFiles": 6
+			}
+		},
+		"prodDependencies": []
+	}
+]
