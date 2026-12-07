@@ -1,0 +1,302 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-07T20:33:32.643Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.9.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "lodash-cli@3.9.3",
+			"name": "lodash-cli",
+			"version": "3.9.3",
+			"location": "https://registry.npmjs.org/lodash-cli/-/lodash-cli-3.9.3.tgz",
+			"integrity": "sha512-hbSt0xw4NQUnDbiWobYvnooVhrob9yahrPB/Qk3yyoHVCqKGs8btizwCFNJRW2Nu/LqSmFmwzDgDOcTtnjAkzA==",
+			"publishedAt": "2015-05-26T01:48:40.956Z",
+			"publishedWith": {
+				"node": "2.0.2",
+				"npm": "2.10.1"
+			},
+			"dependencies": {
+				"closure-compiler": "0.2.6",
+				"glob": "5.0.9",
+				"lodash-compat": "3.9.3",
+				"semver": "4.3.4",
+				"uglify-js": "2.4.23"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/lodash/lodash-cli.git",
+			"spec": "github:lodash/lodash-cli#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"LICENSE.txt": {
+					"match": false,
+					"packageHash": "e6b2b795d0d068cf75b3e5f0ab6180bc358e9d817c6369969a0bab493c696903",
+					"size": 1093,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,24 +1,22 @@\n-# lodash-cli v3.9.3\n+# lodash-cli\n \n-The [lodash](https://lodash.com/) command-line interface for creating custom builds & precompiling templates.\n+The [Lodash](https://lodash.com/) command-line interface for creating custom builds & precompiling templates.\n \n-## Dive in\n+## Dive In\n \n-Check out the [lodash custom builds documentation](https://lodash.com/custom-builds) for build commands & usage examples.<br>\n+Check out the [custom builds documentation](https://lodash.com/custom-builds) for build commands & usage examples.<br>\n The changelog for this release is available on our [wiki](https://github.com/lodash/lodash-cli/wiki/Changelog).\n \n ## Installation\n \n Using npm:\n \n-```bash\n-$ {sudo -H} npm i -g npm\n-$ {sudo -H} npm i -g lodash-cli\n+```shell\n+$ npm i -g npm\n+$ npm i -g lodash-cli\n $ lodash -h\n ```\n \n ## Support\n \n-Tested in io.js 1.5.0 & Node.js 0.8.28, 0.10.36, & 0.12.0.\n-\n-**Note:** Node.js 0.10.8-0.10.11 [have](https://github.com/joyent/node/issues/5622) [bugs](https://github.com/joyent/node/issues/5688) preventing minified builds.\n+Tested in Node.js 4-6.\n",
+					"match": false,
+					"packageHash": "1bc3124ecdfef01887732dee6a095ca68eaa792a2ba1877e64b58fb70eb3e1ce",
+					"size": 729,
+					"sourceHash": "7979964fd7d4e920bbed72858e9c116b619f9f23d69d8f0c4ddf28fe7602805b",
+					"status": "content"
+				},
+				"bin/lodash": {
+					"diff": "--- published/bin/lodash\n+++ rebuilt/bin/lodash\n@@ -1,130 +1,34 @@\n #!/usr/bin/env node\n 'use strict';\n \n-/** Load Node.js modules. */\n-var vm = require('vm');\n+var _ = require('lodash'),\n+    glob = require('glob'),\n+    semver = require('semver'),\n+    vm = require('vm'),\n+    consts = require('../lib/const'),\n+    listing = require('../lib/listing'),\n+    mapping = require('../lib/mapping'),\n+    minify = require('../lib/minify'),\n+    util = require('../lib/util');\n \n-/** Load other modules. */\n-var _ = require('lodash-compat'),\n-    listing = require('../lib/listing.js'),\n-    mapping = require('../lib/mapping.js'),\n-    minify = require('../lib/minify.js'),\n-    util = require('../lib/util.js');\n-\n-/** Module references. */\n-var createMap = util.createMap,\n-    fs = util.fs,\n+var fs = util.fs,\n+    Hash = util.Hash,\n     path = util.path;\n \n-/** Used as the text displayed for the `--help` option */\n-var HELP_TEXT = [\n-  'Usage:',\n-  '  lodash [commands] [options]',\n-  '',\n-  'Commands:',\n-  '',\n-  '  compat       Build with support for old & new environments (default)',\n-  '  modern       Build tailored for newer environments',\n-  '  strict       Build with ES strict mode enabled',\n-  '  modularize   Splits lodash into modules',\n-  '',\n-  '  include=..   Comma separated function/category names to include in the build',\n-  '',\n-  '  minus=..     Comma separated function/category names to remove from the build',\n-  '',\n-  '  plus=..      Comma separated function/category names to add to the build',\n-  '',\n-  '  category=..  Comma separated categories of functions to include in the build',\n-  '               (i.e. “array”, “chain”, “collection”, “date”, “function”, “lang”,',\n-  '               “object”, “number”, “string”, & “utility”)',\n-  '',\n-  '  exports=..   Comma separated values of ways to export lodash.',\n-  '               (i.e. “amd”, “commonjs”, “es”, “global”, “iojs”, “node”, “none”,',\n-  '               “npm”, & “umd”)',\n-  '',\n-  '  iife=..      Code to replace the IIFE that wraps lodash',\n-  '               (e.g. `lodash iife=\"!function(){%output%}()\"`)',\n-  '',\n-  '  template=..  File path pattern used to match template files to precompile',\n-  '               (e.g. `lodash template=./*.jst`)',\n-  '',\n-  '  settings=..  Template settings used when precompiling templates',\n-  '               (e.g. `lodash settings=\"{interpolate:/{{([\\\\s\\\\S]+?)}}/g}\"`)',\n-  '',\n-  '  moduleId=..  The AMD module ID used to export lodash in lodash builds or',\n-  '               the module ID used to include lodash in compiled templates.',\n-  '',\n-  '               Use “none” as the module ID to create compiled templates without',\n-  '               a dependency on lodash.',\n-  '',\n-  '  All commands except `compat` & `modern` may be combined.',\n-  '',\n-  '  The `exports` values “es” & “npm” may only be used in conjunction with',\n-  '  the `modularize` command.',\n-  '',\n-  '  The `modularize` command uses the first `exports` values as its module format,',\n-  '  ignoring subsequent values.',\n-  '',\n-  '  Unless specified by `-o` or `--output` all files created are saved to the',\n-  '  current working directory.',\n-  '',\n-  'Options:',\n-  '',\n-  '  -c, --stdout       Write output to standard output',\n-  '  -d, --development  Write only the non-minified development output',\n-  '  -h, --help         Display help information',\n-  '  -m, --source-map   Generate a source map using an optional source map URL',\n-  '  -o, --output       Write output to a given path/filename',\n-  '  -p, --production   Write only the minified production output',\n-  '  -s, --silent       Skip status updates normally logged to the console',\n-  '  -V, --version      Output current version of lodash',\n-  ''\n-].join('\\n');\n+var buildExports = listing.buildExports,\n+    cwd = process.cwd(),\n+    floor = Math.floor,\n+    push = Array.prototype.push,\n",
+					"match": false,
+					"packageHash": "92727293a5471bc0397eb76d702207e2049c3aad02299300bd1f67f159e92e09",
+					"size": 121119,
+					"sourceHash": "e9cc69f37e3206d83746f12fdca8ca369b71c3fa5e3e361450209f2df18b29d0",
+					"status": "content"
+				},
+				"lib/listing.js": {
+					"diff": "--- published/lib/listing.js\n+++ rebuilt/lib/listing.js\n@@ -1,181 +1,359 @@\n 'use strict';\n \n-/** Load other modules. */\n-var _ = require('lodash-compat'),\n-    mapping = require('./mapping.js'),\n-    util = require('./util.js');\n-\n-/** Native method references. */\n-var push = Array.prototype.push;\n+var _ = require('lodash'),\n+    mapping = require('./mapping'),\n+    util = require('./util'),\n+    Hash = util.Hash;\n \n /*----------------------------------------------------------------------------*/\n \n-/** List of all object property dependencies. */\n-exports.objDeps = _.uniq(_.transform(mapping.objDep, _.bind(push.apply, push), [])).sort();\n+/** List of all function property dependencies. */\n+exports.funcDeps = _.uniq(_.flatMap(mapping.funcDep)).sort();\n \n /** List of all variable dependencies. */\n-exports.varDeps = _.uniq(_.transform(mapping.varDep, _.bind(push.apply, push), [])).sort();\n+exports.varDeps = _.uniq(_.flatMap(mapping.varDep)).sort();\n+\n+/** List of `exports` options. */\n+exports.buildExports = new Hash({\n+  'all': [\n+    'amd',\n+    'es',\n+    'global',\n+    'node',\n+    'npm',\n+    'umd'\n+  ],\n+  'defaults': {\n+    'modularize': [\n+      'node'\n+    ],\n+    'monolithic': [\n+      'amd',\n+      'global',\n+      'node',\n+      'umd'\n+    ]\n+  },\n+  'modularize': [\n+    'amd',\n+    'es',\n+    'node',\n+    'npm'\n+  ],\n+  'monolithic': [\n+    'amd',\n+    'global',\n+    'node',\n+    'umd'\n+  ],\n+  'umd': [\n+    'amd',\n+    'global',\n+    'node'\n+  ]\n+});\n+\n+/** List of build flags. */\n+exports.buildFlags = [\n+  'core',\n+  'modularize',\n+  'strict',\n+  '-c', '--stdout',\n+  '-d', '--development',\n+  '-h', '--help',\n+  '-m', '--source-map',\n+  '-o', '--output',\n+  '-p', '--production',\n+  '-s', '--silent',\n+  '--repo',\n+  '--source',\n+  '-V', '--version'\n+];\n+\n+/** List of ES3 built-ins. */\n+exports.builtins = [\n+  'Array',\n+  'Boolean',\n+  'Date',\n+  'Error',\n+  'EvalError',\n+  'Function',\n+  'Math',\n+  'Object',\n+  'RangeError',\n+  'ReferenceError',\n+  'RegExp',\n+  'String',\n+  'SyntaxError',\n",
+					"match": false,
+					"packageHash": "940693e14a0ca0c6544ed9a045727f626f624df5ba599244b19cfc3daa95607f",
+					"size": 3851,
+					"sourceHash": "fd64a78e30492b489c408129101883a975302619cdee5e97a785d202b2a011c3",
+					"status": "content"
+				},
+				"lib/mapping.js": {
+					"diff": "--- published/lib/mapping.js\n+++ rebuilt/lib/mapping.js\n@@ -1,821 +1,1103 @@\n 'use strict';\n \n-/** Load other modules. */\n-var _ = require('lodash-compat'),\n-    util = require('./util.js');\n-\n-/** Module references. */\n-var createMap = util.createMap;\n+var _ = require('lodash'),\n+    util = require('./util'),\n+    Hash = util.Hash;\n \n /*----------------------------------------------------------------------------*/\n \n-module.exports = {\n-\n-  /** Used to track the category of aliases. */\n-  'aliasCategory': createMap({\n-    'Collection': [\n-      'max',\n-      'min',\n-      'sum'\n-    ]\n-  }),\n-\n-  /** Used to map aliases to their real names. */\n-  'aliasToReal': createMap({\n-    'all': 'every',\n-    'any': 'some',\n-    'backflow': 'flowRight',\n-    'collect': 'map',\n-    'compose': 'flowRight',\n-    'commit': 'wrapperCommit',\n-    'contains': 'includes',\n-    'detect': 'find',\n-    'each': 'forEach',\n-    'eachRight': 'forEachRight',\n-    'eq': 'isEqual',\n-    'extend': 'assign',\n-    'foldl': 'reduce',\n-    'foldr': 'reduceRight',\n-    'head': 'first',\n-    'include': 'includes',\n-    'inject': 'reduce',\n-    'iteratee': 'callback',\n-    'methods': 'functions',\n-    'object': 'zipObject',\n-    'plant': 'wrapperPlant',\n-    'reverse': 'wrapperReverse',\n-    'run': 'wrapperValue',\n-    'select': 'filter',\n-    'tail': 'rest',\n-    'toJSON': 'wrapperValue',\n-    'toString': 'wrapperToString',\n-    'unique': 'uniq',\n-    'valueOf': 'wrapperValue',\n-    'value': 'wrapperValue'\n-  }),\n-\n-  /** Used to track the category of identifiers. */\n-  'category': createMap({\n-    'Array': [\n-      'chunk',\n-      'compact',\n-      'difference',\n-      'drop',\n-      'dropRight',\n-      'dropRightWhile',\n-      'dropWhile',\n-      'fill',\n-      'findIndex',\n-      'findLastIndex',\n-      'first',\n-      'flatten',\n-      'flattenDeep',\n-      'indexOf',\n-      'initial',\n-      'intersection',\n-      'last',\n-      'lastIndexOf',\n-      'pull',\n-      'pullAt',\n-      'remove',\n-      'rest',\n-      'slice',\n-      'sortedIndex',\n-      'sortedLastIndex',\n-      'take',\n-      'takeRight',\n-      'takeRightWhile',\n-      'takeWhile',\n-      'union',\n-      'uniq',\n-      'unzip',\n-      'unzipWith',\n-      'without',\n-      'xor',\n",
+					"match": false,
+					"packageHash": "e9103db3e513fab10055448c971f28b858b033e5391a973f5e0ea1ec26c1b35f",
+					"size": 27573,
+					"sourceHash": "e52bdb641160254c83b5f652f7113b194579791ecc3731ffbc9e9cff292a144a",
+					"status": "content"
+				},
+				"lib/minify.js": {
+					"diff": "--- published/lib/minify.js\n+++ rebuilt/lib/minify.js\n@@ -1,25 +1,22 @@\n 'use strict';\n \n-/** Used to specify the default minifer modes. */\n-var DEFAULT_MODES = ['simple', 'advanced', 'hybrid'];\n-\n-/** The minimum version of Java required for the Closure Compiler. */\n-var JAVA_MIN_VERSION = '1.7.0';\n-\n-/** Load Node.js modules. */\n-var spawn = require('child_process').spawn,\n+var _ = require('lodash'),\n+    spawn = require('child_process').spawn,\n     zlib = require('zlib');\n \n-/** Load other modules. */\n-var _ = require('lodash-compat'),\n-    preprocess = require('./pre-compile.js'),\n-    postprocess = require('./post-compile.js'),\n-    util = require('./util.js');\n+var util = require('./util'),\n+    preprocess = require('./preprocess'),\n+    postprocess = require('./postprocess');\n \n-/** Module references. */\n var fs = util.fs,\n     path = util.path;\n \n+/** Used to specify the default minifer modes. */\n+var DEFAULT_MODES = ['simple', 'advanced', 'hybrid'];\n+\n+/** The minimum version of Java required for the Closure Compiler. */\n+var JAVA_MIN_VERSION = '1.7.0';\n+\n /** Native method shortcut. */\n var push = Array.prototype.push;\n \n@@ -37,7 +34,7 @@\n /**\n  * Minifies a given lodash `source` and invokes the `options.onComplete`\n  * callback when finished. The `onComplete` callback is invoked with one\n- * argument; (outputSource).\n+ * argument: (outputSource).\n  *\n  * @param {string|string[]} [source=''] The source to minify or array of commands.\n  *  -o, --output - Write output to a given path/filename.\n@@ -51,9 +48,6 @@\n  * @param {Function} [options.onComplete] The function called once minification has finished.\n  */\n function minify(source, options) {\n-  source || (source = '');\n-  options = _.cloneDeep(options);\n-\n   // Convert commands to an options object.\n   if (_.isArray(source)) {\n     options = source;\n@@ -112,10 +106,14 @@\n     source = fs.readFileSync(filePath, 'utf8');\n   }\n   else {\n-    options.filePath = path.normalize(options.filePath);\n-    options.modes = _.result(options, 'modes', DEFAULT_MODES);\n-    options.outputPath = path.normalize(options.outputPath);\n+    options = _.cloneDeep(options);\n   }\n+  source = _.toString(source);\n+\n+  options.filePath = path.normalize(options.filePath);\n+  options.modes = _.get(options, 'modes', DEFAULT_MODES);\n+  options.outputPath = path.normalize(options.outputPath);\n+\n   if (options.isMapped) {\n     _.pull(options.modes, 'advanced', 'hybrid');\n   }\n@@ -145,7 +143,6 @@\n     source = options.source || '';\n   }\n   var modes = options.modes;\n-  source = preprocess(source, options);\n \n   this.compiled = { 'simple': {}, 'advanced': {} };\n   this.hybrid = { 'simple': {}, 'advanced': {} };\n@@ -172,7 +169,7 @@\n \n   // Begin the minification process.\n   if (this.isMapped) {\n-    uglify.call(this, source, 'UglifyJS', onUglify.bind(this));\n+    uglify.call(this, source, onUglify.bind(this));\n   } else if (_.includes(modes, 'simple')) {\n     closureCompiler.call(this, source, 'simple', onClosureSimpleCompile.bind(this));\n   } else if (_.includes(modes, 'advanced')) {\n@@ -186,7 +183,7 @@\n \n /**\n  * Asynchronously checks if Java 1.7 is installed. The callback is invoked\n- * with one argument; (success).\n+ * with one argument: (success).\n  *\n",
+					"match": false,
+					"packageHash": "79a63fffa033143fa72afa1c70611ce5c4c88b1ea3906b7112b71938f785fb80",
+					"size": 21426,
+					"sourceHash": "9c221b1d55aa69734d2f73871599499d6d2e3fa474f6a3b368f2d45d098c5a52",
+					"status": "content"
+				},
+				"lib/post-compile.js": {
+					"match": false,
+					"packageHash": "ffa53cbb8ba6b3529a3733a1d4b6b9deb669f7f431750e66d388d93d3976a577",
+					"size": 3769,
+					"status": "missing-in-source"
+				},
+				"lib/pre-compile.js": {
+					"match": false,
+					"packageHash": "a3cd5e90ae33aac178750b5091ed118eb08d0a1d585e07947b1f4c7bcbd5fa25",
+					"size": 6224,
+					"status": "missing-in-source"
+				},
+				"lib/util.js": {
+					"diff": "--- published/lib/util.js\n+++ rebuilt/lib/util.js\n@@ -1,32 +1,20 @@\n 'use strict';\n \n-/** Load Node.js modules. */\n-var fs = require('fs'),\n+var _ = require('lodash'),\n+    fs = require('fs'),\n+    os = require('os'),\n     path = require('path');\n \n-/** Load other modules. */\n-var _ = require('lodash-compat');\n-\n /** Used to indicate if running in Windows. */\n var isWindows = process.platform == 'win32';\n \n-/*----------------------------------------------------------------------------*/\n-\n-/**\n- * The path separator.\n- *\n- * @memberOf util.path\n- * @type string\n- */\n-var sep = path.sep || (isWindows ? '\\\\' : '/');\n-\n /**\n  * The escaped path separator used for inclusion in RegExp strings.\n  *\n  * @memberOf util.path\n  * @type string\n  */\n-var sepEscaped = _.escapeRegExp(sep);\n+var sepEscaped = _.escapeRegExp(path.sep);\n \n /** Used to determine if a path is prefixed with a drive letter or dot-slash. */\n var rePrefixed = RegExp('^(?:' + (isWindows ? '[a-zA-Z]:|' : '') + '\\\\.?)' + sepEscaped);\n@@ -34,6 +22,24 @@\n /*----------------------------------------------------------------------------*/\n \n /**\n+ * Creates a hash object. If a `properties` object is provided, its own\n+ * enumerable properties are assigned to the created object.\n+ *\n+ * @memberOf util\n+ * @param {Object} [properties] The properties to assign to the object.\n+ * @returns {Object} Returns the new hash object.\n+ */\n+function Hash(properties) {\n+  return _.transform(properties, function(result, value, key) {\n+    result[key] = (_.isPlainObject(value) && !(value instanceof Hash))\n+      ? new Hash(value)\n+      : value;\n+  }, this);\n+}\n+\n+Hash.prototype = Object.create(null);\n+\n+/**\n  * Makes the given `dirname` directory, without throwing errors for existing\n  * directories and making parent directories as needed.\n  *\n@@ -42,6 +48,7 @@\n  * @param {number|string} [mode='0777'] The permission mode.\n  */\n function mkdirpSync(dirname, mode) {\n+  var sep = path.sep;\n   dirname = path.normalize(dirname);\n \n   // Ensure relative paths are prefixed with `./`.\n@@ -52,7 +59,7 @@\n     currPath += sep + segment;\n     try {\n       currPath = fs.realpathSync(currPath);\n-    } catch(e) {\n+    } catch (e) {\n       fs.mkdirSync(currPath, mode);\n     }\n     return currPath;\n@@ -66,6 +73,7 @@\n  * @param {string} pathname The path of the file or directory.\n  */\n function rmrfSync(pathname) {\n+  var sep = path.sep;\n   pathname = path.normalize(pathname);\n \n   // Safety first! Limit to modifying lodash-cli.\n@@ -74,7 +82,7 @@\n   }\n   try {\n     pathname = fs.realpathSync(pathname);\n-  } catch(e) {\n+  } catch (e) {\n     return;\n   }\n   if (!fs.statSync(pathname).isDirectory()) {\n@@ -92,6 +100,39 @@\n   fs.rmdirSync(pathname);\n",
+					"match": false,
+					"packageHash": "f6716a16106c10a99ce177d72ee917bd3ae04d9a69896b8d855eb892e3573d29",
+					"size": 3429,
+					"sourceHash": "e2abb62eb77f36c5e37da868974a595cf2262854071af8dd11e450699f4fe47a",
+					"status": "content"
+				},
+				"npm-shrinkwrap.json": {
+					"match": false,
+					"packageHash": "a0b27afbb2a278aabbe9067af75ca0bf206a686482b4d4bdff6d33b8fbc337fb",
+					"size": 5880,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,45 +1,47 @@\n {\n   \"name\": \"lodash-cli\",\n-  \"version\": \"3.9.3\",\n-  \"description\": \"The lodash command-line interface.\",\n+  \"version\": \"4.17.21\",\n+  \"description\": \"The Lodash command-line interface.\",\n+  \"keywords\": \"builder, compile, customize, lodash\",\n   \"homepage\": \"https://lodash.com/custom-builds\",\n+  \"repository\": \"lodash/lodash-cli\",\n   \"license\": \"MIT\",\n   \"preferGlobal\": true,\n   \"main\": \"bin/lodash\",\n-  \"bin\": { \"lodash\": \"bin/lodash\" },\n-  \"keywords\": \"builder, compile, customize, lodash, util\",\n-  \"author\": \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n+  \"bin\": {\n+    \"lodash\": \"bin/lodash\"\n+  },\n+  \"author\": \"John-David Dalton <john.david.dalton@gmail.com>\",\n   \"contributors\": [\n-    \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n-    \"Benjamin Tan <demoneaux@gmail.com> (https://d10.github.io/)\",\n-    \"Blaine Bublitz <blaine@iceddev.com> (http://www.iceddev.com/)\",\n-    \"Kit Cambridge <github@kitcambridge.be> (http://kitcambridge.be/)\",\n-    \"Mathias Bynens <mathias@qiwi.be> (https://mathiasbynens.be/)\"\n+    \"John-David Dalton <john.david.dalton@gmail.com>\",\n+    \"Mathias Bynens <mathias@qiwi.be>\",\n+    \"Benjamin Tan <demoneaux@gmail.com>\"\n   ],\n-  \"repository\": \"lodash/lodash-cli\",\n-  \"scripts\": { \"test\": \"echo \\\"See the repository CONTRIBUTING.md for testing instructions.\\\"\" },\n+  \"scripts\": {\n+    \"test\": \"node test\"\n+  },\n   \"dependencies\": {\n-    \"closure-compiler\": \"0.2.6\",\n-    \"glob\": \"5.0.9\",\n-    \"lodash-compat\": \"3.9.3\",\n-    \"semver\": \"4.3.4\",\n-    \"uglify-js\": \"2.4.23\"\n+    \"closure-compiler\": \"0.2.12\",\n+    \"glob\": \"7.1.1\",\n+    \"lodash\": \"4.17.20\",\n+    \"semver\": \"5.3.0\",\n+    \"uglify-js\": \"2.7.5\"\n   },\n   \"devDependencies\": {\n-    \"qunit-extras\": \"~1.4.0\",\n-    \"qunitjs\": \"~1.18.0\"\n+    \"babel-cli\": \"^6.18.0\",\n+    \"babel-preset-env\": \"^1.1.4\",\n+    \"qunit-extras\": \"^3.0.0\",\n+    \"qunitjs\": \"2.1.0\"\n   },\n   \"files\": [\n-    \"npm-shrinkwrap.json\",\n-    \"bin/lodash\",\n-    \"lib/listing.js\",\n-    \"lib/mapping.js\",\n-    \"lib/minify.js\",\n-    \"lib/pre-compile.js\",\n-    \"lib/post-compile.js\",\n-    \"lib/util.js\",\n-    \"template/license.jst\",\n-    \"template/package.jst\",\n-    \"template/readme.jst\"\n-  ]\n+    \"bin\",\n+    \"lib\",\n+    \"template\",\n+    \"npm-shrinkwrap.json\"\n+  ],\n+  \"greenkeeper\": {\n+    \"ignore\": [\n+      \"lodash\"\n+    ]\n+  }\n }\n",
+					"match": false,
+					"packageHash": "ba8972634c421478b0245def4243af8a29a106cd8e0ac36bdfdfea2557002548",
+					"size": 1450,
+					"sourceHash": "cb297a92a82992581e7c77ccbee5bd8855d1241fb7ec9ef34201f53ad9041d47",
+					"status": "content"
+				},
+				"template/license.jst": {
+					"diff": "--- published/template/license.jst\n+++ rebuilt/template/license.jst\n@@ -1,7 +1,17 @@\n-Copyright 2012-2015 The Dojo Foundation <http://dojofoundation.org/>\n-Based on Underscore.js, copyright 2009-2015 Jeremy Ashkenas,\n+Copyright OpenJS Foundation and other contributors <https://openjsf.org/>\n+\n+Based on Underscore.js, copyright Jeremy Ashkenas,\n DocumentCloud and Investigative Reporters & Editors <http://underscorejs.org/>\n \n+This software consists of voluntary contributions made by many\n+individuals. For exact contribution history, see the revision history\n+available at https://github.com/lodash/lodash\n+\n+The following license applies to all parts of this software except as\n+documented below:\n+\n+====\n+\n Permission is hereby granted, free of charge, to any person obtaining\n a copy of this software and associated documentation files (the\n \"Software\"), to deal in the Software without restriction, including\n@@ -20,3 +30,18 @@\n LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\n OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\n WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n+\n+====\n+\n+Copyright and related rights for sample code are waived via CC0. Sample\n+code is defined as all source code displayed within the prose of the\n+documentation.\n+\n+CC0: http://creativecommons.org/publicdomain/zero/1.0/\n+\n+====\n+\n+Files located in the node_modules and vendor directories are externally\n+maintained libraries used by this software which have their own\n+licenses; we recommend you read them, as their terms may differ from the\n+terms above.\n",
+					"match": false,
+					"packageHash": "90df9e2220f682e1f77e24b1c0f72d2de18b818096c957a65698e74c41a4826f",
+					"size": 1233,
+					"sourceHash": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+					"status": "content"
+				},
+				"template/package.jst": {
+					"diff": "--- published/template/package.jst\n+++ rebuilt/template/package.jst\n@@ -1,20 +1,17 @@\n {\n   \"name\": \"<%= name %>\",\n   \"version\": \"<%= version %>\",\n-  \"description\": \"The modern build of lodash’s <%= (isInternal ? 'internal `' : '`_.') + identifier %>` as a module.\",\n+  \"description\": \"The Lodash method `_.<%= identifier %>` exported as a module.\",\n   \"homepage\": \"https://lodash.com/\",\n   \"icon\": \"https://lodash.com/icon.svg\",\n   \"license\": \"MIT\",<%\n-  if (!isInternal) {\n-    print('\\n  \"keywords\": \"lodash, lodash-modularized, stdlib, util\",');\n-  }%>\n-  \"author\": \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n+  var basename = name.split('.')[1];\n+  print('\\n  \"keywords\": \"lodash-modularized, ' + basename + '\",');\n+  %>\n+  \"author\": \"John-David Dalton <john.david.dalton@gmail.com>\",\n   \"contributors\": [\n-    \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n-    \"Benjamin Tan <demoneaux@gmail.com> (https://d10.github.io/)\",\n-    \"Blaine Bublitz <blaine@iceddev.com> (http://www.iceddev.com/)\",\n-    \"Kit Cambridge <github@kitcambridge.be> (http://kitcambridge.be/)\",\n-    \"Mathias Bynens <mathias@qiwi.be> (https://mathiasbynens.be/)\"\n+    \"John-David Dalton <john.david.dalton@gmail.com>\",\n+    \"Mathias Bynens <mathias@qiwi.be>\"\n   ],\n   \"repository\": \"lodash/lodash\",\n   \"scripts\": { \"test\": \"echo \\\"See https://travis-ci.org/lodash/lodash-cli for testing details.\\\"\" }<%\n",
+					"match": false,
+					"packageHash": "aa93c52070bba117a794ad9f7a01e6cfe6f29fcc9c986ee71e21c2c4d6080099",
+					"size": 1130,
+					"sourceHash": "60981f7107f4f3a721e9d897c1746bd8f339db8627055743eba9ea8e3f5233c9",
+					"status": "content"
+				},
+				"template/readme.jst": {
+					"diff": "--- published/template/readme.jst\n+++ rebuilt/template/readme.jst\n@@ -1,20 +1,18 @@\n # <%= name %> v<%= version %>\n \n-The [modern build](https://github.com/lodash/lodash/wiki/Build-Differences) of [lodash’s](https://lodash.com/) <%= (isInternal ? 'internal `' : '`_.') + identifier %>` exported as a [Node.js](http://nodejs.org/)/[io.js](https://iojs.org/) module.\n+The [Lodash](https://lodash.com/) method `_.<%= identifier %>` exported as a [Node.js](https://nodejs.org/) module.\n \n ## Installation\n \n Using npm:\n-\n ```bash\n $ {sudo -H} npm i -g npm\n $ npm i --save <%= name %>\n ```\n \n-In Node.js/io.js:\n-\n+In Node.js:\n ```js\n var <%= identifier %> = require('<%= name %>');\n ```\n \n-See the <%= (isInternal ? '' : ('[documentation](https://lodash.com/docs#' + identifier + ') or ')) %>[package source](https://github.com/lodash/lodash/blob/<%= version %>-npm-packages/<%= name %>) for more details.\n+See the [documentation](https://lodash.com/docs#<%= identifier %>) or [package source](https://github.com/lodash/lodash/blob/<%= version %>-npm-packages/<%= name %>) for more details.\n",
+					"match": false,
+					"packageHash": "ced9a78ef9be65c84345714da7050e847890111aaeea580debfee25d45ba46b0",
+					"size": 669,
+					"sourceHash": "61d166ea1c3b63b2d315b1288d465e84f8f3f86e3fe81192d8f8555d9bde1755",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/const.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/postprocess.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/preprocess.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 10,
+				"matchingFiles": 0,
+				"missingInPackage": 4,
+				"missingInSource": 4,
+				"score": 0,
+				"totalFiles": 18
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "align-text",
+				"version": "0.1.4"
+			},
+			{
+				"name": "async",
+				"version": "0.2.10"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.22"
+			},
+			{
+				"name": "camelcase",
+				"version": "1.2.1"
+			},
+			{
+				"name": "center-align",
+				"version": "0.1.3"
+			},
+			{
+				"name": "cliui",
+				"version": "2.1.0"
+			},
+			{
+				"name": "closure-compiler",
+				"version": "0.2.12"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "decamelize",
+				"version": "1.2.0"
+			},
+			{
+				"name": "fs.realpath",
+				"version": "1.0.0"
+			},
+			{
+				"name": "glob",
+				"version": "7.1.1"
+			},
+			{
+				"name": "google-closure-compiler",
+				"version": "20150901.0.0"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-buffer",
+				"version": "1.1.6"
+			},
+			{
+				"name": "kind-of",
+				"version": "3.2.2"
+			},
+			{
+				"name": "lazy-cache",
+				"version": "1.0.4"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.20"
+			},
+			{
+				"name": "longest",
+				"version": "1.0.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.1.5"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "repeat-string",
+				"version": "1.6.1"
+			},
+			{
+				"name": "right-align",
+				"version": "0.1.3"
+			},
+			{
+				"name": "semver",
+				"version": "5.3.0"
+			},
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			},
+			{
+				"name": "uglify-js",
+				"version": "2.7.5"
+			},
+			{
+				"name": "uglify-to-browserify",
+				"version": "1.0.2"
+			},
+			{
+				"name": "window-size",
+				"version": "0.1.0"
+			},
+			{
+				"name": "wordwrap",
+				"version": "0.0.2"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "yargs",
+				"version": "3.10.0"
+			}
+		]
+	}
+]

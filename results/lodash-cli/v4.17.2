@@ -1,0 +1,212 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-07T21:38:22.264Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.10.10",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "lodash-cli@4.17.2",
+			"name": "lodash-cli",
+			"version": "4.17.2",
+			"location": "https://registry.npmjs.org/lodash-cli/-/lodash-cli-4.17.2.tgz",
+			"integrity": "sha512-U8w/0BJ+dGOCSmDjQKU7bmi6FqZsJLZVy3ORwHLLdapq6rXh8vJP/zHLaUSpL3L3pw15oALhE6U5QI7HJCWrHg==",
+			"publishedAt": "2016-12-24T14:33:56.113Z",
+			"publishedWith": {
+				"node": "7.2.1",
+				"npm": "2.15.11"
+			},
+			"dependencies": {
+				"closure-compiler": "0.2.12",
+				"glob": "7.1.1",
+				"lodash": "4.17.3",
+				"semver": "5.3.0",
+				"uglify-js": "2.7.5"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/lodash/lodash-cli.git",
+			"spec": "github:lodash/lodash-cli#4.17.2"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"bin/lodash": {
+					"diff": "--- published/bin/lodash\n+++ rebuilt/bin/lodash\n@@ -2533,13 +2533,6 @@\n             });\n         });\n \n-        // Replace `getAllKeys` with `keys` in `equalObjects`.\n-        _.pull(funcDepMap.equalObjects, 'getAllKeys').push('keys');\n-\n-        source = modifyFunction(source, 'equalObjects', function(match) {\n-          return match.replace(/\\bgetAllKeys\\b/g, 'keys');\n-        });\n-\n         // Replace `baseAssign` with `assign` in `_.create`.\n         _.pull(funcDepMap.create, 'baseAssign').push('assign');\n \n@@ -2554,7 +2547,7 @@\n           return match.replace(/\\bcreateWrap\\([\\s\\S]+?(?=;\\n)/, 'partial(wrapper, value)');\n         });\n \n-        // Replace type check methods with their base counterparts.\n+        // Replace `isXyz` methods with their base counterparts.\n         _.each(['isArrayBuffer', 'isDate', 'isMap', 'isRegExp', 'isSet', 'isTypedArray'], function(funcName) {\n           var baseName = 'base' + _.upperFirst(funcName);\n           funcDepMap[funcName] = [baseName];\n",
+					"match": false,
+					"packageHash": "d10253a47886733d263aabd39588bf0b8ce50b30eddfe7bda17298fe992e611b",
+					"size": 120744,
+					"sourceHash": "fa7dbbad1e0a5fae28425cb2762b76c851581d6cc0f2de9311604d4a41750796",
+					"status": "content"
+				},
+				"lib/mapping.js": {
+					"diff": "--- published/lib/mapping.js\n+++ rebuilt/lib/mapping.js\n@@ -496,8 +496,8 @@\n   'curryRight': ['createWrap'],\n   'debounce': ['clearTimeout', 'isObject', 'now', 'setTimeout', 'toNumber'],\n   'deburr': ['deburrLetter', 'toString'],\n-  'defaults': ['apply', 'customDefaultsAssignIn', 'assignInWith', 'baseRest'],\n-  'defaultsDeep': ['apply', 'baseRest', 'customDefaultsMerge', 'mergeWith'],\n+  'defaults': ['apply', 'assignInDefaults', 'assignInWith', 'baseRest'],\n+  'defaultsDeep': ['apply', 'baseRest', 'mergeDefaults', 'mergeWith'],\n   'defaultTo': [],\n   'defer': ['baseDelay', 'baseRest'],\n   'delay': ['baseDelay', 'baseRest', 'toNumber'],\n@@ -634,7 +634,7 @@\n   'now': [],\n   'nth': ['baseNth', 'toInteger'],\n   'nthArg': ['baseNth', 'baseRest', 'toInteger'],\n-  'omit': ['arrayMap', 'baseClone', 'baseUnset', 'castPath', 'copyObject', 'customOmitClone', 'flatRest', 'getAllKeysIn'],\n+  'omit': ['arrayMap', 'baseClone', 'baseUnset', 'castPath', 'copyObject', 'flatRest', 'getAllKeysIn'],\n   'omitBy': ['negate', 'pickBy', 'getIteratee'],\n   'once': ['before'],\n   'orderBy': ['baseOrderBy', 'isArray'],\n@@ -709,7 +709,7 @@\n   'takeRightWhile': ['baseWhile', 'getIteratee'],\n   'takeWhile': ['baseWhile', 'getIteratee'],\n   'tap': [],\n-  'template': ['customDefaultsAssignIn', 'assignInWith', 'attempt', 'baseValues', 'escapeStringChar', 'isError', 'isIterateeCall', 'keys', 'toString'],\n+  'template': ['assignInDefaults', 'assignInWith', 'attempt', 'baseValues', 'escapeStringChar', 'isError', 'isIterateeCall', 'keys', 'toString'],\n   'throttle': ['debounce', 'isObject'],\n   'thru': [],\n   'times': ['baseTimes', 'getIteratee', 'toInteger'],\n@@ -783,6 +783,7 @@\n   'asciiSize': ['baseProperty'],\n   'asciiToArray': [],\n   'asciiWords': [],\n+  'assignInDefaults': ['eq'],\n   'assignMergeValue': ['baseAssignValue', 'eq'],\n   'assignValue': ['baseAssignValue', 'eq'],\n   'assocIndexOf': ['eq'],\n@@ -827,7 +828,7 @@\n   'baseIsArguments': ['baseGetTag', 'isObjectLike'],\n   'baseIsArrayBuffer': ['baseGetTag', 'isObjectLike'],\n   'baseIsDate': ['baseGetTag', 'isObjectLike'],\n-  'baseIsEqual': ['baseIsEqualDeep', 'isObjectLike'],\n+  'baseIsEqual': ['baseIsEqualDeep', 'isObject', 'isObjectLike'],\n   'baseIsEqualDeep': ['equalArrays', 'equalByTag', 'equalObjects', 'getTag', 'isArray', 'isBuffer', 'isTypedArray', 'Stack'],\n   'baseIsFunction': ['baseGetTag'],\n   'baseIsMap': ['getTag', 'isObjectLike'],\n@@ -939,16 +940,13 @@\n   'createSet': ['noop', 'Set', 'setToArray'],\n   'createToPairs': ['baseToPairs', 'getTag', 'mapToArray', 'setToPairs'],\n   'createWrap': ['baseSetData', 'createBind', 'createCurry', 'createHybrid', 'createPartial', 'getData', 'mergeData', 'setData', 'setWrapToString', 'toInteger'],\n-  'customDefaultsAssignIn': ['eq'],\n-  'customDefaultsMerge': ['baseMerge', 'isObject'],\n-  'customOmitClone': ['isPlainObject'],\n   'deburrLetter': ['basePropertyOf'],\n   'defineProperty': ['getNative'],\n   'escapeHtmlChar': ['basePropertyOf'],\n   'escapeStringChar': [],\n   'equalArrays': ['arraySome', 'cacheHas', 'SetCache'],\n   'equalByTag': ['eq', 'equalArrays', 'mapToArray', 'setToArray', 'Symbol', 'Uint8Array'],\n-  'equalObjects': ['getAllKeys'],\n+  'equalObjects': ['keys'],\n   'extremumBy': ['baseEach'],\n   'flatRest': ['flatten', 'overRest', 'setToString'],\n   'getAllKeys': ['baseGetAllKeys', 'getSymbols', 'keys'],\n@@ -962,7 +960,7 @@\n   'getNative': ['baseIsNative', 'getValue'],\n   'getPrototype': ['overArg'],\n   'getRawTag': ['Symbol'],\n-  'getSymbols': ['arrayFilter', 'stubArray'],\n+  'getSymbols': ['overArg', 'stubArray'],\n   'getSymbolsIn': ['arrayPush', 'getPrototype', 'getSymbols', 'stubArray'],\n   'getTag': ['baseGetTag', 'DataView', 'Map', 'Promise', 'Set', 'toSource', 'WeakMap'],\n   'getValue': [],\n@@ -990,6 +988,7 @@\n   'matchesStrictComparable': [],\n   'memoizeCapped': ['memoize'],\n   'mergeData': ['composeArgs', 'composeArgsRight', 'replaceHolders'],\n+  'mergeDefaults': ['baseMerge', 'isObject'],\n   'nativeCreate': ['getNative'],\n   'nativeKeys': ['overArg'],\n   'nativeKeysIn': [],\n",
+					"match": false,
+					"packageHash": "b06ca87198e508d7979dd29346bbbe9ee44ba9b3610b3c68be93204ff590e776",
+					"size": 37719,
+					"sourceHash": "24427fe3f78c5c959fe329268b6fe710c80e64321aefa229d084dfac2c39e1ee",
+					"status": "content"
+				},
+				"npm-shrinkwrap.json": {
+					"match": false,
+					"packageHash": "20e020601ad1ba0eb074ae4e498c158da08c45011cac4c22204068e61a7f25fe",
+					"size": 10790,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -14,6 +14,7 @@\n   \"author\": \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n   \"contributors\": [\n     \"John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)\",\n+    \"Blaine Bublitz <blaine.bublitz@gmail.com> (https://github.com/phated)\",\n     \"Mathias Bynens <mathias@qiwi.be> (https://mathiasbynens.be/)\"\n   ],\n   \"scripts\": {\n@@ -22,15 +23,15 @@\n   \"dependencies\": {\n     \"closure-compiler\": \"0.2.12\",\n     \"glob\": \"7.1.1\",\n-    \"lodash\": \"4.17.3\",\n+    \"lodash\": \"4.17.2\",\n     \"semver\": \"5.3.0\",\n-    \"uglify-js\": \"2.7.5\"\n+    \"uglify-js\": \"2.7.4\"\n   },\n   \"devDependencies\": {\n     \"babel-cli\": \"^6.18.0\",\n-    \"babel-preset-env\": \"^1.1.4\",\n+    \"babel-preset-env\": \"0.0.7\",\n     \"qunit-extras\": \"^3.0.0\",\n-    \"qunitjs\": \"^2.1.0\"\n+    \"qunitjs\": \"^2.0.1\"\n   },\n   \"files\": [\n     \"bin\",\n",
+					"match": false,
+					"packageHash": "ba4c084238d07a59fb1615fe205ad48b5010530609f74bfd3fb3f1f68749b8cc",
+					"size": 1105,
+					"sourceHash": "07f3f4ba1dacb1b7e0fdbb44cc1d4630e5bb1dbc6cc53414a15b0c873f41c5ef",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 11,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.7333333333333333,
+				"totalFiles": 15
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "align-text",
+				"version": "0.1.4"
+			},
+			{
+				"name": "async",
+				"version": "0.2.10"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.22"
+			},
+			{
+				"name": "camelcase",
+				"version": "1.2.1"
+			},
+			{
+				"name": "center-align",
+				"version": "0.1.3"
+			},
+			{
+				"name": "cliui",
+				"version": "2.1.0"
+			},
+			{
+				"name": "closure-compiler",
+				"version": "0.2.12"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "decamelize",
+				"version": "1.2.0"
+			},
+			{
+				"name": "fs.realpath",
+				"version": "1.0.0"
+			},
+			{
+				"name": "glob",
+				"version": "7.1.1"
+			},
+			{
+				"name": "google-closure-compiler",
+				"version": "20150901.0.0"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-buffer",
+				"version": "1.1.6"
+			},
+			{
+				"name": "kind-of",
+				"version": "3.2.2"
+			},
+			{
+				"name": "lazy-cache",
+				"version": "1.0.4"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.2"
+			},
+			{
+				"name": "longest",
+				"version": "1.0.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.1.5"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "repeat-string",
+				"version": "1.6.1"
+			},
+			{
+				"name": "right-align",
+				"version": "0.1.3"
+			},
+			{
+				"name": "semver",
+				"version": "5.3.0"
+			},
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			},
+			{
+				"name": "uglify-js",
+				"version": "2.7.4"
+			},
+			{
+				"name": "uglify-to-browserify",
+				"version": "1.0.2"
+			},
+			{
+				"name": "window-size",
+				"version": "0.1.0"
+			},
+			{
+				"name": "wordwrap",
+				"version": "0.0.2"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "yargs",
+				"version": "3.10.0"
+			}
+		]
+	}
+]
