@@ -1,0 +1,385 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-09T09:05:08.810Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "ripple-binary-codec@1.1.2-beta.0",
+			"name": "ripple-binary-codec",
+			"version": "1.1.2-beta.0",
+			"location": "https://registry.npmjs.org/ripple-binary-codec/-/ripple-binary-codec-1.1.2-beta.0.tgz",
+			"integrity": "sha512-e7w0LjC0PAT9hold352HleRCmzh0NUYI0afoMVeFTZhzecsyLxucRkyGCOP5CDiIRbnWYPrsZI0P7niYpPPCCA==",
+			"publishedAt": "2021-03-11T03:54:30.682Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {
+				"assert": "^2.0.0",
+				"buffer": "5.6.0",
+				"decimal.js": "^10.2.0",
+				"big-integer": "^1.6.48",
+				"create-hash": "^1.2.0",
+				"ripple-address-codec": "^4.1.1"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/ripple/ripple-binary-codec.git",
+			"spec": "github:ripple/ripple-binary-codec#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"HISTORY.md": {
+					"match": false,
+					"packageHash": "49eebaae366662685501bae4e9faf9144032f9d124db94cecf36a3c53c94c5e7",
+					"size": 2036,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,107 +1,2 @@\n-# ripple-binary-codec [![NPM](https://img.shields.io/npm/v/ripple-binary-codec.svg)](https://npmjs.org/package/ripple-binary-codec)\n-\n-Functions to encode/decode to/from the ripple [binary serialization format](https://xrpl.org/serialization.html)\n-\n-[![NPM](https://nodei.co/npm/ripple-binary-codec.png)](https://www.npmjs.org/package/ripple-binary-codec)\n-\n-## API\n-```js\n-> const api = require('ripple-binary-codec')\n-```\n-\n-\n-### decode(binary: string): object\n-Decode a hex-string into a transaction object.\n-```js\n-> api.decode('1100612200000000240000000125000000072D0000000055DF530FB14C5304852F20080B0A8EEF3A6BDD044F41F4EBBD68B8B321145FE4FF6240000002540BE4008114D0F5430B66E06498D4CEEC816C7B3337F9982337')\n-{\n-  LedgerEntryType: 'AccountRoot',\n-  Flags: 0,\n-  Sequence: 1,\n-  PreviousTxnLgrSeq: 7,\n-  OwnerCount: 0,\n-  PreviousTxnID: 'DF530FB14C5304852F20080B0A8EEF3A6BDD044F41F4EBBD68B8B321145FE4FF',\n-  Balance: '10000000000',\n-  Account: 'rLs1MzkFWCxTbuAHgjeTZK4fcCDDnf2KRv'\n-}\n-```\n-\n-### encode(json: object): string\n-Encode a transaction object into a hex-string. Note that encode filters out fields with undefined values.\n-```js\n-> api.encode({\n-  LedgerEntryType: 'AccountRoot',\n-  Flags: 0,\n-  Sequence: 1,\n-  PreviousTxnLgrSeq: 7,\n-  OwnerCount: 0,\n-  PreviousTxnID: 'DF530FB14C5304852F20080B0A8EEF3A6BDD044F41F4EBBD68B8B321145FE4FF',\n-  Balance: '10000000000',\n-  Account: 'rLs1MzkFWCxTbuAHgjeTZK4fcCDDnf2KRv' \n-})\n-'1100612200000000240000000125000000072D0000000055DF530FB14C5304852F20080B0A8EEF3A6BDD044F41F4EBBD68B8B321145FE4FF6240000002540BE4008114D0F5430B66E06498D4CEEC816C7B3337F9982337'\n-```\n-\n-#### X-Address Compatibility \n-  * ripple-binary-codec handles X-addresses by looking for a few specific files (Account/SourceTag, Destination/DestinationTag).\n-  * If other fields (in the future) must to support X-addresses with tags, this library will need to be updated.\n-  * When decoding rippled binary, the output will always output classic address + tag, with no X-addresses. X-address support only applies when encoding to binary.\n-\n-#### Encoding Currency Codes\n-  * The standard format for currency codes is a three-letter string such as `USD`. This is intended for use with ISO 4217 Currency Codes.\n-  * Currency codes must be exactly 3 ASCII characters in length and there are [a few other rules](https://xrpl.org/currency-formats.html#currency-codes).\n-  * ripple-binary-codec allows any 3-character ASCII string to be encoded as a currency code, although rippled may enforce tighter restrictions.\n-  * When _decoding_, if a currency code is three uppercase letters or numbers (`/^[A-Z0-9]{3}$/`), then it will be decoded into that string. For example,`0000000000000000000000004142430000000000` decodes as `ABC`.\n-  * When decoding, if a currency code is does not match the regex, then it is not considered to be an ISO 4217 or pseudo-ISO currency. ripple-binary-codec will return a 160-bit hex-string (40 hex characters). For example, `0000000000000000000000006142430000000000` (`aBC`) decodes as `0000000000000000000000006142430000000000` because it contains a lowercase letter.\n-\n-### encodeForSigning(json: object): string\n-\n-Encode the transaction object for signing.\n-\n-### encodeForSigningClaim(json: object): string\n-\n-Encode the transaction object for payment channel claim.\n-\n-### encodeForMultisigning(json: object, signer: string): string\n-\n-Encode the transaction object for multi-signing.\n-\n-### encodeQuality(value: string): string\n-```js\n-> api.encodeQuality('195796912.5171664')\n-'5D06F4C3362FE1D0'\n-```\n-\n-### decodeQuality(value: string): string \n-```js\n-> api.decodeQuality('5D06F4C3362FE1D0')\n-'195796912.5171664'\n-```\n-\n-### decodeLedgerData(binary: string): object\n-```js\n-> api.decodeLedgerData(\"01E91435016340767BF1C4A3EACEB081770D8ADE216C85445DD6FB002C6B5A2930F2DECE006DA18150CB18F6DD33F6F0990754C962A7CCE62F332FF9C13939B03B864117F0BDA86B6E9B4F873B5C3E520634D343EF5D9D9A4246643D64DAD278BA95DC0EAC6EB5350CF970D521276CDE21276CE60A00\")\n-{\n-  ledger_index: 32052277,\n-  total_coins: '99994494362043555',\n-  parent_hash: 'EACEB081770D8ADE216C85445DD6FB002C6B5A2930F2DECE006DA18150CB18F6',\n-  transaction_hash: 'DD33F6F0990754C962A7CCE62F332FF9C13939B03B864117F0BDA86B6E9B4F87',\n-  account_hash: '3B5C3E520634D343EF5D9D9A4246643D64DAD278BA95DC0EAC6EB5350CF970D5',\n-  parent_close_time: 556231902,\n-  close_time: 556231910,\n-  close_time_resolution: 10,\n-  close_flags: 0\n-}\n-```\n-\n-## Tests\n",
+					"match": false,
+					"packageHash": "7eb06ab50eb354269738208edf44ae5e2ebd49d1c0b88708659af7fff4b25527",
+					"size": 4601,
+					"sourceHash": "6c408e60b5df9ca75786a6c3c3077731a3b62cfe691bb2d15b6e6fb1aa947ffe",
+					"status": "content"
+				},
+				"dist/enums/definitions.json": {
+					"diff": "--- published/dist/enums/definitions.json\n+++ rebuilt/dist/enums/definitions.json\n@@ -1047,7 +1047,7 @@\n     [\n       \"ValidatorToReEnable\",\n       {\n-        \"nth\": 20,\n+        \"nth\": 21,\n         \"isVLEncoded\": true,\n         \"isSerialized\": true,\n         \"isSigningField\": true,\n",
+					"match": false,
+					"packageHash": "34ca98fd7aae6dcef8883b8711fde767cd6f527e13d52b409a38824d3e1f131f",
+					"size": 34027,
+					"sourceHash": "793c03db19e2802afe13de31fe8698f7a30576b605071767929ad42d7da89ec6",
+					"status": "content"
+				},
+				"dist/types/currency.d.ts": {
+					"diff": "--- published/dist/types/currency.d.ts\n+++ rebuilt/dist/types/currency.d.ts\n@@ -5,21 +5,14 @@\n  */\n declare class Currency extends Hash160 {\n     static readonly XRP: Currency;\n-    private readonly _iso?;\n-    private readonly _isNative;\n+    private readonly _iso;\n     constructor(byteBuf: Buffer);\n     /**\n-     * Tells if this currency is native\n-     *\n-     * @returns true if native, false if not\n-     */\n-    isNative(): boolean;\n-    /**\n      * Return the ISO code of this currency\n      *\n-     * @returns ISO code if it exists, else undefined\n+     * @returns ISO code if it exists, else null\n      */\n-    iso(): string | undefined;\n+    iso(): string | null;\n     /**\n      * Constructs a Currency object\n      *\n",
+					"match": false,
+					"packageHash": "f307eb0eae62c08d5e4a8c9ab490a290c0ca1a8fcc5c106650f7b61af5ebffa9",
+					"size": 942,
+					"sourceHash": "30cbec0527c70c6f1eaa052aa3f83fe0feed8e55ab34c2f415d5d7ea2bd27673",
+					"status": "content"
+				},
+				"dist/types/currency.js": {
+					"diff": "--- published/dist/types/currency.js\n+++ rebuilt/dist/types/currency.js\n@@ -33,7 +33,17 @@\n  * Tests if ISO is a valid iso code\n  */\n function isIsoCode(iso) {\n-    return iso.length === 3;\n+    return ISO_REGEX.test(iso);\n+}\n+function isoCodeFromHex(code) {\n+    var iso = code.toString();\n+    if (iso === \"XRP\") {\n+        throw new Error(\"Disallowed currency code: to indicate the currency XRP you must use 20 bytes of 0s\");\n+    }\n+    if (isIsoCode(iso)) {\n+        return iso;\n+    }\n+    return null;\n }\n /**\n  * Tests if hex is a valid hex-string\n@@ -45,7 +55,7 @@\n  * Tests if a string is a valid representation of a currency\n  */\n function isStringRepresentation(input) {\n-    return isIsoCode(input) || isHex(input);\n+    return input.length === 3 || isHex(input);\n }\n /**\n  * Tests if a Buffer is a valid representation of a currency\n@@ -77,33 +87,22 @@\n     __extends(Currency, _super);\n     function Currency(byteBuf) {\n         var _this = _super.call(this, byteBuf !== null && byteBuf !== void 0 ? byteBuf : Currency.XRP.bytes) || this;\n-        var onlyISO = true;\n-        var bytes = _this.bytes;\n         var code = _this.bytes.slice(12, 15);\n-        var iso = code.toString();\n-        for (var i = bytes.length - 1; i >= 0; i--) {\n-            if (bytes[i] !== 0 && !(i === 12 || i === 13 || i === 14)) {\n-                onlyISO = false;\n-                break;\n-            }\n-        }\n-        var lossLessISO = onlyISO && iso !== \"XRP\" && ISO_REGEX.test(iso);\n-        _this._isNative = onlyISO && code.toString(\"hex\") === \"000000\";\n-        _this._iso = _this._isNative ? \"XRP\" : lossLessISO ? iso : undefined;\n+        if (_this.bytes[0] !== 0) {\n+            _this._iso = null;\n+        }\n+        else if (code.toString(\"hex\") === \"000000\") {\n+            _this._iso = \"XRP\";\n+        }\n+        else {\n+            _this._iso = isoCodeFromHex(code);\n+        }\n         return _this;\n     }\n     /**\n-     * Tells if this currency is native\n-     *\n-     * @returns true if native, false if not\n-     */\n-    Currency.prototype.isNative = function () {\n-        return this._isNative;\n-    };\n-    /**\n      * Return the ISO code of this currency\n      *\n-     * @returns ISO code if it exists, else undefined\n+     * @returns ISO code if it exists, else null\n      */\n     Currency.prototype.iso = function () {\n         return this._iso;\n@@ -129,7 +128,7 @@\n      */\n     Currency.prototype.toJSON = function () {\n         var iso = this.iso();\n-        if (iso !== undefined) {\n+        if (iso !== null) {\n             return iso;\n         }\n         return this.bytes.toString(\"hex\").toUpperCase();\n",
+					"match": false,
+					"packageHash": "175b3803772d316d1f3475fb78279b40d490d9b09f8af5f12d67b372fae17702",
+					"size": 4414,
+					"sourceHash": "fc22aa0a35f7fa6302879fc07156a3138b75c1b914a77c0009d7d7b9d153b199",
+					"status": "content"
+				},
+				"dist/types/currency.js.map": {
+					"diff": "--- published/dist/types/currency.js.map\n+++ rebuilt/dist/types/currency.js.map\n@@ -1 +1 @@\n-{\"version\":3,\"file\":\"currency.js\",\"sourceRoot\":\"\",\"sources\":[\"../../src/types/currency.ts\"],\"names\":[],\"mappings\":\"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\"}\n\\ No newline at end of file\n+{\"version\":3,\"file\":\"currency.js\",\"sourceRoot\":\"\",\"sources\":[\"../../src/types/currency.ts\"],\"names\":[],\"mappings\":\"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\"}\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "57350a4eddc144ac7e6f28d6209dbada62f6996b74b75f67f40860527ebf9caf",
+					"size": 2990,
+					"sourceHash": "8277773dfbbab76115b5c9f710285a84373fe44a94ac0b12afa05ef13eadbf68",
+					"status": "content"
+				},
+				"dist/types/uint-64.js": {
+					"diff": "--- published/dist/types/uint-64.js\n+++ rebuilt/dist/types/uint-64.js\n@@ -18,7 +18,7 @@\n var bigInt = require(\"big-integer\");\n var big_integer_1 = require(\"big-integer\");\n var buffer_1 = require(\"buffer/\");\n-var HEX_REGEX = /^[A-F0-9]{16}$/;\n+var HEX_REGEX = /^[a-fA-F0-9]{1,16}$/;\n var mask = bigInt(0x00000000ffffffff);\n /**\n  * Derived UInt class for serializing/deserializing 64 bit UInt\n@@ -53,13 +53,11 @@\n             return new UInt64(buffer_1.Buffer.concat(intBuf));\n         }\n         if (typeof val === \"string\") {\n-            if (val === \"0\") {\n-                return UInt64.from(0);\n-            }\n             if (!HEX_REGEX.test(val)) {\n                 throw new Error(val + \" is not a valid hex-string\");\n             }\n-            buf = buffer_1.Buffer.from(val, \"hex\");\n+            var strBuf = val.padStart(16, \"0\");\n+            buf = buffer_1.Buffer.from(strBuf, \"hex\");\n             return new UInt64(buf);\n         }\n         if (big_integer_1.isInstance(val)) {\n",
+					"match": false,
+					"packageHash": "9b7ed51f4dac99485628b4ea234b020ed0b992b535ee947182084bd553cfaf80",
+					"size": 3819,
+					"sourceHash": "83988046bead9e2e5c839df70f5eece1fedf1e3355c86b8a150fa245be6347fc",
+					"status": "content"
+				},
+				"dist/types/uint-64.js.map": {
+					"diff": "--- published/dist/types/uint-64.js.map\n+++ rebuilt/dist/types/uint-64.js.map\n@@ -1 +1 @@\n-{\"version\":3,\"file\":\"uint-64.js\",\"sourceRoot\":\"\",\"sources\":[\"../../src/types/uint-64.ts\"],\"names\":[],\"mappings\":\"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\"}\n\\ No newline at end of file\n+{\"version\":3,\"file\":\"uint-64.js\",\"sourceRoot\":\"\",\"sources\":[\"../../src/types/uint-64.ts\"],\"names\":[],\"mappings\":\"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\"}\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "aaac0b11c5181e18d2632cef31e6ea1795c50a9ae2091b8be9f20073234968ce",
+					"size": 2741,
+					"sourceHash": "649b8d56047c3ef7ff7f6017112c71c88355a9192c9726d89bcbf4ec97bc206b",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"ripple-binary-codec\",\n-  \"version\": \"1.1.2-beta.0\",\n+  \"version\": \"1.1.3\",\n   \"description\": \"XRP Ledger binary codec\",\n   \"files\": [\n     \"dist/*\",\n@@ -55,6 +55,6 @@\n   },\n   \"engines\": {\n     \"node\": \">=10.22.0\",\n-    \"yarn\": \"^1.22.4\"\n+    \"npm\": \">=7.0.0\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "4fdcf1422ec2837626bd1370cedd49b9f7ba68f749fa2284ceb3afed4c8e2711",
+					"size": 1521,
+					"sourceHash": "60ef89600943a24e2d5d5df97cbdb4656241a84f716d77850539c4ba91f88f1b",
+					"status": "content"
+				},
+				"test/binary-parser.test.js": {
+					"diff": "--- published/test/binary-parser.test.js\n+++ rebuilt/test/binary-parser.test.js\n@@ -313,7 +313,7 @@\n      0000585E1F3BD02A15D6185F8BB9B57CC60DEDDB37C13157180C769B66D942EE\n      69E6DCC940CA48D82337AD000000000000000000000000425443000000000057\n      180C769B66D942EE69E6DCC940CA48D82337AD10000000000000000000000000\n-     58525000000000003000000000000000000000000055534400000000000A20B3\n+     00000000000000003000000000000000000000000055534400000000000A20B3\n      C85F482532A9578DBB3950B85CA06594D100`\n   );\n \n@@ -371,7 +371,7 @@\n         currency: \"BTC\",\n         issuer: \"r3AWbdp2jQLXLywJypdoNwVSvr81xs3uhn\",\n       },\n-      { currency: \"0000000000000000000000005852500000000000\" },\n+      { currency: \"XRP\" },\n       {\n         currency: \"USD\",\n         issuer: \"rvYAfWj5gh67oV6fW32ZzP3Aw4Eubs59B\",\n",
+					"match": false,
+					"packageHash": "b03c83f00d1bc70e77aee74a1ff60149d5f5bbfe2dc42fe1ba0e9c8d73bc5a6d",
+					"size": 14272,
+					"sourceHash": "94627de667f53877a93b3ffce761d55b19500ab7d83299c928b3efc925adc755",
+					"status": "content"
+				},
+				"test/hash.test.js": {
+					"diff": "--- published/test/hash.test.js\n+++ rebuilt/test/hash.test.js\n@@ -50,10 +50,10 @@\n });\n \n describe(\"Currency\", function () {\n-  test(\"Will have a null iso() for dodgy XRP \", function () {\n-    const bad = Currency.from(\"0000000000000000000000005852500000000000\");\n-    expect(bad.iso()).toBeUndefined();\n-    expect(bad.isNative()).toBe(false);\n+  test(\"Will throw an error for dodgy XRP \", function () {\n+    expect(() =>\n+      Currency.from(\"0000000000000000000000005852500000000000\")\n+    ).toThrow();\n   });\n   test(\"Currency with lowercase letters decode to hex\", () => {\n     expect(Currency.from(\"xRp\").toJSON()).toBe(\n@@ -73,6 +73,10 @@\n     const xrp = new Currency(Buffer.alloc(20));\n     expect(xrp.iso()).toBe(\"XRP\");\n   });\n+  test(\"Can handle non-standard currency codes\", () => {\n+    const currency = \"015841551A748AD2C1F76FF6ECB0CCCD00000000\";\n+    expect(Currency.from(currency).toJSON()).toBe(currency);\n+  });\n   test(\"throws on invalid reprs\", function () {\n     expect(() => Currency.from(Buffer.alloc(19))).toThrow();\n     expect(() => Currency.from(1)).toThrow();\n",
+					"match": false,
+					"packageHash": "52ffbb6cd0f473b727990156e28b7f7672f2625cba7d19c0b15d014851442e25",
+					"size": 2991,
+					"sourceHash": "541231e8146dab9ff11029dd637d20ac6bb8ccb26bbd61e0e72001dded392dc7",
+					"status": "content"
+				},
+				"test/lower-case-hex.test.js": {
+					"diff": "--- published/test/lower-case-hex.test.js\n+++ rebuilt/test/lower-case-hex.test.js\n@@ -11,7 +11,8 @@\n   Account: \"rUnFEsHjxqTswbivzL2DNHBb34rhAgZZZK\",\n   PreviousTxnLgrSeq: 8,\n   LedgerEntryType: \"AccountRoot\",\n-  PreviousTxnID: \"0735A0B32B2A3F4C938B76D6933003E29447DB8C7CE382BBE089402FF12A03E5\".toLowerCase(),\n+  PreviousTxnID:\n+    \"0735A0B32B2A3F4C938B76D6933003E29447DB8C7CE382BBE089402FF12A03E5\".toLowerCase(),\n   Flags: 0,\n   Sequence: 1,\n   Balance: \"10000000000\",\n",
+					"match": false,
+					"packageHash": "8f2a24349c8361db01e79281c507d8bf59774ba8ccd4cbd1f2cc518f39c8ed6a",
+					"size": 1471,
+					"sourceHash": "3e0d27dda4bd0e5596e2153df9cb7bd49b284d38461af3c691881ced17e7bbfe",
+					"status": "content"
+				},
+				"test/uint.test.js": {
+					"diff": "--- published/test/uint.test.js\n+++ rebuilt/test/uint.test.js\n@@ -27,6 +27,77 @@\n   LowNode: \"0\",\n };\n \n+const binaryEntry0 =\n+  \"11007222001100002501EC24873700000000000000003800000000000000A35506FC7DE374089D50F81AAE13E7BBF3D0E694769331E14F55351B38D0148018EA62D44BF89AC2A40B800000000000000000000000004A50590000000000000000000000000000000000000000000000000166D6C38D7EA4C680000000000000000000000000004A5059000000000047C1258B4B79774B28176324068F759EDE226F686780000000000000000000000000000000000000004A505900000000005BBC0F22F61D9224A110650CFE21CC0C4BE13098\";\n+const jsonEntry0 = {\n+  Balance: {\n+    currency: \"JPY\",\n+    issuer: \"rrrrrrrrrrrrrrrrrrrrBZbvji\",\n+    value: \"0.3369568318\",\n+  },\n+  Flags: 1114112,\n+  HighLimit: {\n+    currency: \"JPY\",\n+    issuer: \"r94s8px6kSw1uZ1MV98dhSRTvc6VMPoPcN\",\n+    value: \"0\",\n+  },\n+  HighNode: \"a3\",\n+  LedgerEntryType: \"RippleState\",\n+  LowLimit: {\n+    currency: \"JPY\",\n+    issuer: \"rfYQMgj3g3Qp8VLoZNvvU35mEuuJC8nCmY\",\n+    value: \"1000000000\",\n+  },\n+  LowNode: \"0\",\n+  PreviousTxnID:\n+    \"06FC7DE374089D50F81AAE13E7BBF3D0E694769331E14F55351B38D0148018EA\",\n+  PreviousTxnLgrSeq: 32253063,\n+  index: \"000319BAE0A618A7D3BB492F17E98E5D92EA0C6458AFEBED44206B5B4798A840\",\n+};\n+\n+const binaryEntry1 =\n+  \"1100642200000000320000000000000002580CB3C1AD2C371136AEA434246D971C5FCCD32CBF520667E131AB7B10D706E7528214BA53D10260FFCC968ACD16BA30F7CEABAD6E5D92011340A3454ACED87177146EABD5E4A256021D836D1E3617618B1EB362D10B0D1BAC6AE1ED9E8D280BBE0B6656748FD647231851C6C650794D5E6852DFA1E35E68630F\";\n+const jsonEntry1 = {\n+  Flags: 0,\n+  IndexPrevious: \"2\",\n+  Indexes: [\n+    \"A3454ACED87177146EABD5E4A256021D836D1E3617618B1EB362D10B0D1BAC6A\",\n+    \"E1ED9E8D280BBE0B6656748FD647231851C6C650794D5E6852DFA1E35E68630F\",\n+  ],\n+  LedgerEntryType: \"DirectoryNode\",\n+  Owner: \"rHzDaMNybxQppiE3uWyt2N265KvAKdiRdP\",\n+  RootIndex: \"0CB3C1AD2C371136AEA434246D971C5FCCD32CBF520667E131AB7B10D706E752\",\n+  index: \"0B4A2E68C111F7E42FAEEE405F7344560C8240840B151D9D04131EB79D080167\",\n+};\n+\n+const binaryEntry2 =\n+  \"1100722200210000250178D1CA37000000000000000038000000000000028355C0C37CE200B509E0A529880634F7841A9EF4CB65F03C12E6004CFAD9718D66946280000000000000000000000000000000000000004743420000000000000000000000000000000000000000000000000166D6071AFD498D000000000000000000000000000047434200000000002599D1D255BCA61189CA64C84528F2FCBE4BFC3867800000000000000000000000000000000000000047434200000000006EEBB1D1852CE667876A0B3630861FB6C6AB358E\";\n+const jsonEntry2 = {\n+  Balance: {\n+    currency: \"GCB\",\n+    issuer: \"rrrrrrrrrrrrrrrrrrrrBZbvji\",\n+    value: \"0\",\n+  },\n+  Flags: 2162688,\n+  HighLimit: {\n+    currency: \"GCB\",\n+    issuer: \"rBfVgTnsdh8ckC19RM8aVGNuMZnpwrMP6n\",\n+    value: \"0\",\n+  },\n+  HighNode: \"283\",\n+  LedgerEntryType: \"RippleState\",\n+  LowLimit: {\n+    currency: \"GCB\",\n+    issuer: \"rhRFGCy2RJTA8oxkjjtYTvofPVGqcgvXWj\",\n+    value: \"2000000\",\n+  },\n+  LowNode: \"0\",\n+  PreviousTxnID:\n+    \"C0C37CE200B509E0A529880634F7841A9EF4CB65F03C12E6004CFAD9718D6694\",\n+  PreviousTxnLgrSeq: 24695242,\n+  index: \"0000041EFD027808D3F78C8352F97E324CB816318E00B977C74ECDDC7CD975B2\",\n+};\n+\n test(\"compareToTests[0]\", () => {\n   expect(UInt8.from(124).compareTo(UInt64.from(124))).toBe(0);\n });\n@@ -64,6 +135,12 @@\n   expect(encode(json)).toEqual(binary);\n });\n \n+test(\"UInt64 from non 16 length hex\", () => {\n+  expect(encode(jsonEntry0)).toEqual(binaryEntry0);\n+  expect(encode(jsonEntry1)).toEqual(binaryEntry1);\n+  expect(encode(jsonEntry2)).toEqual(binaryEntry2);\n+});\n+\n test(\"valueOfTests\", () => {\n   let val = UInt8.from(1);\n   val |= 0x2;\n",
+					"match": false,
+					"packageHash": "2b3ace1da0408001216300f74a8bb78aa72188ce525a9608d73d0a24c7a75b36",
+					"size": 1902,
+					"sourceHash": "c55e3343eeb228a1f55f36cc768a6534e11ef042d3b8e15c904e33ce1a168924",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 12,
+				"matchingFiles": 131,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.9097222222222222,
+				"totalFiles": 144
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "array-filter",
+				"version": "1.0.0"
+			},
+			{
+				"name": "assert",
+				"version": "2.0.0"
+			},
+			{
+				"name": "available-typed-arrays",
+				"version": "1.0.2"
+			},
+			{
+				"name": "base-x",
+				"version": "3.0.7"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "big-integer",
+				"version": "1.6.48"
+			},
+			{
+				"name": "buffer",
+				"version": "5.6.0"
+			},
+			{
+				"name": "call-bind",
+				"version": "1.0.2"
+			},
+			{
+				"name": "cipher-base",
+				"version": "1.0.4"
+			},
+			{
+				"name": "create-hash",
+				"version": "1.2.0"
+			},
+			{
+				"name": "decimal.js",
+				"version": "10.2.1"
+			},
+			{
+				"name": "define-properties",
+				"version": "1.1.3"
+			},
+			{
+				"name": "es-abstract",
+				"version": "1.18.5"
+			},
+			{
+				"name": "es-to-primitive",
+				"version": "1.2.1"
+			},
+			{
+				"name": "es6-object-assign",
+				"version": "1.1.0"
+			},
+			{
+				"name": "foreach",
+				"version": "2.0.5"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.1"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.1.1"
+			},
+			{
+				"name": "has",
+				"version": "1.0.3"
+			},
+			{
+				"name": "has-bigints",
+				"version": "1.0.1"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "hash-base",
+				"version": "3.1.0"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "internal-slot",
+				"version": "1.0.3"
+			},
+			{
+				"name": "is-arguments",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-bigint",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-boolean-object",
+				"version": "1.1.2"
+			},
+			{
+				"name": "is-callable",
+				"version": "1.2.4"
+			},
+			{
+				"name": "is-date-object",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-generator-function",
+				"version": "1.0.7"
+			},
+			{
+				"name": "is-nan",
+				"version": "1.3.0"
+			},
+			{
+				"name": "is-negative-zero",
+				"version": "2.0.1"
+			},
+			{
+				"name": "is-number-object",
+				"version": "1.0.6"
+			},
+			{
+				"name": "is-regex",
+				"version": "1.1.4"
+			},
+			{
+				"name": "is-string",
+				"version": "1.0.7"
+			},
+			{
+				"name": "is-symbol",
+				"version": "1.0.3"
+			},
+			{
+				"name": "is-typed-array",
+				"version": "1.1.3"
+			},
+			{
+				"name": "md5.js",
+				"version": "1.3.5"
+			},
+			{
+				"name": "object-inspect",
+				"version": "1.11.0"
+			},
+			{
+				"name": "object-is",
+				"version": "1.1.3"
+			},
+			{
+				"name": "object-keys",
+				"version": "1.1.1"
+			},
+			{
+				"name": "object.assign",
+				"version": "4.1.2"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.0"
+			},
+			{
+				"name": "ripemd160",
+				"version": "2.0.2"
+			},
+			{
+				"name": "ripple-address-codec",
+				"version": "4.1.1"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "sha.js",
+				"version": "2.4.11"
+			},
+			{
+				"name": "side-channel",
+				"version": "1.0.4"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.3.0"
+			},
+			{
+				"name": "string.prototype.trimend",
+				"version": "1.0.4"
+			},
+			{
+				"name": "string.prototype.trimstart",
+				"version": "1.0.4"
+			},
+			{
+				"name": "unbox-primitive",
+				"version": "1.0.1"
+			},
+			{
+				"name": "util",
+				"version": "0.12.3"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "which-boxed-primitive",
+				"version": "1.0.2"
+			},
+			{
+				"name": "which-typed-array",
+				"version": "1.1.2"
+			}
+		]
+	}
+]
