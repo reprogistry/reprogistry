@@ -1,0 +1,1150 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-09T06:56:42.810Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "superstatic@0.3.8",
+			"name": "superstatic",
+			"version": "0.3.8",
+			"location": "https://registry.npmjs.org/superstatic/-/superstatic-0.3.8.tgz",
+			"integrity": "sha512-16D4dcj3AXOFNx2DRjn7q4rrHYezTNOCu0jYS9dNXA4iSiju57MzSZRCJsKGcx3Lz135W7swKlP+8F3ZrX1Bkg==",
+			"publishedAt": "2013-10-26T01:35:27.049Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.11"
+			},
+			"dependencies": {
+				"file": "~0.2.1",
+				"gaze": "~0.4.2",
+				"mime": "~1.2.11",
+				"async": "~0.2.9",
+				"colors": "~0.6.2",
+				"connect": "~2.9.1",
+				"request": "~2.27.0",
+				"optimist": "~0.6.0",
+				"minimatch": "~0.2.12",
+				"hyperquest": "~0.1.8",
+				"lodash.rest": "~2.2.1"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/divshot/superstatic.git",
+			"spec": "github:divshot/superstatic#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "c2133d190bdc5a8dd1ab79e058b7fd7cbb0c79f9be02840d61d85e7bec9026af",
+					"size": 104,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"match": false,
+					"packageHash": "37c3e34970508b23077fe7f1f7797f80c76606453b226b47211ff664ab21e99d",
+					"size": 36,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,6 +1,6 @@\n The MIT License (MIT)\n \n-Copyright (c) 2013 Divshot\n+Copyright (c) 2022 Google LLC\n \n Permission is hereby granted, free of charge, to any person obtaining a copy of\n this software and associated documentation files (the \"Software\"), to deal in\n",
+					"match": false,
+					"packageHash": "c3f11f8a86180066c92eb4ed144cd8bb1efca0d35bf7333c3a984c5a88738c49",
+					"size": 1074,
+					"sourceHash": "ea47af7ff8d963d45ee7c709ff83c5f0b58b00b970784857b510a8f3e99adc09",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,79 +1,275 @@\n-# Superstatic\n+# Superstatic   [![NPM Module](http://img.shields.io/npm/v/superstatic.svg?style=flat-square)](https://npmjs.org/package/superstatic) [![NPM download count](https://img.shields.io/npm/dm/superstatic.svg?style=flat-square)](https://npmjs.org/package/superstatic) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/firebase/superstatic/node-test.yml?style=flat-square)\n \n-Superstatic is an enhanced static web server that was built to power\n-[Divshot.io](http://www.divshot.io). It has fantastic support for HTML5\n-pushState applications as well as clean URLs and other goodies.\n-\n-[![Build Status](https://travis-ci.org/divshot/superstatic.png?branch=master)](https://travis-ci.org/divshot/superstatic)\n+Superstatic is an enhanced static web server that was built to power.\n+It has fantastic support for HTML5 pushState applications, clean URLs,\n+caching, and many other goodies.\n+\n+## Documentation\n+\n+* [Installation](#installation)\n+* [Usage](#usage)\n+* [Configuration](#configuration)\n+* [API](#api)\n+  * [Middleware](#middleware)\n+  * [Server](#server)\n+* [Providers](#providers)\n+  * [Authoring Providers](#authoring-providers)\n+* [Run Tests](#run-tests)\n+* [Changelog](https://github.com/firebase/superstatic/blob/main/changelog.txt)\n+* [Contributing](#contributing)\n \n ## Installation\n \n Superstatic should be installed globally using npm:\n \n-    npm install -g superstatic\n-    \n+For use via CLI\n+\n+```\n+$ npm install -g superstatic\n+```\n+\n+For use via API\n+\n+```\n+npm install superstatic --save\n+```\n+\n ## Usage\n \n By default, Superstatic will simply serve the current directory on port\n-3474. This works just like any other static server:\n+`3474`. This works just like any other static server:\n+\n+```\n+$ superstatic\n+```\n \n-    superstatic\n-    \n You can optionally specify the directory, port and hostname of the server:\n \n-    superstatic public --port 8080 --host 127.0.0.1\n-    \n-Where it gets interesting is with Superstatic's JSON configuration file.\n+```\n+$ superstatic public --port 8080 --host 127.0.0.1\n+```\n \n ## Configuration\n \n Superstatic reads special configuration from a JSON file (either `superstatic.json`\n-or `divshot.json` by default, configurable with `-c`). This JSON file enables\n+or `firebase.json` by default, configurable with `-c`). This JSON file enables\n enhanced static server functionality beyond simply serving files.\n \n-**root:** by default, Superstatic will serve the current working directory (or the\n+**public:** by default, Superstatic will serve the current working directory (or the\n ancestor of the current directory that contains the configuration json being used).\n This configuration key specifies a directory *relative to the configuration file* that\n should be served. For example, if serving a Jekyll app, this might be set to `\"_site\"`.\n A directory passed as an argument into the command line app supercedes this configuration\n directive.\n \n-**clean_urls:** if `true`, all `.html` files will automatically have their extensions\n+**cleanUrls:** if `true`, all `.html` files will automatically have their extensions\n dropped. If `.html` is used at the end of a filename, it will perform a 301 redirect\n to the same path with `.html` dropped.\n \n-**routes:** you can specify custom route recognition for your application by supplying\n+All paths have clean urls\n+\n+```json\n+{\n+  \"cleanUrls\": true\n+}\n+```\n+\n+**rewrites:** you can specify custom route recognition for your application by supplying\n an object to the routes key. Use a single star `*` to replace one URL segment or a\n double star to replace an arbitrary piece of URLs. This works great for single page\n",
+					"match": false,
+					"packageHash": "abbc8460fe0c72112ced71e7052949e7187496d64b1114f8578adc608842cfc6",
+					"size": 2765,
+					"sourceHash": "ae40a70a3ae60f5fbfd15146676dead9fa44353fafd059c2e683b57537165cc6",
+					"status": "content"
+				},
+				"bin/superstatic.js": {
+					"match": false,
+					"packageHash": "dab722345d3870d7e0472d75c7cacfe39e8001cabc97ff535ee829c71d15de17",
+					"size": 1775,
+					"status": "missing-in-source"
+				},
+				"lib/defaults.js": {
+					"match": false,
+					"packageHash": "da04eb023ed03bb2e8a83ac1d1b28453d969847da1a51ffa79be0cf2ff2aa306",
+					"size": 128,
+					"status": "missing-in-source"
+				},
+				"lib/server/config/file.js": {
+					"match": false,
+					"packageHash": "e037533e887973b46fc830a1d15e863f453a1d68a023f95af1f6fc41da61f3e0",
+					"size": 2037,
+					"status": "missing-in-source"
+				},
+				"lib/server/config/redis.js": {
+					"match": false,
+					"packageHash": "9781d469df5f280109b22b57eaf567b15a36258cbb35b638b777e22c1d514564",
+					"size": 2611,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/cache_control.js": {
+					"match": false,
+					"packageHash": "859246d92dbeb7c7f9dd6ec83733d761f1549774cc2111920b2b7d2d30165fbb",
+					"size": 567,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/clean_urls.js": {
+					"match": false,
+					"packageHash": "e0af61088a5112b3b7455959ad057867dd5dd45fc26aa8c26c67691134c993a4",
+					"size": 1176,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/custom_route.js": {
+					"match": false,
+					"packageHash": "6e4fb7629723e0562341ed66da25c999d66c255e59785950ce90899385d28e26",
+					"size": 1026,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/directory_index.js": {
+					"match": false,
+					"packageHash": "6ac51418e824d6bc5164f2906b9aa3af2ce43c9222529b8f4696cc0e9f0ceddf",
+					"size": 1162,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/index.js": {
+					"match": false,
+					"packageHash": "dd996b3247e8e734d2fabe50459cf40c5cd5b9de9b4cbd147374f0f8d672cb9c",
+					"size": 521,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/not_found.js": {
+					"match": false,
+					"packageHash": "c979e070504d59f557dfc755d96330ba02e0d8bd49915f7fdbf6f1f9fffade0a",
+					"size": 865,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/remove_trailing_slash.js": {
+					"match": false,
+					"packageHash": "9271a11589e7ead0448ee3adb7c5e23b03a7305029e65591a271f97e97977efb",
+					"size": 301,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/responder.js": {
+					"match": false,
+					"packageHash": "81e2c417d1c7f128c2347e6fd8c2f1e107dfcb3fe2dc1039ea4ebbf28f3e7812",
+					"size": 285,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/restful.js": {
+					"match": false,
+					"packageHash": "8b0001c0e4a056f4bb95369c31534e1e1eb6301c037abdafb06ee06482bb349a",
+					"size": 1091,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/router.js": {
+					"match": false,
+					"packageHash": "5da541304e931c08191816c9129d3e5ac07ef4931a4419294fc1b2919f07e096",
+					"size": 920,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/settings_cache.js": {
+					"match": false,
+					"packageHash": "48edc5b6a726562829a212110dcead62f64f1b98213e147c8381812ab57eebe6",
+					"size": 518,
+					"status": "missing-in-source"
+				},
+				"lib/server/middleware/static.js": {
+					"match": false,
+					"packageHash": "9fd20b91cd5863f3e158d77f8692ff467c27213e3d062988306f99bc1a831e8f",
+					"size": 979,
+					"status": "missing-in-source"
+				},
+				"lib/server/store/local.js": {
+					"match": false,
+					"packageHash": "60c610e7613d98cd58ca1dfd1b8212d128c2cdecdfb346527b83e22659f287e9",
+					"size": 372,
+					"status": "missing-in-source"
+				},
+				"lib/server/store/s3.js": {
+					"match": false,
+					"packageHash": "7e9e5295cb0ea15fb0c157495d619c30b061f639942ed8c2fbd89758acc64d5b",
+					"size": 553,
+					"status": "missing-in-source"
+				},
+				"lib/server/superstatic_server.js": {
+					"match": false,
+					"packageHash": "b79a53c347341d6e75a3b41e593d0b900e726273d461d31ec69e64568def2cb2",
+					"size": 2974,
+					"status": "missing-in-source"
+				},
+				"lib/server/templates/not_found.html": {
+					"match": false,
+					"packageHash": "8fc84f1adfdca35a9a785e574be145b54d198b2292545dc19379b70e1368cabf",
+					"size": 1174,
+					"status": "missing-in-source"
+				},
+				"lib/superstatic.js": {
+					"diff": "--- published/lib/superstatic.js\n+++ rebuilt/lib/superstatic.js\n@@ -1,3 +1,107 @@\n-var SuperstaticServer = require('./server/superstatic_server');\n-\n-exports.Server = SuperstaticServer;\n\\ No newline at end of file\n+\"use strict\";\n+/**\n+ * Copyright (c) 2022 Google LLC\n+ *\n+ * Permission is hereby granted, free of charge, to any person obtaining a copy of\n+ * this software and associated documentation files (the \"Software\"), to deal in\n+ * the Software without restriction, including without limitation the rights to\n+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\n+ * the Software, and to permit persons to whom the Software is furnished to do so,\n+ * subject to the following conditions:\n+ *\n+ * The above copyright notice and this permission notice shall be included in all\n+ * copies or substantial portions of the Software.\n+ *\n+ * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\n+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\n+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\n+ * IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\n+ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n+ */\n+var __importDefault = (this && this.__importDefault) || function (mod) {\n+    return (mod && mod.__esModule) ? mod : { \"default\": mod };\n+};\n+const compression_1 = __importDefault(require(\"compression\"));\n+const node_module_1 = require(\"node:module\");\n+const activator_1 = __importDefault(require(\"./activator\"));\n+const config_file_1 = __importDefault(require(\"./loaders/config-file\"));\n+const missing_1 = __importDefault(require(\"./middleware/missing\"));\n+const responder_1 = __importDefault(require(\"./responder\"));\n+const promiseback_1 = __importDefault(require(\"./utils/promiseback\"));\n+const requireModule = (0, node_module_1.createRequire)(__filename);\n+const makerouter = requireModule(\"router\");\n+const fsProvider = requireModule(\"./providers/fs\");\n+const defaultCompressor = (0, compression_1.default)();\n+const CWD = process.cwd();\n+/**\n+ * Superstatic returns a router that can be used in a server.\n+ * @param spec superstatic options.\n+ * @returns router handler.\n+ */\n+function superstatic(spec = {}) {\n+    spec.stack ??= \"default\";\n+    spec.fallthrough ??= true;\n+    let stack;\n+    if (typeof spec.stack === \"string\") {\n+        if (!Object.hasOwn(superstatic.stacks, spec.stack)) {\n+            throw new TypeError(`Unknown middleware stack \"${spec.stack}\"`);\n+        }\n+        stack = superstatic.stacks[spec.stack];\n+        spec.stack = stack;\n+    }\n+    else {\n+        stack = spec.stack;\n+    }\n+    const router = makerouter();\n+    const cwd = spec.cwd ?? CWD;\n+    // Load data\n+    const config = (0, config_file_1.default)(spec.config);\n+    spec.config = config;\n+    config.errorPage = config.errorPage ?? \"/404.html\";\n+    // Set up provider\n+    const provider = spec.provider\n+        ? (0, promiseback_1.default)(spec.provider, 2)\n+        : fsProvider({ cwd, ...config });\n+    // Select compression middleware\n+    let compressor;\n+    if (typeof spec.compression === \"function\") {\n+        compressor = spec.compression;\n+    }\n+    else if (spec.compression ?? spec.gzip) {\n+        compressor = defaultCompressor;\n+    }\n+    else {\n+        compressor = null;\n+    }\n+    // Setup helpers\n+    router.use((req, res, next) => {\n+        res.superstatic = new responder_1.default(req, res, {\n+            provider: provider,\n+            config: config,\n+            compressor: compressor,\n+            rewriters: spec.rewriters,\n+        });\n+        next();\n+    });\n+    router.use((0, activator_1.default)({ ...spec, config, stack }, provider));\n+    // Handle not found pages\n+    if (!spec.fallthrough) {\n+        router.use((0, missing_1.default)(spec));\n+    }\n+    return router;\n+}\n",
+					"match": false,
+					"packageHash": "4494f2d7eb67fb8e0f6db06e93d124348a75a66ec7bce3c0be4f43f96fa002e3",
+					"size": 100,
+					"sourceHash": "2a5f75893538f60c05909670ea00a8a6d1ec66e848bb3cc8a9f0c94d536a29c1",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,51 +1,120 @@\n {\n   \"name\": \"superstatic\",\n-  \"version\": \"0.3.8\",\n-  \"description\": \"Superstatic: a static file server for fancy apps\",\n-  \"main\": \"lib/superstatic.js\",\n+  \"version\": \"12.0.0\",\n+  \"description\": \"A static file server for fancy apps\",\n+  \"main\": \"./lib/index.js\",\n+  \"types\": \"./lib/index.d.ts\",\n   \"scripts\": {\n-    \"test\": \"node_modules/.bin/mocha --recursive --reporter spec ./test\"\n+    \"build\": \"tsc\",\n+    \"build:watch\": \"tsc --watch\",\n+    \"clean\": \"rimraf lib\",\n+    \"prepare\": \"npm run clean && npm run build -- --build tsconfig.publish.json\",\n+    \"format\": \"npm run lint -- --fix --quiet\",\n+    \"test\": \"npm run lint && npm run coverage\",\n+    \"test-unit\": \"mocha \\\"test/unit/**\\\"\",\n+    \"test-integration\": \"mocha \\\"test/integration/**\\\"\",\n+    \"lint\": \"eslint\",\n+    \"coverage\": \"nyc mocha \\\"test/unit/**\\\" \\\"test/integration/**\\\"\",\n+    \"watch\": \"mocha -w \\\"test/unit/**\\\" \\\"test/integration/**\\\"\",\n+    \"license:check\": \"addlicense -check -c \\\"Google LLC\\\" -l MIT src examples\",\n+    \"license:add\": \"addlicense -c \\\"Google LLC\\\" -l MIT src examples\"\n+  },\n+  \"author\": \"Firebase (https://www.firebase.com/)\",\n+  \"license\": \"MIT\",\n+  \"bin\": {\n+    \"superstatic\": \"lib/bin/server.js\"\n+  },\n+  \"files\": [\n+    \"bin\",\n+    \"lib\",\n+    \"templates\"\n+  ],\n+  \"engines\": {\n+    \"node\": \"^22.12.0 || 24 || 26\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n-    \"url\": \"https://github.com/divshot/superstatic.git\"\n+    \"url\": \"git+https://github.com/firebase/superstatic.git\"\n+  },\n+  \"bugs\": {\n+    \"url\": \"https://github.com/firebase/superstatic/issues\"\n   },\n   \"keywords\": [\n     \"static\",\n     \"server\",\n-    \"divshot\"\n+    \"firebase\",\n+    \"hosting\",\n+    \"pushstate\",\n+    \"html5\",\n+    \"router\",\n+    \"file\",\n+    \"directory\",\n+    \"hash\",\n+    \"hashbang\"\n   ],\n-  \"author\": \"Divshot\",\n-  \"license\": \"MIT\",\n-  \"bugs\": {\n-    \"url\": \"https://github.com/divshot/superstatic/issues\"\n-  },\n   \"dependencies\": {\n-    \"colors\": \"~0.6.2\",\n-    \"optimist\": \"~0.6.0\",\n-    \"gaze\": \"~0.4.2\",\n-    \"mime\": \"~1.2.11\",\n-    \"minimatch\": \"~0.2.12\",\n-    \"file\": \"~0.2.1\",\n-    \"connect\": \"~2.9.1\",\n-    \"async\": \"~0.2.9\",\n-    \"request\": \"~2.27.0\",\n-    \"hyperquest\": \"~0.1.8\",\n-    \"lodash.rest\": \"~2.2.1\"\n+    \"@types/connect\": \"^3.4.35\",\n+    \"basic-auth-connect\": \"^1.1.0\",\n+    \"commander\": \"^15.1.0\",\n+    \"compression\": \"^1.7.0\",\n+    \"connect\": \"^3.7.0\",\n+    \"destroy\": \"^1.0.4\",\n+    \"is-url\": \"^1.2.2\",\n+    \"mime-types\": \"^3.0.2\",\n+    \"minimatch\": \"^11.0.10\",\n+    \"morgan\": \"^1.8.2\",\n+    \"on-finished\": \"^2.2.0\",\n+    \"on-headers\": \"^1.0.0\",\n+    \"router\": \"^2.0.0\",\n+    \"update-notifier-cjs\": \"^5.1.6\"\n   },\n-  \"preferGlobal\": \"true\",\n-  \"bin\": {\n-    \"superstatic\": \"bin/superstatic.js\"\n+  \"optionalDependencies\": {\n+    \"re2\": \"^1.26.1\"\n",
+					"match": false,
+					"packageHash": "69de0be95ee889fd14cb1c1e7bbee4b1c5dea266a97f084a5cf244a6c931d9c3",
+					"size": 1171,
+					"sourceHash": "4e0ae3c3dba2b1d74ee128740533719575fdb8404aaf0a0d6d08bc4af9b9bb44",
+					"status": "content"
+				},
+				"test/defaults.js": {
+					"match": false,
+					"packageHash": "00d585c8afab249859892c7ab6f2d66e4a3ebcd24e16e624fe249cfe15f8029b",
+					"size": 414,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app/app.js": {
+					"match": false,
+					"packageHash": "c6778608410838fee0e5bafe17cc1c88a719308e1f5a079406905795613a8ecb",
+					"size": 44,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app/index.html": {
+					"match": false,
+					"packageHash": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+					"size": 10,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app/style.css": {
+					"match": false,
+					"packageHash": "fed86465aa84469415b8a9d3ea6d85ef15eb46dd10057fa1cde6949f43b36f1d",
+					"size": 25,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app/superstatic.json": {
+					"match": false,
+					"packageHash": "6ef6aad4717bdf3c3206578ff30f5675cdbf8401d9a076938e4919013a0134f4",
+					"size": 66,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_custom/app.js": {
+					"match": false,
+					"packageHash": "c6778608410838fee0e5bafe17cc1c88a719308e1f5a079406905795613a8ecb",
+					"size": 44,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_custom/custom.json": {
+					"match": false,
+					"packageHash": "6ef6aad4717bdf3c3206578ff30f5675cdbf8401d9a076938e4919013a0134f4",
+					"size": 66,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_custom/index.html": {
+					"match": false,
+					"packageHash": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+					"size": 10,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_custom/style.css": {
+					"match": false,
+					"packageHash": "fed86465aa84469415b8a9d3ea6d85ef15eb46dd10057fa1cde6949f43b36f1d",
+					"size": 25,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_dio/app.js": {
+					"match": false,
+					"packageHash": "c6778608410838fee0e5bafe17cc1c88a719308e1f5a079406905795613a8ecb",
+					"size": 44,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_dio/divshot.json": {
+					"match": false,
+					"packageHash": "6ef6aad4717bdf3c3206578ff30f5675cdbf8401d9a076938e4919013a0134f4",
+					"size": 66,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_dio/index.html": {
+					"match": false,
+					"packageHash": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+					"size": 10,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/sample_app_dio/style.css": {
+					"match": false,
+					"packageHash": "fed86465aa84469415b8a9d3ea6d85ef15eb46dd10057fa1cde6949f43b36f1d",
+					"size": 25,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/settings.js": {
+					"match": false,
+					"packageHash": "ceff1e355d4b78505af5c47437f1d94f05aec7e1f76eb7c8a49687058ef022e6",
+					"size": 523,
+					"status": "missing-in-source"
+				},
+				"test/server/config/file.js": {
+					"match": false,
+					"packageHash": "14c6616ad962f456567839c74e6fe90922f9ec87e96d215406fa4e7ea28ea675",
+					"size": 2418,
+					"status": "missing-in-source"
+				},
+				"test/server/config/redis.js": {
+					"match": false,
+					"packageHash": "4847ca870fc494f961ddb8a07c2862a01b9ae0ccac2d9914d4938e007ed9c264",
+					"size": 2699,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/_setup.js": {
+					"match": false,
+					"packageHash": "0550a7bb04073efee53ab425de12ff0f2663db17e96290e0316aa9dc926fa214",
+					"size": 2122,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/cache_control.js": {
+					"match": false,
+					"packageHash": "ed05f241672414119966fc608cf9d0cb801a0b08e18e4b03207dc14e35d37b33",
+					"size": 1037,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/clean_urls.js": {
+					"match": false,
+					"packageHash": "454cf7049c99db311145e310b1d331e6ff53a99dcc1a5862d5cd954419c03281",
+					"size": 2016,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/custom_route.js": {
+					"match": false,
+					"packageHash": "4e023a617eb649413bb6f27048da85a48ccbae9c47fd82f7dc5ac4b303e559ab",
+					"size": 1685,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/directory_index.js": {
+					"match": false,
+					"packageHash": "c31ff5f60977bbea30f63fca6e23feaf7f99a3644b7d51716d059fcc4e19fc05",
+					"size": 1728,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/not_found.js": {
+					"match": false,
+					"packageHash": "2c364f5f26cbf809d4792ae9c321bfd482b0f76e39ef1ace0bbc6314b0d9a284",
+					"size": 932,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/remove_trailing_slash.js": {
+					"match": false,
+					"packageHash": "053093b62ccddcdc833f80ea3f35abe453b7544d68a04c848ed83975281ecef7",
+					"size": 804,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/responder.js": {
+					"match": false,
+					"packageHash": "fd5d5a3a6d5cb1ae94379d19a6a2ccbc42eaf6663aa7d9c50d0dc6159f90f31f",
+					"size": 1618,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/restful.js": {
+					"match": false,
+					"packageHash": "baac291fc106ec8775a918d9a57592e91b83d77753691ae9e3306df894d45d21",
+					"size": 1238,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/router.js": {
+					"match": false,
+					"packageHash": "1f41b1a338fe2be6935b292d0909c461110bd1c5e062e7460916e9cfa28515cc",
+					"size": 1860,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/settings_cache.js": {
+					"match": false,
+					"packageHash": "ecc0fc0af9883d986307830c921f8b063ade6e823648eef91ffc44c1ad990a55",
+					"size": 1198,
+					"status": "missing-in-source"
+				},
+				"test/server/middleware/static.js": {
+					"match": false,
+					"packageHash": "5e5f2293d16838b9fb9714fd678a0dda040e42bbbfe73186417bf6c0615f38ce",
+					"size": 1729,
+					"status": "missing-in-source"
+				},
+				"test/server/store/local.js": {
+					"match": false,
+					"packageHash": "da887dd687ca2a10f11d28898bc7f669d184ef5f69a2b764a63a83025ba90803",
+					"size": 693,
+					"status": "missing-in-source"
+				},
+				"test/server/store/s3.js": {
+					"match": false,
+					"packageHash": "e9972150f952011818f33476e5e863680661ca0c607d69608875f5de52e3f76c",
+					"size": 1520,
+					"status": "missing-in-source"
+				},
+				"test/server/superstatic_server.js": {
+					"match": false,
+					"packageHash": "01f0b6ceb29507210064f1eb2215821809102c49bfccb8e0d8892690d8795823",
+					"size": 7716,
+					"status": "missing-in-source"
+				},
+				"lib/activator.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/activator.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/bin/server.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/bin/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/cli/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/cli/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/config.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/loaders/config-file.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/loaders/config-file.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/env.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/env.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/files.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/files.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/headers.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/headers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/missing.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/missing.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/not-found.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/not-found.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/protect.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/protect.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/redirects.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/redirects.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/rewrites.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/middleware/rewrites.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/options.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/options.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/providers/fs.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/providers/fs.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/providers/memory.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/providers/memory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/responder.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/responder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/server.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/superstatic.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/i18n.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/i18n.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/objectutils.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/objectutils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/path-pattern.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/path-pattern.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/pathutils.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/pathutils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/patterns.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/patterns.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/promiseback.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/utils/promiseback.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"templates/env.js.template": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"templates/not_found.html": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 0,
+				"missingInPackage": 55,
+				"missingInSource": 53,
+				"score": 0,
+				"totalFiles": 112
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@isaacs/fs-minipass",
+				"version": "4.0.1"
+			},
+			{
+				"name": "@isaacs/nonrecursive-glob-match",
+				"version": "1.1.0"
+			},
+			{
+				"name": "@pnpm/config.env-replace",
+				"version": "1.1.0"
+			},
+			{
+				"name": "@pnpm/network.ca-file",
+				"version": "1.0.2"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.10"
+			},
+			{
+				"name": "@pnpm/npm-conf",
+				"version": "2.2.2"
+			},
+			{
+				"name": "@types/connect",
+				"version": "3.4.38"
+			},
+			{
+				"name": "@types/node",
+				"version": "26.6.5"
+			},
+			{
+				"name": "abbrev",
+				"version": "5.0.0"
+			},
+			{
+				"name": "ansi-align",
+				"version": "3.0.1"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "5.0.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "basic-auth",
+				"version": "2.0.1"
+			},
+			{
+				"name": "basic-auth-connect",
+				"version": "1.1.0"
+			},
+			{
+				"name": "boxen",
+				"version": "5.1.2"
+			},
+			{
+				"name": "camelcase",
+				"version": "6.3.0"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.2"
+			},
+			{
+				"name": "bytes",
+				"version": "3.1.2"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "chownr",
+				"version": "3.0.0"
+			},
+			{
+				"name": "ci-info",
+				"version": "2.0.0"
+			},
+			{
+				"name": "cli-boxes",
+				"version": "2.2.1"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "commander",
+				"version": "15.1.0"
+			},
+			{
+				"name": "compressible",
+				"version": "2.0.18"
+			},
+			{
+				"name": "compression",
+				"version": "1.8.2"
+			},
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "config-chain",
+				"version": "1.1.13"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "configstore",
+				"version": "5.0.1"
+			},
+			{
+				"name": "connect",
+				"version": "3.7.0"
+			},
+			{
+				"name": "crypto-random-string",
+				"version": "2.0.0"
+			},
+			{
+				"name": "debug",
+				"version": "4.4.3"
+			},
+			{
+				"name": "deep-extend",
+				"version": "0.6.0"
+			},
+			{
+				"name": "depd",
+				"version": "2.0.0"
+			},
+			{
+				"name": "destroy",
+				"version": "1.2.0"
+			},
+			{
+				"name": "dot-prop",
+				"version": "5.3.0"
+			},
+			{
+				"name": "ee-first",
+				"version": "1.1.1"
+			},
+			{
+				"name": "emoji-regex",
+				"version": "8.0.0"
+			},
+			{
+				"name": "encodeurl",
+				"version": "1.0.2"
+			},
+			{
+				"name": "env-paths",
+				"version": "2.2.1"
+			},
+			{
+				"name": "escape-goat",
+				"version": "2.1.1"
+			},
+			{
+				"name": "escape-html",
+				"version": "1.0.3"
+			},
+			{
+				"name": "exponential-backoff",
+				"version": "3.1.3"
+			},
+			{
+				"name": "finalhandler",
+				"version": "1.1.2"
+			},
+			{
+				"name": "on-finished",
+				"version": "2.3.0"
+			},
+			{
+				"name": "global-dirs",
+				"version": "3.0.1"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.11"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "has-yarn",
+				"version": "2.1.0"
+			},
+			{
+				"name": "import-lazy",
+				"version": "2.1.0"
+			},
+			{
+				"name": "imurmurhash",
+				"version": "0.1.4"
+			},
+			{
+				"name": "ini",
+				"version": "2.0.0"
+			},
+			{
+				"name": "install-artifact-from-github",
+				"version": "1.7.0"
+			},
+			{
+				"name": "is-ci",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "3.0.0"
+			},
+			{
+				"name": "is-installed-globally",
+				"version": "0.4.0"
+			},
+			{
+				"name": "is-npm",
+				"version": "5.0.0"
+			},
+			{
+				"name": "is-obj",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-path-inside",
+				"version": "3.0.3"
+			},
+			{
+				"name": "is-promise",
+				"version": "4.0.0"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-url",
+				"version": "1.2.4"
+			},
+			{
+				"name": "is-yarn-global",
+				"version": "0.3.0"
+			},
+			{
+				"name": "isomorphic-fetch",
+				"version": "3.0.0"
+			},
+			{
+				"name": "make-dir",
+				"version": "3.1.0"
+			},
+			{
+				"name": "semver",
+				"version": "6.3.1"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.52.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "3.0.2"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.54.0"
+			},
+			{
+				"name": "minimatch",
+				"version": "11.0.10"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "minipass",
+				"version": "7.1.3"
+			},
+			{
+				"name": "minizlib",
+				"version": "3.1.0"
+			},
+			{
+				"name": "morgan",
+				"version": "1.12.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "nan",
+				"version": "2.28.0"
+			},
+			{
+				"name": "negotiator",
+				"version": "0.6.4"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.7.0"
+			},
+			{
+				"name": "node-gyp",
+				"version": "13.0.1"
+			},
+			{
+				"name": "isexe",
+				"version": "4.0.0"
+			},
+			{
+				"name": "which",
+				"version": "7.0.0"
+			},
+			{
+				"name": "nopt",
+				"version": "10.0.1"
+			},
+			{
+				"name": "on-finished",
+				"version": "2.4.1"
+			},
+			{
+				"name": "on-headers",
+				"version": "1.1.0"
+			},
+			{
+				"name": "parseurl",
+				"version": "1.3.3"
+			},
+			{
+				"name": "picomatch",
+				"version": "4.0.4"
+			},
+			{
+				"name": "proc-log",
+				"version": "7.0.0"
+			},
+			{
+				"name": "proto-list",
+				"version": "1.2.4"
+			},
+			{
+				"name": "pupa",
+				"version": "2.1.1"
+			},
+			{
+				"name": "rc",
+				"version": "1.2.8"
+			},
+			{
+				"name": "strip-json-comments",
+				"version": "2.0.1"
+			},
+			{
+				"name": "re2",
+				"version": "1.26.1"
+			},
+			{
+				"name": "registry-auth-token",
+				"version": "5.0.2"
+			},
+			{
+				"name": "registry-url",
+				"version": "5.1.0"
+			},
+			{
+				"name": "router",
+				"version": "2.2.0"
+			},
+			{
+				"name": "path-to-regexp",
+				"version": "8.4.2"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "semver",
+				"version": "7.8.5"
+			},
+			{
+				"name": "semver-diff",
+				"version": "3.1.1"
+			},
+			{
+				"name": "signal-exit",
+				"version": "3.0.7"
+			},
+			{
+				"name": "statuses",
+				"version": "1.5.0"
+			},
+			{
+				"name": "string-width",
+				"version": "4.2.3"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "6.0.1"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			},
+			{
+				"name": "tar",
+				"version": "7.5.24"
+			},
+			{
+				"name": "yallist",
+				"version": "5.0.0"
+			},
+			{
+				"name": "tinyglobby",
+				"version": "0.2.15"
+			},
+			{
+				"name": "fdir",
+				"version": "6.5.0"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "tsscmp",
+				"version": "1.0.6"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.20.2"
+			},
+			{
+				"name": "typedarray-to-buffer",
+				"version": "3.1.5"
+			},
+			{
+				"name": "undici",
+				"version": "8.12.3"
+			},
+			{
+				"name": "undici-types",
+				"version": "8.9.0"
+			},
+			{
+				"name": "unique-string",
+				"version": "2.0.0"
+			},
+			{
+				"name": "unpipe",
+				"version": "1.0.0"
+			},
+			{
+				"name": "update-notifier-cjs",
+				"version": "5.1.7"
+			},
+			{
+				"name": "utils-merge",
+				"version": "1.0.1"
+			},
+			{
+				"name": "vary",
+				"version": "1.1.2"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-fetch",
+				"version": "3.6.20"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			},
+			{
+				"name": "widest-line",
+				"version": "3.1.0"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "7.0.0"
+			},
+			{
+				"name": "write-file-atomic",
+				"version": "3.0.3"
+			},
+			{
+				"name": "xdg-basedir",
+				"version": "4.0.0"
+			}
+		]
+	}
+]
