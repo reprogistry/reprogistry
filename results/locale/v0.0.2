@@ -1,0 +1,117 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-10T14:42:54.955Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "locale@0.0.2",
+			"name": "locale",
+			"version": "0.0.2",
+			"location": "https://registry.npmjs.org/locale/-/locale-0.0.2.tgz",
+			"integrity": "sha512-dz/WiNO7lZmY/kZza/KfH1oBuLZR1k51NBr4f4wqYaLcHaWzVZOcBRyM9UqwDHTcKJUFGjgjUc40NgWs+7cdnQ==",
+			"publishedAt": "2012-01-14T14:33:41.620Z",
+			"publishedWith": {
+				"node": "v0.6.7",
+				"npm": "1.1.0-beta-10"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/jed/locale.git",
+			"spec": "github:jed/locale#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "a6974851be22adb1d77c1f416f2efaf6daaa8550f838a9596550c993187e1bff",
+					"size": 17,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,7 +1,11 @@\n-locale\n+locale [![Build Status](https://travis-ci.org/florrain/locale.svg?branch=master)](https://travis-ci.org/florrain/locale)\n ======\n \n-locale is a [node.js][node] module for negotiating HTTP locales for incoming browser requests. It can be used as a standalone module for HTTP or as [Express][express]/[Connect][connect] middleware.\n+locale is a [node.js][node] module for negotiating HTTP locales for incoming browser requests. It can be used as a standalone module for HTTP or as [Express][express]/[Connect][connect] middleware, or as the server component for an in-browser gettext implementation like [JED][JED].\n+\n+It works like this: you (optionally) tell it the languages you support, and it figures out the best one to use for each incoming request from a browser. So if you support `en`, `en_US`, `ja`, `kr`, and `zh_TW`, and a request comes in that accepts `en_UK` or `en`, locale will figure out that `en` is the best language to use.\n+\n+**Credits to [jed](https://github.com/jed) who passed the ownership of the package.**\n \n Examples\n --------\n@@ -30,7 +34,10 @@\n   , express = require(\"express\")\n   , locale = require(\"locale\")\n   , supported = [\"en\", \"en_US\", \"ja\"]\n-  , app = express.createServer(locale(supported))\n+  , default = \"en\",\n+  , app = express()\n+\n+app.use(locale(supported, default))\n \n app.get(\"/\", function(req, res) {\n   res.header(\"Content-Type\", \"text/plain\")\n@@ -50,12 +57,14 @@\n \n     $ npm install locale\n \n+(Note that although this repo is CoffeeScript, the actual npm library is pre-compiled to pure JavaScript and has no run-time dependencies.)\n+\n API\n ---\n \n-### locale(supportedLocales)\n+### locale(supportedLocales, default)\n \n-This module exports a function that can be used as Express/Connect middleware. It takes one argument, a list of supported locales.\n+This module exports a function that can be used as Express/Connect middleware. It takes one argument, a list of supported locales, and adds a `locale` property to incoming HTTP requests, reflecting the most appropriate locale determined using the `best` method described below.\n \n ### new locale.Locale(languageTag)\n \n@@ -63,15 +72,55 @@\n \n ### locale.Locale[\"default\"]\n \n-The default locale for the environment, as parsed from `process.env.LANG`. This is used as the fallback when the best language is calculated from the intersection of requested and supported locales.\n+The default locale for the environment, as parsed from `process.env.LANG`. This is used as the fallback when the best language is calculated from the intersection of requested and supported locales and supported languages has not default.\n \n-### locales = new locale.Locales(acceptLanguageHeader)\n+### locales = new locale.Locales(acceptLanguageHeader, default)\n \n-The Locales constructor takes a string compliant with the [`Accept-Language` HTTP header][header], and returns a list of acceptible locales, optionally sorted in descending order by quality score.\n+The Locales constructor takes a string compliant with the [`Accept-Language` HTTP header][header], and returns a list of acceptible locales, optionally sorted in descending order by quality score. Second argument is optional default value used as the fallback when the best language is calculated. Otherwise locale.Locale[\"default\"] is used as fallback.\n \n ### locales.best([supportedLocales])\n \n-This method takes the target locale and compares it against the optionally provided list of supported locales, and returns the most appropriate locale based on the quality scores of the target locale. If no match exists, the default locale is returned.\n+This method takes the target locale and compares it against the optionally provided list of supported locales, and returns the most appropriate locale based on the quality scores of the target locale.  If no exact match exists (i.e. language+country) then it will fallback to `language` if supported, or if the language isn't supported it will return the default locale.\n+\n+    supported = new locale.Locales(['en', 'en_US'], 'en');\n+    (new locale.Locales('en')).best(supported).toString();     // 'en'\n+    (new locale.Locales('en_GB')).best(supported).toString();  // 'en'\n+    (new locale.Locales('en_US')).best(supported).toString();  // 'en_US'\n+    (new locale.Locales('jp')).best(supported);                // supported.default || locale.Locale[\"default\"]\n+\n+#### Locale object API\n+\n+The actual return value of calling `locales.best([supportedLocales])` or `new locale.Locale(languageTag)` is a Locale object. This Locale object has its own interface with the following properties and methods:\n+\n+```\n+Locale object\n+\n+{\n+  /* properties */\n+  code: string // returns user-generated input used to construct the Locale. Eg, `en-US`\n+  langauge: string // returns the first 2 letters of the code, lowercased\n+  country: string // returns the second 2 letters of the code if present, uppercased. Returns `undefined` otherwise\n+  normalized: string // returns the language, followed by a `_` and the country, if the country is present\n+\n+  /* methods */\n+  toString(): string // returns the code\n+  toJSON(): string // returns the code\n+}\n+```\n+\n+For example:\n+\n+```javascript\n+var locale = new locale.Locale('pt-BR');\n+\n+console.log(locale);\n+// {\n+//   code: 'pt-BR',\n+//   language: 'pt',\n+//   country: 'BR',\n+//   normalized: 'pt_BR',\n",
+					"match": false,
+					"packageHash": "98f5c0b060181c9bedf2c6541740709e37ec71ff16d7ae9fe03e13521a1b1b76",
+					"size": 3069,
+					"sourceHash": "7b514be94ef13380d3998b7ec234154a1fcbaa5c109beabe5004263de8df4133",
+					"status": "content"
+				},
+				"examples/express.js": {
+					"diff": "--- published/examples/express.js\n+++ rebuilt/examples/express.js\n@@ -1,6 +1,6 @@\n var http = require(\"http\")\n   , express = require(\"express\")\n-  , locale = require(\"locale\")\n+  , locale = require(\"../lib\")\n   , supported = [\"en\", \"en_US\", \"ja\"]\n   , app = express.createServer(locale(supported))\n \n",
+					"match": false,
+					"packageHash": "dcb70305ef18edc832328447b6bfa9e4bf3b2e58b661d97884396fe03dfaf886",
+					"size": 502,
+					"sourceHash": "ce9a5c6745cd04170667c5c8f03e72990b67355a971f16b67e1e2ccbff4e3d29",
+					"status": "content"
+				},
+				"examples/http.js": {
+					"diff": "--- published/examples/http.js\n+++ rebuilt/examples/http.js\n@@ -1,5 +1,5 @@\n var http = require(\"http\")\n-  , locale = require(\"locale\")\n+  , locale = require(\"../lib\")\n   , supported = new locale.Locales([\"en\", \"en_US\", \"ja\"])\n \n http.createServer(function(req, res) {\n",
+					"match": false,
+					"packageHash": "f848cfc24889406e4bed64e997eadb254a3b265a436615c5c3eff84c6dcddd3d",
+					"size": 530,
+					"sourceHash": "746c097b6d83b32064f1a1fcc001a105608917fe11fa5a0670ffed3a4558c413",
+					"status": "content"
+				},
+				"lib/index.js": {
+					"diff": "--- published/lib/index.js\n+++ rebuilt/lib/index.js\n@@ -1,16 +1,19 @@\n+// Generated by CoffeeScript 1.6.3\n (function() {\n   var Locale, Locales, app, _ref,\n-    __slice = Array.prototype.slice;\n+    __slice = [].slice;\n \n-  app = function(supported) {\n+  app = function(supported, def) {\n     if (!(supported instanceof Locales)) {\n-      supported = new Locales(supported);\n+      supported = new Locales(supported, def);\n       supported.index();\n     }\n     return function(req, res, next) {\n-      var locales;\n+      var bestLocale, locales;\n       locales = new Locales(req.headers[\"accept-language\"]);\n-      req.locale = locales.best(supported);\n+      bestLocale = locales.best(supported);\n+      req.locale = String(bestLocale);\n+      req.rawLocale = bestLocale;\n       return next();\n     };\n   };\n@@ -21,18 +24,29 @@\n     Locale[\"default\"] = new Locale(process.env.LANG || \"en_US\");\n \n     function Locale(str) {\n-      var country, language, _ref;\n-      if (!str) return;\n-      _ref = str.match(/[a-z]+/gi), language = _ref[0], country = _ref[1];\n+      var country, language, match, normalized;\n+      if (!(match = str != null ? str.match(/[a-z]+/gi) : void 0)) {\n+        return;\n+      }\n+      language = match[0], country = match[1];\n+      this.code = str;\n       this.language = language.toLowerCase();\n-      if (country) this.country = country.toUpperCase();\n+      if (country) {\n+        this.country = country.toUpperCase();\n+      }\n+      normalized = [this.language];\n+      if (this.country) {\n+        normalized.push(this.country);\n+      }\n+      this.normalized = normalized.join(\"_\");\n     }\n \n     serialize = function() {\n-      var value;\n-      value = [this.language];\n-      if (this.country) value.push(this.country);\n-      return value.join(\"_\");\n+      if (this.language) {\n+        return this.code;\n+      } else {\n+        return null;\n+      }\n     };\n \n     Locale.prototype.toString = serialize;\n@@ -54,42 +68,76 @@\n \n     Locales.prototype.push = Array.prototype.push;\n \n-    function Locales(str) {\n-      var item, locale, q, _i, _len, _ref, _ref2;\n-      if (!str) return;\n+    function Locales(str, def) {\n+      var item, locale, q, _i, _len, _ref, _ref1;\n+      if (def) {\n+        this[\"default\"] = new Locale(def);\n+      }\n+      if (!str) {\n+        return;\n+      }\n       _ref = (String(str)).split(\",\");\n       for (_i = 0, _len = _ref.length; _i < _len; _i++) {\n         item = _ref[_i];\n-        _ref2 = item.split(\";\"), locale = _ref2[0], q = _ref2[1];\n+        _ref1 = item.split(\";\"), locale = _ref1[0], q = _ref1[1];\n         locale = new Locale(locale.trim());\n         locale.score = q ? +q.slice(2) || 0 : 1;\n         this.push(locale);\n       }\n       this.sort(function(a, b) {\n-        return a.score < b.score;\n+        return b.score - a.score;\n       });\n     }\n \n     Locales.prototype.index = function() {\n-      var locale, _i, _len;\n+      var idx, locale, _i, _len;\n       if (!this._index) {\n         this._index = {};\n",
+					"match": false,
+					"packageHash": "ccc6ac502d3dfe3a249230325ce7b0befde9376a46e1be74f9ce93bdee96d199",
+					"size": 2810,
+					"sourceHash": "465de5c35110319d8cdc39b8250dd417ffa447df8585490500fbd9d2bc09afb0",
+					"status": "content"
+				},
+				"lib/test.js": {
+					"diff": "--- published/lib/test.js\n+++ rebuilt/lib/test.js\n@@ -1,5 +1,6 @@\n+// Generated by CoffeeScript 1.6.3\n (function() {\n-  var app, assert, defaultLocale, express, http, locale, test, testCount, tests;\n+  var assert, defaultLocale, express, http, locale, server;\n \n   http = require(\"http\");\n \n@@ -7,62 +8,139 @@\n \n   express = require(\"express\");\n \n-  locale = require(\"locale\");\n+  locale = require(\"./\");\n \n-  app = express.createServer();\n+  server = null;\n \n   defaultLocale = locale.Locale[\"default\"];\n \n-  app.use(locale([\"en-US\", \"en\", \"ja\"]));\n-\n-  app.get(\"/\", function(req, res) {\n-    res.header(\"content-language\", req.locale);\n-    return res.end();\n+  before(function(callback) {\n+    var app;\n+    app = express();\n+    app.use(locale([\"en-US\", \"fr\", \"fr-CA\", \"en\", \"ja\", \"de\", \"da-DK\"]));\n+    app.get(\"/\", function(req, res) {\n+      res.set(\"content-language\", req.locale);\n+      res.set(\"defaulted\", req.rawLocale.defaulted);\n+      res.set(\"Connection\", \"close\");\n+      return res.send(200);\n+    });\n+    return server = app.listen(8001, callback);\n   });\n \n-  tests = [\n-    function(next) {\n+  describe(\"Defaults\", function() {\n+    it(\"should use the environment language as default.\", function(callback) {\n       return http.get({\n-        port: 8000\n+        port: 8001\n       }, function(res) {\n-        assert.equal(res.headers[\"content-language\"], defaultLocale, \"Environment language should be used as default.\");\n-        return next();\n+        assert.equal(res.headers[\"content-language\"], defaultLocale);\n+        assert.equal(true, !!res.headers[\"defaulted\"]);\n+        return callback();\n       });\n-    }, function(next) {\n+    });\n+    it(\"should fallback to the default for unsupported languages.\", function(callback) {\n       return http.get({\n-        port: 8000,\n+        port: 8001,\n         headers: {\n-          \"Accept-Language\": \"en-GB\"\n+          \"Accept-Language\": \"es-ES\"\n         }\n       }, function(res) {\n-        assert.equal(res.headers[\"content-language\"], defaultLocale, \"Unsupported languages should fallback to default.\");\n-        return next();\n+        assert.equal(res.headers[\"content-language\"], defaultLocale);\n+        assert.equal(true, !!res.headers[\"defaulted\"]);\n+        return callback();\n       });\n-    }, function(next) {\n+    });\n+    return it(\"should fallback to the instance default for unsupported languages if instance default is defined.\", function(callback) {\n+      var instanceDefault, supportedLocales;\n+      instanceDefault = 'en_GB';\n+      supportedLocales = new locale.Locales([\"da-DK\"], instanceDefault);\n+      assert.equal(((new locale.Locales(\"cs,en-US;q=0.8,en;q=0.6\")).best(supportedLocales)).toString(), instanceDefault);\n+      return callback();\n+    });\n+  });\n+\n+  describe(\"Priority\", function() {\n+    it(\"should fallback to a more general language if a country specific language isn't available.\", function(callback) {\n       return http.get({\n-        port: 8000,\n+        port: 8001,\n+        headers: {\n+          \"Accept-Language\": \"en-GB\"\n+        }\n+      }, function(res) {\n+        assert.equal(res.headers[\"content-language\"], \"en\", \"Unsupported country should fallback to countryless language\");\n+        assert.equal(false, !res.headers[\"defaulted\"]);\n+        return callback();\n+      });\n+    });\n+    it(\"should use the highest quality language supported, regardless of order.\", function(callback) {\n+      http.get({\n+        port: 8001,\n         headers: {\n",
+					"match": false,
+					"packageHash": "d1a5d920f74628edb0c6771d81dd3ae035d1d10739b4746df0b69bb6ccaa5b12",
+					"size": 1645,
+					"sourceHash": "efd009e090773014d605f155af8b40beb22624c374c85edddc67401343d9f47f",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,23 +1,29 @@\n {\n-  \"author\": \"Jed Schmidt <tr@nslator.jp> (http://jed.is)\",\n+  \"author\": \"Florian Lorrain\",\n   \"name\": \"locale\",\n   \"description\": \"Browser locale negotiation for node.js\",\n-  \"version\": \"0.0.2\",\n-  \"homepage\": \"https://github.com/jed/locale\",\n+  \"version\": \"0.1.0\",\n+  \"homepage\": \"https://github.com/florrain/locale\",\n   \"repository\": {\n     \"type\": \"git\",\n-    \"url\": \"git://github.com/jed/locale.git\"\n+    \"url\": \"git://github.com/florrain/locale.git\"\n   },\n   \"main\": \"./lib\",\n   \"scripts\": {\n-    \"test\": \"node ./lib/test.js\",\n+    \"test\": \"./node_modules/.bin/mocha ./src/test.coffee\",\n     \"prepublish\": \"coffee -o lib/ -c src/\"\n   },\n   \"engines\": {\n-    \"node\": \"~0.6.7\"\n+    \"node\": \">0.8.x\"\n   },\n   \"dependencies\": {},\n   \"devDependencies\": {\n-    \"express\": \"~2.5.6\"\n-  }\n-}\n\\ No newline at end of file\n+    \"coffee-script\": \"~1.6.0\",\n+    \"express\": \"~3.0.0\",\n+    \"mocha\": \"~1.13.0\"\n+  },\n+  \"contributors\": [\n+    \"Jed Smith <where@jed.is> (https://github.com/jed)\",\n+    \"D. Stuart Freeman <stuart.freeman@et.gatech.edu> (https://github.com/stuartf)\"\n+  ]\n+}\n",
+					"match": false,
+					"packageHash": "e1d3bf41fb2e4ae37e3a5c7fbd86e1527482328471dbfd50f1d5c15a7fb07f90",
+					"size": 527,
+					"sourceHash": "ff9733fb94c8fbe16bec020513cff20f15c2dfca2cbcf417e0f7864dfb71d840",
+					"status": "content"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/index.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/test.coffee": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/mocha.opts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 0,
+				"missingInPackage": 5,
+				"missingInSource": 1,
+				"score": 0,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": []
+	}
+]
