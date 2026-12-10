@@ -1,0 +1,349 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-10T02:07:06.041Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "express-hbs@0.6.1",
+			"name": "express-hbs",
+			"version": "0.6.1",
+			"location": "https://registry.npmjs.org/express-hbs/-/express-hbs-0.6.1.tgz",
+			"integrity": "sha512-ZnHyhWuL9vBqqXfI/J6zwWXa5O6lEsZ/KaAi+RfmEq9CWajhZK866FV185xtLe0mBJ4B41IIG2KuzVhHQ4vpzA==",
+			"publishedAt": "2014-01-15T01:21:25.212Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.14"
+			},
+			"dependencies": {
+				"readdirp": "~0.3.1",
+				"handlebars": "~1.3"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/barc/express-hbs",
+			"spec": "github:barc/express-hbs#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "43095bd16fc9788d9e68b5484a5ba549a8f1a463744d14fc61911e7b91204370",
+					"size": 45,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,8 +1,21 @@\n The MIT License (MIT)\n-Copyright (c) 2012 Barc, Inc.\n \n-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n+Copyright (c) 2012-2025 Barc, Inc., Ghost Foundation\n \n-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n+Permission is hereby granted, free of charge, to any person obtaining a copy of\n+this software and associated documentation files (the \"Software\"), to deal in\n+the Software without restriction, including without limitation the rights to\n+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\n+of the Software, and to permit persons to whom the Software is furnished to do\n+so, subject to the following conditions:\n \n-THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n+The above copyright notice and this permission notice shall be included in all\n+copies or substantial portions of the Software.\n+\n+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+SOFTWARE.\n",
+					"match": false,
+					"packageHash": "d556b06fd3116c86650bc0733ee5624212bf75a23907a8318dad6cb466d20f8e",
+					"size": 1076,
+					"sourceHash": "a798891f8385bf157e7d377639ab96310652b55395735d922314463619f503fe",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,131 +1,353 @@\n # express-hbs\n \n-Express 3 handlebars template engine with multiple layouts, blocks and cached partials.\n+Express Handlebars template engine for Express apps, with nested layouts,\n+named content blocks, cached partials, i18n helpers, and asynchronous helpers.\n \n-Open source project from [Barc](http://barc.com), instant real-time forum on any website.\n+`express-hbs` exposes Express-compatible view engine functions and a shared\n+Handlebars instance. It is used by apps that want Handlebars templates with\n+layout inheritance and block-style content regions while keeping the familiar\n+`app.engine()` integration.\n+\n+## Requirements\n+\n+- Node.js 22 or later\n+- the pinned pnpm version when working on this repository\n+\n+## v2.0.0\n+\n+Version 2 was a rewrite and cleanup, with no known breaking changes. Lots of bugs were fixed which may have subtly changed behaviour.\n+\n+Full details: https://github.com/TryGhost/express-hbs/releases/tag/2.0.0\n+\n+## v1.0.0 Breaking Changes\n+\n+If you're upgrading from v0.8.4 to v1.0.0 there are some potentially breaking changes to be aware of:\n+\n+1. Handlebars @v4.0.5 - please see the [handlebars v4.0 compatibility notes](https://github.com/wycats/handlebars.js/blob/master/release-notes.md#v400---september-1st-2015)\n+2. The file extension for partial files must now match the extension configured in `extname` - please see [the PR](https://github.com/TryGhost/express-hbs/pull/88)\n \n ## Usage\n \n-To use with express 3.\n+Register the engine with Express using `hbs.express4()`.\n \n-    var hbs = require('express-hbs');\n+```js\n+var hbs = require('express-hbs');\n \n-    // Use `.hbs` for extensions and find partials in `views/partials`.\n-    app.engine('hbs', hbs.express3({\n-      partialsDir: __dirname + '/views/partials',\n-      contentHelperName: 'content',\n-    }));\n-    app.set('view engine', 'hbs');\n-    app.set('views', __dirname + '/views');\n-\n-Options for `#express3`\n-\n-    hbs.express3({\n-      partialsDir: \"{String/Array} [Required] Path to partials templates, one or several directories\",\n-\n-      // OPTIONAL settings\n-\n-      blockHelperName: \"{String} Override 'block' helper name.\",\n-      contentHelperName: \"{String} Override 'contentFor' helper name.\",\n-      defaultLayout: \"{String} Absolute path to default layout template\",\n-      extname: \"{String} Extension for templates, defaults to `.hbs`\",\n-      handlebars: \"{Module} Use external handlebars instead of express-hbs dependency\",\n-      layoutsDir: \"{String} Path to layout templates\",\n-      templateOptions: \"{Object} options to pass to template()\"\n-    });\n+// Use `.hbs` for extensions and find partials in `views/partials`.\n+app.engine('hbs', hbs.express4({\n+  partialsDir: __dirname + '/views/partials'\n+}));\n+app.set('view engine', 'hbs');\n+app.set('views', __dirname + '/views');\n+```\n+\n+`hbs.express3()` is still available for legacy apps and accepts the same\n+options:\n+\n+```js\n+app.engine('hbs', hbs.express3({\n+  partialsDir: __dirname + '/views/partials'\n+}));\n+```\n+\n+Options for `express3()` and `express4()`:\n+\n+```js\n+hbs.express4({\n+  partialsDir: \"{String/Array} [Required] Path to partials templates, one or several directories\",\n+\n+  // OPTIONAL settings\n+  restrictLayoutsTo: \"{String} Absolute path to a directory to restrict layout directive reading from\",\n+  blockHelperName: \"{String} Override 'block' helper name.\",\n+  contentHelperName: \"{String} Override 'contentFor' helper name.\",\n+  defaultLayout: \"{String} Absolute path to default layout template\",\n+  extname: \"{String} Extension for templates & partials, defaults to `.hbs`\",\n+  handlebars: \"{Module} Use external handlebars instead of express-hbs dependency\",\n+  i18n: \"{Object} i18n object\",\n+  layoutsDir: \"{String} Path to layout templates\",\n+  templateOptions: \"{Object} options to pass to template()\",\n+  beautify: \"{Boolean} whether to pretty print HTML, see github.com/einars/js-beautify .jsbeautifyrc\",\n+  maxAsyncDepth: \"{Number} Max nesting depth of async helpers, defaults to 32. 0 or Infinity disables the cap\",\n",
+					"match": false,
+					"packageHash": "2d9372c8606ceba69fa7b5bd1ecdf42a64ad76a82abf1e90cf4aa48485da8474",
+					"size": 5949,
+					"sourceHash": "373c1272fa449d41c73ed1c4c85646cab6c5453c284c1dc3a6da213c96e7dad0",
+					"status": "content"
+				},
+				"example/app-layoutsDir.js": {
+					"match": false,
+					"packageHash": "60890dbba3c22aee8d9c3d2635e86eb0b48d73c8146f335a637f714b76f1ddbf",
+					"size": 2338,
+					"status": "missing-in-source"
+				},
+				"example/app.js": {
+					"match": false,
+					"packageHash": "2242b06e0514827db9d396b87013ac69617ccdd57fadeb9b0f52e5fca5a10c1d",
+					"size": 2291,
+					"status": "missing-in-source"
+				},
+				"example/public/css/style.css": {
+					"match": false,
+					"packageHash": "9cc534b6ea7f2b7a725fad5787add0c325099875d6156e743c3c9fdfe3f50231",
+					"size": 223,
+					"status": "missing-in-source"
+				},
+				"example/views/fruits/details-layoutsDir.hbs": {
+					"match": false,
+					"packageHash": "2d3a0c6d2b88810d4a96544d001422e39b501e29219034370565d2bb6e66f913",
+					"size": 32,
+					"status": "missing-in-source"
+				},
+				"example/views/fruits/details.hbs": {
+					"match": false,
+					"packageHash": "0f2e4b08ed9503632541d20b64d49e8ed37e9b4319b259fef9f66a74e9bde572",
+					"size": 43,
+					"status": "missing-in-source"
+				},
+				"example/views/fruits/index-layoutsDir.hbs": {
+					"match": false,
+					"packageHash": "8684b2ffd34ba81b3247d0b3a60be7315b53920424daa127f53e21e83d842bbd",
+					"size": 279,
+					"status": "missing-in-source"
+				},
+				"example/views/fruits/index.hbs": {
+					"match": false,
+					"packageHash": "2acf72d6cb5e475d8c915a2fc717ad2cf35e033da145ae45bae64309f52d52ee",
+					"size": 283,
+					"status": "missing-in-source"
+				},
+				"example/views/index.hbs": {
+					"match": false,
+					"packageHash": "4ea0fc382be14bc9d726325d083b573edad30a513d1b5fefe2e6f243b08c21a5",
+					"size": 604,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/default.hbs": {
+					"match": false,
+					"packageHash": "1b05d771ccbd1a0a4eff11817fdcaead5599baede040f1267c56d54d036d043a",
+					"size": 191,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/fruit-details.hbs": {
+					"match": false,
+					"packageHash": "b2814574a47329cd2b95882fc910729e88d377fdf626c218e332796223a02c2a",
+					"size": 132,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/fruits.hbs": {
+					"match": false,
+					"packageHash": "c64480f6e6e53313190b62ccf494ac285fe0be3157f8be63d81815e3989cf80c",
+					"size": 99,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/html-struct.hbs": {
+					"match": false,
+					"packageHash": "1430659ebaa18be372963948c46e8b0237d8cfa7c07486995f751ea4ee3074d1",
+					"size": 467,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/veggie-details.hbs": {
+					"match": false,
+					"packageHash": "9b262375b33897a877d4b9cf26519c3fa4b5dc6d643a4c63a38eab8554959f34",
+					"size": 134,
+					"status": "missing-in-source"
+				},
+				"example/views/layout/veggie.hbs": {
+					"match": false,
+					"packageHash": "f563d3a5b804fb2821b2957654a64185f8f7ef96a16840c738ba93041b8fc715",
+					"size": 100,
+					"status": "missing-in-source"
+				},
+				"example/views/partials/scripts.html": {
+					"match": false,
+					"packageHash": "79c50c178d78f84f397ca7abfc45e89e392f72a9136e7fdf1b76bdf8b9258205",
+					"size": 204,
+					"status": "missing-in-source"
+				},
+				"example/views/partials/sub/comment.html": {
+					"match": false,
+					"packageHash": "1d3493eb02bed15f8c380707c277400e2168fce157eb1db199143f0e06cd613f",
+					"size": 23,
+					"status": "missing-in-source"
+				},
+				"example/views/partials-other/other.html": {
+					"match": false,
+					"packageHash": "5c27b20f9599957b3bcc0561b3b329f8d3865b098f5aeab31a794ac70e92ba05",
+					"size": 23,
+					"status": "missing-in-source"
+				},
+				"example/views/tos.txt": {
+					"match": false,
+					"packageHash": "802c54e505bddba876a9fe5e1bdc2ff4ddbbbcf319267b5f743594a1e1d3348e",
+					"size": 52,
+					"status": "missing-in-source"
+				},
+				"example/views/veggies/details.hbs": {
+					"match": false,
+					"packageHash": "69fb40a0dfdbdb8eb8d3bc58c90454795ce57f9b5442d7ac52ee0e5f849dd3d9",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"example/views/veggies.hbs": {
+					"match": false,
+					"packageHash": "040aaf7ce5b91b9d33dbbccaa236e6c7257e84dcd9faf9e1b0370f794b5a33b0",
+					"size": 259,
+					"status": "missing-in-source"
+				},
+				"gruntfile.js": {
+					"match": false,
+					"packageHash": "a0d49b05ae5b7faa070d5800d7edfd915e27ed0cf008bbb76994ce1a12b57990",
+					"size": 628,
+					"status": "missing-in-source"
+				},
+				"lib/async.js": {
+					"match": false,
+					"packageHash": "3851b4aa692f032bba034f3df1dda19a99d47c8150fc710bf67f194d3b83a137",
+					"size": 1859,
+					"status": "missing-in-source"
+				},
+				"lib/hbs.js": {
+					"diff": "--- published/lib/hbs.js\n+++ rebuilt/lib/hbs.js\n@@ -1,468 +1,777 @@\n 'use strict';\n \n-var fs = require('fs');\n-var path = require('path');\n-var readdirp = require('readdirp');\n-var handlebars = require('handlebars');\n-\n-/**\n- * Handle async helpers\n- */\n-var async = require('./async');\n-\n+const fs = require('fs');\n+const path = require('path');\n+const readdirp = require('readdirp');\n+const handlebars = require('handlebars');\n+const resolver = require('./resolver');\n+const _ = require('lodash');\n \n /**\n  * Regex pattern for layout directive. {{!< layout }}\n  */\n-var layoutPattern = /{{!<\\s+([A-Za-z0-9\\._\\-\\/]+)\\s*}}/;\n-\n+const layoutPattern = /{{!<\\s+([A-Za-z0-9._\\-/]+)\\s*}}/;\n \n /**\n- * Constructor\n+ * Default cap on how deeply async helpers may nest before a render fails.\n  */\n-var ExpressHbs = function() {\n-  this.handlebars = handlebars.create();\n-\n-  // DEPRECATED, kept for backwards compatibility\n-  this.SafeString = this.handlebars.SafeString;\n-  this.Utils = this.handlebars.Utils;\n-};\n+const DEFAULT_MAX_ASYNC_DEPTH = 32;\n \n+function asyncDepthError(maxAsyncDepth, depth, filename) {\n+  const err = new Error(\n+    `Async helpers${filename ? ` in ${filename}` : ''} are nested more than ` +\n+      `${maxAsyncDepth} ${maxAsyncDepth === 1 ? 'level' : 'levels'} deep. ` +\n+      'This is usually caused by a partial that includes itself inside an' +\n+      ' async helper such as {{#get}}. Raise maxAsyncDepth if the nesting is intentional.',\n+  );\n+  err.code = 'ASYNC_HELPER_DEPTH_EXCEEDED';\n+  err.maxAsyncDepth = maxAsyncDepth;\n+  err.depth = depth;\n+  return err;\n+}\n \n /**\n- * Defines a block into which content is inserted via `content`.\n- *\n- * @example\n- *  In layout.hbs\n- *\n- *  {{{block \"pageStylesheets\"}}}\n+ * Deepest directory that contains every file in `files`.\n  */\n-ExpressHbs.prototype.block = function(name) {\n-  var val = (this.blocks[name] || []).join('\\n');\n-  // clear the block\n-  this.blocks[name] = [];\n-  return val;\n-};\n-\n+function commonDir(files) {\n+  return files.map(path.dirname).reduce((common, dir) => {\n+    while (dir !== common && !dir.startsWith(common + path.sep)) {\n+      const parent = path.dirname(common);\n+      if (parent === common) break;\n+      common = parent;\n+    }\n+    return common;\n+  });\n+}\n \n /**\n- * Defines content for a named block declared in layout.\n- *\n- * @example\n- *\n- * {{#content \"pageStylesheets\"}}\n- * <link rel=\"stylesheet\" href='{{{URL \"css/style.css\"}}}' />\n- * {{/content}}\n+ * Key for a layout stack in `ExpressHbs#cache`. Page templates are cached under their\n+ * plain filename, so layouts use their own namespace: a file can be both.\n  */\n-ExpressHbs.prototype.content = function(name, options, context) {\n-  var block = this.blocks[name] || (this.blocks[name] = []);\n-  block.push(options.fn(context));\n-};\n+function layoutCacheKey(file) {\n+  return `layout:${file}`;\n+}\n",
+					"match": false,
+					"packageHash": "e0f179981b543f1789ade19efc434b441f30d25ffc0f53dc41699c056291a700",
+					"size": 13521,
+					"sourceHash": "0b3a037971f97eea90cc2602ad7964ca734a16381eb29df2a4582ba84289af07",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,38 +1,67 @@\n {\n   \"name\": \"express-hbs\",\n-  \"version\": \"0.6.1\",\n-  \"description\": \"Express 3 handlebars template engine complete with multiple layouts, partials and blocks.\",\n+  \"version\": \"4.2.1\",\n+  \"description\": \"Express handlebars template engine complete with multiple layouts, partials and blocks.\",\n   \"keywords\": [\n-    \"express3\",\n+    \"express4\",\n     \"express\",\n     \"handlebars\",\n     \"layout\",\n     \"partials\"\n   ],\n   \"main\": \"index.js\",\n+  \"types\": \"index.d.ts\",\n+  \"files\": [\n+    \"index.js\",\n+    \"index.d.ts\",\n+    \"lib\"\n+  ],\n+  \"engines\": {\n+    \"node\": \">=22\"\n+  },\n   \"directories\": {\n     \"example\": \"example\"\n   },\n   \"scripts\": {\n-    \"test\": \"grunt\"\n+    \"lint\": \"oxlint --quiet && oxfmt --check . && pnpm lint:types\",\n+    \"lint:types\": \"tsc -p test/types\",\n+    \"lint:fix\": \"oxlint --fix && oxfmt .\",\n+    \"format\": \"oxfmt .\",\n+    \"test\": \"mocha\",\n+    \"posttest\": \"pnpm lint\",\n+    \"coverage\": \"nyc --check-coverage mocha\",\n+    \"preship\": \"pnpm test\",\n+    \"ship\": \"pro-ship\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n-    \"url\": \"https://github.com/barc/express-hbs\"\n+    \"url\": \"https://github.com/TryGhost/express-hbs\"\n   },\n-  \"bugs\": \"https://github.com/barc/express-hbs/issues\",\n+  \"bugs\": \"https://github.com/TryGhost/express-hbs/issues\",\n   \"author\": \"Mario Gutierrez <mario@barc.com>\",\n   \"license\": \"MIT\",\n   \"devDependencies\": {\n-    \"express\": \"~3.0.6\",\n-    \"supertest\": \"~0.8.1\",\n-    \"mocha\": \"~1.9.0\",\n-    \"grunt\": \"~0.4.1\",\n-    \"grunt-mocha-cli\": \"~1.0.6\",\n-    \"rewire\": \"~2.0.0\"\n+    \"@tryghost/pro-ship\": \"2.0.5\",\n+    \"@types/express\": \"5.0.6\",\n+    \"@types/node\": \"26.6.11\",\n+    \"cookie-parser\": \"1.4.7\",\n+    \"express\": \"5.3.0\",\n+    \"i18n\": \"0.15.4\",\n+    \"mocha\": \"12.0.3\",\n+    \"nyc\": \"18.0.0\",\n+    \"oxfmt\": \"0.81.0\",\n+    \"oxlint\": \"1.96.0\",\n+    \"rewire\": \"9.0.1\",\n+    \"supertest\": \"7.3.2\",\n+    \"typescript\": \"7.0.2\"\n   },\n   \"dependencies\": {\n-    \"handlebars\": \"~1.3\",\n-    \"readdirp\": \"~0.3.1\"\n-  }\n+    \"handlebars\": \"^4.7.10\",\n+    \"lodash\": \"^4.18.1\",\n+    \"readdirp\": \"^3.6.0\"\n+  },\n+  \"optionalDependencies\": {\n+    \"js-beautify\": \"^2.0.0\"\n+  },\n+  \"packageManager\": \"pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9\"\n }\n",
+					"match": false,
+					"packageHash": "fd9875c5e6e7e3ce2f1ea630e4679faff22dcbca35b29cdac2bed061201d555f",
+					"size": 843,
+					"sourceHash": "ff6a37e150f05e0fdf30c71bca278db886a6fa3b41349dffdeec4c4aa4158d0f",
+					"status": "content"
+				},
+				"test/cacheSpecs.js": {
+					"match": false,
+					"packageHash": "2e5532cf3c4a94ae6da51799571dfb4a9f4aaa4d51cf6239da282518b2a7d538",
+					"size": 3750,
+					"status": "missing-in-source"
+				},
+				"test/handlebarsSpecs.js": {
+					"match": false,
+					"packageHash": "96cd8c9f31a224b511971a9622f5740ca8d30d82c025e7d2bd839b96c0188dbd",
+					"size": 3153,
+					"status": "missing-in-source"
+				},
+				"index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/generate-id.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/resolver.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 3,
+				"missingInSource": 25,
+				"score": 0.030303030303030304,
+				"totalFiles": 33
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@one-ini/wasm",
+				"version": "0.2.1"
+			},
+			{
+				"name": "abbrev",
+				"version": "5.0.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.4"
+			},
+			{
+				"name": "commander",
+				"version": "14.0.3"
+			},
+			{
+				"name": "config-chain",
+				"version": "1.1.13"
+			},
+			{
+				"name": "editorconfig",
+				"version": "3.0.2"
+			},
+			{
+				"name": "glob",
+				"version": "13.0.7"
+			},
+			{
+				"name": "handlebars",
+				"version": "4.7.10"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "js-beautify",
+				"version": "2.0.3"
+			},
+			{
+				"name": "js-cookie",
+				"version": "3.0.8"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "10.2.6"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "minipass",
+				"version": "7.1.3"
+			},
+			{
+				"name": "neo-async",
+				"version": "2.6.2"
+			},
+			{
+				"name": "nopt",
+				"version": "10.0.1"
+			},
+			{
+				"name": "path-scurry",
+				"version": "2.0.2"
+			},
+			{
+				"name": "lru-cache",
+				"version": "11.5.4"
+			},
+			{
+				"name": "picomatch",
+				"version": "2.3.2"
+			},
+			{
+				"name": "proto-list",
+				"version": "1.2.4"
+			},
+			{
+				"name": "readdirp",
+				"version": "3.6.0"
+			},
+			{
+				"name": "semver",
+				"version": "7.8.6"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "uglify-js",
+				"version": "3.19.3"
+			},
+			{
+				"name": "wordwrap",
+				"version": "1.0.0"
+			}
+		]
+	}
+]
