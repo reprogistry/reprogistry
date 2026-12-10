@@ -1,0 +1,65 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-10T19:09:11.906Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:1.4.28",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "yaku@0.0.2",
+			"name": "yaku",
+			"version": "0.0.2",
+			"location": "https://registry.npmjs.org/yaku/-/yaku-0.0.2.tgz",
+			"integrity": "sha512-EF8e2FnL7qVDxcX9jA7aDAIpkydrwFsMLacvVARzwzq/vqeaoE0OyDp2LdVw2OeKFOiJkw7jBA+Xhu3asEIjXQ==",
+			"publishedAt": "2015-05-03T16:14:59.997Z",
+			"publishedWith": {
+				"node": "0.10.32",
+				"npm": "2.3.0"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/ysmood/yaku.git",
+			"spec": "github:ysmood/yaku#3185bb363390f6583525ad5d0721166a2e519c0f"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"dist/yaku.js": {
+					"match": false,
+					"packageHash": "caaf0f23b0880644eee8a2bf4000214c367670fbbf7e1f85f77be98758339aa3",
+					"size": 2744,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,20 +1,32 @@\n {\n   \"name\": \"yaku\",\n-  \"version\": \"0.0.2\",\n-  \"description\": \"A pure ES6 Promise/A+ that doesn't hurts.\",\n-  \"main\": \"dist/main.js\",\n+  \"version\": \"1.0.1\",\n+  \"description\": \"A lightweight promise library\",\n+  \"main\": \"lib/yaku.js\",\n+  \"typings\": \"lib/yaku.d.ts\",\n   \"scripts\": {\n     \"no\": \"no\",\n-    \"test\": \"no test\"\n+    \"test\": \"no test test-core\",\n+    \"prepublishOnly\": \"no clean build\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"https://github.com/ysmood/yaku.git\"\n   },\n   \"keywords\": [\n-    \"promise\",\n+    \"light-weight\",\n     \"es6\",\n-    \"shim\"\n+    \"promise\",\n+    \"performance\",\n+    \"promises\",\n+    \"promises-a\",\n+    \"promises-aplus\",\n+    \"async\",\n+    \"await\",\n+    \"deferred\",\n+    \"deferreds\",\n+    \"future\",\n+    \"flow control\"\n   ],\n   \"author\": \"http://ysmood.org\",\n   \"license\": \"MIT\",\n@@ -23,16 +35,33 @@\n   },\n   \"homepage\": \"https://github.com/ysmood/yaku\",\n   \"files\": [\n-    \"dist\"\n+    \"lib\",\n+    \"dist/yaku.min.js\",\n+    \"dist/yaku.core.min.js\",\n+    \"dist/yaku.browser.global.min.js\"\n   ],\n   \"devDependencies\": {\n-    \"bluebird\": \"2.9.25\",\n-    \"coffee-script\": \"1.9.2\",\n-    \"coffeelint\": \"1.9.4\",\n-    \"es6-promise\": \"2.1.1\",\n-    \"nokit\": \"0.6.2\",\n+    \"ajv\": \"^6.5.2\",\n+    \"bluebird\": \"3.5.1\",\n+    \"co\": \"4.6.0\",\n+    \"core-js\": \"2.5.7\",\n+    \"coveralls\": \"3.0.2\",\n+    \"es6-promise\": \"4.2.4\",\n+    \"es6-shim\": \"0.35.3\",\n+    \"eslint\": \"5.3.0\",\n+    \"istanbul\": \"0.4.5\",\n+    \"junit\": \"1.4.9\",\n+    \"mocha\": \"^5.2.0\",\n+    \"my-promise\": \"1.1.0\",\n+    \"nokit\": \"0.27.7\",\n+    \"pinkie\": \"2.0.4\",\n     \"promises-aplus-tests\": \"*\",\n-    \"q\": \"1.3.0\",\n-    \"uglify-js\": \"2.4.20\"\n+    \"promises-es6-tests\": \"*\",\n+    \"puppeteer\": \"^1.7.0\",\n+    \"q\": \"1.5.1\",\n+    \"setprototypeof\": \"1.1.0\",\n+    \"uglify-js\": \"3.4.7\",\n+    \"webpack\": \"4.16.5\",\n+    \"webpack-cli\": \"^3.1.0\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "8df24fc19a2645e9f80269d396c9c6c42a5efb038e211e7e05114b44f09329d5",
+					"size": 773,
+					"sourceHash": "6ad2d2326cae44817ab0b43f69d2361e289b9893ed35197f3aaee47c33ad4b8f",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,45 +1,205 @@\n+<a href=\"http://promisesaplus.com/\">\n+    <img src=\"http://promisesaplus.com/assets/logo-small.png\" alt=\"Promises/A+ logo\"\n+         title=\"Promises/A+ 1.1 compliant\" align=\"right\" />\n+</a>\n+\n # Overview\n \n-If you want to learn how Promise works, read the minimum implementation [docs/minPromiseA+.coffee][]. Without comments, it is only 80 lines of code.\n-It only implements the `constructor` and `then`. It passed all the tests of [promises-aplus-tests][].\n+Yaku is full compatible with ES6's native [Promise][native], but much faster, and more error friendly.\n+If you want to learn how Promise works, read the minimum implementation [yaku.aplus][]. Without comments, it is only 80 lines of code (gzipped size is 0.5KB).\n+It only implements the `constructor` and `then`.\n+\n+Yaku passed all the tests of [promises-aplus-tests][], [promises-es6-tests][], and even the [core-js tests][].\n+\n+I am not an optimization freak, I try to keep the source code readable and maintainable.\n+I write this lib to research one of my data structure ideas: [docs/lazyTree.md][].\n+\n+[![NPM version](https://badge.fury.io/js/yaku.svg)](http://badge.fury.io/js/yaku) [![Build Status](https://travis-ci.org/ysmood/yaku.svg)](https://travis-ci.org/ysmood/yaku) [![Coverage Status](https://coveralls.io/repos/ysmood/yaku/badge.svg?branch=master&service=github)](https://coveralls.io/github/ysmood/yaku?branch=master)\n \n-I am not a optimization freak, I try to keep the source code readable and maintainable.\n \n-## Features\n \n-- The minified file is only 2.7KB (`bluebird` / 73KB, `es6-promise` / 18KB)\n-- 100% compliant with Promise/A+ specs\n-- Better performance than the native Promise\n+# Features\n+\n+- One of the best for mobile, gzipped file is only 2.0KB\n+- Supports \"uncaught rejection\" and \"long stack trace\", [Comparison][docs/debugHelperComparison.md]\n - Works on IE5+ and other major browsers\n-- Possibly unhandled rejection support\n+- 100% statement and branch test coverage\n+- Better CPU and memory performance than the native Promise\n+- Well commented source code with every Promises/A+ spec\n+- Highly modularized extra helpers, no pollution to its pure ES6 implementation\n+- Supports ES7 `finally`\n+- Composable observable helper\n+\n+\n \n-## Compare\n+# Quick Start\n+\n+## Node.js\n+\n+```shell\n+npm install yaku\n+```\n+\n+Then:\n+\n+```js\n+var Promise = require('yaku');\n+```\n \n-These comparisons only reflect some limited truth, no one is better than than others on all aspects.\n+Or if you don't want any extra debug helper, ES6 only version is here:\n \n+```js\n+var Promise = require('yaku/lib/yaku.core');\n ```\n-iojs v1.8.1\n+\n+Or if you only want aplus support:\n+\n+```js\n+var Promise = require('yaku/lib/yaku.aplus');\n+```\n+\n+## Browser\n+\n+Raw usage:\n+\n+```html\n+<script type=\"text/javascript\" src=\"https://raw.githubusercontent.com/ysmood/yaku/master/src/yaku.js\"></script>\n+<script>\n+    // Yaku will be assigned to `window.Yaku`.\n+    var Promise = Yaku;\n+</script>\n+```\n+\n+\n+\n+# Change Log\n+\n+[docs/changelog.md](docs/changelog.md)\n+\n+\n+\n+# Compare to Other Promise Libs\n+\n+These comparisons only reflect some limited truth, no one is better than all others on all aspects.\n+There are tons of Promises/A+ implementations, you can see them [here](https://promisesaplus.com/implementations). Only some of the famous ones were tested.\n+\n+You can reproduce it on your own machine with `npm run no -- benchmark`.\n",
+					"match": false,
+					"packageHash": "28d44c82390581243e09cf7fa266a698f8b7e78ebdf79517c2ba26f649f34edc",
+					"size": 7742,
+					"sourceHash": "9c9b222a612f75dfacfc7a0d3c65a1436faf2765b293d2d3e9568b66d6418f8e",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.25,
+				"totalFiles": 4
+			}
+		},
+		"prodDependencies": []
+	}
+]
