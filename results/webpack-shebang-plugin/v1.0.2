@@ -1,0 +1,75 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-10T18:53:16.010Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:7.3.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "webpack-shebang-plugin@1.0.2",
+			"name": "webpack-shebang-plugin",
+			"version": "1.0.2",
+			"location": "https://registry.npmjs.org/webpack-shebang-plugin/-/webpack-shebang-plugin-1.0.2.tgz",
+			"integrity": "sha512-k/TS1oDiQYt5uGTKmhNtMMSBkKrS0TfwxauL9AFaM4Jxl7tbaJ47AsPw54/Pz9ZSRf9i4LVDwu/fm/Wq6VM5GQ==",
+			"publishedAt": "2021-01-03T17:01:01.061Z",
+			"publishedWith": {
+				"node": "15.5.0",
+				"npm": "7.3.0"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/shuangwhywhy/webpack-shebang-plugin.git",
+			"spec": "github:shuangwhywhy/webpack-shebang-plugin#17b7314f79c231148b2e1a81d310cad3115c8ec0"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,4 +1,16 @@\n-## How to install?\n+# Introduction\n+\n+This is an all-in-one webpack plugin which prepends hashbangs automatically to the generated bundle files and make it executable -- all revived from your entry source file.\n+\n+*You can actually use this plugin to do anything that BannerPlugin is able to do, by changing the default pattern and the mark in your source files. Please see **More Usage** demo for more details.*\n+\n+This plugin embeds a simple loader which deals with the hashbang syntax OR any syntax you can specify as a regular expression. You don't need any other dependencies or libs, such as shebang-loader, BannerPlugin, nor do you need extra configurations.\n+\n+# Requirements\n+\n+webpack >= 4.0.0 is required.\n+\n+# Installation\n \n In npm:\n ```\n@@ -9,38 +21,196 @@\n yarn add -D webpack-shebang-plugin\n ```\n \n-## How to use?\n+# Simple Usage\n+\n+#### Entry JS file:\n \n ``` javascript\n \n-/* webpack.config.js */\n+#!/usr/bin/env node\n+\n+// The first line is the shebang you want be added.\n+// Don't worry about the spaces and line breaks around it.\n+\n+// You can add shebang mark anywhere in any source file,\n+// but only if the first meaningful line of your entry file matches the pattern,\n+// it will be regarded as the shebang and will be prepended to the output bundle,\n+// all the other useless shebang marks will be removed in the output.\n+console.log('this is your entry JS file.');\n+\n+```\n+\n+---\n+\n+#### webpack.config.js:\n+\n+``` javascript\n \n const ShebangPlugin = require('webpack-shebang-plugin');\n \n-// ...otherwebpack configs\n+// ...other webpack configuration\n \n plugins: [\n     // ...other webpack plugins\n \n-    new ShebangPlugin({\n-        // optional, the output option here represents the filename(s) of webpack output assets.\n-        // You can specify none, one, some, or all (by default) output assets here, which will prepend shebang tag to.\n-        // the *output* option can be any type and,\n-        // if it is an Array, the items should be names of assets you want whe shebang being added;\n-        // if it is not specified, or just undefined, *all* outputs will be prepended shebang tag;\n-        // for other types, it will be considered simply as Boolean value indicating if the shebang tag will be added to *all* output assets.\n-        output: [\n-            'index.js'\n-        ]\n-    })\n+    new ShebangPlugin()\n \n     // ...other webpack plugins\n ]\n \n-// ...other webpack configs\n+// ...other webpack configuration\n+```\n+\n+---\n+\n+#### The output bundle looks like:\n+\n+``` javascript\n+#!/usr/bin/env node\n+\n+/******/ (() => { // webpackBootstrap\n+/******/ \tvar __webpack_modules__ = ({\n+/*\n+  ...... generated code ......\n+ */\n+```\n+\n+# Configuration\n+\n+``` javascript\n+new ShebangPlugin({\n+    // optional, you can specify a different regular expression here for your own pattern.\n+    // the pattern below is used by default, if unset. It matches syntax like:\n+    //      #!........\n",
+					"match": false,
+					"packageHash": "912b677defc092286a0d7dbbc1975d298e73de87d5613dc7570becb676f8fccd",
+					"size": 1113,
+					"sourceHash": "93bd2d7e41787cc33281bc7cc00827c46981f4e22d46f8d39df5850a90598827",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,25 +1,94 @@\n+const fs = require('fs');\n+const path = require('path');\n+const { ReplaceSource } = require('webpack-sources');\n+\n module.exports = class ShebangPlugin {\n \n-    constructor (opts = {}) {\n-        this.options = opts;\n+    constructor(opts = {}) {\n+        this.entries = {};\n+        this.options = {\n+            shebangRegExp: /[\\s\\n\\r]*(#!.*)[\\s\\n\\r]*/gm,\n+            chmod: 0o755,\n+            ...(opts || {})\n+        };\n+        this.shebangedAssets = {};\n+        if (!this.options.shebangRegExp) {\n+            this.options.shebangRegExp = /[\\s\\n\\r]*(#!.*)[\\s\\n\\r]*/gm;\n+        }\n+        if (!this.options.chmod && this.options.chmod !== 0) {\n+            this.options.chmod = 0o755;\n+        }\n     }\n \n-    apply (compiler) {\n-        compiler.hooks.emit.tap('ShebangPlugin', (compilation) => {\n-            const assets = compilation.getAssets();\n-            const shebanging = assets.filter(asset => {\n-                if (!this.options || typeof this.options.output === 'undefined') {\n-                    return true;\n-                } else if (Array.isArray(this.options.output)) {\n-                    return this.options.output.indexOf(asset.name) >= 0;\n-                } else {\n-                    return !!this.options.output;\n+    apply(compiler) {\n+        compiler.hooks.entryOption.tap('ShebangPlugin', (context, entries) => {\n+            this.entries = {};\n+            this.shebangedAssets = {};\n+            for (const name in entries) {\n+                const entry = entries[name];\n+                let first = '';\n+                if (Array.isArray(entry)) {\n+                    first = entry[0];\n+                } else if (Array.isArray(entry.import)) {\n+                    first = entry.import[0];\n+                } else if (typeof entry == 'string') {\n+                    first = entry;\n+                }\n+                if (!first) {\n+                    throw new Error('Failed to find entry config. webpack@>=4.0.0 is required.');\n+                }\n+                const file = path.resolve(context, first);\n+                if (fs.existsSync(file)) {\n+                    const content = fs.readFileSync(file).toString();\n+                    const matches = new RegExp(this.options.shebangRegExp).exec(content);\n+                    if (matches && matches[1]) {\n+                        this.entries[name] = { shebang: matches[1] };\n+                    }\n+                }\n+            }\n+        });\n+        compiler.hooks.thisCompilation.tap('ShebangPlugin', compilation => {\n+            compilation.hooks.chunkAsset.tap('ShebangPlugin', (mod, filename) => {\n+                const name = mod.name;\n+                if (name in this.entries) {\n+                    this.entries[filename] = this.entries[name];\n+                }\n+            });\n+            compilation.hooks.buildModule.tap('ShebangPlugin', mod => {\n+                if (mod.loaders instanceof Array) {\n+                    mod.loaders.push({\n+                        loader: path.resolve(__dirname, 'loader.js'),\n+                        options: this.options || {}\n+                    });\n                 }\n             });\n-            if (shebanging) {\n-                shebanging.map(asset => {\n-                    asset.source._value = '#!/usr/bin/env node\\n\\n' + asset.source._value;\n-                });\n+        });\n+        compiler.hooks.make.tap('ShebangPlugin', compilation => {\n+            compilation.hooks.afterOptimizeAssets.tap('ShebangPlugin', assets => {\n+                for (const name in assets) {\n+                    const source = assets[name];\n+                    if (name in this.entries) {\n+                        const { shebang } = this.entries[name];\n+                        const rep = new ReplaceSource(source, 'shebang');\n+                        rep.insert(0, shebang + '\\n\\n', 'shebang');\n+                        compilation.updateAsset(name, rep);\n+                        this.shebangedAssets[name] = shebang;\n+                    }\n+                }\n+            });\n+        });\n+        compiler.hooks.assetEmitted.tap('ShebangPlugin', (file, { targetPath }) => {\n+            let target = targetPath;\n",
+					"match": false,
+					"packageHash": "85feadb6377ea881b4268943bd61161d0943938b4006260540f5d986f1cee881",
+					"size": 884,
+					"sourceHash": "55206b682d7d65378140c4ea849d207f6e4fcd317dcc87c780e4ac84efda1166",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,14 +1,37 @@\n {\n-  \"name\": \"webpack-shebang-plugin\",\n-  \"version\": \"1.0.2\",\n-  \"main\": \"index.js\",\n-  \"license\": \"MIT\",\n-  \"repository\": {\n-    \"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\"\n-  },\n-  \"author\": {\n-    \"name\": \"qiangyizhou\",\n-    \"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\",\n-    \"email\": \"qyz.yswy@hotmail.com\"\n-  }\n+\t\"name\": \"webpack-shebang-plugin\",\n+\t\"version\": \"1.1.7\",\n+\t\"main\": \"index.js\",\n+\t\"license\": \"MIT\",\n+\t\"keywords\": [\n+\t\t\"shebang\",\n+\t\t\"hashbang\",\n+\t\t\"webpack\",\n+\t\t\"plugin\",\n+\t\t\"webpack-shebang-plugin\",\n+\t\t\"shebang-plugin\",\n+\t\t\"webpack-shebang\",\n+\t\t\"shebang-webpack\",\n+\t\t\"shebang-loader\",\n+\t\t\"shebang2-loader\",\n+\t\t\"loader\",\n+\t\t\"executable\",\n+\t\t\"bin\",\n+\t\t\"unix\",\n+\t\t\"#!\",\n+\t\t\"#!/\",\n+\t\t\"node\",\n+\t\t\"nodejs\",\n+\t\t\"npm\",\n+\t\t\"#!/usr/bin/env\",\n+\t\t\"#!/usr/bin/env node\"\n+\t],\n+\t\"repository\": {\n+\t\t\"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\"\n+\t},\n+\t\"author\": {\n+\t\t\"name\": \"qiangyizhou\",\n+\t\t\"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\",\n+\t\t\"email\": \"qyz.yswy@hotmail.com\"\n+\t}\n }\n",
+					"match": false,
+					"packageHash": "46ace583e817e7d2939cd7367e3055afa33f734141adba1a70a8dce08407e205",
+					"size": 345,
+					"sourceHash": "2d4aad6a2c2954bfd6039413049ed64ff0cc0f7dc9ae84dad4d69f4741184821",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"loader.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 2,
+				"missingInSource": 0,
+				"score": 0,
+				"totalFiles": 5
+			}
+		},
+		"prodDependencies": []
+	}
+]

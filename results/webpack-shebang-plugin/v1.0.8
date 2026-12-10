@@ -1,0 +1,75 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-10T18:52:35.864Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:7.3.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "webpack-shebang-plugin@1.0.8",
+			"name": "webpack-shebang-plugin",
+			"version": "1.0.8",
+			"location": "https://registry.npmjs.org/webpack-shebang-plugin/-/webpack-shebang-plugin-1.0.8.tgz",
+			"integrity": "sha512-SnNDBzGvNECWAtYtj+269w3vyihYH5X2UHJN1Wwxb5vwR41oUPbV3oSyXT98l0lUerf6hUfYKB7GkJoX6BH4lA==",
+			"publishedAt": "2021-01-05T11:29:12.108Z",
+			"publishedWith": {
+				"node": "15.5.0",
+				"npm": "7.3.0"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/shuangwhywhy/webpack-shebang-plugin.git",
+			"spec": "github:shuangwhywhy/webpack-shebang-plugin#ac6ce9c6484c736e5b92f56c4c7ee2f2c3d32d96"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,10 +1,14 @@\n # Introduction\n \n-**This plugin prepend Shebang automatically to the generated module output file.**\n+This is an all-in-one webpack plugin which prepends hashbangs automatically to the generated bundle files and make it executable -- all revived from your entry source file.\n \n-The difference to webpack BannerPlugin is you can specify Shebang mark in your source file as your wish, and the shebang will only be prepended to the files which has shebang mark matching the format. You are also free to change the format if you want.\n+*You can actually use this plugin to do anything that BannerPlugin is able to do, by changing the default pattern and the mark in your source files. Please see **More Usage** demo for more details.*\n \n-*It is not recommended to use shebang-loader or shebang2-loader. Because the shebang plugin is intended to affect multiple stages during compilation. The shebang tag should be added AFTER the output bundle is generated. The loader, however, is used BEFORE the source file is compiled into the bundle. Further more, if you run other common loaders after the shebang loader, the syntax might go wrong as the \"#!\" tag itself is not supported in any ECMAScript standard.*\n+This plugin embeds a simple loader which deals with the hashbang syntax OR any syntax you can specify as a regular expression. You don't need any other dependencies or libs, such as shebang-loader, BannerPlugin, nor do you need extra configurations.\n+\n+# Requirements\n+\n+webpack >= 4.0.0 is required.\n \n # Installation\n \n@@ -17,20 +21,21 @@\n yarn add -D webpack-shebang-plugin\n ```\n \n-# Usage\n+# Simple Usage\n \n #### Entry JS file:\n \n ``` javascript\n \n-// #!/usr/bin/env node\n+#!/usr/bin/env node\n \n // The first line is the shebang you want be added.\n-// You must added '//' in the front to avoid lint errors.\n-// Don't worry about the spaces around it.\n+// Don't worry about the spaces and line breaks around it.\n \n-// You can add the shebang mark anywhere in your file, or in other files,\n-// all the other useless shebang marks will be removed in the output file.\n+// You can add shebang mark anywhere in any source file,\n+// but only if the first meaningful line of your entry file matches the pattern,\n+// it will be regarded as the shebang and will be prepended to the output bundle,\n+// all the other useless shebang marks will be removed in the output.\n console.log('this is your entry JS file.');\n \n ```\n@@ -74,18 +79,138 @@\n \n ``` javascript\n new ShebangPlugin({\n-    // optional, you can specify a different regular expression here for your own shebang format.\n-    // the regular expression below is the default format, which matches syntax like:\n-    //      // #!........\\n\n+    // optional, you can specify a different regular expression here for your own pattern.\n+    // the pattern below is used by default, if unset. It matches syntax like:\n+    //      #!........\n     // The regular expression should contain a group of the main shebang part as $1, in the above case,\n     // the shebang part \"#!........\" will be grouped out.\n     // * If you create one of your own, you should keep sure that the main part will be grouped out as $1,\n     //   and it will be used as your shebang.\n     // * If you are not sure how to write your regular expression, please just leave it unset.\n-    shebangRegExp: /[\\s\\n\\r]*\\/{2,}\\s*(#![^\\n\\r]*?)(?=\\\\n|[\\r\\n]|$)(?:\\\\n)*/gm\n+    shebangRegExp: /[\\s\\n\\r]*(#!.*)[\\s\\n\\r]*/gm,\n+\n+    // optional, you can specify r/w/e permissions in octal value.\n+    // The default value is 0o755, which makes the output bundle executable.\n+    // You can set the value to 0, if you want to keep the default permissions.\n+    chmod: 0o755,\n })\n ```\n \n+# More Usage\n+\n+### To use this plugin as a general banner plugin purpose:\n+\n+Suppose you have two different entries, and you wish to have two output bundles:\n+\n+- **dist/**\n+    - *bundle1.js*\n+    - *bundle2.js*\n+- **src/**\n+    - *entry1.js*\n+    - *entry2.js*\n+    - *import-in-first-bundle.js*\n+- *webpack.config.js*\n+\n+#### src/entry1.js\n+\n+``` javascript\n+/***\n+This is my custom banner\n+I want this block appear\n+in my first bundle.\n+***/\n+\n+require('./required-by-entry1.js');\n+\n+console.log('my first bundle');\n",
+					"match": false,
+					"packageHash": "1143fd5ea21b74bc8430f99e358b15c9c7c1860a433f7740ad8f49ac2bfac3bf",
+					"size": 2647,
+					"sourceHash": "93bd2d7e41787cc33281bc7cc00827c46981f4e22d46f8d39df5850a90598827",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -5,18 +5,38 @@\n module.exports = class ShebangPlugin {\n \n     constructor(opts = {}) {\n+        this.entries = {};\n         this.options = {\n-            shebangRegExp: /[\\s\\n\\r]*\\/{2,}\\s*(#![^\\n\\r]*?)(?=\\\\n|[\\r\\n]|$)(?:\\\\n)*/gm,\n+            shebangRegExp: /[\\s\\n\\r]*(#!.*)[\\s\\n\\r]*/gm,\n+            chmod: 0o755,\n             ...(opts || {})\n         };\n+        this.shebangedAssets = {};\n+        if (!this.options.shebangRegExp) {\n+            this.options.shebangRegExp = /[\\s\\n\\r]*(#!.*)[\\s\\n\\r]*/gm;\n+        }\n+        if (!this.options.chmod && this.options.chmod !== 0) {\n+            this.options.chmod = 0o755;\n+        }\n     }\n \n     apply(compiler) {\n         compiler.hooks.entryOption.tap('ShebangPlugin', (context, entries) => {\n             this.entries = {};\n+            this.shebangedAssets = {};\n             for (const name in entries) {\n                 const entry = entries[name];\n-                const first = entry.import[0];\n+                let first = '';\n+                if (Array.isArray(entry)) {\n+                    first = entry[0];\n+                } else if (Array.isArray(entry.import)) {\n+                    first = entry.import[0];\n+                } else if (typeof entry == 'string') {\n+                    first = entry;\n+                }\n+                if (!first) {\n+                    throw new Error('Failed to find entry config. webpack@>=4.0.0 is required.');\n+                }\n                 const file = path.resolve(context, first);\n                 if (fs.existsSync(file)) {\n                     const content = fs.readFileSync(file).toString();\n@@ -34,29 +54,42 @@\n                     this.entries[filename] = this.entries[name];\n                 }\n             });\n+            compilation.hooks.buildModule.tap('ShebangPlugin', mod => {\n+                if (mod.loaders instanceof Array) {\n+                    mod.loaders.push({\n+                        loader: path.resolve(__dirname, 'loader.js'),\n+                        options: this.options || {}\n+                    });\n+                }\n+            });\n         });\n         compiler.hooks.make.tap('ShebangPlugin', compilation => {\n-            compilation.hooks.afterProcessAssets.tap('ShebangPlugin', assets => {\n+            compilation.hooks.afterOptimizeAssets.tap('ShebangPlugin', assets => {\n                 for (const name in assets) {\n                     const source = assets[name];\n-                    const matches = new RegExp(this.options.shebangRegExp).exec(source.source());\n-                    let rep = null;\n-                    if (matches) {\n-                        rep = new ReplaceSource(source, 'shebang');\n-                        rep.replace(matches.index, matches.index + matches[0].length - 1, '', 'shebang');\n-                    }\n                     if (name in this.entries) {\n                         const { shebang } = this.entries[name];\n-                        if (!rep) {\n-                            rep = new ReplaceSource(source, 'shebang');\n-                        }\n+                        const rep = new ReplaceSource(source, 'shebang');\n                         rep.insert(0, shebang + '\\n\\n', 'shebang');\n                         compilation.updateAsset(name, rep);\n-                    } else {\n-                        compilation.updateAsset(name, rep);\n+                        this.shebangedAssets[name] = shebang;\n                     }\n                 }\n             });\n         });\n+        compiler.hooks.assetEmitted.tap('ShebangPlugin', (file, { targetPath }) => {\n+            let target = targetPath;\n+            if (!target && compiler.outputPath) {\n+                target = path.resolve(compiler.outputPath, file);\n+            }\n+            if (this.options.chmod !== 0) {\n+                if (!target) {\n+                    throw new Error('Failed to locate the output file. webpack@>=4.0.0 is required.');\n+                }\n+                if (file in this.shebangedAssets) {\n+                    fs.chmodSync(target, this.options.chmod);\n+                }\n+            }\n+        });\n     }\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "d6b98cb2483e31de2b0b8a7a177a1f27bf23c9b0cd050c3a6c7e195e33e2d3b0",
+					"size": 2552,
+					"sourceHash": "55206b682d7d65378140c4ea849d207f6e4fcd317dcc87c780e4ac84efda1166",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,15 +1,37 @@\n {\n-    \"name\": \"webpack-shebang-plugin\",\n-    \"version\": \"1.0.8\",\n-    \"main\": \"index.js\",\n-    \"license\": \"MIT\",\n-    \"keywords\": [\"shebang\", \"webpack\", \"plugin\", \"webpack-shebang-plugin\", \"shebang-plugin\", \"webpack-shebang\", \"shebang-loader\", \"shebang2-loader\", \"loader\", \"executable\", \"bin\", \"unix\", \"#!\", \"#!/\", \"node\", \"nodejs\", \"npm\", \"#!/usr/bin/env\", \"#!/usr/bin/env node\"],\n-    \"repository\": {\n-        \"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\"\n-    },\n-    \"author\": {\n-        \"name\": \"qiangyizhou\",\n-        \"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\",\n-        \"email\": \"qyz.yswy@hotmail.com\"\n-    }\n-}\n\\ No newline at end of file\n+\t\"name\": \"webpack-shebang-plugin\",\n+\t\"version\": \"1.1.7\",\n+\t\"main\": \"index.js\",\n+\t\"license\": \"MIT\",\n+\t\"keywords\": [\n+\t\t\"shebang\",\n+\t\t\"hashbang\",\n+\t\t\"webpack\",\n+\t\t\"plugin\",\n+\t\t\"webpack-shebang-plugin\",\n+\t\t\"shebang-plugin\",\n+\t\t\"webpack-shebang\",\n+\t\t\"shebang-webpack\",\n+\t\t\"shebang-loader\",\n+\t\t\"shebang2-loader\",\n+\t\t\"loader\",\n+\t\t\"executable\",\n+\t\t\"bin\",\n+\t\t\"unix\",\n+\t\t\"#!\",\n+\t\t\"#!/\",\n+\t\t\"node\",\n+\t\t\"nodejs\",\n+\t\t\"npm\",\n+\t\t\"#!/usr/bin/env\",\n+\t\t\"#!/usr/bin/env node\"\n+\t],\n+\t\"repository\": {\n+\t\t\"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\"\n+\t},\n+\t\"author\": {\n+\t\t\"name\": \"qiangyizhou\",\n+\t\t\"url\": \"https://github.com/shuangwhywhy/webpack-shebang-plugin\",\n+\t\t\"email\": \"qyz.yswy@hotmail.com\"\n+\t}\n+}\n",
+					"match": false,
+					"packageHash": "5897b5ba02df52e90d24fb1969eebae01a485812d4cf423a5ca3745d74126026",
+					"size": 644,
+					"sourceHash": "2d4aad6a2c2954bfd6039413049ed64ff0cc0f7dc9ae84dad4d69f4741184821",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"loader.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 2,
+				"missingInSource": 0,
+				"score": 0,
+				"totalFiles": 5
+			}
+		},
+		"prodDependencies": []
+	}
+]
