@@ -1,0 +1,108 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T12:54:14.428Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "run@0.1.1",
+			"name": "run",
+			"version": "0.1.1",
+			"location": "https://registry.npmjs.org/run/-/run-0.1.1.tgz",
+			"integrity": "sha512-3mP1GrjoUyM59HCl20wFbuQqdYGDkmzM55mG++1Cf6Y7+gAT6AbvtQnVsBBwh4CNFhA6mSezq071pJuNreKQJg==",
+			"publishedAt": "2011-05-07T03:11:14.808Z",
+			"publishedWith": {
+				"node": "v0.4.7",
+				"npm": "1.0.1"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/DTrejo/run.js.git",
+			"spec": "github:DTrejo/run.js#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"cli.js": {
+					"diff": "--- published/cli.js\n+++ rebuilt/cli.js\n@@ -1,2 +1,2 @@\n #!/usr/bin/env node\n-require('./run.js');\n+require('./run.js')\n",
+					"match": false,
+					"packageHash": "cf3d3b53d0da0341e8b8bcdb5fc386118162d2e62c29b4c86945dac57e965836",
+					"size": 41,
+					"sourceHash": "552239fb371c87bd70b4c7e5b6c128734ef484eda3feb20668d1891fab8a77e8",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,18 +1,26 @@\n {\n   \"name\": \"run\",\n   \"description\": \"Reruns the given file whenever a file in the current working dir subtree is changed.\",\n-  \"version\": \"0.1.1\",\n+  \"version\": \"1.4.0\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git://github.com/DTrejo/run.js.git\"\n   },\n   \"author\": \"David Trejo <dtrejo@cs.brown.edu> (http://dtrejo.com/)\",\n+  \"maintainers\": [\n+    \"David Trejo <david.daniel.trejo@gmail.com> (http://dtrejo.com/)\"\n+  ],\n   \"preferGlobal\": true,\n-  \"bin\" : { \"runjs\" : \"./cli.js\" },\n-  \"directories\": {\n-    \"lib\": \".\"\n+  \"bin\": {\n+    \"runjs\": \"./cli.js\"\n   },\n   \"engines\": {\n-    \"node\": \"*\"\n-  }\n-}\n\\ No newline at end of file\n+    \"node\": \">=v0.9.0\"\n+  },\n+  \"dependencies\": {\n+    \"minimatch\": \"*\"\n+  },\n+  \"devDependencies\": {},\n+  \"homepage\": \"https://github.com/dtrejo/run.js\",\n+  \"optionalDependencies\": {}\n+}\n",
+					"match": false,
+					"packageHash": "bc3b0d6f4c71fd520a448c5d027224a2eb2162f78dc1a5e62a2f2550917c764e",
+					"size": 441,
+					"sourceHash": "ba3c4a94223800da5adf2c97f6a66a97f52b612c0798f1278a43d3b13afbc28a",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,36 +1,52 @@\n-# What does it do?\n+# Update: I've given this package name to Vercel, so future versions will be something different! \n+- `npm i -D run@1` should continue serving this package.\n+- I recommend checking out `node --watch` and `--watch-path`, or nodemon.\n+Thank you everyone! – @DTrejo \n \n-`npm install run`\n+## Install\n \n-<pre>$ runjs server.js\n+`$ npm -g install run`\n \n-Starting: server.js\n-watched files:\n-./404.html\n-./index.html\n-./jqserve.js\n-./server.js\n-> server is listening on http://127.0.0.1:8080</pre>\n+## Usage\n \n-`runjs` will rerun server.js whenever one of the watched files is\n-changed.\n+`$ runjs yourcode.js`\n \n-No more switching to the terminal to rerun your code. Just change a file and\n-your code will be rerun.\n-\n-This is especially nice for webservers, as you can skip the terminal and\n-alt-tab to the browser to see your updated code happily running.\n+# What does it do?\n \n-## Install\n+`runjs` will rerun server.js whenever one of the watched files is\n+changed. It ignores files in your `.gitignore`.\n \n-`npm install run`\n+    $ runjs server.js\n+    Watching /Dropbox/dev/server.js and all sub-directories not excluded by your .gitignore\n+    Found & ignored file.db ; is dotfile or has ignored extension\n \n-### Misc\n+    Starting: server.js\n+    > Listening on http://localhost:8888/\n \n-- Usage: `runjs yourcode.js`\n-- Source at [https://github.com/DTrejo/run.js](https://github.com/DTrejo/run.js)\n+No more switching to the terminal to rerun your code. Just change a file and\n+your code will be rerun.\n \n+This is especially nice for web-servers, as you can skip the terminal and\n+alt-tab to the browser to see your updated code happily running.\n \n-### Recent additions\n-- stdin is now recieved by the child process\n-- support for runjs `myfile.coffee` by [rockymeza](https://github.com/rockymeza)\n+### Features\n+- supports globs in .gitignore (e.g. `*.log`)\n+- any arguments, including debug arguments, are relayed to your code\n+- **stdin is relayed to your code** [not supported by nodemon as of 12/5/11]\n+- files and directories in `.gitignore` are not watched, neither are dotfiles.\n+- coffeescript is supported: `runjs yourcode.coffee`\n+  (by [rockymeza](https://github.com/rockymeza))\n+\n+Source at [github.com/DTrejo/run.js](https://github.com/DTrejo/run.js)\n+\n+---\n+![Screenshot of runjs](https://github.com/DTrejo/run.js/raw/master/test/screenshot.png)\n+\n+### Contributors\n+Ordered by date of first contribution.\n+[Auto-generated](http://github.com/dtrejo/node-authors) on Wed Aug 08 2012 20:27:26 GMT-0700 (PDT).\n+\n+- [David Trejo aka `DTrejo`](https://github.com/DTrejo)\n+- [Rocky Meza aka `rockymeza`](https://github.com/rockymeza)\n+- [Shani Elharrar aka `morishani`](https://github.com/morishani)\n+- [Andrew Sutherland aka `asuth`](https://github.com/asuth)\n",
+					"match": false,
+					"packageHash": "c55c94a1cbebfb53e17237f0f6ec101eded524461fac7793b3cf2012d07c857c",
+					"size": 819,
+					"sourceHash": "c27e95d7b1f0f84f7779e4a63b069a231783198383d32872762f4522fa893235",
+					"status": "content"
+				},
+				"run.js": {
+					"diff": "--- published/run.js\n+++ rebuilt/run.js\n@@ -1,119 +1,179 @@\n // https://github.com/DTrejo/run.js\n // Used to run code in a directory and rerun it if any files are changed.\n-// usage: node run.js servercode.js\n-// servercode.js is whatever js file you want to run with node.\n+// Usage: ./cli.js servercode.js\n+// Where servercode.js is whatever js file you want node to run\n \n // Excludes filetypes in the ignoreExtensions array\n var util = require('util')\n   , fs = require('fs')\n+  , path = require('path')\n   , spawn = require('child_process').spawn\n-  , child // child process which runs the actual code\n-  , ignoreExtensions = ['.dirtydb', '.db']\n-  , node = 'node' // switched out for coffee depending on extension.\n-  ;\n+  , { minimatch } = require('minimatch')\n+  , child // child process which runs the user's code\n+  , ignoreExtensions = ['.dirtydb', '.db', '.styl', '.css']\n+  , ignoreFiles = [ 'node_modules' ]\n+  // switched out for coffee depending on extension.\n+  , node = 'node'\n+  , args = process.argv\n+  , signal = null\n+\n+//\n+// Tell user the correct usage if they miss-type\n+//\n+if (args.length <= 2) {\n+  console.log('Found ' + (args.length - 2)\n+    , 'argument(s). Expected one or more.')\n+  console.log(\n+    'Usage: \\n  runjs [SIGNAL] somecode.js [--args]\\n'\n+    + 'Ex:  \\n  runjs somecode.js --args'\n+    + '     \\n  runjs SIGUSR2 somecode.js --args\\n'\n+    )\n+  process.exit(1)\n+}\n+\n+//\n+// If we define a signal, parse it out and then remove from the array\n+//\n+if (args[2].match(/^SIG/)) {\n+  signal = args.splice(2, 1)[0];\n+}\n \n-if (process.argv.length !== 3) {\n-  console.log('Found ' + (process.argv.length - 1)\n-             + ' argument(s). Expected two.');\n-  console.log('Usage: \\n  node run.js servercode.js');\n-  process.exit(1); // exit w/ an error code.\n+//\n+// use `coffee` if the file ends with .coffee\n+//\n+if (args[2].match(/\\.coffee$/)) node = 'coffee'\n+\n+\n+//\n+// Exclude files based on .gitignore\n+//\n+if (fs.existsSync('.gitignore')) {\n+  ignoreFiles = ignoreFiles.concat(fs.readFileSync('.gitignore', 'utf8')\n+    .split('\\n')\n+    .filter(function(s) {\n+      s = s.trim()\n+      return s.indexOf('#') !== 0 && s.length > 0\n+    })\n+  )\n }\n \n-if (process.argv[2].match(/\\.coffee$/)) node = 'coffee';\n+console.log('Watching', path.resolve('./'), 'and all sub-directories not'\n+  , 'excluded by your .gitignore. Will not monitor dotfiles.')\n+\n+watchFiles(parseFolder('.'), restart) // watch all files, restart if problem\n+run()\n \n-run();\n-watchFiles(parseFolder('.'), restart); // watch all files, restart if problem\n \n-process.stdin.resume();\n-process.stdin.setEncoding('utf8');\n+process.stdin.setEncoding('utf8')\n \n // executes the command given by the second argument\n-function run() {\n+;function run() {\n   // run the server\n-  child = spawn(node, [process.argv[2]]);\n+  var childArgs = args.slice(2) || []\n+  child = spawn(node, childArgs)\n \n   // let the child's output escape.\n   child.stdout.on('data', function(data) {\n-    util.print(data);\n-  });\n+    process.stdout.write(data)\n",
+					"match": false,
+					"packageHash": "b38d5d6e788752c0f77a699094e81f2e1d05aa4775135dbadbd7b92b0c2f6e10",
+					"size": 2920,
+					"sourceHash": "a5debdd9cd56afa78fa729d578ac8c91b64e511ef642df35b5d49460b01432b7",
+					"status": "content"
+				},
+				"test/runme.js": {
+					"diff": "--- published/test/runme.js\n+++ rebuilt/test/runme.js\n@@ -1,22 +1,28 @@\n-var readline = require('readline'),\n-  rl = readline.createInterface(process.stdin, process.stdout),\n-  prefix = 'OHAI> ';\n+var readline = require('readline')\n+  , rl = readline.createInterface(process.stdin, process.stdout)\n+  , prefix = 'OHAI> '\n \n rl.on('line', function(line) {\n   switch(line.trim()) {\n     case 'hello':\n-      console.log('world!');\n-      break;\n+      console.log('world!')\n+      break\n+    case 'error':\n+        throw new Error('Sample error!')\n+      break\n     default:\n-      console.log('Say what? I might have heard `' + line.trim() + '`');\n-      break;\n+      console.log('Say what? I might have heard `' + line.trim() + '`')\n+      break\n   }\n-  rl.setPrompt(prefix, prefix.length);\n-  rl.prompt();\n+  rl.setPrompt(prefix, prefix.length)\n+  rl.prompt()\n }).on('close', function() {\n-  console.log('Have a great day!');\n-  process.exit(0);\n-});\n-console.log(prefix + 'Good to see you. Try typing stuff.');\n-rl.setPrompt(prefix, prefix.length);\n-rl.prompt();\n+  console.log('Have a great day!')\n+  process.exit(0)\n+})\n+\n+console.log(prefix + 'Good to see you. Try typing `hello` or `error`.')\n+console.log(prefix + 'My process.argv =', process.argv.join(' '));\n+console.log(prefix + 'When you type, this process will get your keystrokes.');\n+rl.setPrompt(prefix, prefix.length)\n+rl.prompt()\n",
+					"match": false,
+					"packageHash": "6b78feda8bc1e5fa38a09ccc0926aedc3d31d215c82056272ef33d308462f8f4",
+					"size": 591,
+					"sourceHash": "7d312bcefbc253bcdc926f9fb94b09cfa936d4749729b235236b8b24eb688af7",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/screenshot.png": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 5,
+				"matchingFiles": 0,
+				"missingInPackage": 2,
+				"missingInSource": 0,
+				"score": 0,
+				"totalFiles": 7
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@isaacs/nonrecursive-glob-match",
+				"version": "1.1.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.4"
+			},
+			{
+				"name": "minimatch",
+				"version": "11.0.12"
+			}
+		]
+	}
+]

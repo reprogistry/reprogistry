@@ -1,0 +1,92 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T12:54:13.411Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "run@0.2.3",
+			"name": "run",
+			"version": "0.2.3",
+			"location": "https://registry.npmjs.org/run/-/run-0.2.3.tgz",
+			"integrity": "sha512-D+gXNAx3O9LDSPkR7GmqEDHCPwAyOiZ694c0+2b5Qegn4n22n9044hIZTugbg3aUSLwMjGObiqDRwjhVnJe7QA==",
+			"publishedAt": "2011-12-17T02:15:26.288Z",
+			"publishedWith": {
+				"node": "v0.6.5",
+				"npm": "1.0.106"
+			},
+			"dependencies": {
+				"minimatch": "*"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/DTrejo/run.js.git",
+			"spec": "github:DTrejo/run.js#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".gitignore": {
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,7 @@\n {\n   \"name\": \"run\",\n   \"description\": \"Reruns the given file whenever a file in the current working dir subtree is changed.\",\n-  \"version\": \"0.2.3\",\n+  \"version\": \"1.4.0\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git://github.com/DTrejo/run.js.git\"\n@@ -15,11 +15,12 @@\n     \"runjs\": \"./cli.js\"\n   },\n   \"engines\": {\n-    \"node\": \"*\"\n+    \"node\": \">=v0.9.0\"\n   },\n   \"dependencies\": {\n     \"minimatch\": \"*\"\n   },\n   \"devDependencies\": {},\n-  \"homepage\": \"https://github.com/dtrejo/run.js\"\n+  \"homepage\": \"https://github.com/dtrejo/run.js\",\n+  \"optionalDependencies\": {}\n }\n",
+					"match": false,
+					"packageHash": "9d13f3e0395d1a567f92ffff49e3088146ea0210f83a1827cd99a8540cacff65",
+					"size": 622,
+					"sourceHash": "ba3c4a94223800da5adf2c97f6a66a97f52b612c0798f1278a43d3b13afbc28a",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,6 +1,11 @@\n+# Update: I've given this package name to Vercel, so future versions will be something different! \n+- `npm i -D run@1` should continue serving this package.\n+- I recommend checking out `node --watch` and `--watch-path`, or nodemon.\n+Thank you everyone! – @DTrejo \n+\n ## Install\n \n-`$ npm install run`\n+`$ npm -g install run`\n \n ## Usage\n \n@@ -36,3 +41,12 @@\n \n ---\n ![Screenshot of runjs](https://github.com/DTrejo/run.js/raw/master/test/screenshot.png)\n+\n+### Contributors\n+Ordered by date of first contribution.\n+[Auto-generated](http://github.com/dtrejo/node-authors) on Wed Aug 08 2012 20:27:26 GMT-0700 (PDT).\n+\n+- [David Trejo aka `DTrejo`](https://github.com/DTrejo)\n+- [Rocky Meza aka `rockymeza`](https://github.com/rockymeza)\n+- [Shani Elharrar aka `morishani`](https://github.com/morishani)\n+- [Andrew Sutherland aka `asuth`](https://github.com/asuth)\n",
+					"match": false,
+					"packageHash": "048b9e035183d02cc02383711c4f5de889ea40aca394a6acd6badabe88c1c0ff",
+					"size": 1243,
+					"sourceHash": "c27e95d7b1f0f84f7779e4a63b069a231783198383d32872762f4522fa893235",
+					"status": "content"
+				},
+				"run.js": {
+					"diff": "--- published/run.js\n+++ rebuilt/run.js\n@@ -8,38 +8,53 @@\n   , fs = require('fs')\n   , path = require('path')\n   , spawn = require('child_process').spawn\n-  , minimatch = require('minimatch')\n+  , { minimatch } = require('minimatch')\n   , child // child process which runs the user's code\n-  , ignoreExtensions = ['.dirtydb', '.db']\n-  , ignoreFiles = []\n+  , ignoreExtensions = ['.dirtydb', '.db', '.styl', '.css']\n+  , ignoreFiles = [ 'node_modules' ]\n   // switched out for coffee depending on extension.\n   , node = 'node'\n+  , args = process.argv\n+  , signal = null\n \n //\n // Tell user the correct usage if they miss-type\n //\n-if (process.argv.length <= 2) {\n-  console.log('Found ' + (process.argv.length - 2)\n+if (args.length <= 2) {\n+  console.log('Found ' + (args.length - 2)\n     , 'argument(s). Expected one or more.')\n-  console.log('Usage: \\n  runjs somecode.js\\nOr:  \\n  runjs somecode.js --args')\n+  console.log(\n+    'Usage: \\n  runjs [SIGNAL] somecode.js [--args]\\n'\n+    + 'Ex:  \\n  runjs somecode.js --args'\n+    + '     \\n  runjs SIGUSR2 somecode.js --args\\n'\n+    )\n   process.exit(1)\n }\n \n //\n+// If we define a signal, parse it out and then remove from the array\n+//\n+if (args[2].match(/^SIG/)) {\n+  signal = args.splice(2, 1)[0];\n+}\n+\n+//\n // use `coffee` if the file ends with .coffee\n //\n-if (process.argv[2].match(/\\.coffee$/)) node = 'coffee'\n+if (args[2].match(/\\.coffee$/)) node = 'coffee'\n+\n \n //\n // Exclude files based on .gitignore\n //\n-if (path.existsSync('.gitignore')) {\n-  ignoreFiles = fs.readFileSync('.gitignore', 'utf8')\n+if (fs.existsSync('.gitignore')) {\n+  ignoreFiles = ignoreFiles.concat(fs.readFileSync('.gitignore', 'utf8')\n     .split('\\n')\n     .filter(function(s) {\n       s = s.trim()\n       return s.indexOf('#') !== 0 && s.length > 0\n     })\n+  )\n }\n \n console.log('Watching', path.resolve('./'), 'and all sub-directories not'\n@@ -49,35 +64,40 @@\n run()\n \n \n-process.stdin.resume()\n process.stdin.setEncoding('utf8')\n \n // executes the command given by the second argument\n ;function run() {\n   // run the server\n-  var args = process.argv.slice(2) || []\n-  child = spawn(node, args)\n+  var childArgs = args.slice(2) || []\n+  child = spawn(node, childArgs)\n \n   // let the child's output escape.\n   child.stdout.on('data', function(data) {\n-    util.print(data)\n+    process.stdout.write(data)\n   })\n   child.stderr.on('data', function(error) {\n-    util.print(error)\n+    process.stdout.write(error)\n   })\n \n   // let the user's typing get to the child\n   process.stdin.pipe(child.stdin)\n \n-  console.log('\\nStarting: ' + args.join(' '))\n+  console.log('\\nStarting: ' + childArgs.join(' '))\n }\n \n ;function restart() {\n   // kill if running\n-  if (child) child.kill()\n",
+					"match": false,
+					"packageHash": "82c2ebaeae9a79793c006865736fdccb3a2db9b68ad477a77af4c09c9498d8d0",
+					"size": 3772,
+					"sourceHash": "a5debdd9cd56afa78fa729d578ac8c91b64e511ef642df35b5d49460b01432b7",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 4,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@isaacs/nonrecursive-glob-match",
+				"version": "1.1.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.4"
+			},
+			{
+				"name": "minimatch",
+				"version": "11.0.12"
+			}
+		]
+	}
+]

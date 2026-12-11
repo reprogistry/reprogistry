@@ -1,0 +1,92 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T12:55:09.700Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "run@0.2.2",
+			"name": "run",
+			"version": "0.2.2",
+			"location": "https://registry.npmjs.org/run/-/run-0.2.2.tgz",
+			"integrity": "sha512-B/BurCSzjQq0z6pJPXcglNZBFMgwGQsitwyERcVkwuIgLeK3MwbZy3Wj3cPhd6EU5M0srnrOBiT0GwO8zDs01Q==",
+			"publishedAt": "2011-11-27T23:00:17.735Z",
+			"publishedWith": {
+				"node": "v0.6.1",
+				"npm": "1.0.105"
+			},
+			"dependencies": {
+				"glob": "2.1.x"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/DTrejo/run.js.git",
+			"spec": "github:DTrejo/run.js#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".gitignore": {
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,7 @@\n {\n   \"name\": \"run\",\n   \"description\": \"Reruns the given file whenever a file in the current working dir subtree is changed.\",\n-  \"version\": \"0.2.2\",\n+  \"version\": \"1.4.0\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git://github.com/DTrejo/run.js.git\"\n@@ -15,11 +15,12 @@\n     \"runjs\": \"./cli.js\"\n   },\n   \"engines\": {\n-    \"node\": \"*\"\n+    \"node\": \">=v0.9.0\"\n   },\n   \"dependencies\": {\n-    \"glob\": \"2.1.x\"\n+    \"minimatch\": \"*\"\n   },\n   \"devDependencies\": {},\n-  \"homepage\": \"https://github.com/dtrejo/run.js\"\n+  \"homepage\": \"https://github.com/dtrejo/run.js\",\n+  \"optionalDependencies\": {}\n }\n",
+					"match": false,
+					"packageHash": "056f9480cc9ccd0be4e676be250a5ab3872d950d04a8f037cac7e051626375ba",
+					"size": 621,
+					"sourceHash": "ba3c4a94223800da5adf2c97f6a66a97f52b612c0798f1278a43d3b13afbc28a",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,6 +1,11 @@\n+# Update: I've given this package name to Vercel, so future versions will be something different! \n+- `npm i -D run@1` should continue serving this package.\n+- I recommend checking out `node --watch` and `--watch-path`, or nodemon.\n+Thank you everyone! – @DTrejo \n+\n ## Install\n \n-`$ npm install run`\n+`$ npm -g install run`\n \n ## Usage\n \n@@ -8,6 +13,9 @@\n \n # What does it do?\n \n+`runjs` will rerun server.js whenever one of the watched files is\n+changed. It ignores files in your `.gitignore`.\n+\n     $ runjs server.js\n     Watching /Dropbox/dev/server.js and all sub-directories not excluded by your .gitignore\n     Found & ignored file.db ; is dotfile or has ignored extension\n@@ -15,23 +23,30 @@\n     Starting: server.js\n     > Listening on http://localhost:8888/\n \n-`runjs` will rerun server.js whenever one of the watched files is\n-changed.\n-\n No more switching to the terminal to rerun your code. Just change a file and\n your code will be rerun.\n \n This is especially nice for web-servers, as you can skip the terminal and\n alt-tab to the browser to see your updated code happily running.\n \n-[See another example.](test/screenshot.png)\n-\n ### Features\n - supports globs in .gitignore (e.g. `*.log`)\n - any arguments, including debug arguments, are relayed to your code\n-- stdin is relayed to your code\n+- **stdin is relayed to your code** [not supported by nodemon as of 12/5/11]\n - files and directories in `.gitignore` are not watched, neither are dotfiles.\n - coffeescript is supported: `runjs yourcode.coffee`\n   (by [rockymeza](https://github.com/rockymeza))\n \n Source at [github.com/DTrejo/run.js](https://github.com/DTrejo/run.js)\n+\n+---\n+![Screenshot of runjs](https://github.com/DTrejo/run.js/raw/master/test/screenshot.png)\n+\n+### Contributors\n+Ordered by date of first contribution.\n+[Auto-generated](http://github.com/dtrejo/node-authors) on Wed Aug 08 2012 20:27:26 GMT-0700 (PDT).\n+\n+- [David Trejo aka `DTrejo`](https://github.com/DTrejo)\n+- [Rocky Meza aka `rockymeza`](https://github.com/rockymeza)\n+- [Shani Elharrar aka `morishani`](https://github.com/morishani)\n+- [Andrew Sutherland aka `asuth`](https://github.com/asuth)\n",
+					"match": false,
+					"packageHash": "544a788f21de4c6ff77a4f2550047e9f46f055a43450cc0dc00f202269288698",
+					"size": 1111,
+					"sourceHash": "c27e95d7b1f0f84f7779e4a63b069a231783198383d32872762f4522fa893235",
+					"status": "content"
+				},
+				"run.js": {
+					"diff": "--- published/run.js\n+++ rebuilt/run.js\n@@ -8,38 +8,53 @@\n   , fs = require('fs')\n   , path = require('path')\n   , spawn = require('child_process').spawn\n-  , glob = require('glob')\n+  , { minimatch } = require('minimatch')\n   , child // child process which runs the user's code\n-  , ignoreExtensions = ['.dirtydb', '.db']\n-  , ignoreFiles = []\n+  , ignoreExtensions = ['.dirtydb', '.db', '.styl', '.css']\n+  , ignoreFiles = [ 'node_modules' ]\n   // switched out for coffee depending on extension.\n   , node = 'node'\n+  , args = process.argv\n+  , signal = null\n \n //\n // Tell user the correct usage if they miss-type\n //\n-if (process.argv.length <= 2) {\n-  console.log('Found ' + (process.argv.length - 2)\n+if (args.length <= 2) {\n+  console.log('Found ' + (args.length - 2)\n     , 'argument(s). Expected one or more.')\n-  console.log('Usage: \\n  runjs somecode.js\\nOr:  \\n  runjs somecode.js --args')\n+  console.log(\n+    'Usage: \\n  runjs [SIGNAL] somecode.js [--args]\\n'\n+    + 'Ex:  \\n  runjs somecode.js --args'\n+    + '     \\n  runjs SIGUSR2 somecode.js --args\\n'\n+    )\n   process.exit(1)\n }\n \n //\n+// If we define a signal, parse it out and then remove from the array\n+//\n+if (args[2].match(/^SIG/)) {\n+  signal = args.splice(2, 1)[0];\n+}\n+\n+//\n // use `coffee` if the file ends with .coffee\n //\n-if (process.argv[2].match(/\\.coffee$/)) node = 'coffee'\n+if (args[2].match(/\\.coffee$/)) node = 'coffee'\n+\n \n //\n // Exclude files based on .gitignore\n //\n-if (path.existsSync('.gitignore')) {\n-  ignoreFiles = fs.readFileSync('.gitignore', 'utf8')\n+if (fs.existsSync('.gitignore')) {\n+  ignoreFiles = ignoreFiles.concat(fs.readFileSync('.gitignore', 'utf8')\n     .split('\\n')\n     .filter(function(s) {\n       s = s.trim()\n       return s.indexOf('#') !== 0 && s.length > 0\n     })\n+  )\n }\n \n console.log('Watching', path.resolve('./'), 'and all sub-directories not'\n@@ -49,35 +64,40 @@\n run()\n \n \n-process.stdin.resume()\n process.stdin.setEncoding('utf8')\n \n // executes the command given by the second argument\n ;function run() {\n   // run the server\n-  var args = process.argv.slice(2) || []\n-  child = spawn(node, args)\n+  var childArgs = args.slice(2) || []\n+  child = spawn(node, childArgs)\n \n   // let the child's output escape.\n   child.stdout.on('data', function(data) {\n-    util.print(data)\n+    process.stdout.write(data)\n   })\n   child.stderr.on('data', function(error) {\n-    util.print(error)\n+    process.stdout.write(error)\n   })\n \n   // let the user's typing get to the child\n   process.stdin.pipe(child.stdin)\n \n-  console.log('\\nStarting: ' + args.join(' '))\n+  console.log('\\nStarting: ' + childArgs.join(' '))\n }\n \n ;function restart() {\n   // kill if running\n-  if (child) child.kill()\n",
+					"match": false,
+					"packageHash": "53734d3af316c40258321a41ad01239ddc56255f54d513bfe94097bd9803e54f",
+					"size": 3765,
+					"sourceHash": "a5debdd9cd56afa78fa729d578ac8c91b64e511ef642df35b5d49460b01432b7",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 4,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@isaacs/nonrecursive-glob-match",
+				"version": "1.1.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.4"
+			},
+			{
+				"name": "minimatch",
+				"version": "11.0.12"
+			}
+		]
+	}
+]

@@ -1,0 +1,106 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T12:54:15.574Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "run@0.0.2",
+			"name": "run",
+			"version": "0.0.2",
+			"location": "https://registry.npmjs.org/run/-/run-0.0.2.tgz",
+			"integrity": "sha512-YrECF7YNoGCHxiTifQWgQfrJUxiNAeT73BSGVhyD5fzFkvjxAKHlZ2YchTJDsTMtPmuZzrmv3zkmJtvtiS4d4A==",
+			"publishedAt": "2011-03-17T23:20:47.531Z",
+			"publishedWith": {
+				"node": "v0.4.1",
+				"npm": "0.3.15"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/DTrejo/run.js.git",
+			"spec": "github:DTrejo/run.js#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"cli.js": {
+					"diff": "--- published/cli.js\n+++ rebuilt/cli.js\n@@ -1,2 +1,2 @@\n #!/usr/bin/env node\n-require('./run.js');\n+require('./run.js')\n",
+					"match": false,
+					"packageHash": "cf3d3b53d0da0341e8b8bcdb5fc386118162d2e62c29b4c86945dac57e965836",
+					"size": 41,
+					"sourceHash": "552239fb371c87bd70b4c7e5b6c128734ef484eda3feb20668d1891fab8a77e8",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,17 +1,26 @@\n {\n   \"name\": \"run\",\n   \"description\": \"Reruns the given file whenever a file in the current working dir subtree is changed.\",\n-  \"version\": \"0.0.2\",\n+  \"version\": \"1.4.0\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git://github.com/DTrejo/run.js.git\"\n   },\n   \"author\": \"David Trejo <dtrejo@cs.brown.edu> (http://dtrejo.com/)\",\n-  \"bin\" : { \"runjs\" : \"./cli.js\" },\n-  \"directories\": {\n-    \"lib\": \".\"\n+  \"maintainers\": [\n+    \"David Trejo <david.daniel.trejo@gmail.com> (http://dtrejo.com/)\"\n+  ],\n+  \"preferGlobal\": true,\n+  \"bin\": {\n+    \"runjs\": \"./cli.js\"\n   },\n   \"engines\": {\n-    \"node\": \"*\"\n-  }\n-}\n\\ No newline at end of file\n+    \"node\": \">=v0.9.0\"\n+  },\n+  \"dependencies\": {\n+    \"minimatch\": \"*\"\n+  },\n+  \"devDependencies\": {},\n+  \"homepage\": \"https://github.com/dtrejo/run.js\",\n+  \"optionalDependencies\": {}\n+}\n",
+					"match": false,
+					"packageHash": "81159651eaee24650ccd77aaf80dda7668c2c69a4cc28ddcf41d83dc899c6e49",
+					"size": 417,
+					"sourceHash": "ba3c4a94223800da5adf2c97f6a66a97f52b612c0798f1278a43d3b13afbc28a",
+					"status": "content"
+				},
+				"readme.textile": {
+					"match": false,
+					"packageHash": "99072de003df99bd301d6fa8ee1af3f8ffd5731e919ff0672358aefc0cfc0304",
+					"size": 760,
+					"status": "missing-in-source"
+				},
+				"run.js": {
+					"diff": "--- published/run.js\n+++ rebuilt/run.js\n@@ -1,109 +1,179 @@\n-// https://github.com/DTrejo/run.js\r\n-// Used to run code in a directory and rerun it if any files are changed.\r\n-// usage: node run.js servercode.js\r\n-// servercode.js is whatever js file you want to run with node.\r\n-\r\n-// Excludes filetypes in the ignoreExtensions array\r\n-var sys = require('sys'),\r\n-  fs = require('fs'), \r\n-  spawn = require('child_process').spawn,\r\n-  child, // child process which runs the actual code\r\n-  ignoreExtensions = ['.dirtydb', '.db'];\r\n-\r\n-if (process.argv.length !== 3){\r\n-  console.log('\\n\\nFound ' + (process.argv.length - 1) + ' argument(s). Expected two.');\r\n-  console.log('Usage: \\nnode run.js servercode.js\\n');\r\n-  return;\r\n-}\r\n-  \r\n-run();\r\n-watchFiles(parseFolder('.'), restart); // watch all files, restart if problem\r\n-\r\n-// executes the command given by the second argument\r\n-function run() {\r\n-  // run the server\r\n-  child = spawn('node', [process.argv[2]]);\r\n-\r\n-  // let the child's `puts` escape.\r\n-  child.stdout.on('data', function(data) { \r\n-    sys.print(data);\r\n-  });\r\n-  child.stderr.on('data', function(error) { \r\n-    sys.print(error);\r\n-    // this allows the server to restart when you change a file. Hopefully the change fixes the error!\r\n-    // child = undefined;\r\n-  });\r\n-\r\n-  console.log('\\nStarting: ' + process.argv[2]);\r\n-}\r\n-\r\n-function restart() { \r\n-  // kill if running\r\n-  if (child) child.kill();\r\n-\r\n-  // run it again\r\n-  run();\r\n-}\r\n-\r\n-/**\r\n-* Parses a folder and returns a list of files\r\n-*\r\n-* @param root {String}\r\n-* @return {Array}\r\n-*/\r\n-function parseFolder(root) {\r\n-  var fileList = []\r\n-    , files = fs.readdirSync(root);\r\n-\r\n-  files.forEach(function(file) {\r\n-    var path = root + '/' + file\r\n-      , stat = fs.statSync(path);\r\n-    \r\n-    // add to list\r\n-    if (stat !== undefined && !stat.isDirectory()) {\r\n-      fileList.push(path);\r\n-    }\r\n-\r\n-    // recur if directory, ignore dot directories\r\n-    if (stat !== undefined && stat.isDirectory() && file.indexOf('.') !== 0) {\r\n-      fileList = fileList.concat(parseFolder(path));\r\n-    }\r\n-  });\r\n-  return fileList;\r\n-}\r\n-\r\n-\r\n-/**\r\n-* Adds change listener to the files\r\n-*\r\n-* @param files {Array}\r\n-*/\r\n-function watchFiles(files, callback) {\r\n-\r\n-var config = {  persistent: true, interval: 1 };\r\n-  console.log('watched files:');\r\n-\r\n-  files.forEach(function (file) {  \r\n-\r\n-    // don't watch things with given extensions, don't watch dotfiles.\r\n-    var ext = file.slice(file.lastIndexOf('.'), file.length);\r\n-    if (ignoreExtensions.indexOf(ext) !== -1 || file.indexOf('./.') === 0) {\r\n-      // console.log('ignored ' + file);\r\n-      return;\r\n-    }\r\n-\r\n-    console.log(file);\r\n-  \r\n-    // if one of the files changes\r\n",
+					"match": false,
+					"packageHash": "a148c1a536737bbf0c539e4d5905e4b7b4a9863370a4df46b40cf06dd374bffb",
+					"size": 2846,
+					"sourceHash": "a5debdd9cd56afa78fa729d578ac8c91b64e511ef642df35b5d49460b01432b7",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"readme.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/runme.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/screenshot.png": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 4,
+				"missingInSource": 1,
+				"score": 0,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@isaacs/nonrecursive-glob-match",
+				"version": "1.1.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "4.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "5.1.4"
+			},
+			{
+				"name": "minimatch",
+				"version": "11.0.12"
+			}
+		]
+	}
+]
