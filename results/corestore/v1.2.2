@@ -1,0 +1,381 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T01:24:45.886Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:6.2.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "corestore@1.2.2",
+			"name": "corestore",
+			"version": "1.2.2",
+			"location": "https://registry.npmjs.org/corestore/-/corestore-1.2.2.tgz",
+			"integrity": "sha512-ewhYYoFcj6TbtPLJAlKneg3cZS0UtXpaDMwAkqZsJy7bAfFCZeQv65DGYTzJ9IXCAKrCeHmCzP0QRDicBlZCKQ==",
+			"publishedAt": "2019-02-25T11:36:03.793Z",
+			"publishedWith": {
+				"node": "10.8.0",
+				"npm": "6.4.1"
+			},
+			"dependencies": {
+				"lru": "^3.1.0",
+				"debug": "^3.1.0",
+				"level": "^4.0.0",
+				"fs-extra": "^6.0.1",
+				"mutexify": "^1.2.0",
+				"hypercore": "^6.25.0",
+				"dat-encoding": "^5.0.1",
+				"subleveldown": "^3.0.1",
+				"discovery-swarm": "^5.1.1",
+				"sublevel-prefixer": "^1.0.0",
+				"dat-swarm-defaults": "^1.0.1",
+				"hypercore-protocol": "^6.6.4"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/andrewosh/corestore.git",
+			"spec": "github:andrewosh/corestore#89bf3b96500e2b2fcafb8424525b4dbfb784c878"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".travis.yml": {
+					"match": false,
+					"packageHash": "09a74fd57d3ef466673f43b1253d2c84d61c0b7c964d4a87a23133de021dd888",
+					"size": 67,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"match": false,
+					"packageHash": "abe12aed0350eca6466bbc827b50bb159f765a0f0071612a8f9f0e75204774dd",
+					"size": 1072,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,86 +1,182 @@\n-# corestore\n-[![Build Status](https://travis-ci.org/andrewosh/corestore.svg?branch=master)](https://travis-ci.org/andrewosh/corestore)\n+# Corestore\n \n-Manages and seeds a library of Hypercores.\n+### [See the full API docs at docs.pears.com](https://docs.pears.com/helpers/corestore)\n \n-Networking code lightly modified from [Beaker's implementation](https://github.com/beakerbrowser/beaker-core/blob/master/dat/daemon/index.js)\n+Corestore is a Hypercore factory that makes it easier to manage large collections of named Hypercores.\n+\n+Corestore provides:\n+\n+1. **Key Derivation** - All writable Hypercore keys are derived from a single master key and a user-provided name.\n+2. **Session Handling** - If a single Hypercore is loaded multiple times through the `get` method, the underlying resources will only be opened once (using Hypercore 10's new session feature). Once all sessions are closed, the resources will be released.\n+3. **Storage Management** - Hypercores can be stored in any `hypercore-storage` instance, where they will be keyed by their discovery keys.\n+4. **Namespacing** - You can share a single Corestore instance between multiple applications or components without worrying about naming collisions by creating \"namespaces\" (e.g. `corestore.namespace('my-app').get({ name: 'main' })`)\n+\n+### Installation\n+\n+`npm install corestore`\n+\n+> [!NOTE]\n+> This readme reflects Corestore 7, our latest major version that is backed by RocksDB for storage and atomicity.\n+> Whilst we are fully validating that, the npm dist-tag for latest is set to latest version of Corestore 7, the previous major, to avoid too much disruption.\n+> It will be updated to 11 in a few weeks.\n+\n+### Usage\n+\n+A corestore instance can be constructed with a `hypercore-storage` instance, or a string. If a string is specified, it will be assumed to be a path to a local storage directory:\n+\n+```js\n+const Corestore = require('corestore')\n+\n+const store = new Corestore('./my-storage')\n+const core1 = store.get({ name: 'core-1' })\n+const core2 = store.get({ name: 'core-2' })\n+```\n+\n+### API\n+\n+#### `const store = new Corestore(storage, options = {})`\n+\n+Create a new Corestore instance.\n+\n+`storage` can be either a `hypercore-storage` instance or a string.\n+\n+Options:\n \n-## Installation\n ```\n-npm i corestore --save\n+{\n+  primaryKey: null, // The primary key to use as the master key for key derivation.\n+  writable: true,\n+  treeCache: { maxSize: 8192 }, // Options to use when creating hypercore's default storage\n+  active: true // Whether to attach downloading cores to existing or future replication streams\n+}\n ```\n \n-## Usage\n+#### `const core = store.get(key | { name: 'a-name', ...hypercoreOpts})`\n+\n+Loads a Hypercore, either by name (if the `name` option is provided), or from the provided key (if the first argument is a Buffer or String with hex/z32 key, or if the `key` options is set).\n+\n+If that Hypercore has previously been loaded, subsequent calls to `get` will return a new Hypercore session on the existing core.\n+\n+All other options besides `name` and `key` will be forwarded to the Hypercore constructor.\n+\n+#### `const stream = store.replicate(optsOrStream)`\n+\n+Creates a replication stream that's capable of replicating all Hypercores that are managed by the Corestore, assuming the remote peer has the correct capabilities.\n+\n+`opts` will be forwarded to Hypercore's `replicate` function.\n+\n+Corestore replicates in an \"all-to-all\" fashion, meaning that when replication begins, it will attempt to replicate every Hypercore that's currently loaded and in memory. These attempts will fail if the remote side doesn't have a Hypercore's capability -- Corestore replication does not exchange Hypercore keys.\n+\n+If the remote side dynamically adds a new Hypercore to the replication stream, Corestore will load and replicate that core if possible.\n+\n+Using [Hyperswarm](https://github.com/holepunchto/hyperswarm) you can easily replicate corestores\n+\n ```js\n-let store = corestore('my-storage-dir')\n-await store.ready()\n+const swarm = new Hyperswarm()\n+\n+// join the relevant topic\n+swarm.join(...)\n \n-// Create a new hypercore, seeded by default.\n-let core = store.get()\n-await core.ready()\n+// simply pass the connection stream to corestore\n+swarm.on('connection', (connection) => store.replicate(connection))\n+```\n \n-// Create a new hypercore with non-default options.\n-let core = store.get({ valueEncoding: 'utf-8', seed: false })\n",
+					"match": false,
+					"packageHash": "c0f7428a9d7b9313beda5c312ad5a6dad43647dec4629765f2aefff7677a3697",
+					"size": 2179,
+					"sourceHash": "187a7540b8c3e4599fb46f400b995eda1b75d758adced949f34d554e8e4c82ff",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,319 +1,827 @@\n-const p = require('path')\n+const b4a = require('b4a')\n+const Hypercore = require('hypercore')\n+const ReadyResource = require('ready-resource')\n+const sodium = require('sodium-universal')\n+const crypto = require('hypercore-crypto')\n+const ID = require('hypercore-id-encoding')\n+const { isAndroid } = require('which-runtime')\n+const { STORAGE_EMPTY, ASSERTION } = require('hypercore-errors')\n+\n+const auditStore = require('./lib/audit.js')\n+const GroupNotifyHandle = require('./lib/notify.js')\n+\n+const [NS] = crypto.namespace('corestore', 1)\n+const DEFAULT_NAMESPACE = b4a.alloc(32) // This is meant to be 32 0-bytes\n+\n+class StreamTracker {\n+  constructor() {\n+    this.records = []\n+  }\n \n-const fs = require('fs-extra')\n-const level = require('level')\n-const sub = require('subleveldown')\n-const prefixer = require('sublevel-prefixer')\n-const hypercore = require('hypercore')\n-const crypto = require('hypercore/lib/crypto')\n-const datEncoding = require('dat-encoding')\n-const mkdirp = require('mkdirp')\n-\n-const Replicator = require('./lib/replicator.js')\n-const messages = require('./lib/messages.js')\n-\n-const KEY_PREFIX = 'key'\n-const DKEY_PREFIX = 'dkey'\n-const NAME_PREFIX = 'name'\n-const prefix = prefixer()\n+  add(stream, isExternal) {\n+    const record = { index: 0, stream, isExternal }\n+    record.index = this.records.push(record) - 1\n+    return record\n+  }\n \n-module.exports = Corestore\n+  remove(record) {\n+    const popped = this.records.pop()\n+    if (popped === record) return\n+    this.records[(popped.index = record.index)] = popped\n+  }\n \n-function Corestore (dir, opts = {}) {\n-  if (!(this instanceof Corestore)) return new Corestore(dir, opts)\n-  this._opts = opts\n-\n-  this.dir = dir\n-  this._root = p.join(dir, 'cores')\n-  this._opened = false\n-\n-  if (!(opts.network && opts.network.disable)) {\n-    this._replicator = Replicator(this, opts.network)\n-  } else {\n-    this._noNetwork = true\n-  }\n-\n-  // Set in ready.\n-  this._metadata = null\n-  this._metadataByDKey = null\n-  this._metadataByName = null\n-  this._metadataByKey = null\n-\n-  this.coresByKey = new Map()\n-  this.coresByDKey = new Map()\n-\n-  this._ready = new Promise(async (resolve, reject) => {\n-    mkdirp(dir, async err => {\n-      if (err) return reject(err)\n-\n-      this._metadata = level(p.join(dir, 'metadata'), {\n-        keyEncoding: 'utf-8',\n-        valueEncoding: 'binary'\n-      })\n-      this._metadataByName = sub(this._metadata, NAME_PREFIX, { valueEncoding: 'binary' })\n-      this._metadataByDKey = sub(this._metadata, DKEY_PREFIX, { valueEncoding: 'binary' })\n-      this._metadataByKey = sub(this._metadata, KEY_PREFIX, { valueEncoding: 'binary' })\n-\n-      try {\n-        if (!(opts.network && opts.network.disable)) {\n-          await this._seedAllCores()\n-        }\n-      } catch (err) {\n-        return reject(err)\n-      }\n-      this._opened = true\n-      return resolve()\n-    })\n-  })\n+  attachAll(core) {\n",
+					"match": false,
+					"packageHash": "e47a676f3a509cf94c3c577e05c2850b83b136a4bea12df7694a9443971b63a9",
+					"size": 8253,
+					"sourceHash": "2e824b16757dbcc82bb01ac92a395f4f6c3027df0133739fe341297844cc00c4",
+					"status": "content"
+				},
+				"lib/messages.js": {
+					"match": false,
+					"packageHash": "5dae95b25d267945e758ce5e54ca4d2fa9a6903c30e65729d00a1eed4cc0f10c",
+					"size": 5731,
+					"status": "missing-in-source"
+				},
+				"lib/replicator.js": {
+					"match": false,
+					"packageHash": "1109a9d4afa237afe6ce3f4cda022e4f30e7fe18778d7d57e1f9f90cfd3970a7",
+					"size": 3795,
+					"status": "missing-in-source"
+				},
+				"lib/schema.proto": {
+					"match": false,
+					"packageHash": "af0cb65be3c4933a47d685bca7f7cf8af14d9c3fcd5f283a8e5c1488df3f66c1",
+					"size": 294,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,43 +1,52 @@\n {\n   \"name\": \"corestore\",\n-  \"version\": \"1.2.2\",\n-  \"description\": \"Yet another hypercore manager, but this time with permissioned access to 'cores\",\n+  \"version\": \"7.16.1\",\n+  \"description\": \"A Hypercore factory that simplifies managing collections of cores.\",\n   \"main\": \"index.js\",\n+  \"files\": [\n+    \"index.js\",\n+    \"lib/*\"\n+  ],\n+  \"imports\": {\n+    \"events\": {\n+      \"bare\": \"bare-events\",\n+      \"default\": \"events\"\n+    }\n+  },\n+  \"dependencies\": {\n+    \"b4a\": \"^1.6.7\",\n+    \"bare-events\": \"^2.8.3\",\n+    \"hypercore\": \"^11.39.0\",\n+    \"hypercore-crypto\": \"^3.4.2\",\n+    \"hypercore-errors\": \"^1.4.0\",\n+    \"hypercore-id-encoding\": \"^1.3.0\",\n+    \"ready-resource\": \"^1.1.1\",\n+    \"sodium-universal\": \"^5.0.1\",\n+    \"streamx\": \"^2.26.0\",\n+    \"which-runtime\": \"^1.2.1\"\n+  },\n+  \"devDependencies\": {\n+    \"brittle\": \"^3.7.0\",\n+    \"lunte\": \"^1.3.0\",\n+    \"prettier\": \"^3.6.2\",\n+    \"prettier-config-holepunch\": \"^2.0.0\",\n+    \"rache\": \"^1.0.0\"\n+  },\n   \"scripts\": {\n-    \"test\": \"standard && tape test/*.js\"\n+    \"format\": \"prettier --write .\",\n+    \"test\": \"npm run test:node && npm run test:bare\",\n+    \"test:bare\": \"brittle-bare --coverage test/all.js\",\n+    \"lint\": \"prettier --check . && lunte\",\n+    \"test:node\": \"brittle-node --coverage test/all.js\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n-    \"url\": \"git+https://github.com/andrewosh/corestore.git\"\n+    \"url\": \"https://github.com/holepunchto/corestore.git\"\n   },\n-  \"keywords\": [\n-    \"hypercore\",\n-    \"storage\",\n-    \"permissions\"\n-  ],\n-  \"author\": \"Andrew Osheroff <andrewosh@gmail.com>\",\n+  \"author\": \"Holepunch Inc\",\n   \"license\": \"MIT\",\n   \"bugs\": {\n-    \"url\": \"https://github.com/andrewosh/corestore/issues\"\n+    \"url\": \"https://github.com/holepunchto/corestore/issues\"\n   },\n-  \"homepage\": \"https://github.com/andrewosh/corestore#readme\",\n-  \"devDependencies\": {\n-    \"mkdirp\": \"^0.5.1\",\n-    \"standard\": \"^11.0.1\",\n-    \"tape\": \"^4.9.0\"\n-  },\n-  \"dependencies\": {\n-    \"dat-encoding\": \"^5.0.1\",\n-    \"dat-swarm-defaults\": \"^1.0.1\",\n-    \"debug\": \"^3.1.0\",\n-    \"discovery-swarm\": \"^5.1.1\",\n-    \"fs-extra\": \"^6.0.1\",\n-    \"hypercore\": \"^6.25.0\",\n-    \"hypercore-protocol\": \"^6.6.4\",\n-    \"level\": \"^4.0.0\",\n-    \"lru\": \"^3.1.0\",\n-    \"mutexify\": \"^1.2.0\",\n-    \"sublevel-prefixer\": \"^1.0.0\",\n-    \"subleveldown\": \"^3.0.1\"\n-  }\n+  \"homepage\": \"https://github.com/holepunchto/corestore\"\n }\n",
+					"match": false,
+					"packageHash": "ed7aafea5c829ce0cdfc523eaa402edac17dd0e0936b9e5baf5100f382398751",
+					"size": 1087,
+					"sourceHash": "6fcaa306e24793b908ded8d3ff8ccf7192d7f30a9dc3344dce1c78300537464e",
+					"status": "content"
+				},
+				"test/all.js": {
+					"match": false,
+					"packageHash": "2ecd0ac1ea327746cc97d61f7b771672c6f9090dcb36857c1aeaf01b237b6330",
+					"size": 6492,
+					"status": "missing-in-source"
+				},
+				"lib/audit.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/notify.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 2,
+				"missingInSource": 6,
+				"score": 0,
+				"totalFiles": 11
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@hyperswarm/secret-stream",
+				"version": "6.9.2"
+			},
+			{
+				"name": "b4a",
+				"version": "1.9.1"
+			},
+			{
+				"name": "bare-addon-resolve",
+				"version": "1.12.0"
+			},
+			{
+				"name": "bare-ansi-escapes",
+				"version": "2.2.4"
+			},
+			{
+				"name": "bare-assert",
+				"version": "1.3.0"
+			},
+			{
+				"name": "bare-buffer",
+				"version": "3.7.4"
+			},
+			{
+				"name": "bare-events",
+				"version": "2.10.3"
+			},
+			{
+				"name": "bare-fs",
+				"version": "4.8.8"
+			},
+			{
+				"name": "bare-host-parser",
+				"version": "1.0.0"
+			},
+			{
+				"name": "bare-inspect",
+				"version": "3.1.11"
+			},
+			{
+				"name": "bare-module-resolve",
+				"version": "1.12.6"
+			},
+			{
+				"name": "bare-path",
+				"version": "3.1.3"
+			},
+			{
+				"name": "bare-semver",
+				"version": "1.1.0"
+			},
+			{
+				"name": "bare-stream",
+				"version": "2.13.4"
+			},
+			{
+				"name": "bare-type",
+				"version": "1.6.0"
+			},
+			{
+				"name": "bare-url",
+				"version": "2.7.0"
+			},
+			{
+				"name": "big-sparse-array",
+				"version": "1.0.3"
+			},
+			{
+				"name": "compact-encoding",
+				"version": "3.7.1"
+			},
+			{
+				"name": "device-file",
+				"version": "2.3.1"
+			},
+			{
+				"name": "events-universal",
+				"version": "1.0.1"
+			},
+			{
+				"name": "fast-fifo",
+				"version": "1.3.2"
+			},
+			{
+				"name": "fd-lock",
+				"version": "2.2.0"
+			},
+			{
+				"name": "flat-tree",
+				"version": "1.13.0"
+			},
+			{
+				"name": "fs-native-extensions",
+				"version": "1.6.0"
+			},
+			{
+				"name": "generate-object-property",
+				"version": "2.0.1"
+			},
+			{
+				"name": "generate-string",
+				"version": "1.0.2"
+			},
+			{
+				"name": "hypercore",
+				"version": "11.41.4"
+			},
+			{
+				"name": "hypercore-crypto",
+				"version": "3.7.0"
+			},
+			{
+				"name": "hypercore-errors",
+				"version": "1.5.0"
+			},
+			{
+				"name": "hypercore-id-encoding",
+				"version": "1.3.0"
+			},
+			{
+				"name": "hypercore-storage",
+				"version": "3.5.0"
+			},
+			{
+				"name": "hyperschema",
+				"version": "1.26.2"
+			},
+			{
+				"name": "index-encoder",
+				"version": "3.5.0"
+			},
+			{
+				"name": "is-options",
+				"version": "1.0.2"
+			},
+			{
+				"name": "nanoassert",
+				"version": "2.0.0"
+			},
+			{
+				"name": "noise-curve-ed",
+				"version": "2.1.0"
+			},
+			{
+				"name": "noise-handshake",
+				"version": "4.2.1"
+			},
+			{
+				"name": "protomux",
+				"version": "3.13.1"
+			},
+			{
+				"name": "queue-tick",
+				"version": "1.0.1"
+			},
+			{
+				"name": "quickbit-native",
+				"version": "2.4.9"
+			},
+			{
+				"name": "quickbit-universal",
+				"version": "2.2.1"
+			},
+			{
+				"name": "random-array-iterator",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ready-resource",
+				"version": "1.2.0"
+			},
+			{
+				"name": "refcounter",
+				"version": "1.0.0"
+			},
+			{
+				"name": "require-addon",
+				"version": "1.3.0"
+			},
+			{
+				"name": "resolve-reject-promise",
+				"version": "1.1.0"
+			},
+			{
+				"name": "resource-on-exit",
+				"version": "1.0.0"
+			},
+			{
+				"name": "rocksdb-native",
+				"version": "3.21.1"
+			},
+			{
+				"name": "safety-catch",
+				"version": "1.0.3"
+			},
+			{
+				"name": "scope-lock",
+				"version": "1.2.4"
+			},
+			{
+				"name": "signal-promise",
+				"version": "1.0.3"
+			},
+			{
+				"name": "simdle-native",
+				"version": "1.3.10"
+			},
+			{
+				"name": "simdle-universal",
+				"version": "1.1.3"
+			},
+			{
+				"name": "sodium-native",
+				"version": "5.2.2"
+			},
+			{
+				"name": "sodium-secretstream",
+				"version": "1.2.0"
+			},
+			{
+				"name": "sodium-universal",
+				"version": "5.0.1"
+			},
+			{
+				"name": "streamx",
+				"version": "2.28.1"
+			},
+			{
+				"name": "teex",
+				"version": "1.0.1"
+			},
+			{
+				"name": "text-decoder",
+				"version": "1.2.7"
+			},
+			{
+				"name": "timeout-refresh",
+				"version": "2.0.1"
+			},
+			{
+				"name": "unslab",
+				"version": "1.3.1"
+			},
+			{
+				"name": "which-runtime",
+				"version": "1.4.0"
+			},
+			{
+				"name": "xache",
+				"version": "1.3.0"
+			},
+			{
+				"name": "z32",
+				"version": "1.1.0"
+			}
+		]
+	}
+]
