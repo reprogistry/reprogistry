@@ -1,0 +1,93 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-11T14:57:53.844Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "express-ejs-layouts@0.1.0",
+			"name": "express-ejs-layouts",
+			"version": "0.1.0",
+			"location": "https://registry.npmjs.org/express-ejs-layouts/-/express-ejs-layouts-0.1.0.tgz",
+			"integrity": "sha512-CIRgwKUYT76KA6+0KbzCYY1Nl7+iP6yWpniwXVkzUYfi5rX649zXT0C8JYGi9s8Lp4gU8D18OP5QrhZHKAqk+A==",
+			"publishedAt": "2012-04-28T22:12:07.549Z",
+			"publishedWith": {
+				"node": "v0.6.9",
+				"npm": "1.1.18"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/Soarez/express-ejs-layouts.git",
+			"spec": "github:Soarez/express-ejs-layouts#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "a8b987d4ce2315e875a8cb8e9cfe602927b928571ff734e05cccbf683c306c87",
+					"size": 30,
+					"status": "missing-in-source"
+				},
+				"Readme.md": {
+					"diff": "--- published/Readme.md\n+++ rebuilt/Readme.md\n@@ -1,75 +1,294 @@\n-Layout support for ejs in express.\n+# express-ejs-layouts\n+\n+> Layout support for ejs in express\n+\n+[![npm version](https://badge.fury.io/js/express-ejs-layouts.svg)](https://badge.fury.io/js/express-ejs-layouts)\n+[![build status](https://secure.travis-ci.org/soarez/express-ejs-layouts.svg)](http://travis-ci.org/Soarez/express-ejs-layouts)\n \n ## Installation\n-    npm install express-ejs-layouts\n+\n+```sh\n+$ npm install express-ejs-layouts\n+```\n+\n+## Example\n+\n+Check the example folder.\n+\n+1. `git clone https://github.com/soarez/express-ejs-layouts.git`\n+2. `cd express-ejs-layouts`\n+3. `npm install`\n+4. `node example`\n+5. Open http://localhost:3000/\n \n ## Usage\n-    var express = require('express')\n-      , app = express()\n-      , expressLayouts = require('express-ejs-layouts')\n-    \n-    app.set('view engine', 'ejs')\n-    app.set('layout', 'myLayout') // defaults to 'layout'     \n-\n-    app.use(expressLayouts)\n-    app.use(app.router)\n-    \n-    app.get('/', function(req, res){\n-      res.render('aView', { layout: 'someSpecificLayout' })\n-    })\n \n-    app.listen(3000)\n+```javascript\n+var express = require('express');\n+var expressLayouts = require('express-ejs-layouts');\n+\n+var app = express();\n+\n+app.set('view engine', 'ejs');\n+\n+app.use(expressLayouts);\n \n-## contentFor\n+app.get('/', function(req, res) {\n+  var locals = {\n+    title: 'Page Title',\n+    description: 'Page Description',\n+    header: 'Page Header'\n+  };\n+  res.render('the-view', locals);\n+});\n+\n+app.listen(3000);\n+```\n+\n+\n+### `contentFor`\n \n A view\n \n-    somebody\n-    <%- contentFor('foo') %>\n-    club\n-    <%- contentFor('bar') %>\n-    fight\n+```ejs\n+tyler\n+<%- contentFor('foo') %>\n+club\n+<%- contentFor('bar') %>\n+fight\n+```\n \n With a layout\n \n-    <%-bar%> <%-foo%>\n-    <%-body%>\n+```ejs\n+<%-bar%> <%-foo%>\n+<%-body%>\n+```\n \n Renders\n \n-    fight club\n-    somebody\n+```\n+fight club\n",
+					"match": false,
+					"packageHash": "80ff744edc9a596c2291c0747e2aa1bd84af35ede4228e1a4ae65ab9907ab01b",
+					"size": 1202,
+					"sourceHash": "263452061792ad5d063af2eb1b5b7e2714eabd4bb48d589898101e29d844ed97",
+					"status": "content"
+				},
+				"lib/express-layouts.js": {
+					"diff": "--- published/lib/express-layouts.js\n+++ rebuilt/lib/express-layouts.js\n@@ -1,93 +1,117 @@\n-var contentPattern = '&&<>&&'\n+/*jslint sloppy:true indent:2 plusplus:true regexp:true*/\n+\n+var contentPattern = '&&<>&&';\n \n function contentFor(contentName) {\n-  return contentPattern + contentName + contentPattern\n+  return contentPattern + contentName + contentPattern;\n }\n \n function parseContents(locals) {\n-  var str = locals.body\n-  var regex = new RegExp('\\n?' + contentPattern + '.+?' + contentPattern + '\\n?', 'g')\n-  var split = str.split(regex)\n-  var matches = str.match(regex)\n-\n-  locals.body = split[0]\n-\n-  if (matches != null) \n-  matches.forEach(function(match) {\n-\n-    var subRegex = new RegExp(match + '.+?\\n?' + contentPattern + '.+?' + contentPattern)\n-\n-    var name = match.split(contentPattern)[1]\n-    var content;\n-  \n-    var subMatch = str.match(subRegex)\n-    if (subMatch != null) {\n-      content = subMatch[0].replace(regex, '')\n-    } else {\n-      content = split[split.length - 1]\n-    }\n-\n-    locals[name] = content\n-  })\n+  var name, i = 1, str = locals.body,\n+    regex = new RegExp('\\r?\\n?' + contentPattern + '.+?' + contentPattern + '\\r?\\n?', 'g'),\n+    split = str.split(regex),\n+    matches = str.match(regex);\n+\n+  locals.body = split[0];\n+\n+  if (matches !== null) {\n+    matches.forEach(function (match) {\n+      name = match.split(contentPattern)[1];\n+      locals[name] = split[i];\n+      i++;\n+    });\n+  }\n }\n \n function parseScripts(locals) {\n-  var str = locals.body\n-  locals.script = ''\n-  \n-  var regex = /\\<script(.|\\n)*?\\>(.|\\n)*?\\<\\/script\\>/g\n+  var str = locals.body, regex = /\\<script[\\s\\S]*?\\>[\\s\\S]*?\\<\\/script\\>/g;\n+\n   if (regex.test(str)) {\n     locals.body = str.replace(regex, '');\n     locals.script = str.match(regex).join('\\n');\n   }\n }\n \n-module.exports = exports = function(req, res, next) {\n-  var render = res.render;\n-  \n-  res.render = function(view, options, fn) {\n-    \n-    var options = options || {};\n-    \n-    // support callback function as second arg\n-    if ('function' == typeof options) {\n-      fn = options, options = {};\n+function parseStyles(locals) {\n+  var str = locals.body, regex = /(?:\\<style[\\s\\S]*?\\>[\\s\\S]*?\\<\\/style\\>)|(?:\\<link[\\s\\S]*?\\>(?:\\<\\/link\\>)?)/g;\n+\n+  if (regex.test(str)) {\n+    locals.body = str.replace(regex, '');\n+    locals.style = str.match(regex).join('\\n');\n+  }\n+}\n+\n+function parseMetas(locals) {\n+  var str = locals.body, regex = /\\<meta[\\s\\S]*?\\>/g;\n+\n+  if (regex.test(str)) {\n+    locals.body = str.replace(regex, '');\n+    locals.meta = str.match(regex).join('\\n');\n+  }\n+}\n+\n+module.exports = function (req, res, next) {\n+  if(!res.__render) res.__render = res.render;\n+\n+  res.render = function (view, options, fn) {\n+    var layout, self = this, app = req.app,\n",
+					"match": false,
+					"packageHash": "603912953fbf8911944674cd542d1666c671e3ff26442761d87d2e90df64b104",
+					"size": 2261,
+					"sourceHash": "ae05a8b0cf80944e844bb81d5d79fe003c91603ed0ab11565e587652f1306906",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -2,22 +2,24 @@\n   \"author\": \"Igor Soarez <igorsoarez@gmail.com>\",\n   \"name\": \"express-ejs-layouts\",\n   \"description\": \"Layout support for ejs in express.\",\n-  \"keywords\": [\"express\", \"layout\", \"ejs\"],\n-  \"version\": \"0.1.0\",\n+  \"keywords\": [\n+    \"express\",\n+    \"layout\",\n+    \"ejs\"\n+  ],\n+  \"version\": \"2.5.1\",\n   \"main\": \"lib/express-layouts.js\",\n   \"dependencies\": {},\n   \"devDependencies\": {\n-    \"express\": \"3.0.X\",\n-    \"ejs\": \"*\",\n+    \"express\": \"*\",\n+    \"supertest\": \"*\",\n+    \"ejs\": \"^3.1.7\",\n     \"mocha\": \"*\",\n     \"should\": \"*\"\n   },\n   \"optionalDependencies\": {},\n-  \"engines\": {\n-    \"node\": \"*\"\n-  },\n   \"scripts\": {\n-    \"test\": \"make test\"\n+    \"test\": \"mocha\"\n   },\n   \"repository\": \"git://github.com/Soarez/express-ejs-layouts.git\"\n }\n",
+					"match": false,
+					"packageHash": "a92f7011adbaba422a93d90aadfd9fc0ea02cbd47658480a80744c052d333614",
+					"size": 546,
+					"sourceHash": "c7380994bc850d7286a790c6d9b376dc1ec757d947e022bac3c1ed4d97a979f7",
+					"status": "content"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/views/layout.ejs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/views/view.ejs": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 5,
+				"missingInSource": 1,
+				"score": 0,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": []
+	}
+]
