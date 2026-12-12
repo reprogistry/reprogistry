@@ -1,0 +1,882 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-12T14:46:17.775Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.8.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "license-check@1.0.0",
+			"name": "license-check",
+			"version": "1.0.0",
+			"location": "https://registry.npmjs.org/license-check/-/license-check-1.0.0.tgz",
+			"integrity": "sha512-zZCTHmQH6MHAZbAEuP0z9j/UUz4JAYZd+R32s1u0Q0aK7dZa/mMOF3Z+KIpxWylXILLkKObyRwIPJztJEqJD9w==",
+			"publishedAt": "2016-04-25T17:05:03.630Z",
+			"publishedWith": {
+				"node": "5.10.1",
+				"npm": "3.8.3"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/magemello/license-check.git",
+			"spec": "github:magemello/license-check#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "2a8dfe8b518be5e65303bfa4dec70f5d807fe2c984b8d6d14841d93b74c5fed1",
+					"size": 33,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,6 +1,6 @@\n language: node_js\n node_js:\n   - '5'\n-  - '4'\n-  - '0.12'\n-  - '0.10'\n+script: npm run coverage\n+# Send coverage data to Coveralls\n+after_script: \"cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\"\n",
+					"match": false,
+					"packageHash": "5bf57a8677ada044bbc32ca0639643ae6418edf2992af38fd8ccf5e1e4d1e47b",
+					"size": 65,
+					"sourceHash": "9e29490b28d186973a2d0acb78764004ed2fe9716064ff4934d5bdf96e86c87e",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,3 +1,112 @@\n-module.exports = function () {\n-\tconsole.log(\"This is a message from the demo package\");\n+/**\n+ * Created by mromano on 27/04/2016.\n+ */\n+var path = require('path'),\n+\tvfs = require('vinyl-fs'),\n+\tlicense = require('gulp-license-check'),\n+\tgutil = require('gulp-util');\n+\n+/**\n+ * license-check plugin, check the presence of a specific header in all the files of a project.\n+ *\n+ * @type {config} config - configuration object.\n+ *        @typedef config\n+ *        @type {object}\n+ *              @param {string[]} ['** / *'] src - Path of the files you want to be checked by the plugin.\n+ *            @param {string} path - The license header template file path.\n+ *            @param {boolean} [true] blocking - Enable the plugin to block the build in case of error .\n+ *            @param {boolean} [true] logInfo - Enable info log .\n+ *            @param {boolean} [true] logError - Enable errors log.\n+ *\n+ * @returns {object} extension to check the header.\n+ */\n+module.exports.check = function (config) {\n+\n+\tvar mainFolder = process.cwd() || __dirname;\n+\n+\t/**\n+\t * Main execution function\n+\t *\n+\t * @returns {object} return the stream to make possible append pipe or listen on channel such on('data') on('error) .\n+\t */\n+\tfunction start(config) {\n+\t\tif (!isConfigurationParametersDefinedCorrectly(config)) {\n+\t\t\tthrow new Error('license-check - Configuration error');\n+\t\t}\n+\n+\t\tvar folders = [];\n+\t\tif (config.src) {\n+\t\t\tfolders = getFoldersToCheck(config.src);\n+\t\t}\n+\n+\t\tif (folders.length === 0) {\n+\t\t\tgutil.log('license-check', gutil.colors.red('{src} not defined or empty, the plugin will run with the default configuration: **/*'));\n+\t\t\tfolders = getDefaultFolders();\n+\t\t}\n+\n+\t\tvar src = vfs.src(folders);\n+\t\tsrc.pipe(license(config));\n+\t\treturn src;\n+\t}\n+\n+\t/**\n+\t * Return all the folders that the plugin have to check. Because the plugin is inside the node_modules\n+\t * folder, we prepended to all the path the absolute path of the main context of execution.\n+\t *\n+\t * @param {object} src - Path of the files you want to be checked by the plugin.\n+\t *\n+\t * @returns {string[]} Path of the files you want to be checked by the plugin with the absolute path of the context prepended.\n+\t */\n+\tfunction getFoldersToCheck(src) {\n+\t\tvar folders = [];\n+\t\tsrc.forEach(function (entry) {\n+\t\t\tif (entry.charAt(0) === '!') {\n+\t\t\t\tfolders.push(path.join('!' + mainFolder, entry.substring(1, entry.length)));\n+\t\t\t} else {\n+\t\t\t\tif (entry.charAt(0) === '/') {\n+\t\t\t\t\tfolders.push(entry);\n+\t\t\t\t} else {\n+\t\t\t\t\tfolders.push(path.join(mainFolder, entry));\n+\t\t\t\t}\n+\t\t\t}\n+\t\t});\n+\n+\t\treturn folders;\n+\t}\n+\n+\t/**\n+\t * Return the default folders to check in case no folder is set.\n+\t *\n+\t * @param {string[]} folders - Folders of the files you want to be checked by the plugin.\n+\t *\n+\t * @returns {string[]} return the default folders.\n+\t */\n+\tfunction getDefaultFolders() {\n+\t\treturn [path.join(mainFolder, '**/*'),\n+\t\t\tpath.join('!' + mainFolder, '/node_modules/**/*')];\n+\t}\n+\n+\t/**\n+\t * Check that the configuration parameter are setted correctly.\n+\t *\n+\t * @param {object} config - plugin configurations.\n+\t *\n+\t * @returns {boolean} return true if the parameters are set correctly.\n+\t */\n",
+					"match": false,
+					"packageHash": "e6d3b9e176e618c18bb5bc997ceb59ecc34797a6ff360ed8dac4e9969623e8a3",
+					"size": 91,
+					"sourceHash": "ef5a6c2b937368e29dd448891d62410001f3df890b0789550c9fd9a2dd7ab66e",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,33 +1,68 @@\n {\n   \"name\": \"license-check\",\n-  \"version\": \"1.0.0\",\n+  \"version\": \"1.1.5\",\n   \"description\": \"Npm module to check the presence of a specific header in all the files of a project. The plugin give to you a log of all the files where the header is missing. Never miss again a license header in a file.\",\n   \"main\": \"index.js\",\n+  \"repository\": \"https://github.com/magemello/license-check\",\n   \"scripts\": {\n-    \"test\": \"xo && mocha\"\n-  },\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"git+https://github.com/magemello/license-check.git\"\n+    \"test\": \"xo && mocha\",\n+    \"coverage\": \"istanbul cover _mocha -- -R spec\"\n   },\n   \"keywords\": [\n     \"check\",\n     \"license\",\n     \"header\"\n   ],\n-  \"author\": \"Mario Romano <mario.romano83@gmail.com> (http://magemello.github.io/)\",\n+  \"author\": {\n+    \"name\": \"Mario Romano\",\n+    \"email\": \"mario.romano83@gmail.com\",\n+    \"url\": \"http://magemello.github.io/\"\n+  },\n   \"license\": \"MIT\",\n   \"bugs\": {\n     \"url\": \"https://github.com/magemello/license-check/issues\"\n   },\n   \"homepage\": \"https://github.com/magemello/license-check#readme\",\n   \"devDependencies\": {\n+    \"coveralls\": \"^2.11.9\",\n     \"mocha\": \"^2.0.1\",\n     \"should\": \"*\",\n     \"xo\": \"^0.14.0\"\n   },\n+  \"dependencies\": {\n+    \"gulp-license-check\": \"^1.1.2\",\n+    \"istanbul\": \"^0.4.3\",\n+    \"gulp-util\": \"^3.0.7\",\n+    \"pkg-conf\": \"^1.1.2\",\n+    \"vinyl-fs\": \"^2.4.3\"\n+  },\n   \"directories\": {\n     \"test\": \"test\"\n   },\n-  \"dependencies\": {}\n+  \"bin\": {\n+    \"license-check\": \"bin/server.js\"\n+  },\n+  \"xo\": {\n+    \"overrides\": [\n+      {\n+        \"files\": \"test/*.js\",\n+        \"rules\": {\n+          \"max-nested-callbacks\": 0,\n+          \"handle-callback-err\": 0\n+        }\n+      }\n+    ],\n+    \"rules\": {\n+      \"no-lonely-if\": 0,\n+      \"one-var\": 0,\n+      \"no-path-concat\": 0,\n+      \"padded-blocks\": 0,\n+      \"no-mixed-requires\": 0,\n+      \"quotes\": [\n+        2,\n+        \"single\",\n+        \"avoid-escape\"\n+      ]\n+    }\n+  }\n }\n",
+					"match": false,
+					"packageHash": "08e7aa494cdeb65ce6d634a18ca2e2ef3ad25b35458644056ba59a55bfea5b98",
+					"size": 920,
+					"sourceHash": "817a50840c50b89731a0638fdbb8f09564b30456ee06b3180f53ae98d3b55ad1",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,6 +1,32 @@\n-# license-check [![Build Status](https://travis-ci.org/magemello/license-check.svg?branch=master)](https://travis-ci.org/magemello/license-check)\n+# license-check\n \n-> license-check is a Gulp extension to check the presence of a specific header in all the files of a project. The plugin give to you a log of all the files where the header is missing. Never miss again a license header in a file.\n+<p>\n+  <a title='Build Status' href='https://travis-ci.org/magemello/license-check'>\n+    <img src='https://travis-ci.org/magemello/license-check.svg?branch=master' alt='travis Status' />\n+  </a>\n+  <a href='https://coveralls.io/github/magemello/icense-check?branch=master'>\n+    <img src='https://coveralls.io/repos/github/magemello/license-check/badge.svg?branch=master' alt='Coverage Status' />\n+  </a>\n+  <a href='https://www.npmjs.com/package/license-check'>\n+    <img src='https://img.shields.io/npm/dm/license-check.svg' alt='npm downloads' />\n+  </a>\n+  <a href='https://raw.githubusercontent.com/magemello/license-check/master/license'>\n+     <img src='https://img.shields.io/badge/license-MIT-blue.svg' alt='license' />\n+  </a>\n+  <a href='https://www.youtube.com/watch?v=9auOCbH5Ns4'>\n+     <img src='https://img.shields.io/badge/unicorn-approved-ff69b4.svg' alt='unicorn' />\n+  </a>\n+  <a href='http://magemello.github.io/blog.html'>\n+     <img src='https://img.shields.io/badge/style-blog-blue.svg?label=my' alt='my blog' />\n+  </a>\n+  <a href='http://magemello.github.io'>\n+     <img src='https://img.shields.io/badge/style-portfolio-orange.svg?label=my' alt='my portfolio' />\n+  </a>\n+</p>\n+\n+> license-check is a npm plugin to check the presence of a specific header in all the files of a project, and give to you a log of all the files where the header is missing. Never miss again a license header in a file.\n+\n+>If you want to run this plugin from gulp you can use [gulp-license-check](https://github.com/magemello/gulp-license-check).\n \n ## Install\n \n@@ -10,31 +36,65 @@\n \n ## Usage\n \n+You can use this plugin in two ways:\n+- [Run it from npm](#run-it-from-npm)\n+- [Including it in your node app](#include-it-in-your-node-app)\n+\n+#### Run it from npm\n+\n+Add the following lines to your package.json :\n ```json\n-{\n-  \"name\": \"awesome-package\",\n-  \"scripts\": {\n-    \"test\": \"licensecheck\"\n-  },\n-  \"devDependencies\": {\n-    \"license-check\": \"^0.0.1\"\n+\"scripts\": {\n+    \"licensecheck\": \"license-check\",\n+},\n+\"license-check-config\": {\n+    \"src\": [\n+      \"test/**/*\",\n+      \"src/**/*.js\",\n+      \"/usr/lib\",\n+      \"index.js\",\n+      \"!./node_modules/**/*\"\n+    ],\n+    \"path\": \"assets/header.txt\",\n+    \"blocking\": false,\n+    \"logInfo\": false,\n+    \"logError\": true\n   }\n-}\n+```\n \n+Then run from the terminal :\n+```\n+$ npm run licensecheck\n ```\n \n-#### Options\n+The license-check-config section is mandatory, without this section the plugin will not work.\n+\n+#### Include it in your node app\n \n-**path**: {string} . Path of your header file, this is the header that has to match in all the files of the project.<br />\n-**blocking**: {boolean} default true. If it's true, in case of missing header will block the build.<br />\n-**log**: {boolean} default true. If it's false the plugin doesn't not show the log in the console.<br />\n+```javascript\n+var license = require('license-check');\n \n+license.check({\n+\tsrc: [\n+\t\t'**/*',\n+\t\t'/usr/lib',\n+\t\t'!./node_modules/**/*'\n+\t],\n+\tpath: \"assets/header.txt\",\n+\tblocking: false,\n+\tlogInfo: false,\n",
+					"match": false,
+					"packageHash": "9c703d3d98a2f30bfc215b1833e9935c3a862856f3862e672ad5c1191431968e",
+					"size": 1172,
+					"sourceHash": "a755caf8461d33385333f4b21e18d1fa74e30134c25d79de14df118e3493883f",
+					"status": "content"
+				},
+				"test/test.js": {
+					"diff": "--- published/test/test.js\n+++ rebuilt/test/test.js\n@@ -0,0 +1,88 @@\n+'use strict';\n+/* global describe, it */\n+\n+var assert = require('assert'),\n+\tlicense = require('../');\n+\n+require('mocha');\n+\n+describe('license-check', function () {\n+\n+\tdescribe('behaviour tests', function () {\n+\n+\t\tit('should execute without errors', function (done) {\n+\t\t\tvar stream = license.check({\n+\t\t\t\tsrc: [\n+\t\t\t\t\t'**/*',\n+\t\t\t\t\t'!./node_modules/**/*'\n+\t\t\t\t],\n+\t\t\t\tpath: 'test/fixture/header.txt',\n+\t\t\t\tblocking: false,\n+\t\t\t\tlogInfo: false,\n+\t\t\t\tlogError: false\n+\t\t\t});\n+\n+\t\t\tstream.on('end', function () {\n+\t\t\t\tdone();\n+\t\t\t});\n+\t\t});\n+\n+\t\tit('should check defualt folder if no src folder is provided', function (done) {\n+\t\t\tvar stream = license.check({\n+\t\t\t\tpath: 'test/fixture/header.txt',\n+\t\t\t\tblocking: false,\n+\t\t\t\tlogInfo: false,\n+\t\t\t\tlogError: false\n+\t\t\t});\n+\n+\t\t\tstream.on('end', function () {\n+\t\t\t\tdone();\n+\t\t\t});\n+\t\t});\n+\n+\t\tit('should throw an error when {path} is empty', function (done) {\n+\t\t\tvar shouldthrowError = function () {\n+\t\t\t\tlicense.check({\n+\t\t\t\t\tsrc: [\n+\t\t\t\t\t\t'**/*',\n+\t\t\t\t\t\t'/usr/lib',\n+\t\t\t\t\t\t'!./node_modules/**/*'\n+\t\t\t\t\t],\n+\t\t\t\t\tpath: '',\n+\t\t\t\t\tblocking: false,\n+\t\t\t\t\tlogInfo: false,\n+\t\t\t\t\tlogError: false\n+\t\t\t\t});\n+\t\t\t};\n+\n+\t\t\tassert.throws(shouldthrowError, Error, 'license-check - Configuration error');\n+\n+\t\t\tdone();\n+\t\t});\n+\n+\t\tit('should throw an error when {path} is undefined', function (done) {\n+\t\t\tvar shouldthrowError = function () {\n+\t\t\t\tlicense.check({\n+\t\t\t\t\tsrc: [\n+\t\t\t\t\t\t'**/*',\n+\t\t\t\t\t\t'/usr/lib',\n+\t\t\t\t\t\t'!./node_modules/**/*'\n+\t\t\t\t\t],\n+\t\t\t\t\tblocking: false,\n+\t\t\t\t\tlogInfo: false,\n+\t\t\t\t\tlogError: true\n+\t\t\t\t});\n+\t\t\t};\n+\n+\t\t\tassert.throws(shouldthrowError, Error, 'license-check - Configuration error');\n+\n+\t\t\tdone();\n+\t\t});\n+\n+\t\tit('should throw an error if no config is provided', function (done) {\n+\t\t\tassert.throws(license.check, Error, 'license-check - Configuration error');\n+\n+\t\t\tdone();\n+\t\t});\n+\t});\n+});\n",
+					"match": false,
+					"packageHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+					"size": 0,
+					"sourceHash": "a54c97e09e1bd62607bd8825efd9a146e0815273896573895046153a24f96bc1",
+					"status": "content"
+				},
+				"bin/server.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixture/header.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixture/ko.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixture/ok.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 5,
+				"matchingFiles": 2,
+				"missingInPackage": 4,
+				"missingInSource": 1,
+				"score": 0.16666666666666666,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "abbrev",
+				"version": "1.0.9"
+			},
+			{
+				"name": "amdefine",
+				"version": "1.0.1"
+			},
+			{
+				"name": "ansi-gray",
+				"version": "0.1.1"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "2.1.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "2.2.1"
+			},
+			{
+				"name": "ansi-wrap",
+				"version": "0.1.0"
+			},
+			{
+				"name": "argparse",
+				"version": "1.0.10"
+			},
+			{
+				"name": "arr-diff",
+				"version": "2.0.0"
+			},
+			{
+				"name": "arr-flatten",
+				"version": "1.1.0"
+			},
+			{
+				"name": "array-differ",
+				"version": "1.0.0"
+			},
+			{
+				"name": "array-uniq",
+				"version": "1.0.3"
+			},
+			{
+				"name": "array-unique",
+				"version": "0.2.1"
+			},
+			{
+				"name": "async",
+				"version": "1.5.2"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "beeper",
+				"version": "1.1.1"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.22"
+			},
+			{
+				"name": "braces",
+				"version": "1.8.5"
+			},
+			{
+				"name": "chalk",
+				"version": "1.1.3"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "clone-stats",
+				"version": "0.0.1"
+			},
+			{
+				"name": "color-support",
+				"version": "1.1.3"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "convert-source-map",
+				"version": "1.9.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "dateformat",
+				"version": "2.2.0"
+			},
+			{
+				"name": "deep-is",
+				"version": "0.1.4"
+			},
+			{
+				"name": "duplexer",
+				"version": "0.1.2"
+			},
+			{
+				"name": "duplexer2",
+				"version": "0.0.2"
+			},
+			{
+				"name": "duplexify",
+				"version": "3.7.1"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "end-of-stream",
+				"version": "1.4.5"
+			},
+			{
+				"name": "error-ex",
+				"version": "1.3.4"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "escodegen",
+				"version": "1.8.1"
+			},
+			{
+				"name": "esprima",
+				"version": "2.7.3"
+			},
+			{
+				"name": "estraverse",
+				"version": "1.9.3"
+			},
+			{
+				"name": "esutils",
+				"version": "2.0.3"
+			},
+			{
+				"name": "event-stream",
+				"version": "3.3.5"
+			},
+			{
+				"name": "expand-brackets",
+				"version": "0.1.5"
+			},
+			{
+				"name": "expand-range",
+				"version": "1.8.2"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "extend-shallow",
+				"version": "2.0.1"
+			},
+			{
+				"name": "extglob",
+				"version": "0.3.2"
+			},
+			{
+				"name": "is-extglob",
+				"version": "1.0.0"
+			},
+			{
+				"name": "fancy-log",
+				"version": "1.3.3"
+			},
+			{
+				"name": "fast-levenshtein",
+				"version": "2.0.6"
+			},
+			{
+				"name": "filename-regex",
+				"version": "2.0.1"
+			},
+			{
+				"name": "fill-range",
+				"version": "2.2.4"
+			},
+			{
+				"name": "find-up",
+				"version": "1.1.2"
+			},
+			{
+				"name": "first-chunk-stream",
+				"version": "2.0.0"
+			},
+			{
+				"name": "for-in",
+				"version": "1.0.2"
+			},
+			{
+				"name": "for-own",
+				"version": "0.1.5"
+			},
+			{
+				"name": "from",
+				"version": "0.1.7"
+			},
+			{
+				"name": "glob",
+				"version": "5.0.15"
+			},
+			{
+				"name": "glob-base",
+				"version": "0.3.0"
+			},
+			{
+				"name": "glob-parent",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-glob",
+				"version": "2.0.1"
+			},
+			{
+				"name": "glob-parent",
+				"version": "3.1.0"
+			},
+			{
+				"name": "glob-stream",
+				"version": "5.3.5"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.0.34"
+			},
+			{
+				"name": "through2",
+				"version": "0.6.5"
+			},
+			{
+				"name": "glogg",
+				"version": "1.0.2"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.12"
+			},
+			{
+				"name": "gulp-license-check",
+				"version": "1.2.1"
+			},
+			{
+				"name": "gulp-sourcemaps",
+				"version": "1.6.0"
+			},
+			{
+				"name": "vinyl",
+				"version": "1.2.0"
+			},
+			{
+				"name": "gulp-util",
+				"version": "3.0.8"
+			},
+			{
+				"name": "gulplog",
+				"version": "1.0.0"
+			},
+			{
+				"name": "handlebars",
+				"version": "4.7.10"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "has-ansi",
+				"version": "2.0.0"
+			},
+			{
+				"name": "has-flag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "has-gulplog",
+				"version": "0.1.0"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "is-arrayish",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-buffer",
+				"version": "1.1.6"
+			},
+			{
+				"name": "is-dotfile",
+				"version": "1.0.3"
+			},
+			{
+				"name": "is-equal-shallow",
+				"version": "0.1.3"
+			},
+			{
+				"name": "is-extendable",
+				"version": "0.1.1"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-glob",
+				"version": "3.1.0"
+			},
+			{
+				"name": "is-number",
+				"version": "2.1.0"
+			},
+			{
+				"name": "is-posix-bracket",
+				"version": "0.1.1"
+			},
+			{
+				"name": "is-primitive",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-stream",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-utf8",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-valid-glob",
+				"version": "0.3.0"
+			},
+			{
+				"name": "isarray",
+				"version": "0.0.1"
+			},
+			{
+				"name": "isexe",
+				"version": "2.0.0"
+			},
+			{
+				"name": "isobject",
+				"version": "2.1.0"
+			},
+			{
+				"name": "istanbul",
+				"version": "0.4.5"
+			},
+			{
+				"name": "supports-color",
+				"version": "3.2.3"
+			},
+			{
+				"name": "js-yaml",
+				"version": "3.6.1"
+			},
+			{
+				"name": "json-stable-stringify-without-jsonify",
+				"version": "1.0.1"
+			},
+			{
+				"name": "kind-of",
+				"version": "3.2.2"
+			},
+			{
+				"name": "lazystream",
+				"version": "1.0.1"
+			},
+			{
+				"name": "levn",
+				"version": "0.3.0"
+			},
+			{
+				"name": "load-json-file",
+				"version": "1.1.0"
+			},
+			{
+				"name": "lodash._basecopy",
+				"version": "3.0.1"
+			},
+			{
+				"name": "lodash._basetostring",
+				"version": "3.0.1"
+			},
+			{
+				"name": "lodash._basevalues",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._getnative",
+				"version": "3.9.1"
+			},
+			{
+				"name": "lodash._isiterateecall",
+				"version": "3.0.9"
+			},
+			{
+				"name": "lodash._reescape",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._reevaluate",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._reinterpolate",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._root",
+				"version": "3.0.1"
+			},
+			{
+				"name": "lodash.escape",
+				"version": "3.2.0"
+			},
+			{
+				"name": "lodash.isarguments",
+				"version": "3.1.0"
+			},
+			{
+				"name": "lodash.isarray",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash.isequal",
+				"version": "4.5.0"
+			},
+			{
+				"name": "lodash.keys",
+				"version": "3.1.2"
+			},
+			{
+				"name": "lodash.restparam",
+				"version": "3.6.1"
+			},
+			{
+				"name": "lodash.template",
+				"version": "3.6.2"
+			},
+			{
+				"name": "lodash.templatesettings",
+				"version": "3.1.1"
+			},
+			{
+				"name": "map-stream",
+				"version": "0.0.7"
+			},
+			{
+				"name": "math-random",
+				"version": "1.0.4"
+			},
+			{
+				"name": "merge-stream",
+				"version": "1.0.1"
+			},
+			{
+				"name": "micromatch",
+				"version": "2.3.11"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.1.5"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.0"
+			},
+			{
+				"name": "mkdirp",
+				"version": "0.5.6"
+			},
+			{
+				"name": "multipipe",
+				"version": "0.1.2"
+			},
+			{
+				"name": "neo-async",
+				"version": "2.6.2"
+			},
+			{
+				"name": "nopt",
+				"version": "3.0.6"
+			},
+			{
+				"name": "normalize-path",
+				"version": "2.1.1"
+			},
+			{
+				"name": "object-assign",
+				"version": "3.0.0"
+			},
+			{
+				"name": "object.omit",
+				"version": "2.0.1"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "optionator",
+				"version": "0.8.3"
+			},
+			{
+				"name": "ordered-read-streams",
+				"version": "0.3.0"
+			},
+			{
+				"name": "parse-glob",
+				"version": "3.0.4"
+			},
+			{
+				"name": "parse-json",
+				"version": "2.2.0"
+			},
+			{
+				"name": "parse-node-version",
+				"version": "1.0.1"
+			},
+			{
+				"name": "path-dirname",
+				"version": "1.0.2"
+			},
+			{
+				"name": "path-exists",
+				"version": "2.1.0"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "pause-stream",
+				"version": "0.0.11"
+			},
+			{
+				"name": "pify",
+				"version": "2.3.0"
+			},
+			{
+				"name": "pinkie",
+				"version": "2.0.4"
+			},
+			{
+				"name": "pinkie-promise",
+				"version": "2.0.1"
+			},
+			{
+				"name": "pkg-conf",
+				"version": "1.1.3"
+			},
+			{
+				"name": "object-assign",
+				"version": "4.1.1"
+			},
+			{
+				"name": "prelude-ls",
+				"version": "1.1.2"
+			},
+			{
+				"name": "preserve",
+				"version": "0.2.0"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "randomatic",
+				"version": "3.1.1"
+			},
+			{
+				"name": "is-number",
+				"version": "4.0.0"
+			},
+			{
+				"name": "kind-of",
+				"version": "6.0.3"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.1.14"
+			},
+			{
+				"name": "regex-cache",
+				"version": "0.4.4"
+			},
+			{
+				"name": "remove-trailing-separator",
+				"version": "1.1.0"
+			},
+			{
+				"name": "repeat-element",
+				"version": "1.1.4"
+			},
+			{
+				"name": "repeat-string",
+				"version": "1.6.1"
+			},
+			{
+				"name": "replace-ext",
+				"version": "0.0.1"
+			},
+			{
+				"name": "resolve",
+				"version": "1.1.7"
+			},
+			{
+				"name": "source-map",
+				"version": "0.2.0"
+			},
+			{
+				"name": "sparkles",
+				"version": "1.0.1"
+			},
+			{
+				"name": "split",
+				"version": "1.0.1"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.0.3"
+			},
+			{
+				"name": "stream-combiner",
+				"version": "0.2.2"
+			},
+			{
+				"name": "stream-shift",
+				"version": "1.0.3"
+			},
+			{
+				"name": "string_decoder",
+				"version": "0.10.31"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "3.0.1"
+			},
+			{
+				"name": "strip-bom",
+				"version": "2.0.0"
+			},
+			{
+				"name": "strip-bom-stream",
+				"version": "2.0.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "2.0.0"
+			},
+			{
+				"name": "symbol",
+				"version": "0.2.3"
+			},
+			{
+				"name": "through",
+				"version": "2.3.8"
+			},
+			{
+				"name": "through2",
+				"version": "2.0.5"
+			},
+			{
+				"name": "through2-filter",
+				"version": "2.0.0"
+			},
+			{
+				"name": "time-stamp",
+				"version": "1.1.0"
+			},
+			{
+				"name": "to-absolute-glob",
+				"version": "0.1.1"
+			},
+			{
+				"name": "type-check",
+				"version": "0.3.2"
+			},
+			{
+				"name": "uglify-js",
+				"version": "3.19.3"
+			},
+			{
+				"name": "unique-stream",
+				"version": "2.4.0"
+			},
+			{
+				"name": "through2-filter",
+				"version": "3.0.0"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "vali-date",
+				"version": "1.0.0"
+			},
+			{
+				"name": "vinyl",
+				"version": "0.5.3"
+			},
+			{
+				"name": "vinyl-file",
+				"version": "2.0.0"
+			},
+			{
+				"name": "vinyl-fs",
+				"version": "2.4.4"
+			},
+			{
+				"name": "first-chunk-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "strip-bom-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "which",
+				"version": "1.3.1"
+			},
+			{
+				"name": "word-wrap",
+				"version": "1.2.5"
+			},
+			{
+				"name": "wordwrap",
+				"version": "1.0.0"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			}
+		]
+	}
+]
