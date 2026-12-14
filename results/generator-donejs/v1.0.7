@@ -1,0 +1,246 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-14T09:48:00.973Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:5.0.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "generator-donejs@1.0.7",
+			"name": "generator-donejs",
+			"version": "1.0.7",
+			"location": "https://registry.npmjs.org/generator-donejs/-/generator-donejs-1.0.7.tgz",
+			"integrity": "sha512-FNpENxegcgNH14MSwlTcKrkK/TTWNleH85m4wjJPfZmk2NTqdEeSySlUC20wyYBVpMP5A/rgGUP82/3ozCie7A==",
+			"publishedAt": "2017-07-24T21:38:27.818Z",
+			"publishedWith": {
+				"node": "8.1.3",
+				"npm": "5.3.0"
+			},
+			"dependencies": {
+				"generator-license": "^5.1.0",
+				"is-valid-element-name": "^1.0.0",
+				"lodash": "^3.10.0",
+				"lodash-inflection": "^1.3.2",
+				"lodash.upperfirst": "^4.1.2",
+				"q": "^1.4.1",
+				"semver": "^5.1.0",
+				"validate-npm-package-name": "^2.2.2",
+				"whatwg-url": "^4.3.0",
+				"yeoman-generator": "^1.1.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+ssh://git@github.com/donejs/generator-donejs.git",
+			"spec": "github:donejs/generator-donejs#6b23b9aca690fd1f916b50edc8cc951d5a23b505"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"app/index.js": {
+					"diff": "--- published/app/index.js\n+++ rebuilt/app/index.js\n@@ -1,4 +1,5 @@\n-var validate = require(\"validate-npm-package-name\");\n+var gitConfig = require('git-config');\n+var validate = require('validate-npm-package-name');\n var BaseGenerator = require('../lib/baseGenerator');\n var path = require('path');\n var _ = require('lodash');\n@@ -6,9 +7,9 @@\n var npmVersion = utils.npmVersion;\n var getKeywords = utils.getKeywords;\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.pkg = this.fs.readJSON(this.destinationPath('package.json'), {});\n \n@@ -36,12 +37,18 @@\n       'index.md',\n       'styles.less',\n       'test.js',\n+      'is-dev.js',\n       'models/fixtures/fixtures.js',\n       'models/test.js'\n     ];\n-  },\n+  }\n+\n+  initializing() {\n+    this.gitConfig = gitConfig.sync();\n+    this.gitConfig.user = this.gitConfig.user || {};\n+  }\n \n-  prompting: function () {\n+  prompting() {\n     var done = this.async();\n \n     npmVersion(function(err, version){\n@@ -76,16 +83,19 @@\n         name: 'authorName',\n         message: 'Author\\'s Name',\n         when: !this.pkg.author,\n+        default: this.gitConfig.user.name,\n         store: true\n       }, {\n         name: 'authorEmail',\n         message: 'Author\\'s Email',\n         when: !this.pkg.author,\n+        default: this.gitConfig.user.email,\n         store: true\n       }, {\n         name: 'authorUrl',\n         message: 'Author\\'s Homepage',\n         when: !this.pkg.author,\n+        default: 'https://donejs.com',\n         store: true\n       }, {\n         name: 'keywords',\n@@ -97,7 +107,11 @@\n         default: version.major\n       }];\n \n-      this.prompt(prompts).then(function(props) {\n+      var promptsPromise = this.options.useDefaults ?\n+        this._getPromptDefaults(prompts) :\n+        this.prompt(prompts);\n+\n+      promptsPromise.then(function(props) {\n         this.props = _.extend(this.props, props);\n \n         var validationResults = validate(this.props.name);\n@@ -114,9 +128,14 @@\n \n         if(!isValidName) {\n           var warnings = validationResults.warnings;\n-          var error = new Error('Your project name ' + this.props.name + ' is not ' +\n-            'valid. Please try another name. Reason: ' + warnings[0]);\n-          done(error);\n+          done(\n+            new Error(\n+              'Your project name ' +\n+              this.props.name +\n+              ' is not valid. Please try another name. Reason: ' +\n+              warnings[0]\n+            )\n+          );\n           return;\n         }\n \n@@ -125,18 +144,22 @@\n         }\n         var isValidPath = this.props.folder.indexOf('..') === -1;\n         if (!isValidPath) {\n-          var error = new Error('Your project main folder ' + this.props.folder + ' is external ' +\n-            'to the project folder. Please set to internal path.');\n",
+					"match": false,
+					"packageHash": "e2a4720d934de462f2f86f1c5505f855139a3cb9d876e522a81932858b0cca4f",
+					"size": 6779,
+					"sourceHash": "0f96f35157eb323d7592e524a380cbdd1fda982aca3b5677f586904ae12a15c4",
+					"status": "content"
+				},
+				"app/templates/build.js": {
+					"diff": "--- published/app/templates/build.js\n+++ rebuilt/app/templates/build.js\n@@ -1,7 +1,5 @@\n-var stealTools = require(\"steal-tools\");\n+const stealTools = require(\"steal-tools\");\n \n-var buildPromise = stealTools.build({\n-  config: __dirname + \"/package.json!npm\"\n-}, {\n+let buildPromise = stealTools.build({}, {\n   bundleAssets: true\n });\n",
+					"match": false,
+					"packageHash": "f42c488be192106410747c0f5db6592969876a7fa64f84306e36fa1b08873e37",
+					"size": 152,
+					"sourceHash": "45f5b44db12ce070c9115bbc52ec62b0df86b9dc9b46896505b31b88f43dcc9d",
+					"status": "content"
+				},
+				"app/templates/development.html": {
+					"diff": "--- published/app/templates/development.html\n+++ rebuilt/app/templates/development.html\n@@ -6,8 +6,8 @@\n <body>\n   <!-- Use hashchange routing for development -->\n   <script>\n-    steal = {map: {\"can-route-pushstate\": \"@empty\"}}\n+    steal = {map: {\"can-route-pushstate\": \"can-route-hash\"}}\n   </script>\n-  <script src=\"node_modules/steal/steal.js\"></script>\n+  <script src=\"node_modules/steal/steal.js\" main></script>\n </body>\n </html>\n",
+					"match": false,
+					"packageHash": "72e2bd10224dbfe371dd32c6b9d6d3fc604e32338376652e038f6094b7051c3c",
+					"size": 270,
+					"sourceHash": "5a5b9292b154d989f3d6beafdb7f9516fd0abdefb319940af51ea523cdc79692",
+					"status": "content"
+				},
+				"app/templates/src/app.js": {
+					"diff": "--- published/app/templates/src/app.js\n+++ rebuilt/app/templates/src/app.js\n@@ -1,16 +1,26 @@\n-import DefineMap from 'can-define/map/';\n-import route from 'can-route';\n-import 'can-route-pushstate';\n+import { DefineMap, route } from 'can';\n+import RoutePushstate from 'can-route-pushstate';\n+import debug from 'can-debug#?./is-dev';\n \n-const AppViewModel = DefineMap.extend({\n-  message: {\n-    value: 'Hello World!',\n-    serialize: false\n+//!steal-remove-start\n+if(debug) {\n+\tdebug();\n+}\n+//!steal-remove-end\n+\n+const AppViewModel = DefineMap.extend(\"AppViewModel\", {\n+  env: {\n+    default: () => ({NODE_ENV:'development'})\n   },\n   title: {\n-    value: '<%= name %>',\n-    serialize: false\n+    default: '<%= name %>'\n+  },\n+  routeData: {\n+    default: () => route.data\n   }\n });\n \n+route.urlData = new RoutePushstate();\n+route.register(\"{page}\", { page: \"home\" });\n+\n export default AppViewModel;\n",
+					"match": false,
+					"packageHash": "8d985e0d94542ac6e3dd631bf70b1c4fd927542d1dca1308ec851939a71f3c7b",
+					"size": 305,
+					"sourceHash": "8f574743a8ec58976782314da96a8ae1488164ce9ca9530856eeee057d6a6dfb",
+					"status": "content"
+				},
+				"app/templates/src/index.stache": {
+					"diff": "--- published/app/templates/src/index.stache\n+++ rebuilt/app/templates/src/index.stache\n@@ -1,20 +1,17 @@\n <html>\n   <head>\n-    <title>{{title}}</title>\n+    <title>{{this.title}}</title>\n   </head>\n   <body>\n-    <can-import from=\"<%= name %>/styles.less\" />\n-    <can-import from=\"<%= name %>/app\" export-as=\"viewModel\" />\n+    <can-import from=\"~/styles.less\" />\n+    <can-import from=\"~/app\" export-as=\"viewModel\" route-data=\"routeData\" />\n \n-    <h1>{{message}}</h1>\n+    <h1>The <strong>{{this.routeData.page}}</strong> page</h1>\n \n-    {{#switch env.NODE_ENV}}\n-      {{#case \"production\"}}\n-        <script src=\"{{joinBase 'steal.production.js'}}\"></script>\n-      {{/case}}\n-      {{#default}}\n-        <script src=\"/node_modules/steal/steal.js\"></script>\n-      {{/default}}\n-    {{/switch}}\n+    {{#eq(this.env.NODE_ENV, \"production\")}}\n+      <script src=\"{{joinBase('steal.production.js')}}\"></script>\n+    {{else}}\n+      <script src=\"/node_modules/steal/steal.js\" main></script>\n+    {{/eq}}\n   </body>\n </html>\n",
+					"match": false,
+					"packageHash": "0e3daa00505e161984c679cd4432a5c472489e226edc29e647368728cb08729c",
+					"size": 479,
+					"sourceHash": "a53b9f3394320d5c0bfa2b15ad01e8d55a36412b27eb598f7a80d22829ce32f5",
+					"status": "content"
+				},
+				"component/index.js": {
+					"diff": "--- published/component/index.js\n+++ rebuilt/component/index.js\n@@ -3,9 +3,9 @@\n var _ = require('lodash');\n var utils = require('../lib/utils');\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.templatePath = utils.templatePath(path.join('.donejs', 'templates', 'component'));\n \n@@ -30,9 +30,9 @@\n       'modlet/component-test.js',\n       'modlet/test.html'\n     ];\n-  },\n+  }\n \n-  prompting: function() {\n+  prompting() {\n     var done = this.async();\n     this.prompt({\n       name: 'name',\n@@ -40,7 +40,8 @@\n       validate: utils.validateRequired,\n       when: !this.options.name\n     }).then(function(first) {\n-      var name = this.options.name = this.options.name || first.name;\n+      var name = this.options.name || first.name;\n+      name = this.options.name = name.replace(/\\/$/, \"\");\n \n       this.isDoneComponent = this.options.name.indexOf('.component') !== -1;\n       this.options.name = name = name.replace('.component', '');\n@@ -60,9 +61,9 @@\n         done();\n       }.bind(this));\n     }.bind(this));\n-  },\n+  }\n \n-  writing: function() {\n+  writing() {\n     var isDoneComponent = this.isDoneComponent;\n     var self = this;\n     var done = this.async();\n@@ -84,13 +85,17 @@\n       parts.shift();\n     }\n \n-    var fullPath = isRootComponent ? [folder] : [folder].concat(parts);\n+    var fullPath = [folder].concat(parts);\n \n     // .component files don't go in their own folder\n     if (isDoneComponent) {\n       fullPath.pop();\n     }\n \n+    // The tag name as a CamelCase for the VM\n+    var camelCase = _.camelCase(this.options.tag);\n+    var tagCase = utils.upperFirst(camelCase);\n+\n     var options = {\n       // ../ levels to go up to the root\n       root: _.repeat('../', fullPath.length),\n@@ -98,11 +103,13 @@\n       path: path.join.apply(path, fullPath),\n       // The full tag name (prepending the short name if it isn't there yet)\n       tag: this.options.tag,\n+      camelCase: camelCase,\n+      tagCase: tagCase,\n       // The short name of the component (e.g. list for restaurant/list)\n       name: name,\n       app: appName,\n       // The full module name (e.g. pmo/restaurant/list)\n-      module: isRootComponent ? parts.join('/') : [appName].concat(parts).join('/')\n+      module: [\"~\"].concat(parts).join('/')\n     };\n \n     if (isDoneComponent) {\n@@ -122,9 +129,9 @@\n       });\n \n       var mainTests = this.destinationPath(path.join(folder, 'test.js'));\n-      utils.addImport(mainTests, [appName].concat(fullPath.slice(1)).join('/') +\n+      utils.addImport(mainTests, [\"~\"].concat(fullPath.slice(1)).join('/') +\n         '/' + name + '-test');\n     }\n     done();\n   }\n-});\n+};\n",
+					"match": false,
+					"packageHash": "0b980b3ed46703370b1b4f65459756eb93bde33a81744609599015c29ea8b0e7",
+					"size": 3903,
+					"sourceHash": "f75aeb5c2eb43d5b821f597564818e61287b3bfcfc0be057beb748c206dc6a83",
+					"status": "content"
+				},
+				"component/templates/component.component": {
+					"diff": "--- published/component/templates/component.component\n+++ rebuilt/component/templates/component.component\n@@ -8,11 +8,30 @@\n     <p>{{message}}</p>\n   </view>\n   <script type=\"view-model\">\n-    import DefineMap from 'can-define/map/';\n+    import { DefineMap } from 'can';\n+\n+    export default DefineMap.extend(\"<%= tagCase %>VM\", {\n+      // EXTERNAL STATEFUL PROPERTIES\n+      // These properties are passed from another component. Example:\n+      // value: {type: \"number\"}\n+\n+      // INTERNAL STATEFUL PROPERTIES\n+      // These properties are owned by this component.\n+      message: { default: \"This is the <%= tag %> component\" },\n+\n+      // DERIVED PROPERTIES\n+      // These properties combine other property values. Example:\n+      // get valueAndMessage(){ return this.value + this.message; }\n+\n+      // METHODS\n+      // Functions that can be called by the view. Example:\n+      // incrementValue() { this.value++; }\n+\n+      // SIDE EFFECTS\n+      // The following is a good place to perform changes to the DOM\n+      // or do things that don't fit in to one of the areas above.\n+      connectedCallback(element){\n \n-    export default DefineMap.extend({\n-      message: {\n-        value: 'This is the <%= tag %> component'\n       }\n     });\n   </script>\n",
+					"match": false,
+					"packageHash": "e4ac8e8f4a3cc2eba7ed85d7d0bb06ac326628b83b34a9c98eef5b75ee1c4035",
+					"size": 383,
+					"sourceHash": "edf42ffc5cda84780dad4d2bf7a70871cb891d99276c1ca82a01c51b050901a5",
+					"status": "content"
+				},
+				"component/templates/modlet/component.html": {
+					"diff": "--- published/component/templates/modlet/component.html\n+++ rebuilt/component/templates/modlet/component.html\n@@ -1,6 +1,10 @@\n-<script type=\"text/stache\" can-autorender>\n-  <can-import from=\"<%= module %>/\" />\n-  <<%= tag %>></<%= tag %>>\n+<script src=\"<%= root %>node_modules/steal/steal.js\"></script>\n+<script type=\"steal-module\">\n+  import <%= tagCase %> from \"<%= module %>/\";\n+\n+  let <%= camelCase %> = new <%= tagCase %>({\n+    viewModel: {}\n+  });\n+\n+  document.body.appendChild(<%= camelCase %>.element);\n </script>\n-<script src=\"<%= root %>node_modules/steal/steal.js\"\n-        main=\"can-view-autorender\"></script>\n",
+					"match": false,
+					"packageHash": "66bc1214a1d3dd2deb7bc9c002330521a9c57d8496c14b7992e88791af6e950c",
+					"size": 218,
+					"sourceHash": "1109db4f748b89fb828aec4b1c8806ec611d1254399e06895115c65c9d1b3bf8",
+					"status": "content"
+				},
+				"component/templates/modlet/component.js": {
+					"diff": "--- published/component/templates/modlet/component.js\n+++ rebuilt/component/templates/modlet/component.js\n@@ -1,16 +1,35 @@\n-import Component from 'can-component';\n-import DefineMap from 'can-define/map/';\n+import { Component } from 'can';\n import './<%= name %>.less';\n import view from './<%= name %>.stache';\n \n-export const ViewModel = DefineMap.extend({\n-  message: {\n-    value: 'This is the <%= tag %> component'\n+export const <%= tagCase %> = Component.extend({\n+  tag: '<%= tag %>',\n+  view,\n+  ViewModel: {\n+    // EXTERNAL STATEFUL PROPERTIES\n+    // These properties are passed from another component. Example:\n+    // value: {type: \"number\"}\n+\n+    // INTERNAL STATEFUL PROPERTIES\n+    // These properties are owned by this component.\n+    message: { default: \"This is the <%= tag %> component\" },\n+\n+    // DERIVED PROPERTIES\n+    // These properties combine other property values. Example:\n+    // get valueAndMessage(){ return this.value + this.message; }\n+\n+    // METHODS\n+    // Functions that can be called by the view. Example:\n+    // incrementValue() { this.value++; }\n+\n+    // SIDE EFFECTS\n+    // The following is a good place to perform changes to the DOM\n+    // or do things that don't fit in to one of the areas above.\n+    connectedCallback(element){\n+\n+    }\n   }\n });\n \n-export default Component.extend({\n-  tag: '<%= tag %>',\n-  ViewModel,\n-  view\n-});\n+export default <%= tagCase %>;\n+export const ViewModel = <%= tagCase %>.ViewModel;\n",
+					"match": false,
+					"packageHash": "872440af109db987d89b3f34c9168708d4109601d1a81f996fae5ab697cf6c95",
+					"size": 342,
+					"sourceHash": "2a0eef00c1bda4530007445d8eac21bd7b52deee43f8eae5e918426ec673a0af",
+					"status": "content"
+				},
+				"generator/index.js": {
+					"diff": "--- published/generator/index.js\n+++ rebuilt/generator/index.js\n@@ -5,9 +5,9 @@\n var utils = require('../lib/utils');\n var getKeywords = utils.getKeywords;\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.pkg = this.fs.readJSON(this.destinationPath('package.json'), {});\n \n@@ -28,9 +28,9 @@\n       'default/index.js',\n       'test/index.js'\n     ];\n-  },\n+  }\n \n-  prompting: function() {\n+  prompting() {\n     var done = this.async();\n \n     var prompts = [{\n@@ -77,9 +77,9 @@\n       this.props.addName = this.props.name.replace('donejs-', '');\n       done();\n     }.bind(this));\n-  },\n+  }\n \n-  writing: function() {\n+  writing() {\n     var self = this;\n     var keywords = getKeywords('generator', this.props.keywords);\n     this.fs.writeJSON('package.json', {\n@@ -132,4 +132,4 @@\n       );\n     });\n   }\n-});\n+};\n",
+					"match": false,
+					"packageHash": "9b5a6a37a7e5a32597c0ed294b9ce35f0238ee380285be1b0b1f214052f917b3",
+					"size": 3996,
+					"sourceHash": "3b323e935610763e6702efeae25d398b6c0f638125c3394b55119063f9548061",
+					"status": "content"
+				},
+				"generator/templates/static/.travis.yml": {
+					"diff": "--- published/generator/templates/static/.travis.yml\n+++ rebuilt/generator/templates/static/.travis.yml\n@@ -1,2 +1,5 @@\n language: node_js\n-node_js: \"node\"\n\\ No newline at end of file\n+node_js: \"node\"\n+dist: xenial\n+services:\n+  - xvfb\n",
+					"match": false,
+					"packageHash": "c6939c0dbc738c0c05cea4e77426600c4cf9244c7ef452da8e7a9205e81c1fc9",
+					"size": 33,
+					"sourceHash": "86205061fd941c82fe231217869f0f701999abb4c7ffe1e75eb1f697019e6771",
+					"status": "content"
+				},
+				"lib/baseGenerator.js": {
+					"diff": "--- published/lib/baseGenerator.js\n+++ rebuilt/lib/baseGenerator.js\n@@ -1,8 +1,8 @@\n var Generator = require('yeoman-generator');\n \n-module.exports = Generator.extend({\n-  constructor: function(args, opts) {\n-    Generator.call(this, args, opts);\n+module.exports = class extends Generator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     /*\n      * _globalConfig points to ~/.yo-rc-global.json\n@@ -16,5 +16,5 @@\n     } catch(e) {\n       this._globalConfig = this.config;\n     }\n-  } \n-});\n+  }\n+};\n",
+					"match": false,
+					"packageHash": "d5b38858e15af9c3ede42bfa5bef365244da9009fdfbc136ec31178aa9f53892",
+					"size": 588,
+					"sourceHash": "3499443ea161fd5de544cfae3e032d612256920ff15ffa3adcf10c87886583f2",
+					"status": "content"
+				},
+				"lib/utils.js": {
+					"diff": "--- published/lib/utils.js\n+++ rebuilt/lib/utils.js\n@@ -120,4 +120,9 @@\n   return keywords.sort(function (a, b) {\n     return a.localeCompare(b);\n   });\n-}\n+};\n+\n+exports.upperFirst = function(str) {\n+  let f = str[0].toUpperCase();\n+  return f + str.substr(1);\n+};\n",
+					"match": false,
+					"packageHash": "da6e9fafe3197ecc72ad687a9c70c8c32ea0bb80044a3a38264a1f537c1a1c50",
+					"size": 3495,
+					"sourceHash": "3dd626433096ecf232c3f7e60e2375a309383a9ca10bb9e26e0cdae522436ead",
+					"status": "content"
+				},
+				"module/index.js": {
+					"diff": "--- published/module/index.js\n+++ rebuilt/module/index.js\n@@ -4,9 +4,9 @@\n var _ = require('lodash');\n var utils = require('../lib/utils');\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.templatePath = utils.templatePath(path.join('.donejs', 'templates', 'module'));\n \n@@ -22,9 +22,9 @@\n       'test.html',\n       'module-test.js'\n     ];\n-  },\n+  }\n \n-  prompting: function () {\n+  prompting() {\n     var done = this.async();\n     this.prompt({\n       name: 'name',\n@@ -35,9 +35,9 @@\n       _.extend(this.options, prompt);\n       done();\n     }.bind(this));\n-  },\n+  }\n \n-  writing: function () {\n+  writing() {\n     var self = this;\n     var pkgFile = this.destinationPath('package.json');\n     var parts = this.options.name.split('/');\n@@ -80,4 +80,4 @@\n     utils.addImport(mainTests, [appName].concat(fullPath.slice(1)).join('/') +\n       '/' + name + '-test');\n   }\n-});\n+};\n",
+					"match": false,
+					"packageHash": "36cc63b057a9c1f8d52ac5670b6a474a3ece8cd42ff0ed4470f19d9aa72cc793",
+					"size": 2443,
+					"sourceHash": "d5eb9679cc09768c8df4957a1e7952527a24bf106bd01995a1b3b891f5244032",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"generator-donejs\",\n-  \"version\": \"1.0.7\",\n+  \"version\": \"3.4.3\",\n   \"description\": \"A generator for your DoneJS application\",\n   \"homepage\": \"http://donejs.com/\",\n   \"license\": \"MIT\",\n@@ -10,6 +10,7 @@\n     \"test\": \"mocha test/ --timeout 600000\",\n     \"coverage:upload\": \"istanbul cover _mocha --report lcovonly -- test/ --timeout 600000 && cat ./coverage/lcov.info | ./node_modules/coveralls-send/bin/coveralls.js\",\n     \"publish\": \"git push origin --tags && git push origin\",\n+    \"release:pre\": \"npm version prerelease && npm publish --tag=pre\",\n     \"release:patch\": \"npm version patch && npm publish\",\n     \"release:minor\": \"npm version minor && npm publish\",\n     \"release:major\": \"npm version major && npm publish\"\n@@ -38,20 +39,21 @@\n   ],\n   \"dependencies\": {\n     \"generator-license\": \"^5.1.0\",\n+    \"git-config\": \"0.0.7\",\n     \"is-valid-element-name\": \"^1.0.0\",\n-    \"lodash\": \"^3.10.0\",\n+    \"lodash\": \"^4.17.5\",\n     \"lodash-inflection\": \"^1.3.2\",\n     \"lodash.upperfirst\": \"^4.1.2\",\n     \"q\": \"^1.4.1\",\n     \"semver\": \"^5.1.0\",\n     \"validate-npm-package-name\": \"^2.2.2\",\n     \"whatwg-url\": \"^4.3.0\",\n-    \"yeoman-generator\": \"^1.1.0\"\n+    \"yeoman-generator\": \"^3.1.1\"\n   },\n   \"devDependencies\": {\n     \"coveralls-send\": \"0.0.2\",\n     \"donejs\": \"*\",\n-    \"donejs-cli\": \"^1.0.0-alpha.1\",\n+    \"donejs-cli\": \"^3.2.0\",\n     \"fs-extra\": \"^0.30.0\",\n     \"istanbul\": \"^0.4.2\",\n     \"mkdirp\": \"^0.5.1\",\n",
+					"match": false,
+					"packageHash": "4bcb5bfb1d29bd52be321ae1718946492a95c0677a9c4e6bd90831d09edb85ca",
+					"size": 1825,
+					"sourceHash": "a1c8dbe2bf8475c2c52955b4655ce829daeb23783b9233dc1702d403328b2d15",
+					"status": "content"
+				},
+				"plugin/index.js": {
+					"diff": "--- published/plugin/index.js\n+++ rebuilt/plugin/index.js\n@@ -5,9 +5,9 @@\n var npmVersion = utils.npmVersion;\n var getKeywords = utils.getKeywords;\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.pkg = this.fs.readJSON(this.destinationPath('package.json'), {});\n \n@@ -31,12 +31,11 @@\n     this.srcFiles = [\n       'plugin-test.js',\n       'plugin.js',\n-      'plugin.md',\n-      'test.js'\n+      'plugin.md'\n     ];\n-  },\n+  }\n \n-  prompting: function() {\n+  prompting() {\n     var done = this.async();\n \n     npmVersion(function(err, version){\n@@ -51,6 +50,15 @@\n         when: !this.pkg.name,\n         default: process.cwd().split(path.sep).pop()\n       }, {\n+        name: 'public',\n+        type: 'confirm',\n+        message: 'Is this project public',\n+        default: true,\n+        when: function (response) {\n+          // Only prompt if the name prop starts with \"@\" indicating a scoped package\n+          return response.name.indexOf('@') === 0\n+        }\n+      }, {\n         name: 'folder',\n         message: 'Project main folder',\n         default: 'src'\n@@ -93,19 +101,34 @@\n \n       this.prompt(prompts).then(function(props) {\n         this.props = _.extend(this.props, props);\n-        this.props.name = _.kebabCase(this.props.name);\n+        var scopedPkgName = undefined;\n+        var pkgName = _.kebabCase(this.props.name);\n+        \n+        // Parse out any scoping\n+        if (this.props.name.indexOf('@') === 0) {\n+          // Get the scope of the package\n+          var scope = this.props.name.match(/@.+\\//)[0];\n+          // kebabCase the package name minus the scope\n+          // this will be used in the repository url\n+          pkgName = _.kebabCase(this.props.name.replace(scope, ''));\n+          // Create the scoped name for use in the package.json\n+          scopedPkgName = scope + pkgName;\n+        }\n+\n+        this.props.name = pkgName;\n+        this.props.pkgName = scopedPkgName || pkgName;\n         done();\n       }.bind(this));\n     }.bind(this));\n-  },\n+  }\n \n-  writing: function() {\n+  writing() {\n     var self = this;\n     var jshintFolder = this.props.folder && this.props.folder !== '.' ?\n       ' ./' + this.props.folder + '/' : '';\n     var keywords = getKeywords('plugin', this.props.keywords);\n     var pkgJsonFields = {\n-      name: this.props.name,\n+      name: this.props.pkgName,\n       version: '0.0.0',\n       description: this.props.description,\n       homepage: this.props.homepage,\n@@ -125,9 +148,9 @@\n         testee: \"testee test.html --browsers firefox\",\n         test: \"npm run jshint && npm run testee\",\n         jshint: \"jshint ./*.js\" + jshintFolder + \" --config\",\n-        \"release:patch\": \"npm version patch && npm publish\",\n-        \"release:minor\": \"npm version minor && npm publish\",\n-        \"release:major\": \"npm version major && npm publish\",\n+        \"release:patch\": \"npm version patch && npm publish\".concat(this.props.public ? \" --access public\" : \"\"),\n+        \"release:minor\": \"npm version minor && npm publish\".concat(this.props.public ? \" --access public\" : \"\"),\n+        \"release:major\": \"npm version major && npm publish\".concat(this.props.public ? \" --access public\" : \"\"),\n         build: \"node build.js\",\n         develop: \"done-serve --static --develop --port 8080\"\n       },\n@@ -221,12 +244,12 @@\n",
+					"match": false,
+					"packageHash": "9e95f51c9dabfe871d4dd04d37bc8382bd540a3b637b66a8f69ad71d353fb87e",
+					"size": 6923,
+					"sourceHash": "869050fb5b9bea3f5f26766b4b133a49c6991a85696029ffb1ba68041f56f164",
+					"status": "content"
+				},
+				"plugin/templates/CONTRIBUTING.md": {
+					"diff": "--- published/plugin/templates/CONTRIBUTING.md\n+++ rebuilt/plugin/templates/CONTRIBUTING.md\n@@ -89,15 +89,3 @@\n \n \n See [Steal's export options](https://stealjs.com/docs/steal-tools.export.object.html#outputs) for more details.\n-\n-### Building the documentation\n-\n-To generate the docs:\n-\n-```shell\n-npm run document\n-```\n-\n-This will create a `docs/` folder that contains a browsable site with all of your documentation.\n-\n-With the dev server running, you can view the docs at http://localhost:8080/docs/\n",
+					"match": false,
+					"packageHash": "a56832705fe07f6eb13d199aa907f5dc8477b225cc7859a7777f8fff9771164c",
+					"size": 3493,
+					"sourceHash": "4368851e1b26e72099a6e0dcf260cf7af7bd8428aee3ee9cf2f83e88e3985c88",
+					"status": "content"
+				},
+				"plugin/templates/static/.npmignore": {
+					"match": false,
+					"packageHash": "464b91fc4111b4d973e78b722eb68c4b7fb82a6792f7c8dd4b07bb3e6148264a",
+					"size": 6,
+					"status": "missing-in-source"
+				},
+				"plugin/templates/static/.travis.yml": {
+					"diff": "--- published/plugin/templates/static/.travis.yml\n+++ rebuilt/plugin/templates/static/.travis.yml\n@@ -1,5 +1,5 @@\n language: node_js\n node_js: node\n-before_install:\n-  - \"export DISPLAY=:99.0\"\n-  - \"sh -e /etc/init.d/xvfb start\"\n\\ No newline at end of file\n+dist: xenial\n+services:\n+  - xvfb\n",
+					"match": false,
+					"packageHash": "daf9270c2a76cfa06366ac67650ae2e094820abd633353f058507634b4c329bc",
+					"size": 109,
+					"sourceHash": "d8d32d54449f25502899cca3ffa73d08cdd8466be2935f903119e3e714538a6b",
+					"status": "content"
+				},
+				"plugin/templates/test.html": {
+					"diff": "--- published/plugin/templates/test.html\n+++ rebuilt/plugin/templates/test.html\n@@ -1,4 +1,4 @@\n <!doctype html>\n <title><%= name %></title>\n-<script src=\"node_modules/steal/steal.js\" main=\"<%= name %>/test\"></script>\n+<script src=\"node_modules/steal/steal.js\" main=\"~/<%= name %>-test\"></script>\n <div id=\"qunit-fixture\"></div>\n",
+					"match": false,
+					"packageHash": "343962b1936e8e53c8f34ee3562fe637c03b193ee3ca71956d3ae818b37b5215",
+					"size": 150,
+					"sourceHash": "8f576565d2eca513f93adc1b57ba669b990363cc4904abf380566dac7323bb77",
+					"status": "content"
+				},
+				"plugin/templates/test.js": {
+					"match": false,
+					"packageHash": "6745237c1f5ca1bcd1592d149da92615e5a8fa546823a6d59b1eb59291f91727",
+					"size": 29,
+					"status": "missing-in-source"
+				},
+				"supermodel/index.js": {
+					"diff": "--- published/supermodel/index.js\n+++ rebuilt/supermodel/index.js\n@@ -7,9 +7,9 @@\n var upperFirst = require(\"lodash.upperfirst\");\n var utils = require('../lib/utils');\n \n-module.exports = BaseGenerator.extend({\n-  constructor: function(args, opts) {\n-    BaseGenerator.call(this, args, opts);\n+module.exports = class extends BaseGenerator {\n+  constructor(args, opts) {\n+    super(args, opts);\n \n     this.templatePath = utils.templatePath(path.join('.donejs', 'templates', 'supermodel'));\n \n@@ -26,9 +26,9 @@\n       'model.js',\n       'model-test.js'\n     ];\n-  },\n+  }\n \n-  prompting: function() {\n+  prompting() {\n     var done = this.async();\n \n     function addToProps(props){\n@@ -88,9 +88,9 @@\n         }\n       }.bind(this));\n     }.bind(this));\n-  },\n+  }\n \n-  writing: function() {\n+  writing() {\n     var self = this;\n     var done = this.async();\n     _.mixin(require(\"lodash-inflection\"));\n@@ -135,10 +135,10 @@\n     });\n \n     var modelTest = this.destinationPath(path.join(folder, 'models', 'test.js'));\n-    utils.addImport(modelTest, appName + '/models/' + options.name + '-test');\n+    utils.addImport(modelTest, '~/models/' + options.name + '-test');\n     var fixturesFile = this.destinationPath(path.join(folder, 'models', 'fixtures', 'fixtures.js'));\n-    utils.addImport(fixturesFile, appName + '/models/fixtures/' + _.pluralize(options.name));\n+    utils.addImport(fixturesFile, '~/models/fixtures/' + _.pluralize(options.name));\n \n     done();\n   }\n-});\n+};\n",
+					"match": false,
+					"packageHash": "5759ace2bf80f134a55a37e2a4f66b87197b48e2eac44db2aa3fd2a046eaa1b5",
+					"size": 4101,
+					"sourceHash": "1e7f2ea86ed6d8afad3c836561a7585a147fb5cca178e90699a1c8b13378cbbf",
+					"status": "content"
+				},
+				"supermodel/templates/fixtures/model.js": {
+					"diff": "--- published/supermodel/templates/fixtures/model.js\n+++ rebuilt/supermodel/templates/fixtures/model.js\n@@ -1,4 +1,4 @@\n-import fixture from 'can-fixture';\n+import { fixture } from 'can';\n import <%= className %> from '../<%= name %>';\n \n const store = fixture.store([{\n@@ -7,7 +7,7 @@\n }, {\n   <%= idProp %>: 1,\n   description: 'Second item'\n-}], <%= className %>.connection.algebra);\n+}], <%= className %>.connection.queryLogic);\n \n fixture('<%= url %>/{<%= idProp %>}', store);\n \n",
+					"match": false,
+					"packageHash": "89e5e1c8d9ea3a01c1d3cf6cb2e528ab8142f64a29c54bc1203bdb6f53b4c20a",
+					"size": 328,
+					"sourceHash": "6c8ffd5221c52300aac453335a28085d9a39132fa0498404d9aab65007bbaf37",
+					"status": "content"
+				},
+				"supermodel/templates/model.js": {
+					"diff": "--- published/supermodel/templates/model.js\n+++ rebuilt/supermodel/templates/model.js\n@@ -1,29 +1,24 @@\n-import DefineMap from 'can-define/map/';\n-import DefineList from 'can-define/list/';\n-import set from 'can-set';\n-import superMap from 'can-connect/can/super-map/';\n+import { DefineMap, DefineList, superModel } from 'can';\n import loader from '@loader';\n \n-const <%= className %> = DefineMap.extend({\n+const <%= className %> = DefineMap.extend('<%= className %>', {\n   seal: false\n }, {\n-  '<%= idProp %>': 'any'\n+  '<%= idProp %>': {\n+    type: 'any',\n+    identity: true\n+  }\n });\n \n-const algebra = new set.Algebra(\n-  set.props.id('<%= idProp %>')\n-);\n-\n-<%= className %>.List = DefineList.extend({\n+<%= className %>.List = DefineList.extend('<%= className %>List', {\n   '#': <%= className %>\n });\n \n-<%= className %>.connection = superMap({\n+<%= className %>.connection = superModel({\n   url: loader.serviceBaseURL + '<%= url %>',\n   Map: <%= className %>,\n   List: <%= className %>.List,\n-  name: '<%= name %>',\n-  algebra\n+  name: '<%= name %>'\n });\n \n export default <%= className %>;\n",
+					"match": false,
+					"packageHash": "2e0057ec3d7ba9be04a157b40d8b1ab786b6350667a58a0c3eaf26bdaa85a6a7",
+					"size": 641,
+					"sourceHash": "c2506f27409a35a5ed9ce0218ee5ace1a4bf5f8c0fd1f9f6e2aba5b0767fec61",
+					"status": "content"
+				},
+				"app/templates/src/is-dev.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 22,
+				"matchingFiles": 41,
+				"missingInPackage": 1,
+				"missingInSource": 2,
+				"score": 0.6212121212121212,
+				"totalFiles": 66
+			}
+		},
+		"prodDependencies": []
+	}
+]
