@@ -1,0 +1,501 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-14T15:12:32.548Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:9.6.7",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "xterm-addon-web-links@0.9.0-beta.11",
+			"name": "xterm-addon-web-links",
+			"version": "0.9.0-beta.11",
+			"location": "https://registry.npmjs.org/xterm-addon-web-links/-/xterm-addon-web-links-0.9.0-beta.11.tgz",
+			"integrity": "sha512-R7zCcEEzdhqEN/V3xCqEwa66oba/qeDmNaP2YqiwxDjtQAvj9a5wPn8l/VC9sUeudQDVH4NoR8vhXqitg0wHKw==",
+			"publishedAt": "2023-08-22T13:26:32.134Z",
+			"publishedWith": {
+				"node": "18.17.1",
+				"npm": "9.6.7"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/xtermjs/xterm.js.git",
+			"spec": "github:xtermjs/xterm.js#6d7032a9062a095583ed521bd3962eba6110661f"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,4 +1,6 @@\n-Copyright (c) 2017, The xterm.js authors (https://github.com/xtermjs/xterm.js)\n+Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)\n+Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)\n+Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)\n \n Permission is hereby granted, free of charge, to any person obtaining a copy\n of this software and associated documentation files (the \"Software\"), to deal\n",
+					"match": false,
+					"packageHash": "689ceb10716bd7a87a804c14951d7c2b818cbd60aab83d540902470ce3b13444",
+					"size": 1103,
+					"sourceHash": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,21 +1,230 @@\n-## xterm-addon-web-links\n+# [![xterm.js logo](logo-full.png)](https://xtermjs.org)\n \n-An addon for [xterm.js](https://github.com/xtermjs/xterm.js) that enables web links. This addon requires xterm.js v4+.\n+Xterm.js is a front-end component written in TypeScript that lets applications bring fully-featured terminals to their users in the browser. It's used by popular projects such as VS Code, Hyper and Theia.\n \n-### Install\n+## Features\n+\n+- **Terminal apps just work**: Xterm.js works with most terminal apps such as `bash`, `vim`, and `tmux`, including support for curses-based apps and mouse events.\n+- **Performant**: Xterm.js is *really* fast, it even includes a GPU-accelerated renderer.\n+- **Rich Unicode support**: Supports CJK, emojis, and IMEs.\n+- **Self-contained**: Requires zero dependencies to work.\n+- **Accessible**: Screen reader and minimum contrast ratio support can be turned on.\n+- **And much more**: Links, theming, addons, well documented API, etc.\n+\n+## What xterm.js is not\n+\n+- Xterm.js is not a terminal application that you can download and use on your computer.\n+- Xterm.js is not `bash`. Xterm.js can be connected to processes like `bash` and let you interact with them (provide input, receive output).\n+\n+## Getting Started\n+\n+First, you need to install the module, we ship exclusively through [npm](https://www.npmjs.com/), so you need that installed and then add xterm.js as a dependency by running:\n \n ```bash\n-npm install --save xterm-addon-web-links\n+npm install xterm\n ```\n \n-### Usage\n+To start using xterm.js on your browser, add the `xterm.js` and `xterm.css` to the head of your HTML page. Then create a `<div id=\"terminal\"></div>` onto which xterm can attach itself. Finally, instantiate the `Terminal` object and then call the `open` function with the DOM object of the `div`.\n+\n+```html\n+<!doctype html>\n+  <html>\n+    <head>\n+      <link rel=\"stylesheet\" href=\"node_modules/xterm/css/xterm.css\" />\n+      <script src=\"node_modules/xterm/lib/xterm.js\"></script>\n+    </head>\n+    <body>\n+      <div id=\"terminal\"></div>\n+      <script>\n+        var term = new Terminal();\n+        term.open(document.getElementById('terminal'));\n+        term.write('Hello from \\x1B[1;3;31mxterm.js\\x1B[0m $ ')\n+      </script>\n+    </body>\n+  </html>\n+```\n+\n+### Importing\n+\n+The recommended way to load xterm.js is via the ES6 module syntax:\n+\n+```javascript\n+import { Terminal } from 'xterm';\n+```\n+\n+### Addons\n+\n+⚠️ *This section describes the new addon format introduced in v3.14.0, see [here](https://github.com/xtermjs/xterm.js/blob/3.14.2/README.md#addons) for the instructions on the old format*\n+\n+Addons are separate modules that extend the `Terminal` by building on the [xterm.js API](https://github.com/xtermjs/xterm.js/blob/master/typings/xterm.d.ts). To use an addon, you first need to install it in your project:\n+\n+```bash\n+npm i -S xterm-addon-web-links\n+```\n+\n+Then import the addon, instantiate it and call `Terminal.loadAddon`:\n \n ```ts\n import { Terminal } from 'xterm';\n import { WebLinksAddon } from 'xterm-addon-web-links';\n \n const terminal = new Terminal();\n+// Load WebLinksAddon on terminal, this is all that's needed to get web links\n+// working in the terminal.\n terminal.loadAddon(new WebLinksAddon());\n ```\n \n-See the full [API](https://github.com/xtermjs/xterm.js/blob/master/addons/xterm-addon-web-links/typings/xterm-addon-web-links.d.ts) for more advanced usage.\n+The xterm.js team maintains the following addons, but anyone can build them:\n+\n+- [`xterm-addon-attach`](https://github.com/xtermjs/xterm.js/tree/master/addons/xterm-addon-attach): Attaches to a server running a process via a websocket\n+- [`xterm-addon-fit`](https://github.com/xtermjs/xterm.js/tree/master/addons/xterm-addon-fit): Fits the terminal to the containing element\n+- [`xterm-addon-search`](https://github.com/xtermjs/xterm.js/tree/master/addons/xterm-addon-search): Adds search functionality\n+- [`xterm-addon-web-links`](https://github.com/xtermjs/xterm.js/tree/master/addons/xterm-addon-web-links): Adds web link detection and interaction\n+\n+## Browser Support\n+\n+Since xterm.js is typically implemented as a developer tool, only modern browsers are supported officially. Specifically the latest versions of *Chrome*, *Edge*, *Firefox*, and *Safari*.\n+\n+Xterm.js works seamlessly in [Electron](https://electronjs.org/) apps and may even work on earlier versions of the browsers. These are the versions we strive to keep working.\n+\n+### Node.js Support\n+\n",
+					"match": false,
+					"packageHash": "744cb3e7b78f8210852cd167f670c6be1c2cac2ddee41751f951f29d978b6260",
+					"size": 556,
+					"sourceHash": "a95e5d17e835a619869eaa05cd5d82c40e796dd6c5682e18ff5ca946b5d63b52",
+					"status": "content"
+				},
+				"lib/xterm-addon-web-links.js": {
+					"match": false,
+					"packageHash": "d67624ab0e89e1d2ee27b64cc6e9283f4ce206d7343429d87d95370b0c971824",
+					"size": 2921,
+					"status": "missing-in-source"
+				},
+				"lib/xterm-addon-web-links.js.map": {
+					"match": false,
+					"packageHash": "549cc2b209bca73f68c3966ea7f38704a668de3b9610800133e2bed6a35cb6cf",
+					"size": 14652,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,26 +1,94 @@\n {\n-  \"name\": \"xterm-addon-web-links\",\n-  \"version\": \"0.9.0-beta.11\",\n-  \"author\": {\n-    \"name\": \"The xterm.js authors\",\n-    \"url\": \"https://xtermjs.org/\"\n-  },\n-  \"main\": \"lib/xterm-addon-web-links.js\",\n-  \"types\": \"typings/xterm-addon-web-links.d.ts\",\n+  \"name\": \"xterm\",\n+  \"description\": \"Full xterm terminal, in your browser\",\n+  \"version\": \"5.2.1\",\n+  \"main\": \"lib/xterm.js\",\n+  \"style\": \"css/xterm.css\",\n+  \"types\": \"typings/xterm.d.ts\",\n   \"repository\": \"https://github.com/xtermjs/xterm.js\",\n   \"license\": \"MIT\",\n   \"keywords\": [\n+    \"cli\",\n+    \"command-line\",\n+    \"console\",\n+    \"pty\",\n+    \"shell\",\n+    \"ssh\",\n+    \"styles\",\n+    \"terminal-emulator\",\n     \"terminal\",\n-    \"xterm\",\n-    \"xterm.js\"\n+    \"tty\",\n+    \"vt100\",\n+    \"webgl\",\n+    \"xterm\"\n   ],\n   \"scripts\": {\n-    \"build\": \"../../node_modules/.bin/tsc -p .\",\n     \"prepackage\": \"npm run build\",\n-    \"package\": \"../../node_modules/.bin/webpack\",\n-    \"prepublishOnly\": \"npm run package\"\n+    \"package\": \"webpack\",\n+    \"package-headless\": \"webpack --config ./webpack.config.headless.js\",\n+    \"postpackage-headless\": \"node ./bin/package_headless.js\",\n+    \"start\": \"node demo/start\",\n+    \"start-debug\": \"node --inspect-brk demo/start\",\n+    \"lint\": \"eslint -c .eslintrc.json --max-warnings 0 --ext .ts src/ addons/\",\n+    \"lint-api\": \"eslint --no-eslintrc -c .eslintrc.json.typings --max-warnings 0 --no-ignore --ext .d.ts typings/\",\n+    \"test\": \"npm run test-unit\",\n+    \"posttest\": \"npm run lint\",\n+    \"test-api\": \"npm run test-api-chromium\",\n+    \"test-api-chromium\": \"node ./bin/test_api.js --browser=chromium --timeout=20000\",\n+    \"test-api-firefox\": \"node ./bin/test_api.js --browser=firefox --timeout=20000\",\n+    \"test-api-webkit\": \"node ./bin/test_api.js --browser=webkit --timeout=20000\",\n+    \"test-unit\": \"node ./bin/test.js\",\n+    \"test-unit-coverage\": \"node ./bin/test.js --coverage\",\n+    \"test-unit-dev\": \"cross-env NODE_PATH='./out' mocha\",\n+    \"build\": \"tsc -b ./tsconfig.all.json\",\n+    \"install-addons\": \"node ./bin/install-addons.js\",\n+    \"presetup\": \"npm run install-addons\",\n+    \"setup\": \"npm run build\",\n+    \"postsetup\": \"npm run inwasm\",\n+    \"prepublishOnly\": \"npm run package\",\n+    \"watch\": \"tsc -b -w ./tsconfig.all.json --preserveWatchOutput\",\n+    \"inwasm\": \"cd addons/xterm-addon-image && npm run inwasm -- -S\",\n+    \"benchmark\": \"NODE_PATH=./out xterm-benchmark -r 5 -c test/benchmark/benchmark.json\",\n+    \"benchmark-baseline\": \"NODE_PATH=./out xterm-benchmark -r 5 -c test/benchmark/benchmark.json --baseline out-test/benchmark/test/benchmark/*benchmark.js\",\n+    \"benchmark-eval\": \"NODE_PATH=./out xterm-benchmark -r 5 -c test/benchmark/benchmark.json --eval out-test/benchmark/test/benchmark/*benchmark.js\",\n+    \"clean\": \"rm -rf lib out addons/*/lib addons/*/out\",\n+    \"vtfeatures\": \"node bin/extract_vtfeatures.js src/**/*.ts src/*.ts\"\n   },\n-  \"peerDependencies\": {\n-    \"xterm\": \"^5.0.0\"\n+  \"devDependencies\": {\n+    \"@types/chai\": \"^4.2.22\",\n+    \"@types/debug\": \"^4.1.7\",\n+    \"@types/deep-equal\": \"^1.0.1\",\n+    \"@types/glob\": \"^7.2.0\",\n+    \"@types/jsdom\": \"^16.2.13\",\n+    \"@types/mocha\": \"^9.0.0\",\n+    \"@types/node\": \"^18.16.0\",\n+    \"@types/utf8\": \"^3.0.0\",\n+    \"@types/webpack\": \"^5.28.0\",\n+    \"@types/ws\": \"^8.2.0\",\n+    \"@typescript-eslint/eslint-plugin\": \"^6.2.00\",\n+    \"@typescript-eslint/parser\": \"^6.2.00\",\n+    \"chai\": \"^4.3.4\",\n+    \"cross-env\": \"^7.0.3\",\n+    \"deep-equal\": \"^2.0.5\",\n+    \"eslint\": \"^8.45.0\",\n+    \"eslint-plugin-jsdoc\": \"^39.3.6\",\n+    \"express\": \"^4.17.1\",\n+    \"express-ws\": \"^5.0.2\",\n+    \"glob\": \"^7.2.0\",\n+    \"jsdom\": \"^18.0.1\",\n+    \"mocha\": \"^10.1.0\",\n+    \"mustache\": \"^4.2.0\",\n+    \"node-pty\": \"^0.10.1\",\n+    \"nyc\": \"^15.1.0\",\n",
+					"match": false,
+					"packageHash": "5a6770f66b92aa7eb491c5e9e14ebb7eb23dfcb88d235503b469b5960fa9ddb2",
+					"size": 632,
+					"sourceHash": "17195054e4b4d66cb51931d6b1fe49de6fa6b8cca4a1dce7414444ea9230cbe8",
+					"status": "content"
+				},
+				"src/WebLinkProvider.ts": {
+					"match": false,
+					"packageHash": "197b1f7bdb0c0ec8eceff4cefe07a6b81d26936137caae1fe392325a25de541d",
+					"size": 6607,
+					"status": "missing-in-source"
+				},
+				"src/WebLinksAddon.ts": {
+					"match": false,
+					"packageHash": "0ef31fa4dcd7c3a593514c589402d03093eced40227380732f902f23656ff4c8",
+					"size": 1944,
+					"status": "missing-in-source"
+				},
+				"typings/xterm-addon-web-links.d.ts": {
+					"match": false,
+					"packageHash": "cc9facc7d232a4f1dea9df7ae8bda95f10c2e75a9091c1cb431991128945c8bd",
+					"size": 1398,
+					"status": "missing-in-source"
+				},
+				"css/xterm.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/AccessibilityManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Clipboard.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/ColorContrastCache.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Lifecycle.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Linkifier2.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/LocalizableStrings.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/OscLinkProvider.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/RenderDebouncer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/ScreenDprMonitor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Terminal.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/TimeBasedDebouncer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/Viewport.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/decorations/BufferDecorationRenderer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/decorations/ColorZoneStore.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/decorations/OverviewRulerRenderer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/input/CompositionHelper.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/input/Mouse.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/input/MoveToCell.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/public/Terminal.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/dom/DomRenderer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/dom/DomRendererRowFactory.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/dom/WidthCache.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/CellColorResolver.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/CharAtlasCache.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/CharAtlasUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/Constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/CursorBlinkStateManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/CustomGlyphs.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/DevicePixelObserver.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/RendererUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/SelectionRenderModel.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/TextureAtlas.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/renderer/shared/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/selection/SelectionModel.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/selection/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/CharSizeService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/CharacterJoinerService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/CoreBrowserService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/MouseService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/RenderService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/SelectionService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/Services.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/browser/services/ThemeService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/CircularList.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/Clone.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/Color.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/CoreTerminal.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/EventEmitter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/InputHandler.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/Lifecycle.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/MultiKeyMap.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/Platform.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/SortedList.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/TaskQueue.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/TypedArrayUtils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/WindowsMode.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/AttributeData.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/Buffer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/BufferLine.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/BufferRange.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/BufferReflow.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/BufferSet.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/CellData.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/Constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/Marker.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/buffer/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/data/Charsets.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/data/EscapeSequences.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/input/Keyboard.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/input/TextDecoder.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/input/UnicodeV6.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/input/WriteBuffer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/input/XParseColor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/Constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/DcsParser.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/EscapeSequenceParser.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/OscParser.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/Params.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/parser/Types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/AddonManager.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/BufferApiView.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/BufferLineApiView.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/BufferNamespaceApi.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/ParserApi.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/public/UnicodeApi.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/BufferService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/CharsetService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/CoreMouseService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/CoreService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/DecorationService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/InstantiationService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/LogService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/OptionsService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/OscLinkService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/ServiceRegistry.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/Services.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/services/UnicodeService.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/xterm.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 0,
+				"missingInPackage": 101,
+				"missingInSource": 5,
+				"score": 0,
+				"totalFiles": 109
+			}
+		},
+		"prodDependencies": []
+	}
+]
