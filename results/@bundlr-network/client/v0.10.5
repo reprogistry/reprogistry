@@ -1,0 +1,2042 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-15T05:54:58.777Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@bundlr-network/client@0.10.5",
+			"name": "@bundlr-network/client",
+			"version": "0.10.5",
+			"location": "https://registry.npmjs.org/@bundlr-network/client/-/client-0.10.5.tgz",
+			"integrity": "sha512-iihR/IODyqq0tNwoMr+sBR4X6hDNwQeRe9m4+AxyfoIAGQqJv5CnoFN2NvhPu32o16Zu3HMjNVV4nNdIpOyr4g==",
+			"publishedAt": "2023-03-02T13:59:27.630Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {
+				"@solana/web3.js": "^1.36.0",
+				"@supercharge/promise-pool": "^2.1.0",
+				"algosdk": "^1.13.1",
+				"aptos": "^1.3.14",
+				"arbundles": "^0.7.3",
+				"arweave": "=1.11.8",
+				"async-retry": "^1.3.3",
+				"axios": "^0.25.0",
+				"base64url": "^3.0.1",
+				"bignumber.js": "^9.0.1",
+				"bs58": "^5.0.0",
+				"commander": "^8.2.0",
+				"csv": "^6.0.5",
+				"ethers": "^5.5.1",
+				"inquirer": "^8.2.0",
+				"js-sha256": "^0.9.0",
+				"mime-types": "^2.1.34",
+				"near-api-js": "^0.44.2",
+				"near-seed-phrase": "^0.2.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/Bundlr-Network/js-client.git",
+			"spec": "github:Bundlr-Network/js-client#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,5 +1,97 @@\n-# JS Client\n+# Irys SDK\n \n-Official JavaScript implementation of the Bundlr client.\n+# DEPRECATED\n+This package and the Arweave bundlers - which we will continue to operate - have been deprecated and are no longer actively supported. We recommend migrating to [Irys - the world’s first programmable datachain](https://migrate-to.irys.xyz). \n \n-Full usage documentation [here](https://docs.bundlr.network/sdk/basic-features)\n+![](./assets/irys-SDK.png?raw=true)\n+\n+\n+The [Irys SDK](http://docs.irys.xyz/developer-docs/irys-sdk) is a typesafe SDK for interacting with [Irys](https://irys.xyz).\n+\n+## What is Irys?\n+\n+Irys is the only provenance layer. It enables users to scale permanent data and precisely attribute its origin. Data uploaded to Irys is permanent, precise, and unconstrained. Learn [more in our docs](http://docs.irys.xyz/overview/about).\n+\n+\n+## How Irys works\n+\n+![](./assets/provenance-machine.jpg?raw=true)\n+\n+When you upload data to Irys, you are immediately issued a receipt. This [receipt](https://docs.irys.xyz/learn/receipts) contains an ID that can be used to instantly download your data, along with attribution, authorship details, and timestamp accurate to the millisecond. The receipt acts as cryptographic proof of time and can be trustlessly verified as a safeguard against potentially malicious behavior.\n+\n+Next, Irys [includes your transaction in a bundle](http://docs.irys.xyz/learn/transaction-lifecycle) and submits it to Arweave where it is permanently stored. Irys guarantees your transaction will be finalized on Arweave (>= 50 block confirmations) and seeded to >=5 miners.\n+\n+For more details, including a video overview, [see our docs](http://docs.irys.xyz/overview/about).\n+\n+## Why Irys offers\n+- Volumetric scaling: [Can handle 50K+ Transactions Per Second (TPS)](https://youtu.be/JKEivHKDXAo) and [limitless data volumes](http://docs.irys.xyz/learn/volumetric-scaling).\n+- Instant uploads: Upload data to Irys in as little as 8ms.\n+- Frictionless integration: [3-4 lines of code](http://docs.irys.xyz/developer-docs/irys-sdk) to integrate Irys.\n+- Pay in any token: Sign and pay to use Irys in [14 supported tokens](http://docs.irys.xyz/overview/supported-tokens).\n+\n+## Getting started\n+\n+### Install the SDK\n+\n+Using npm:\n+\n+```console\n+npm install @irys/sdk\n+```\n+\n+or yarn:\n+```console\n+yarn add @irys/sdk\n+```\n+\n+### Connect to an Irys node\n+\n+Connect to [one of our three nodes](http://docs.irys.xyz/overview/nodes):\n+\n+```js\n+const getIrys = async () => {\n+\tconst providerUrl = \"https://rpc-mumbai.maticvigil.com\";\n+\tconst token = \"matic\";\n+ \n+\tconst irys = new Irys({\n+\t\tnetwork: \"devnet\", // \"mainnet\" || \"devnet\"\n+\t\ttoken, // Token used for payment\n+\t\tkey: process.env.PRIVATE_KEY, // Private key\n+\t\tconfig: { providerUrl }, // Optional provider URL, only required when using Devnet\n+\t});\n+\treturn irys;\n+};\n+```\n+\n+### Upload\n+\n+```js\n+const uploadData = async () => {\n+\tconst irys = await getIrys();\n+\tconst dataToUpload = \"GM world.\";\n+\ttry {\n+\t\tconst receipt = await irys.upload(dataToUpload);\n+\t\tconsole.log(`Data uploaded ==> https://gateway.irys.xyz/${receipt.id}`);\n+\t} catch (e) {\n+\t\tconsole.log(\"Error uploading data \", e);\n+\t}\n+};\n+```\n+\n+For more code examples, including code showing how to upload files and folders, see [our docs](http://docs.irys.xyz/developer-docs/irys-sdk).\n+\n+## Irys in the browser\n+\n+When using [Irys in the browser](http://docs.irys.xyz/developer-docs/irys-sdk/irys-in-the-browser), the end user's injected provider is used to sign transactions and pay for uploads. See our docs for [code examples](http://docs.irys.xyz/developer-docs/irys-sdk/irys-in-the-browser). \n+\n+## UI toolkit\n+\n+To help kickstart your next project, we've released the [Provenance Toolkit](http://docs.irys.xyz/developer-docs/provenance-toolkit), a full suite of open source UI components.\n+\n+## Video\n+\n+We also have a [video](https://youtu.be/CdWn9clSybM) teaching how to build with Irys.\n+\n",
+					"match": false,
+					"packageHash": "0ca885ca16a86958bee60c073890fa7a8c911866f7ff35aae5769cbd96d546dd",
+					"size": 151,
+					"sourceHash": "4decddce55b1c39a9726fe6c282b4f935ec44c22ebbc231303d32c4e84cef63c",
+					"status": "content"
+				},
+				"build/common/api.d.ts": {
+					"match": false,
+					"packageHash": "b0acb30c6a06972ad1e1ce5bbf20136926c14f91a0fe53a37a404a1e35d4656b",
+					"size": 990,
+					"status": "missing-in-source"
+				},
+				"build/common/api.js": {
+					"match": false,
+					"packageHash": "ce03d8b6b7bb73ce40b0b183e87bdd142cd15464edd288415ea0fce49b1b6677",
+					"size": 3801,
+					"status": "missing-in-source"
+				},
+				"build/common/api.js.map": {
+					"match": false,
+					"packageHash": "9d2eb831d0d286701a9414023acb591dc48af605db12e6c59cd2c8463902370a",
+					"size": 3417,
+					"status": "missing-in-source"
+				},
+				"build/common/bundlr.d.ts": {
+					"match": false,
+					"packageHash": "551164e310b95d2349c04d4b9f4021ba6712c4ef4a5b7cf0c74f0a04b40d48f5",
+					"size": 2599,
+					"status": "missing-in-source"
+				},
+				"build/common/bundlr.js": {
+					"match": false,
+					"packageHash": "a7217817d38edb86304a333ecd3547030692f2f6c5a4262f2ec9ee854a5712e1",
+					"size": 3038,
+					"status": "missing-in-source"
+				},
+				"build/common/bundlr.js.map": {
+					"match": false,
+					"packageHash": "a0bbd1b156c2b808231bd71714555698457ec89b020c623f7feb227cacea13f1",
+					"size": 2002,
+					"status": "missing-in-source"
+				},
+				"build/common/chunkingUploader.d.ts": {
+					"match": false,
+					"packageHash": "409a89999f9c598c127d72f02c0053215a2ac86dde46d86871bb56e72d706ab1",
+					"size": 2360,
+					"status": "missing-in-source"
+				},
+				"build/common/chunkingUploader.js": {
+					"match": false,
+					"packageHash": "decf8533474ba1bc1df0cd5f6ef513743310f656e73cab32337c460d352c559d",
+					"size": 11702,
+					"status": "missing-in-source"
+				},
+				"build/common/chunkingUploader.js.map": {
+					"match": false,
+					"packageHash": "c4aab258301c5ddf49dc3b22c69a58d6b5657fcff3068e12d3336c92601107b8",
+					"size": 9710,
+					"status": "missing-in-source"
+				},
+				"build/common/fund.d.ts": {
+					"match": false,
+					"packageHash": "c2590f0b74d5c96474248baf3af6c45236d42dcf39264781c0dea5a840d9e23e",
+					"size": 679,
+					"status": "missing-in-source"
+				},
+				"build/common/fund.js": {
+					"match": false,
+					"packageHash": "8efc41092f194eb83174232d71584a8901faa822407cd8f8fd08baad211e31c7",
+					"size": 3267,
+					"status": "missing-in-source"
+				},
+				"build/common/fund.js.map": {
+					"match": false,
+					"packageHash": "9e94290fe9f1bd4e1826f61bb7ea21e71652a8dd5476762fd6bd885da2e1f008",
+					"size": 2587,
+					"status": "missing-in-source"
+				},
+				"build/common/s2ai.d.ts": {
+					"match": false,
+					"packageHash": "6143c7f6a1c795178036e25280a2c7691988cc161265e75348f77959982a4e5f",
+					"size": 2331,
+					"status": "missing-in-source"
+				},
+				"build/common/s2ai.js": {
+					"match": false,
+					"packageHash": "fde271d3f4d77b8fc873e1e6503659a1df0cef19e05ef10939cb06087b126928",
+					"size": 6858,
+					"status": "missing-in-source"
+				},
+				"build/common/s2ai.js.map": {
+					"match": false,
+					"packageHash": "c4abd67ea0e547e5f57ee98e892d8bc5babd78aa7bad90c834fd6b3c91824d8c",
+					"size": 4977,
+					"status": "missing-in-source"
+				},
+				"build/common/transaction.d.ts": {
+					"match": false,
+					"packageHash": "f1a9d46466da10c0f6e836eb6111a58a311251a8428ce1c1cde4a1d9bd94d683",
+					"size": 939,
+					"status": "missing-in-source"
+				},
+				"build/common/transaction.js": {
+					"match": false,
+					"packageHash": "cae5e9ec8ee94c6d59321781aa6fa51b6c69994ec6b19cfd286c02cfc5ce6edc",
+					"size": 1743,
+					"status": "missing-in-source"
+				},
+				"build/common/transaction.js.map": {
+					"match": false,
+					"packageHash": "92ebc727fb20b7dfbe89f4f6a8cc9aa843203988128bf7726183fb25218581a5",
+					"size": 1373,
+					"status": "missing-in-source"
+				},
+				"build/common/types.d.ts": {
+					"match": false,
+					"packageHash": "6c811f474a60a2b41f0b1d3d1f628e8c7fdbb8a1d5c87bb1026c37b6068979da",
+					"size": 3848,
+					"status": "missing-in-source"
+				},
+				"build/common/upload.d.ts": {
+					"match": false,
+					"packageHash": "94e7b68bdcd812541ba0c558f10ceb68b4a64ec710cc83a5275498971bfd49d0",
+					"size": 2208,
+					"status": "missing-in-source"
+				},
+				"build/common/upload.js": {
+					"match": false,
+					"packageHash": "9e7d555af73e8f1c55e6a7b6e05b77eb444c4bb4e711d79dd86fe53627f17008",
+					"size": 6866,
+					"status": "missing-in-source"
+				},
+				"build/common/upload.js.map": {
+					"match": false,
+					"packageHash": "f7f86c2c793ddf5f5bd9663d82cad4bec90cdf398c97ad289b19dd19ca631625",
+					"size": 5501,
+					"status": "missing-in-source"
+				},
+				"build/common/utils.d.ts": {
+					"match": false,
+					"packageHash": "8c4c2830582a2c1430ec8a494cc9f24643d509cb97f53fb6bddc90b62ae68f03",
+					"size": 1928,
+					"status": "missing-in-source"
+				},
+				"build/common/utils.js": {
+					"match": false,
+					"packageHash": "f3dacfb9a8d47e855e5cf5d46fc57fb4a1fbad7a5a94cbd7a44a658e3dd2088a",
+					"size": 4900,
+					"status": "missing-in-source"
+				},
+				"build/common/utils.js.map": {
+					"match": false,
+					"packageHash": "c46fd5af17ab09720760d3cbd871b045b05d59734190d0b0f67e616dab6f34ec",
+					"size": 3554,
+					"status": "missing-in-source"
+				},
+				"build/common/withdrawal.d.ts": {
+					"match": false,
+					"packageHash": "e576a6aa4bee4e21f9d8052a2e03a6251734e27d35f6fe47e6b7a09e53a297e5",
+					"size": 499,
+					"status": "missing-in-source"
+				},
+				"build/common/withdrawal.js": {
+					"match": false,
+					"packageHash": "55e5ce2a2711619672c454b38a365acf132c16be862c91b467ed586f25329dba",
+					"size": 2683,
+					"status": "missing-in-source"
+				},
+				"build/common/withdrawal.js.map": {
+					"match": false,
+					"packageHash": "d8215059ef4ff9497fae485618fb67b2e7b4ad03d8e1da9ffdfd6b4d24433658",
+					"size": 2220,
+					"status": "missing-in-source"
+				},
+				"build/index.d.ts": {
+					"match": false,
+					"packageHash": "2312b484b786aa32e2709d8ec6d1cc099834d627b1a23c534ad4507c235d15ac",
+					"size": 80,
+					"status": "missing-in-source"
+				},
+				"build/index.js": {
+					"match": false,
+					"packageHash": "495029bbcb62a4a173b0cb1c4441daf14ae042e0d2a82534866ff1315fd537ae",
+					"size": 612,
+					"status": "missing-in-source"
+				},
+				"build/index.js.map": {
+					"match": false,
+					"packageHash": "3ca8a94911672554c076c98ca8107a106298ce41307dba51ee7f91489a084398",
+					"size": 176,
+					"status": "missing-in-source"
+				},
+				"build/node/bundlr.d.ts": {
+					"match": false,
+					"packageHash": "7930cff7d6df652f472f9a44326489304e0775f576bee2b3ccc72d8144a54543",
+					"size": 2281,
+					"status": "missing-in-source"
+				},
+				"build/node/bundlr.js": {
+					"match": false,
+					"packageHash": "1a6e549f92db1fc05a2b34a5b560c64249427607391ff43c234508a116240162",
+					"size": 3658,
+					"status": "missing-in-source"
+				},
+				"build/node/bundlr.js.map": {
+					"match": false,
+					"packageHash": "972885ba04d4c840f0d30c706f49e3b779ffd53fd7afb5994a0ddf16fcb797f1",
+					"size": 2341,
+					"status": "missing-in-source"
+				},
+				"build/node/cli.d.ts": {
+					"match": false,
+					"packageHash": "43e818adf60173644896298637f47b01d5819b17eda46eaa32d0c7d64724d012",
+					"size": 31,
+					"status": "missing-in-source"
+				},
+				"build/node/cli.js": {
+					"match": false,
+					"packageHash": "c19a43cf0fd0098d41f3970ae216539af10b8872e73572853a2245fca6e017a5",
+					"size": 12694,
+					"status": "missing-in-source"
+				},
+				"build/node/cli.js.map": {
+					"match": false,
+					"packageHash": "0f1df51a7906198e3b5634c53a650fd6dcffb3e35bf21b653d5426b47eeb3c13",
+					"size": 9700,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/algorand.d.ts": {
+					"match": false,
+					"packageHash": "a47b5dd3ec7a61bd74786f15813683cbbccf46f8b531b0e1667f81a12840fc4d",
+					"size": 1002,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/algorand.js": {
+					"match": false,
+					"packageHash": "08c70fed6376a3cfe9357d5658afda8d6cf711e26afab5b0541069e087887a1e",
+					"size": 4982,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/algorand.js.map": {
+					"match": false,
+					"packageHash": "6620853bd503ca1e3890c3171d81ce3349efb2d22fbb6b103ea74b5dd8e92598",
+					"size": 3536,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/aptos.d.ts": {
+					"match": false,
+					"packageHash": "d7413fe8e37a7def09afd85335afc1bc566cdcf28cdc0949a534f6a306aa0ac1",
+					"size": 1433,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/aptos.js": {
+					"match": false,
+					"packageHash": "8cd53a4bd1297ed98f163e587ff546d0ed54f8a205557b841e2c6007110094b5",
+					"size": 9470,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/aptos.js.map": {
+					"match": false,
+					"packageHash": "37a0c159800e74c6af61554dfacbd2425a3b8fb8249401239bf2eb5453bc29f7",
+					"size": 6396,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/arweave.d.ts": {
+					"match": false,
+					"packageHash": "f9af90eae8286ad0b4473a13a95423d5333f0a74c089b9af870debbb4e3b1356",
+					"size": 945,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/arweave.js": {
+					"match": false,
+					"packageHash": "44a9d8369e7746dd0ab8ec87d01044442b4e96f667bf2b895d7d9462a30259e4",
+					"size": 4016,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/arweave.js.map": {
+					"match": false,
+					"packageHash": "ce347a239f40d09587c6c1e355df8dcfd9f4be4cf4cbc4de644b26bc53a59661",
+					"size": 3498,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/erc20.d.ts": {
+					"match": false,
+					"packageHash": "c21b8894d9dad10da96844d9caf8a19da36a21083d24b74e180d87264dfa971b",
+					"size": 1725,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/erc20.js": {
+					"match": false,
+					"packageHash": "b7df19ed866a0ecc639dfe2aa462b6ed1c71ad3d1519dfb5bfcca607367d3fc9",
+					"size": 9079,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/erc20.js.map": {
+					"match": false,
+					"packageHash": "f238eb23d315960cd1be598657d5ca9697c872687027ce3e30696b420aac6ff5",
+					"size": 6747,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/ethereum.d.ts": {
+					"match": false,
+					"packageHash": "532c51544cf030fba48df30b8ce0c8f975a4e60d9bb17566dbbc2b6fd4de49d6",
+					"size": 1058,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/ethereum.js": {
+					"match": false,
+					"packageHash": "e307447ecd33d2855a4135f14a9c79f487c8f4dee516f700085a5e477f0ddfd2",
+					"size": 5049,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/ethereum.js.map": {
+					"match": false,
+					"packageHash": "94cd5f54aa1a981a2c35f9c6ef9a46f82e007ba42da21f86bcf3f40a5ac16a71",
+					"size": 4190,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/index.d.ts": {
+					"match": false,
+					"packageHash": "3849d370792cb2d2d46c34a3b2e4d4136065664cb852a338a59b8967fbc5a115",
+					"size": 201,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/index.js": {
+					"match": false,
+					"packageHash": "5a3bb5141c9be8607a981c9474740dd2bb14b8477b88a6a9952a33abd21be80b",
+					"size": 7512,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/index.js.map": {
+					"match": false,
+					"packageHash": "68c5d4186e4c9631442b70e94fd10b9c214cdd8e6ee8f08d28574e560d3781b0",
+					"size": 4490,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/multiAptos.d.ts": {
+					"match": false,
+					"packageHash": "1e8cbf1bc531519102a7e76fdfb65b5a0c443236169c142faf4820079e0cc6e9",
+					"size": 1535,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/multiAptos.js": {
+					"match": false,
+					"packageHash": "24ebfbce57e119de6bc7a0b39dd1240b747029cd764dc8d25f8b80e6245bcb60",
+					"size": 7802,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/multiAptos.js.map": {
+					"match": false,
+					"packageHash": "d01e8bcb1833ea9245c59051dfbce493ffa800586994c862317d64fbaf57e4bb",
+					"size": 6099,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/near.d.ts": {
+					"match": false,
+					"packageHash": "c1955b56a1b27d70a9f718cebe1cbc9d1c7bd1d35c43e8d3c79dcc2245283d55",
+					"size": 1670,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/near.js": {
+					"match": false,
+					"packageHash": "704a8050f90db5195c622fef7d232e9d6d4a95977f3d8767089e305f2d201583",
+					"size": 7379,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/near.js.map": {
+					"match": false,
+					"packageHash": "ee9e62f8d5c89771f536ddda6ca4bdea11c08080d5fdd6e5039a0c35d898eb8b",
+					"size": 5439,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/solana.d.ts": {
+					"match": false,
+					"packageHash": "ec8aa94b65b892f3bf3c52efbba19dea7a510ae41894a583c785700f6f233aa3",
+					"size": 1068,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/solana.js": {
+					"match": false,
+					"packageHash": "8795787b164b23ce1e89fb21843e04b06c0e345ba33cade466eca675eebb93e5",
+					"size": 6882,
+					"status": "missing-in-source"
+				},
+				"build/node/currencies/solana.js.map": {
+					"match": false,
+					"packageHash": "df3f5c7d1b55e86d31971d8a621be74d45c45f7711c64adf299ccec25afcc4d2",
+					"size": 4899,
+					"status": "missing-in-source"
+				},
+				"build/node/currency.d.ts": {
+					"match": false,
+					"packageHash": "35a87b270779023a30239e7a0db23b0a752c5bd4ac4002e6d4ce25193bf019bf",
+					"size": 1664,
+					"status": "missing-in-source"
+				},
+				"build/node/currency.js": {
+					"match": false,
+					"packageHash": "34a72309e9b3fb29f6fb6d1ba0648946d54bd5b7b519c9b56837498147630f1b",
+					"size": 1441,
+					"status": "missing-in-source"
+				},
+				"build/node/currency.js.map": {
+					"match": false,
+					"packageHash": "c66b478ba5ff51e411b661f89f404e114057f1d5f639181cb709f262b611049a",
+					"size": 1057,
+					"status": "missing-in-source"
+				},
+				"build/node/index.d.ts": {
+					"match": false,
+					"packageHash": "7da33ea4f9ff18641fce32d9f4c85d12d8ae328abd593c1246652869b1b1eb4d",
+					"size": 86,
+					"status": "missing-in-source"
+				},
+				"build/node/index.js": {
+					"match": false,
+					"packageHash": "bb708b6786e53125ad0c88dba2f19aa8fab4f91b4434eb6133ece9bec323285c",
+					"size": 629,
+					"status": "missing-in-source"
+				},
+				"build/node/index.js.map": {
+					"match": false,
+					"packageHash": "fe58398f176b94068e2262332dacb519d861c3ccedee341694f192115898bda0",
+					"size": 184,
+					"status": "missing-in-source"
+				},
+				"build/node/types.d.ts": {
+					"match": false,
+					"packageHash": "67969fd20de36625e5af407f10fe94f8b94fa1ab3e93eb721a1676c66d2d57b1",
+					"size": 136,
+					"status": "missing-in-source"
+				},
+				"build/node/upload.d.ts": {
+					"match": false,
+					"packageHash": "62733848bfdbe61879fe979135e12814521efa0ad578b44f192ad6c4800f0e0b",
+					"size": 2339,
+					"status": "missing-in-source"
+				},
+				"build/node/upload.js": {
+					"match": false,
+					"packageHash": "3e9ef60422eb255e79431f846e8a3deba8b934871e2a74c57cc179d977b03910",
+					"size": 13373,
+					"status": "missing-in-source"
+				},
+				"build/node/upload.js.map": {
+					"match": false,
+					"packageHash": "cd6a2ae1a377be55ddd0a90fe0b877bb50944086e9acf2c35f36aa4a9ea14975",
+					"size": 10358,
+					"status": "missing-in-source"
+				},
+				"build/web/bundle.js": {
+					"match": false,
+					"packageHash": "922678ad08571da2008244f852d61e9c26f5f64ef57c57cc1f1cf623853838b4",
+					"size": 2009600,
+					"status": "missing-in-source"
+				},
+				"build/web/bundle.js.map": {
+					"match": false,
+					"packageHash": "b2a9579d478de367678f94e99fe7e106860013d23584b8c1f8b61c68f1d248e1",
+					"size": 7486731,
+					"status": "missing-in-source"
+				},
+				"build/web/bundlr.d.ts": {
+					"match": false,
+					"packageHash": "44264ac8b1ac5b7a897b1845b907d686bbcc419dc45128bc2a33610cbb8cf769",
+					"size": 338,
+					"status": "missing-in-source"
+				},
+				"build/web/bundlr.js": {
+					"match": false,
+					"packageHash": "c0a8d7eaf2a2f45398c61a57e9c8f7c9c14393bc91e277ef66d4c715dc2151b1",
+					"size": 1654,
+					"status": "missing-in-source"
+				},
+				"build/web/bundlr.js.map": {
+					"match": false,
+					"packageHash": "be997f9147b6ef700d17d2cd9255303ec6da9339055f411cb9f75d27121114a1",
+					"size": 1187,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/algorand.d.ts": {
+					"match": false,
+					"packageHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+					"size": 0,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/algorand.js": {
+					"match": false,
+					"packageHash": "d1b40341c3c3e1656087d3602cf4daac1e82349bd3d2440172eabe5f9aca7c8b",
+					"size": 4762,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/algorand.js.map": {
+					"match": false,
+					"packageHash": "1caf148eb547f601f3259713284b0b1fc1df484650366e755a14eaafdb94d885",
+					"size": 1391,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/aptos.d.ts": {
+					"match": false,
+					"packageHash": "028e915bfe77a8ebc7fb6c01373ae965d1abf59a17257b27fae4c55e0e1a659d",
+					"size": 2219,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/aptos.js": {
+					"match": false,
+					"packageHash": "e33851a827cbdc82b49e217530ec83494473183396ff364657f532c2ccdbab81",
+					"size": 8504,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/aptos.js.map": {
+					"match": false,
+					"packageHash": "1aedd3a43fe2b74fa8d7d967235dd9d105858572440fac4a9a1c7d87bbdc0cd9",
+					"size": 5114,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/erc20.d.ts": {
+					"match": false,
+					"packageHash": "c21b8894d9dad10da96844d9caf8a19da36a21083d24b74e180d87264dfa971b",
+					"size": 1725,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/erc20.js": {
+					"match": false,
+					"packageHash": "48b927431a573d179a168ca938bc2a04d8ab45e14afaf44fed4a828364374cbe",
+					"size": 9017,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/erc20.js.map": {
+					"match": false,
+					"packageHash": "e6987611cc288c5f3c137d9cb7f81afa3feea5cf89651eafdc4521aa56738488",
+					"size": 6407,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/ethereum.d.ts": {
+					"match": false,
+					"packageHash": "8438e3ef14ff71b2f901f9ee690271bc3c3ce7b8f8793848e05259ab7b6ee49b",
+					"size": 1353,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/ethereum.js": {
+					"match": false,
+					"packageHash": "a4e5093fa432513f21b08de15a5abf183ef4f175a328016fcef2851036d81c61",
+					"size": 4393,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/ethereum.js.map": {
+					"match": false,
+					"packageHash": "2f2ce429a0e8a4ee14b9895f3bc76982188e21f5ebfa2514918123cddbf752a8",
+					"size": 3997,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/index.d.ts": {
+					"match": false,
+					"packageHash": "672095a95e8eb6cdfde7a50d72b801cb45e239fc7db49ce21df686761ce27579",
+					"size": 175,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/index.js": {
+					"match": false,
+					"packageHash": "3f6a681637f2b8303e3cdf193d2276f0a4d9b137dceffc109500b31f3a884031",
+					"size": 4539,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/index.js.map": {
+					"match": false,
+					"packageHash": "73853a7f4406e6e4a79e1da5280f057e771093a7e7e2f44e6c1c3db960c084f2",
+					"size": 2750,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/near.d.ts": {
+					"match": false,
+					"packageHash": "ea28143d4a20a7f0c3e3d1ecf88f24e4cf842e8b1f85164fb42d8f7ad60b1c6d",
+					"size": 1472,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/near.js": {
+					"match": false,
+					"packageHash": "9eff8f333fec3336deda83325a18d9eb3a62a07446b5138c1550031b4ae7ec40",
+					"size": 7770,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/near.js.map": {
+					"match": false,
+					"packageHash": "ff04519916d092da9c8da90b6476946e4704992725af4f90c865c12abc254eaa",
+					"size": 5372,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/solana.d.ts": {
+					"match": false,
+					"packageHash": "749ec4920f7b00bd7c5fcc3cd9c70521459524c7c8d55eafb17842209574f39e",
+					"size": 1110,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/solana.js": {
+					"match": false,
+					"packageHash": "b100c495dd68f47368c6f66625c0cf7ca3526ac2494044f62c21385b9ed08b5d",
+					"size": 6031,
+					"status": "missing-in-source"
+				},
+				"build/web/currencies/solana.js.map": {
+					"match": false,
+					"packageHash": "6950a9bf75c660679a6c07a8504b05ae5e2a6b0ab27d1f9b35b2e162a7bde0e2",
+					"size": 3881,
+					"status": "missing-in-source"
+				},
+				"build/web/currency.d.ts": {
+					"match": false,
+					"packageHash": "255f0533d19bf9fa2385612bb58fe9b057fbcc5e81221c130d310dc90b4ccc82",
+					"size": 1593,
+					"status": "missing-in-source"
+				},
+				"build/web/currency.js": {
+					"match": false,
+					"packageHash": "a0be5e6c74e51bd138ac9dbabe2a6d261a30af55edaeb9e822f38f55ec00537a",
+					"size": 1471,
+					"status": "missing-in-source"
+				},
+				"build/web/currency.js.map": {
+					"match": false,
+					"packageHash": "ecc4b595f7a2ebb90429042877424a3d26d27e0ef49b9a3b12389f61f0aec472",
+					"size": 1090,
+					"status": "missing-in-source"
+				},
+				"build/web/index.d.ts": {
+					"match": false,
+					"packageHash": "067ba9250969d5b30501ec8bb62550d90b7b4e451bfb5faa9a2c31949214ae48",
+					"size": 85,
+					"status": "missing-in-source"
+				},
+				"build/web/index.js": {
+					"match": false,
+					"packageHash": "cf120887e4a31d541ea382f6d30271859aa1704ab24279db0ac0e7bbcb4695ea",
+					"size": 627,
+					"status": "missing-in-source"
+				},
+				"build/web/index.js.map": {
+					"match": false,
+					"packageHash": "63a9c4398bd5eede42d01e42cb562c7b7c548a68de109a5340c90da110ded2db",
+					"size": 183,
+					"status": "missing-in-source"
+				},
+				"build/web/types.d.ts": {
+					"match": false,
+					"packageHash": "9b0f45d147bd4bb3f9521dcb0f25c7637c9d0ca884d2b6a9a44b7a4409de69c4",
+					"size": 170,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,86 +1,187 @@\n {\n-  \"name\": \"@bundlr-network/client\",\n-  \"version\": \"0.10.5\",\n-  \"description\": \"JS client for Bundlr nodes\",\n+  \"name\": \"@irys/sdk\",\n+  \"version\": \"0.2.11\",\n+  \"description\": \"JS client for Irys\",\n   \"repository\": \"https://github.com/Bundlr-Network/js-client.git\",\n-  \"author\": \"Bundlr Network\",\n+  \"author\": \"Irys\",\n   \"license\": \"Apache-2.0\",\n-  \"main\": \"./build/index.js\",\n-  \"browser\": \"./build/web/index.js\",\n-  \"types\": \"./build/index.d.ts\",\n+  \"main\": \"./build/cjs/cjsIndex.js\",\n+  \"browser\": \"./build/esm/web/index.js\",\n+  \"module\": \"./build/esm/esmIndex.js\",\n+  \"types\": \"./build/cjs/esmIndex.d.ts\",\n+  \"sideEffects\": false,\n+  \"exports\": {\n+    \"./node\": {\n+      \"require\": {\n+        \"types\": \"./build/cjs/node/index.d.ts\",\n+        \"default\": \"./build/cjs/node/index.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/node/index.d.ts\",\n+        \"default\": \"./build/esm/node/index.js\"\n+      }\n+    },\n+    \"./node/*\": {\n+      \"require\": {\n+        \"types\": \"./build/cjs/node/*.d.ts\",\n+        \"default\": \"./build/cjs/node/*.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/node/*.d.ts\",\n+        \"default\": \"./build/esm/node/*.js\"\n+      }\n+    },\n+    \"./web\": {\n+      \"require\": {\n+        \"types\": \"./build/cjs/web/index.d.ts\",\n+        \"default\": \"./build/cjs/web/index.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/web/index.d.ts\",\n+        \"default\": \"./build/esm/web/index.js\"\n+      }\n+    },\n+    \"./web/*\": {\n+      \"require\": {\n+        \"types\": \"./build/cjs/web/*.d.ts\",\n+        \"default\": \"./build/cjs/web/*.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/web/*.d.ts\",\n+        \"default\": \"./build/esm/web/*.js\"\n+      }\n+    },\n+    \"./common/*\": {\n+      \"require\": {\n+        \"types\": \"./build/cjs/common/*.d.ts\",\n+        \"default\": \"./build/cjs/common/*.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/common/*.d.ts\",\n+        \"default\": \"./build/esm/common/*.js\"\n+      }\n+    },\n+    \"./bundle\": {\n+      \"types\": \"./build/esm/esmIndex.d.ts\",\n+      \"default\": \"./build/bundle.js\"\n+    },\n+    \".\": {\n+      \"browser\": \"./build/esm/web/index.js\",\n+      \"require\": {\n+        \"types\": \"./build/esm/esmIndex.d.ts\",\n+        \"default\": \"./build/cjs/cjsIndex.js\"\n+      },\n+      \"import\": {\n+        \"types\": \"./build/esm/esmIndex.d.ts\",\n+        \"default\": \"./build/esm/esmIndex.js\"\n+      }\n+    },\n+    \"./*\": {\n+      \"types\": \"./*.d.ts\",\n+      \"default\": \"./*.js\"\n+    }\n+  },\n   \"files\": [\n-    \"build/**/*.js\",\n-    \"build/**/*.js.map\",\n-    \"build/**/*.ts\"\n+    \"build/**/*\",\n+    \"src/**/*\"\n   ],\n",
+					"match": false,
+					"packageHash": "07e249eb88c7c90fef6639053da0911229fa2188589129bec21d5042a03cb986",
+					"size": 2756,
+					"sourceHash": "b0536cc23090f3eaa57aa7502d2edbb1ef39af5f15d18263d163a0171a22919d",
+					"status": "content"
+				},
+				"src/cjsIndex.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/api.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/approval.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/chunkingUploader.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/fund.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/hack.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/irys.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/provenance.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/s2ai.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/transaction.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/transactions.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/upload.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/common/withdrawal.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/esmIndex.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/base.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/cli.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/flavours/arweave.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/flavours/ethereum.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/irys.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/provenance.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/algorand.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/aptos.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/arweave.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/base.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/erc20.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/ethereum.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/multiAptos.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/near.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/tokens/solana.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/upload.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/node/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/base.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/irys.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/providers/ethereum/ethersv5.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/providers/ethereum/ethersv6.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/shims/privy.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/shims/viemv2.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/algorand.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/aptos.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/arweave.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/base.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/erc20.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/ethereum.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/near.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/tokens/solana.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/upload.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"src/web/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 0,
+				"missingInPackage": 55,
+				"missingInSource": 107,
+				"score": 0,
+				"totalFiles": 164
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@aptos-labs/aptos-cli",
+				"version": "1.1.1"
+			},
+			{
+				"name": "commander",
+				"version": "12.1.0"
+			},
+			{
+				"name": "@aptos-labs/aptos-client",
+				"version": "1.2.0"
+			},
+			{
+				"name": "@aptos-labs/aptos-dynamic-transaction-composer",
+				"version": "0.1.8"
+			},
+			{
+				"name": "@aptos-labs/script-composer-pack",
+				"version": "0.0.9"
+			},
+			{
+				"name": "@aptos-labs/ts-sdk",
+				"version": "1.39.0"
+			},
+			{
+				"name": "@babel/runtime",
+				"version": "7.29.19"
+			},
+			{
+				"name": "@ethersproject/abi",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/abstract-provider",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/abstract-signer",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/address",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/base64",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/basex",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/bignumber",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/bytes",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/constants",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/contracts",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/hash",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/hdnode",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/json-wallets",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/keccak256",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/logger",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/networks",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/pbkdf2",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/properties",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/providers",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/random",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/rlp",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/sha2",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/signing-key",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/strings",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/transactions",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/wallet",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/web",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@ethersproject/wordlists",
+				"version": "5.8.0"
+			},
+			{
+				"name": "@inquirer/external-editor",
+				"version": "1.0.3"
+			},
+			{
+				"name": "@irys/arweave",
+				"version": "0.0.2"
+			},
+			{
+				"name": "@irys/query",
+				"version": "0.0.8"
+			},
+			{
+				"name": "@near-js/crypto",
+				"version": "0.0.3"
+			},
+			{
+				"name": "bn.js",
+				"version": "5.2.1"
+			},
+			{
+				"name": "@near-js/keystores",
+				"version": "0.0.3"
+			},
+			{
+				"name": "@near-js/keystores-browser",
+				"version": "0.0.3"
+			},
+			{
+				"name": "@near-js/providers",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/signers",
+				"version": "0.0.3"
+			},
+			{
+				"name": "@near-js/transactions",
+				"version": "0.1.0"
+			},
+			{
+				"name": "@near-js/signers",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/crypto",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/keystores",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/types",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/transactions",
+				"version": "0.1.1"
+			},
+			{
+				"name": "@near-js/utils",
+				"version": "0.0.4"
+			},
+			{
+				"name": "@near-js/types",
+				"version": "0.0.3"
+			},
+			{
+				"name": "@near-js/utils",
+				"version": "0.0.3"
+			},
+			{
+				"name": "@noble/curves",
+				"version": "1.9.7"
+			},
+			{
+				"name": "@noble/hashes",
+				"version": "1.8.0"
+			},
+			{
+				"name": "@noble/ed25519",
+				"version": "1.7.5"
+			},
+			{
+				"name": "@noble/hashes",
+				"version": "1.8.2"
+			},
+			{
+				"name": "@randlabs/communication-bridge",
+				"version": "1.0.1"
+			},
+			{
+				"name": "@randlabs/myalgo-connect",
+				"version": "1.4.2"
+			},
+			{
+				"name": "@scure/base",
+				"version": "1.2.6"
+			},
+			{
+				"name": "@scure/bip32",
+				"version": "1.7.0"
+			},
+			{
+				"name": "@scure/bip39",
+				"version": "1.6.0"
+			},
+			{
+				"name": "@solana/buffer-layout",
+				"version": "4.0.1"
+			},
+			{
+				"name": "@solana/web3.js",
+				"version": "1.99.0"
+			},
+			{
+				"name": "@solana/codecs-core",
+				"version": "5.5.1"
+			},
+			{
+				"name": "@solana/codecs-numbers",
+				"version": "5.5.1"
+			},
+			{
+				"name": "@solana/errors",
+				"version": "5.5.1"
+			},
+			{
+				"name": "@types/node",
+				"version": "12.20.55"
+			},
+			{
+				"name": "base-x",
+				"version": "3.0.11"
+			},
+			{
+				"name": "bs58",
+				"version": "4.0.1"
+			},
+			{
+				"name": "commander",
+				"version": "14.0.2"
+			},
+			{
+				"name": "jayson",
+				"version": "4.3.0"
+			},
+			{
+				"name": "commander",
+				"version": "2.20.3"
+			},
+			{
+				"name": "ws",
+				"version": "7.5.15"
+			},
+			{
+				"name": "rpc-websockets",
+				"version": "9.3.9"
+			},
+			{
+				"name": "@types/ws",
+				"version": "8.18.2"
+			},
+			{
+				"name": "uuid",
+				"version": "14.0.3"
+			},
+			{
+				"name": "superstruct",
+				"version": "2.0.2"
+			},
+			{
+				"name": "utf-8-validate",
+				"version": "6.1.0"
+			},
+			{
+				"name": "uuid",
+				"version": "8.3.2"
+			},
+			{
+				"name": "@supercharge/promise-pool",
+				"version": "3.3.0"
+			},
+			{
+				"name": "@swc/helpers",
+				"version": "0.5.24"
+			},
+			{
+				"name": "@types/connect",
+				"version": "3.4.38"
+			},
+			{
+				"name": "@types/node",
+				"version": "17.0.45"
+			},
+			{
+				"name": "@types/uuid",
+				"version": "10.0.0"
+			},
+			{
+				"name": "@types/ws",
+				"version": "7.4.7"
+			},
+			{
+				"name": "aes-js",
+				"version": "3.0.0"
+			},
+			{
+				"name": "agent-base",
+				"version": "6.0.2"
+			},
+			{
+				"name": "agentkeepalive",
+				"version": "4.6.0"
+			},
+			{
+				"name": "algo-msgpack-with-bigint",
+				"version": "2.1.1"
+			},
+			{
+				"name": "algosdk",
+				"version": "1.24.1"
+			},
+			{
+				"name": "ansi-escapes",
+				"version": "4.3.2"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.21.3"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "5.0.1"
+			},
+			{
+				"name": "arbundles",
+				"version": "0.11.2"
+			},
+			{
+				"name": "arweave-stream-tx",
+				"version": "1.2.2"
+			},
+			{
+				"name": "asn1.js",
+				"version": "5.4.1"
+			},
+			{
+				"name": "bn.js",
+				"version": "4.12.5"
+			},
+			{
+				"name": "async-retry",
+				"version": "1.3.3"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "available-typed-arrays",
+				"version": "1.0.7"
+			},
+			{
+				"name": "axios",
+				"version": "1.22.0"
+			},
+			{
+				"name": "base-x",
+				"version": "4.0.1"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "base64url",
+				"version": "3.0.1"
+			},
+			{
+				"name": "bech32",
+				"version": "1.1.4"
+			},
+			{
+				"name": "bignumber.js",
+				"version": "9.3.1"
+			},
+			{
+				"name": "bip39",
+				"version": "3.0.2"
+			},
+			{
+				"name": "bip39-light",
+				"version": "1.0.7"
+			},
+			{
+				"name": "@types/node",
+				"version": "11.11.6"
+			},
+			{
+				"name": "bl",
+				"version": "4.1.0"
+			},
+			{
+				"name": "buffer",
+				"version": "5.7.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "bn.js",
+				"version": "5.2.5"
+			},
+			{
+				"name": "borsh",
+				"version": "0.7.0"
+			},
+			{
+				"name": "brorand",
+				"version": "1.1.0"
+			},
+			{
+				"name": "bs58",
+				"version": "5.0.0"
+			},
+			{
+				"name": "buffer",
+				"version": "6.0.3"
+			},
+			{
+				"name": "bufferutil",
+				"version": "4.2.0"
+			},
+			{
+				"name": "call-bind",
+				"version": "1.0.9"
+			},
+			{
+				"name": "call-bind-apply-helpers",
+				"version": "1.0.2"
+			},
+			{
+				"name": "call-bound",
+				"version": "1.0.4"
+			},
+			{
+				"name": "chalk",
+				"version": "5.6.2"
+			},
+			{
+				"name": "chardet",
+				"version": "2.2.0"
+			},
+			{
+				"name": "cipher-base",
+				"version": "1.0.7"
+			},
+			{
+				"name": "cli-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "cli-spinners",
+				"version": "2.9.2"
+			},
+			{
+				"name": "cli-width",
+				"version": "3.0.0"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.8"
+			},
+			{
+				"name": "commander",
+				"version": "8.3.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "create-hash",
+				"version": "1.2.0"
+			},
+			{
+				"name": "create-hmac",
+				"version": "1.1.7"
+			},
+			{
+				"name": "cross-fetch",
+				"version": "3.2.0"
+			},
+			{
+				"name": "csv",
+				"version": "5.5.3"
+			},
+			{
+				"name": "csv-generate",
+				"version": "3.4.3"
+			},
+			{
+				"name": "csv-parse",
+				"version": "4.16.3"
+			},
+			{
+				"name": "csv-stringify",
+				"version": "5.6.5"
+			},
+			{
+				"name": "debug",
+				"version": "4.4.3"
+			},
+			{
+				"name": "defaults",
+				"version": "1.0.4"
+			},
+			{
+				"name": "define-data-property",
+				"version": "1.1.4"
+			},
+			{
+				"name": "delay",
+				"version": "5.0.0"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "depd",
+				"version": "2.0.0"
+			},
+			{
+				"name": "dunder-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "elliptic",
+				"version": "6.6.1"
+			},
+			{
+				"name": "emoji-regex",
+				"version": "8.0.0"
+			},
+			{
+				"name": "es-define-property",
+				"version": "1.0.1"
+			},
+			{
+				"name": "es-errors",
+				"version": "1.3.0"
+			},
+			{
+				"name": "es-object-atoms",
+				"version": "1.1.2"
+			},
+			{
+				"name": "es-set-tostringtag",
+				"version": "2.1.0"
+			},
+			{
+				"name": "es6-promise",
+				"version": "4.2.8"
+			},
+			{
+				"name": "es6-promisify",
+				"version": "5.0.0"
+			},
+			{
+				"name": "eventemitter3",
+				"version": "5.0.4"
+			},
+			{
+				"name": "exponential-backoff",
+				"version": "3.1.3"
+			},
+			{
+				"name": "eyes",
+				"version": "0.1.8"
+			},
+			{
+				"name": "fast-stable-stringify",
+				"version": "1.0.0"
+			},
+			{
+				"name": "figures",
+				"version": "3.2.0"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "follow-redirects",
+				"version": "1.16.3"
+			},
+			{
+				"name": "for-each",
+				"version": "0.3.5"
+			},
+			{
+				"name": "form-data",
+				"version": "4.0.7"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.2"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.3.0"
+			},
+			{
+				"name": "get-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "gopd",
+				"version": "1.2.0"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "has-property-descriptors",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.2"
+			},
+			{
+				"name": "hash-base",
+				"version": "3.0.5"
+			},
+			{
+				"name": "hash.js",
+				"version": "1.1.7"
+			},
+			{
+				"name": "hasown",
+				"version": "2.0.4"
+			},
+			{
+				"name": "hi-base32",
+				"version": "0.5.1"
+			},
+			{
+				"name": "hmac-drbg",
+				"version": "1.0.1"
+			},
+			{
+				"name": "http-errors",
+				"version": "1.8.1"
+			},
+			{
+				"name": "depd",
+				"version": "1.1.2"
+			},
+			{
+				"name": "https-proxy-agent",
+				"version": "5.0.1"
+			},
+			{
+				"name": "humanize-ms",
+				"version": "1.2.1"
+			},
+			{
+				"name": "iconv-lite",
+				"version": "0.7.3"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "inquirer",
+				"version": "8.2.7"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			},
+			{
+				"name": "is-callable",
+				"version": "1.2.7"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "3.0.0"
+			},
+			{
+				"name": "is-interactive",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-typed-array",
+				"version": "1.1.15"
+			},
+			{
+				"name": "is-unicode-supported",
+				"version": "0.1.0"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isomorphic-ws",
+				"version": "4.0.1"
+			},
+			{
+				"name": "js-base64",
+				"version": "3.9.10"
+			},
+			{
+				"name": "js-sha256",
+				"version": "0.9.0"
+			},
+			{
+				"name": "js-sha3",
+				"version": "0.8.0"
+			},
+			{
+				"name": "js-sha512",
+				"version": "0.8.0"
+			},
+			{
+				"name": "json-bigint",
+				"version": "1.0.0"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jwt-decode",
+				"version": "4.0.0"
+			},
+			{
+				"name": "keccak",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "log-symbols",
+				"version": "4.1.0"
+			},
+			{
+				"name": "math-intrinsics",
+				"version": "1.1.0"
+			},
+			{
+				"name": "md5.js",
+				"version": "1.3.5"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.52.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.35"
+			},
+			{
+				"name": "mimic-fn",
+				"version": "2.1.0"
+			},
+			{
+				"name": "minimalistic-assert",
+				"version": "1.0.1"
+			},
+			{
+				"name": "minimalistic-crypto-utils",
+				"version": "1.0.1"
+			},
+			{
+				"name": "mixme",
+				"version": "0.5.10"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "multistream",
+				"version": "4.1.0"
+			},
+			{
+				"name": "mustache",
+				"version": "4.2.0"
+			},
+			{
+				"name": "mute-stream",
+				"version": "0.0.8"
+			},
+			{
+				"name": "near-hd-key",
+				"version": "1.2.1"
+			},
+			{
+				"name": "near-seed-phrase",
+				"version": "0.2.1"
+			},
+			{
+				"name": "node-addon-api",
+				"version": "2.0.2"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.7.0"
+			},
+			{
+				"name": "node-gyp-build",
+				"version": "4.8.4"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "onetime",
+				"version": "5.1.2"
+			},
+			{
+				"name": "ora",
+				"version": "5.4.1"
+			},
+			{
+				"name": "pbkdf2",
+				"version": "3.1.7"
+			},
+			{
+				"name": "poseidon-lite",
+				"version": "0.2.1"
+			},
+			{
+				"name": "possible-typed-array-names",
+				"version": "1.1.0"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "randombytes",
+				"version": "2.1.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "restore-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "retry",
+				"version": "0.13.1"
+			},
+			{
+				"name": "ripemd160",
+				"version": "2.0.3"
+			},
+			{
+				"name": "hash-base",
+				"version": "3.1.2"
+			},
+			{
+				"name": "run-async",
+				"version": "2.4.1"
+			},
+			{
+				"name": "rxjs",
+				"version": "7.8.2"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "scrypt-js",
+				"version": "3.0.1"
+			},
+			{
+				"name": "secp256k1",
+				"version": "5.0.2"
+			},
+			{
+				"name": "node-addon-api",
+				"version": "5.1.0"
+			},
+			{
+				"name": "set-function-length",
+				"version": "1.2.2"
+			},
+			{
+				"name": "setprototypeof",
+				"version": "1.2.0"
+			},
+			{
+				"name": "sha.js",
+				"version": "2.4.12"
+			},
+			{
+				"name": "signal-exit",
+				"version": "3.0.7"
+			},
+			{
+				"name": "statuses",
+				"version": "1.5.0"
+			},
+			{
+				"name": "stream-chain",
+				"version": "2.2.5"
+			},
+			{
+				"name": "stream-json",
+				"version": "1.9.1"
+			},
+			{
+				"name": "stream-transform",
+				"version": "2.1.3"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "string-width",
+				"version": "4.2.3"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "6.0.1"
+			},
+			{
+				"name": "text-encoding-utf-8",
+				"version": "1.0.2"
+			},
+			{
+				"name": "through",
+				"version": "2.3.8"
+			},
+			{
+				"name": "tmp",
+				"version": "0.2.7"
+			},
+			{
+				"name": "tmp-promise",
+				"version": "3.0.3"
+			},
+			{
+				"name": "to-buffer",
+				"version": "1.2.2"
+			},
+			{
+				"name": "isarray",
+				"version": "2.0.5"
+			},
+			{
+				"name": "toidentifier",
+				"version": "1.0.1"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "tslib",
+				"version": "2.9.1"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "1.0.3"
+			},
+			{
+				"name": "typed-array-buffer",
+				"version": "1.0.3"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "vlq",
+				"version": "2.0.4"
+			},
+			{
+				"name": "wcwidth",
+				"version": "1.0.1"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			},
+			{
+				"name": "which-typed-array",
+				"version": "1.1.24"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "6.2.0"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "ws",
+				"version": "8.18.0"
+			}
+		]
+	}
+]
