@@ -1,0 +1,969 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-15T17:18:23.775Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.5.5",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@interactjs/actions@1.10.13",
+			"name": "@interactjs/actions",
+			"version": "1.10.13",
+			"location": "https://registry.npmjs.org/@interactjs/actions/-/actions-1.10.13.tgz",
+			"integrity": "sha512-WRFfZKJ57Iwmn3w8nMvsOaryaRBBxYIWSX8iKTKsaqwHerQkd3el9yKp2miXsdsGkzabofqp5GDuB6Dwbq7Uew==",
+			"publishedAt": "2022-06-06T23:26:49.412Z",
+			"publishedWith": {
+				"node": "16.15.0",
+				"npm": "8.5.5"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/taye/interact.js.git",
+			"spec": "github:taye/interact.js#e836c9602b52e13cb2f39176a98e2310a0105c7b::path:packages/@interactjs/actions"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,5 +1,108 @@\n+<a href=\"http://interactjs.io\"><img alt=\"interact.js\" src=\"https://c4d6f7d727e094887e93-4ea74b676357550bd514a6a5b344c625.ssl.cf2.rackcdn.com/ijs-solid.svg\" height=\"70px\" width=\"100%\"></a>\n+\n <h2>\n-This package is an internal part of <a\n-href=\"https://www.npmjs.com/package/interactjs\">interactjs</a> and is not meant\n-to be used independently as each update may introduce breaking changes\n+  JavaScript drag and drop, resizing and multi-touch gestures with inertia and snapping for modern browsers (and also IE9+).\n </h2>\n+\n+<div align=\"center\">\n+<a href=\"https://gitter.im/taye/interact.js\"><img src=\"https://badges.gitter.im/taye/interact.js.svg\" alt=\"Gitter\"></a>\n+<a href=\"https://www.jsdelivr.com/package/npm/interactjs\"><img src=\"https://data.jsdelivr.com/v1/package/npm/interactjs/badge\" alt=\"jsDelivr\"></a>\n+<a href=\"https://github.com/taye/interact.js/actions/workflows/workflow.yml\"><img src=\"https://github.com/taye/interact.js/actions/workflows/workflow.yml/badge.svg\" alt=\"Build Status\"></a>\n+<a href=\"https://codeclimate.com/github/taye/interact.js/test_coverage\"><img src=\"https://api.codeclimate.com/v1/badges/0168aeaeed781a949088/test_coverage\"/></a>\n+</div>\n+<br>\n+\n+Features include:\n+\n+- **inertia** and **snapping**\n+- **multi-touch**, simultaneous interactions\n+- cross browser and device, supporting the **desktop and mobile** versions of\n+  Chrome, Firefox and Opera as well as **Internet Explorer 9+**\n+- interaction with [**SVG**](http://interactjs.io/#use_in_svg_files) elements\n+- being **standalone and customizable**\n+- **not modifying the DOM** except to change the cursor (but you can disable\n+  that)\n+\n+## Installation\n+\n+- [npm](https://www.npmjs.org/): `npm install interactjs`\n+- [jsDelivr CDN](https://cdn.jsdelivr.net/npm/interactjs/): `<script src=\"https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js\"></script>`\n+- [unpkg CDN](https://unpkg.com/interactjs/): `<script src=\"https://unpkg.com/interactjs/dist/interact.min.js\"></script>`\n+- [Rails 5.1+](https://rubyonrails.org/):\n+  1. `yarn add interactjs`\n+  2. `//= require interactjs/interact`\n+- [Webjars SBT/Play 2](https://www.webjars.org/): `libraryDependencies ++= Seq(\"org.webjars.npm\" % \"interactjs\" % version)`\n+\n+### Typescript definitions\n+\n+The project is written in Typescript and the npm package includes the type\n+definitions, but if you need the typings alone, you can install them with:\n+\n+```\n+npm install --save-dev @interactjs/types\n+```\n+\n+## Documentation\n+\n+http://interactjs.io/docs\n+\n+## Example\n+\n+```javascript\n+var pixelSize = 16;\n+\n+interact('.rainbow-pixel-canvas')\n+  .origin('self')\n+  .draggable({\n+    modifiers: [\n+      interact.modifiers.snap({\n+        // snap to the corners of a grid\n+        targets: [\n+          interact.snappers.grid({ x: pixelSize, y: pixelSize }),\n+        ],\n+      })\n+    ],\n+    listeners: {\n+      // draw colored squares on move\n+      move: function (event) {\n+        var context = event.target.getContext('2d'),\n+            // calculate the angle of the drag direction\n+            dragAngle = 180 * Math.atan2(event.dx, event.dy) / Math.PI;\n+\n+        // set color based on drag angle and speed\n+        context.fillStyle = 'hsl(' + dragAngle + ', 86%, '\n+                            + (30 + Math.min(event.speed / 1000, 1) * 50) + '%)';\n+\n+        // draw squares\n+        context.fillRect(event.pageX - pixelSize / 2, event.pageY - pixelSize / 2,\n+                         pixelSize, pixelSize);\n+      }\n+    }\n+  })\n+  // clear the canvas on doubletap\n+  .on('doubletap', function (event) {\n+    var context = event.target.getContext('2d');\n+\n+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);\n+  });\n+\n+  function resizeCanvases () {\n+    [].forEach.call(document.querySelectorAll('.rainbow-pixel-canvas'), function (canvas) {\n+      canvas.width = document.body.clientWidth;\n+      canvas.height = window.innerHeight * 0.7;\n+    });\n+  }\n",
+					"match": false,
+					"packageHash": "74e4e131dcccde2a594b47a44c12bed0f62773aed98e856ed2a431f902f8c58e",
+					"size": 201,
+					"sourceHash": "f0841298407013ee09ede4e7d281e55dcdbf39f8162902a25837719f539a971e",
+					"status": "content"
+				},
+				"drag/index.d.ts": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"drag/index.js": {
+					"match": false,
+					"packageHash": "569304e02c59aba2efb2ad119ff32fb5ea49578e4d2bca1c6c44ad9a5c95a8e5",
+					"size": 256,
+					"status": "missing-in-source"
+				},
+				"drag/index.js.map": {
+					"match": false,
+					"packageHash": "602e77753fbeab1eaf466ef35c42dd35f80f0bfe42e9a9231fa6ade624b86aaa",
+					"size": 492,
+					"status": "missing-in-source"
+				},
+				"drag/index.prod.js": {
+					"match": false,
+					"packageHash": "bf1734c8e3fa401357a9a47ebde2da520aa82c2adb8d038b808e939d5af6b9eb",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"drag/index.prod.js.map": {
+					"match": false,
+					"packageHash": "a963512ef468e12d0d9ea619512993f38dbb9cf2559220df277d39a7eda13e18",
+					"size": 432,
+					"status": "missing-in-source"
+				},
+				"drag/plugin.d.ts": {
+					"match": false,
+					"packageHash": "f41ee1662e9e56427482f334ab117b0327194982bf52bf6e2e7c36c8510bc7d6",
+					"size": 1036,
+					"status": "missing-in-source"
+				},
+				"drag/plugin.js": {
+					"match": false,
+					"packageHash": "1429a5e3e23d53659cd894f84e44b98ab2e13c676bd84e531dfc1ee550cce66c",
+					"size": 4331,
+					"status": "missing-in-source"
+				},
+				"drag/plugin.js.map": {
+					"match": false,
+					"packageHash": "69e34138fc1b5d29cab25832176557c16033c006ef1499c3aec3f93cda94d690",
+					"size": 10274,
+					"status": "missing-in-source"
+				},
+				"drag/plugin.prod.js": {
+					"match": false,
+					"packageHash": "8c6a290bdadd8813a85b9f61deb1f659008738e585a49818d825a1728dc1668b",
+					"size": 1728,
+					"status": "missing-in-source"
+				},
+				"drag/plugin.prod.js.map": {
+					"match": false,
+					"packageHash": "f597a8b8e2463321a545cadf47f302215083e6671dbaf1b82a5f832773f1a875",
+					"size": 8131,
+					"status": "missing-in-source"
+				},
+				"drop/DropEvent.d.ts": {
+					"match": false,
+					"packageHash": "438bcfdc382933543514f3ca34fd4ac0c6121b3a58f4c2de790571422174dc6a",
+					"size": 1098,
+					"status": "missing-in-source"
+				},
+				"drop/DropEvent.js": {
+					"match": false,
+					"packageHash": "7b2de51edd45a8b44870c7f221ff5fe32f31205ce3819a3c25439984791e94a6",
+					"size": 2310,
+					"status": "missing-in-source"
+				},
+				"drop/DropEvent.js.map": {
+					"match": false,
+					"packageHash": "5c78bc7e681f3b7e4e01aa0db51b2614f8fcebecf27b5781e95f2e76a3588a59",
+					"size": 5389,
+					"status": "missing-in-source"
+				},
+				"drop/DropEvent.prod.js": {
+					"match": false,
+					"packageHash": "f0fb228f5e77d7f06a6d4048e5ea42c7f5ca5ab26d939e38243f84d14e66c855",
+					"size": 1313,
+					"status": "missing-in-source"
+				},
+				"drop/DropEvent.prod.js.map": {
+					"match": false,
+					"packageHash": "9d195d19be10047b3e31c1c8dbb33ba911c7275daf1db5819504d3a2516a9d90",
+					"size": 4441,
+					"status": "missing-in-source"
+				},
+				"drop/index.d.ts": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"drop/index.js": {
+					"match": false,
+					"packageHash": "569304e02c59aba2efb2ad119ff32fb5ea49578e4d2bca1c6c44ad9a5c95a8e5",
+					"size": 256,
+					"status": "missing-in-source"
+				},
+				"drop/index.js.map": {
+					"match": false,
+					"packageHash": "d255940f63af1300cd7eb5e1dd55564e682e78da0cd7d74375d9d47acceb05bb",
+					"size": 492,
+					"status": "missing-in-source"
+				},
+				"drop/index.prod.js": {
+					"match": false,
+					"packageHash": "bf1734c8e3fa401357a9a47ebde2da520aa82c2adb8d038b808e939d5af6b9eb",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"drop/index.prod.js.map": {
+					"match": false,
+					"packageHash": "b637d5e52073737fd3204b7affcaa8be94896cc2ccc2b14c1effacbe5d222ea8",
+					"size": 432,
+					"status": "missing-in-source"
+				},
+				"drop/plugin.d.ts": {
+					"match": false,
+					"packageHash": "4801641161ce820eb30bb319e2191bd2dc2231aa1021be017071ae7989ae86ef",
+					"size": 3397,
+					"status": "missing-in-source"
+				},
+				"drop/plugin.js": {
+					"match": false,
+					"packageHash": "3f71ed248c12a72720a461e8f289e1697b255a832a5f21533e95e62ee7ed0e7a",
+					"size": 16603,
+					"status": "missing-in-source"
+				},
+				"drop/plugin.js.map": {
+					"match": false,
+					"packageHash": "7046ba100895bc24372fcb88d7b86cc3006c3f9d8d4086cd31af4e5700057070",
+					"size": 39654,
+					"status": "missing-in-source"
+				},
+				"drop/plugin.prod.js": {
+					"match": false,
+					"packageHash": "a46b72e93822ec21b7af01fa98c0320a6cfe510f3d656daffeec27e40e3d3dc1",
+					"size": 6195,
+					"status": "missing-in-source"
+				},
+				"drop/plugin.prod.js.map": {
+					"match": false,
+					"packageHash": "6adf535f7f44fee5a2d2b960162f1a11f9142e514e649e50eab938e694d715ab",
+					"size": 31175,
+					"status": "missing-in-source"
+				},
+				"gesture/index.d.ts": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"gesture/index.js": {
+					"match": false,
+					"packageHash": "569304e02c59aba2efb2ad119ff32fb5ea49578e4d2bca1c6c44ad9a5c95a8e5",
+					"size": 256,
+					"status": "missing-in-source"
+				},
+				"gesture/index.js.map": {
+					"match": false,
+					"packageHash": "88823d37daa8dae71e860674cfe3d7b34119a233e2c65b4d2a0ee82739fa691b",
+					"size": 495,
+					"status": "missing-in-source"
+				},
+				"gesture/index.prod.js": {
+					"match": false,
+					"packageHash": "bf1734c8e3fa401357a9a47ebde2da520aa82c2adb8d038b808e939d5af6b9eb",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"gesture/index.prod.js.map": {
+					"match": false,
+					"packageHash": "20e83acd587013500f21cf19b505d8434394590ea0cf442fc3a675aa66f99b0f",
+					"size": 435,
+					"status": "missing-in-source"
+				},
+				"gesture/plugin.d.ts": {
+					"match": false,
+					"packageHash": "63e64023e0853812486a999c79221726b72ddf4ed6fc0ee0407aff533a0d8681",
+					"size": 1613,
+					"status": "missing-in-source"
+				},
+				"gesture/plugin.js": {
+					"match": false,
+					"packageHash": "549ff5b3dd6fe0ba22ccf68aaf975fef72e92f2837e7f0f61a5e68bad07a1bc3",
+					"size": 4103,
+					"status": "missing-in-source"
+				},
+				"gesture/plugin.js.map": {
+					"match": false,
+					"packageHash": "5ccbaa5f98ef73dff2f95d7282597cf50729cf936080052a54d883069d9ccd1d",
+					"size": 11063,
+					"status": "missing-in-source"
+				},
+				"gesture/plugin.prod.js": {
+					"match": false,
+					"packageHash": "a1012eafd63e94c5961e020441a3dd6e0949dd69b33731f9b837d740e0d97a17",
+					"size": 1796,
+					"status": "missing-in-source"
+				},
+				"gesture/plugin.prod.js.map": {
+					"match": false,
+					"packageHash": "d1b53599ee7d1edf4876f7ef36c060f6778c1bc04f9a28d159d5391c47660eeb",
+					"size": 8898,
+					"status": "missing-in-source"
+				},
+				"index.d.ts": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"match": false,
+					"packageHash": "7f8b039edfa61a86e3a1b28170ec3594ae67dc2647df7bb5240a0be2f914a730",
+					"size": 253,
+					"status": "missing-in-source"
+				},
+				"index.js.map": {
+					"match": false,
+					"packageHash": "0edc10a9d0c13f9922ab363130f6c7f55395e385ae701911bc5560b030c9cbec",
+					"size": 487,
+					"status": "missing-in-source"
+				},
+				"index.prod.js": {
+					"match": false,
+					"packageHash": "fd4255d0a61f626f16d24d94012c4173e593e3a23d91300ba3ef45a907eece51",
+					"size": 121,
+					"status": "missing-in-source"
+				},
+				"index.prod.js.map": {
+					"match": false,
+					"packageHash": "939f64d3c306ef829d1364a3574309b29b093de0ee8e2d84ccf7de69edd1116e",
+					"size": 427,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,26 +1,115 @@\n {\n-  \"name\": \"@interactjs/actions\",\n-  \"version\": \"1.10.13\",\n-  \"main\": \"index\",\n-  \"module\": \"index\",\n-  \"repository\": {\n-    \"type\": \"git\",\n-    \"url\": \"https://github.com/taye/interact.js.git\",\n-    \"directory\": \"packages/@interactjs/actions\"\n+  \"name\": \"@interactjs/_dev\",\n+  \"version\": \"1.10.29\",\n+  \"private\": true,\n+  \"directories\": {\n+    \"bin\": \"./bin\"\n   },\n-  \"peerDependencies\": {\n-    \"@interactjs/core\": \"1.10.13\",\n-    \"@interactjs/utils\": \"1.10.13\"\n+  \"scripts\": {\n+    \"bootstrap\": \"yarn install --pure-lockfile --prefer-offline --silent && sh bin/_link\",\n+    \"start\": \"_add_plugin_indexes && vite serve\",\n+    \"build\": \"yarn build:docs && yarn build:bundle && _add_plugin_indexes && yarn build:types && yarn build:esnext\",\n+    \"build:docs\": \"yarn typedoc\",\n+    \"build:bundle\": \"rollup -c bundle.rollup.config.cjs\",\n+    \"build:types\": \"_types\",\n+    \"build:esnext\": \"_add_plugin_indexes && rollup -c esnext.rollup.config.cjs\",\n+    \"test\": \"jest\",\n+    \"test:debug\": \"node --inspect node_modules/.bin/jest --no-cache --runInBand \",\n+    \"tsc_lint_test\": \"_add_plugin_indexes && tsc -b -f && _lint && yarn test\",\n+    \"prepare\": \"bin/_link; husky install\"\n   },\n-  \"optionalDependencies\": {\n-    \"@interactjs/interact\": \"1.10.13\"\n+  \"homepage\": \"https://interactjs.io/pro\",\n+  \"description\": \"\",\n+  \"devDependencies\": {\n+    \"@babel/core\": \"^7.18.2\",\n+    \"@babel/plugin-proposal-export-default-from\": \"^7.17.12\",\n+    \"@babel/plugin-proposal-optional-catch-binding\": \"^7.16.7\",\n+    \"@babel/plugin-proposal-optional-chaining\": \"^7.17.12\",\n+    \"@babel/plugin-transform-class-properties\": \"^7.23.3\",\n+    \"@babel/plugin-transform-runtime\": \"^7.18.2\",\n+    \"@babel/preset-env\": \"^7.18.2\",\n+    \"@babel/preset-typescript\": \"^7.17.12\",\n+    \"@babel/runtime\": \"^7.18.3\",\n+    \"@rollup/plugin-babel\": \"^6.0.4\",\n+    \"@rollup/plugin-commonjs\": \"^25.0.7\",\n+    \"@rollup/plugin-node-resolve\": \"^15.2.3\",\n+    \"@rollup/plugin-replace\": \"^5.0.5\",\n+    \"@rollup/plugin-terser\": \"^0.4.4\",\n+    \"@testing-library/dom\": \"^9.3.3\",\n+    \"@testing-library/user-event\": \"^14.5.1\",\n+    \"@types/jest\": \"27\",\n+    \"@types/node\": \"^17.0.42\",\n+    \"@types/react\": \"^18.2.43\",\n+    \"@types/shelljs\": \"^0.8.11\",\n+    \"@typescript-eslint/eslint-plugin\": \"^6.13.2\",\n+    \"@typescript-eslint/parser\": \"^6.13.2\",\n+    \"@vitejs/plugin-vue\": \"^4.5.2\",\n+    \"@vue/babel-plugin-jsx\": \"^1.1.5\",\n+    \"@vue/compiler-sfc\": \"^3.3.11\",\n+    \"@vue/reactivity\": \"^3.3.11\",\n+    \"@vue/runtime-dom\": \"^3.3.11\",\n+    \"@vue/test-utils\": \"^2.4.2\",\n+    \"babel-helper-vue-jsx-merge-props\": \"^2.0.3\",\n+    \"babel-plugin-syntax-jsx\": \"^6.18.0\",\n+    \"bulma\": \"^0.9.4\",\n+    \"del\": \"^7.1.0\",\n+    \"eslint\": \"^8.17.0\",\n+    \"eslint-config-prettier\": \"^9.0.0\",\n+    \"eslint-config-standard\": \"^17.0.0\",\n+    \"eslint-import-resolver-typescript\": \"^3.6.1\",\n+    \"eslint-plugin-import\": \"^2.26.0\",\n+    \"eslint-plugin-jest\": \"^27.6.0\",\n+    \"eslint-plugin-markdown\": \"^3.0.1\",\n+    \"eslint-plugin-n\": \"^16.3.1\",\n+    \"eslint-plugin-promise\": \"^6.0.0\",\n+    \"eslint-plugin-react\": \"^7.30.0\",\n+    \"eslint-plugin-require-path-exists\": \"^1.1.9\",\n+    \"eslint-plugin-tsdoc\": \"^0.2.17\",\n+    \"eslint-plugin-vue\": \"^9.1.1\",\n+    \"fs-extra\": \"^11.2.0\",\n+    \"glob\": \"^10.3.10\",\n+    \"hash-sum\": \"^2.0.0\",\n+    \"husky\": \"8.0.3\",\n+    \"jest\": \"27\",\n+    \"lint-staged\": \"^15.2.0\",\n+    \"mkdirp\": \"^3.0.1\",\n+    \"path-browserify\": \"^1.0.1\",\n+    \"prettier\": \"^3.1.1\",\n+    \"promise-polyfill\": \"^8.2.3\",\n+    \"react\": \"^18.1.0\",\n+    \"react-dom\": \"^18.1.0\",\n+    \"rebound\": \"^0.1.0\",\n+    \"resolve\": \"^1.22.0\",\n+    \"rollup\": \"4.7.0\",\n+    \"semver\": \"^7.3.7\",\n",
+					"match": false,
+					"packageHash": "5f0f4fced9e4d98721cdf888a9a9bfd71c92e613bcc5ecef988a380dbf86de6f",
+					"size": 549,
+					"sourceHash": "40c31e10e9d10afab1ae557bcd81c7f5bcf700588b6f7b8f9db6e1ebb1bab4e9",
+					"status": "content"
+				},
+				"plugin.d.ts": {
+					"match": false,
+					"packageHash": "2f5fb0bdc427e64913638057b9b086b16adf2b5f222e3e3020c9a95465028374",
+					"size": 156,
+					"status": "missing-in-source"
+				},
+				"plugin.js": {
+					"match": false,
+					"packageHash": "96313dd9a8fb12c9dd7d184669e74a367c68dd678ee4bd2db90c76a8a88d7ba9",
+					"size": 367,
+					"status": "missing-in-source"
+				},
+				"plugin.js.map": {
+					"match": false,
+					"packageHash": "d4017657b6109c397c37f2d56eb895f67bbcb155f9304682873bfe6b5d89ff06",
+					"size": 960,
+					"status": "missing-in-source"
+				},
+				"plugin.prod.js": {
+					"match": false,
+					"packageHash": "e841aeadb7d3b4d2836e63baef83372a6553e21cc59b48c6565db8962d981428",
+					"size": 294,
+					"status": "missing-in-source"
+				},
+				"plugin.prod.js.map": {
+					"match": false,
+					"packageHash": "dc4beae7c88899e4d40c094b122ae0b09a34647ac4b03401fb64332b16650482",
+					"size": 742,
+					"status": "missing-in-source"
+				},
+				"resize/index.d.ts": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"resize/index.js": {
+					"match": false,
+					"packageHash": "569304e02c59aba2efb2ad119ff32fb5ea49578e4d2bca1c6c44ad9a5c95a8e5",
+					"size": 256,
+					"status": "missing-in-source"
+				},
+				"resize/index.js.map": {
+					"match": false,
+					"packageHash": "baa89149abc0c32a6c7be1d18656835430a55faa5ef6ffa266e3b340a1a4a4b2",
+					"size": 494,
+					"status": "missing-in-source"
+				},
+				"resize/index.prod.js": {
+					"match": false,
+					"packageHash": "bf1734c8e3fa401357a9a47ebde2da520aa82c2adb8d038b808e939d5af6b9eb",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"resize/index.prod.js.map": {
+					"match": false,
+					"packageHash": "de104ae0ae94d356e0bf4609227273d5cef041b26fb338e249a9740814f76c66",
+					"size": 434,
+					"status": "missing-in-source"
+				},
+				"resize/plugin.d.ts": {
+					"match": false,
+					"packageHash": "1c559f97f094adf3724216a2a67eaa7871db14b76497cea6d3054af3e7ab1975",
+					"size": 1623,
+					"status": "missing-in-source"
+				},
+				"resize/plugin.js": {
+					"match": false,
+					"packageHash": "59962a5ea9d03729e949b39e3cd9f2ff546ec510dbdb8dcb9117d7e8b4a9f2e4",
+					"size": 12420,
+					"status": "missing-in-source"
+				},
+				"resize/plugin.js.map": {
+					"match": false,
+					"packageHash": "1ed93a8315de98d052ddc9380ec01e1c6a66c7cfb58a84161083215882d6b52f",
+					"size": 29026,
+					"status": "missing-in-source"
+				},
+				"resize/plugin.prod.js": {
+					"match": false,
+					"packageHash": "22fe23f4fe768de90fb94640059b578a868c6ae706a1200fc0c563909512d110",
+					"size": 4569,
+					"status": "missing-in-source"
+				},
+				"resize/plugin.prod.js.map": {
+					"match": false,
+					"packageHash": "cbe820d07b7ed6f9b1a93c4303f93a2052f297154ba920ac5b9cb501342c0f6d",
+					"size": 22277,
+					"status": "missing-in-source"
+				},
+				".browserslistrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".codeclimate.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/stale.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/publish.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/test.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".husky/pre-commit": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".nvmrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".prettierignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".prettierrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".stylelintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".yarnrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"ISSUE_TEMPLATE.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"PULL_REQUEST_TEMPLATE.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"babel.config.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_add_plugin_indexes": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_bundle": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_check_deps": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_clean": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_link": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_lint": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_release": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_types": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bin/_version": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"bundle.rollup.config.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/action-options.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/auto-start.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/draggable.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/dropzone.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/events.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/faq.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/gesturable.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/inertia.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/installation.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/introduction.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/migrating.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/modifiers.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/reflow.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/resizable.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/restriction.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/snapping.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/tooling.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"esnext.rollup.config.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/.eslintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/dropzones/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/dropzones/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/dropzones/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/events/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/events/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/events/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/iframes/bottom.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/iframes/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/iframes/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/iframes/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/iframes/middle.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/snap/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/snap/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/snap/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/sortable/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/sortable/react.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/sortable/shared.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/sortable/style.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/sortable/vue.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/star/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/star/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/star/star.svg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/svg-editor/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/svg-editor/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/transform/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/transform/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs-32.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs-64.png": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs-anim-short.svg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs-anim.svg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs-icon.svg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"img/ijs.svg": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lerna.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/.eslintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/actions/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/actions/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/auto-scroll/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/auto-scroll/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/auto-start/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/auto-start/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/core/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/core/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/dev-tools/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/dev-tools/babel-plugin-prod.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/dev-tools/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/inertia/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/inertia/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/interact/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/interact/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/interactjs/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/modifiers/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/modifiers/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/offset/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/pointer-events/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/pointer-events/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/reflow/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/reflow/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/snappers/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/types/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/types/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/utils/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/@interactjs/utils/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/interactjs/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/interactjs/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/interactjs/bower.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/interactjs/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/interactjs/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/.eslintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/addPluginIndexes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/babel/absolute-imports.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/babel/inline-env-vars.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/babel/relative-imports.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/babel/vue-sfc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/_check_deps.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/add_plugin_indexes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/bundle.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/clean.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/lint.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/release.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/types.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/bin/version.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/execTypes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/getVersion.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/headers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/utils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"shims.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/.eslintrc.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/node_modules/@interactjs/a/a.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/node_modules/@interactjs/a/b/b.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/node_modules/@interactjs/a/b/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/node_modules/@interactjs/a/package-main-file.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/babelPluginProject/node_modules/@interactjs/a/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/dependentTsProject/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typedoc.config.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"types.tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"vijest.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 145,
+				"missingInSource": 55,
+				"score": 0.0049261083743842365,
+				"totalFiles": 203
+			}
+		},
+		"prodDependencies": []
+	}
+]
