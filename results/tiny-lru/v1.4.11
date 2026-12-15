@@ -1,0 +1,67 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-15T19:46:13.106Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:5.4.2",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "tiny-lru@1.4.11",
+			"name": "tiny-lru",
+			"version": "1.4.11",
+			"location": "https://registry.npmjs.org/tiny-lru/-/tiny-lru-1.4.11.tgz",
+			"integrity": "sha512-9sXfv+hwpHNgY/PxrEg1hL4Bgob9QhUOInt1Sf0VsBkuxIlu54LVTyvfnEoFbjFVWjoQY3HiWtsb/O3Q4GbfPA==",
+			"publishedAt": "2017-11-06T13:25:54.438Z",
+			"publishedWith": {
+				"node": "8.8.1",
+				"npm": "5.4.2"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/avoidwork/tiny-lru.git",
+			"spec": "github:avoidwork/tiny-lru#cf6eabf5f04e3c203c3c846e195d7c82aea64906"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"lib/tiny-lru.es6.js": {
+					"diff": "--- published/lib/tiny-lru.es6.js\n+++ rebuilt/lib/tiny-lru.es6.js\n@@ -1,194 +1,194 @@\n-/**\r\n- * Tiny LRU cache for Client or Server\r\n- *\r\n- * @author Jason Mulligan <jason.mulligan@avoidwork.com>\r\n- * @copyright 2017\r\n- * @license BSD-3-Clause\r\n- * @link https://github.com/avoidwork/tiny-lru\r\n- * @version 1.4.11\r\n- */\r\n-\"use strict\";\r\n-\r\n-(function (global) {\r\n-\tconst next = typeof process !== \"undefined\" ? process.nextTick : arg => setTimeout(arg, 1);\r\n-\r\n-\tclass LRU {\r\n-\t\tconstructor (max) {\r\n-\t\t\tthis.max = max;\r\n-\t\t\tthis.notify = false;\r\n-\r\n-\t\t\treturn this.reset();\r\n-\t\t}\r\n-\r\n-\t\tclear (silent = false) {\r\n-\t\t\tthis.reset();\r\n-\r\n-\t\t\tif (!silent && this.notify) {\r\n-\t\t\t\tnext(this.onchange(\"clear\", this.dump()));\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn this;\r\n-\t\t}\r\n-\r\n-\t\tdelete (key, silent = false) {\r\n-\t\t\treturn this.remove(key, silent);\r\n-\t\t}\r\n-\r\n-\t\tdump () {\r\n-\t\t\treturn JSON.stringify(this, null, 0);\r\n-\t\t}\r\n-\r\n-\t\tevict () {\r\n-\t\t\tif (this.has(this.last)) {\r\n-\t\t\t\tthis.remove(this.last, true);\r\n-\t\t\t}\r\n-\r\n-\t\t\tif (this.notify) {\r\n-\t\t\t\tnext(this.onchange(\"evict\", this.dump()));\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn this;\r\n-\t\t}\r\n-\r\n-\t\tget (key) {\r\n-\t\t\tlet output;\r\n-\r\n-\t\t\tif (this.has(key)) {\r\n-\t\t\t\toutput = this.cache[key].value;\r\n-\t\t\t\tthis.set(key, output);\r\n-\r\n-\t\t\t\tif (this.notify) {\r\n-\t\t\t\t\tnext(this.onchange(\"get\", this.dump()));\r\n-\t\t\t\t}\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn output;\r\n-\t\t}\r\n-\r\n-\t\thas (key) {\r\n-\t\t\treturn key in this.cache;\r\n-\t\t}\r\n-\r\n-\t\tonchange () {}\r\n-\r\n-\t\tremove (k, silent = false) {\r\n-\t\t\tlet key = typeof k !== \"string\" ? k.toString() : k,\r\n-\t\t\t\tcached = this.cache[key];\r\n-\r\n-\t\t\tif (cached) {\r\n-\t\t\t\tdelete this.cache[key];\r\n-\t\t\t\tthis.length--;\r\n-\r\n-\t\t\t\tif (this.has(cached.previous)) {\r\n-\t\t\t\t\tthis.cache[cached.previous].next = cached.next;\r\n-\r\n-\t\t\t\t\tif (this.first === key) {\r\n-\t\t\t\t\t\tthis.first = cached.previous;\r\n-\t\t\t\t\t}\r\n-\t\t\t\t} else if (this.first === key) {\r\n-\t\t\t\t\tthis.first = null;\r\n-\t\t\t\t}\r\n-\r\n-\t\t\t\tif (this.has(cached.next)) {\r\n-\t\t\t\t\tthis.cache[cached.next].previous = cached.previous;\r\n-\r\n-\t\t\t\t\tif (this.last === key) {\r\n-\t\t\t\t\t\tthis.last = cached.next;\r\n-\t\t\t\t\t}\r\n",
+					"match": false,
+					"packageHash": "250fab6d59d5a0f0e0bb38dcb5970742b13251b6d92c1afc86eac0915c60e3bb",
+					"size": 3730,
+					"sourceHash": "52f6fa31aeb7c28713e2efee4b2748b1678851c7ebf1480d7be9a217e54cbd30",
+					"status": "content"
+				},
+				"lib/tiny-lru.js": {
+					"diff": "--- published/lib/tiny-lru.js\n+++ rebuilt/lib/tiny-lru.js\n@@ -1,11 +1,11 @@\n-/**\r\n- * Tiny LRU cache for Client or Server\r\n- *\r\n- * @author Jason Mulligan <jason.mulligan@avoidwork.com>\r\n- * @copyright 2017\r\n- * @license BSD-3-Clause\r\n- * @link https://github.com/avoidwork/tiny-lru\r\n- * @version 1.4.11\r\n+/**\n+ * Tiny LRU cache for Client or Server\n+ *\n+ * @author Jason Mulligan <jason.mulligan@avoidwork.com>\n+ * @copyright 2017\n+ * @license BSD-3-Clause\n+ * @link https://github.com/avoidwork/tiny-lru\n+ * @version 1.4.10\n  */\n \"use strict\";\n \n",
+					"match": false,
+					"packageHash": "2adcc6f1285c88bc3f492e6a9c9c48d56c25d67d179768cb0a2b66b748897e6c",
+					"size": 5311,
+					"sourceHash": "96ef9eac35cc5eeb5c0697fab62f3ab92ebd6b25e584940457e75b38da540336",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,7 @@\n {\n   \"name\": \"tiny-lru\",\n   \"description\": \"Tiny LRU cache for Client or Server\",\n-  \"version\": \"1.4.11\",\n+  \"version\": \"1.4.10\",\n   \"homepage\": \"https://github.com/avoidwork/tiny-lru\",\n   \"author\": \"Jason Mulligan <jason.mulligan@avoidwork.com>\",\n   \"repository\": {\n",
+					"match": false,
+					"packageHash": "8a1b6ef9673ef2021c16612221a64c7a2eae35e29a45b3f4ebf1310cd7cefd59",
+					"size": 1035,
+					"sourceHash": "202e2bb1352c3bdf1dd82eb1877b740a3c26a30b2e1f5995a3367f75d234ec85",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 3,
+				"missingInPackage": 0,
+				"missingInSource": 0,
+				"score": 0.5,
+				"totalFiles": 6
+			}
+		},
+		"prodDependencies": []
+	}
+]

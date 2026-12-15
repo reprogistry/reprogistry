@@ -1,0 +1,57 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-15T19:42:06.986Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:4.1.2",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "tiny-lru@1.4.5",
+			"name": "tiny-lru",
+			"version": "1.4.5",
+			"location": "https://registry.npmjs.org/tiny-lru/-/tiny-lru-1.4.5.tgz",
+			"integrity": "sha512-OivjzAUlO7tZ5nOp4fA7vTNneBoJAiTywUx681oo92Uv6NK8TXJaLzmb1ig57+YomMxa+toT4getxDU2j6m38A==",
+			"publishedAt": "2017-02-10T16:41:45.667Z",
+			"publishedWith": {
+				"node": "7.5.0",
+				"npm": "4.3.0"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/avoidwork/tiny-lru.git",
+			"spec": "github:avoidwork/tiny-lru#f45ec73452c54e7d22964c82b5f42248f66d046d"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "e1a916b7de31a12b514472e1c43d73416a85368bfb09d1374d9384e796e68c9c",
+					"size": 144,
+					"status": "missing-in-source"
+				},
+				"lib/tiny-lru.es6.js": {
+					"diff": "--- published/lib/tiny-lru.es6.js\n+++ rebuilt/lib/tiny-lru.es6.js\n@@ -1,180 +1,180 @@\n-/**\r\n- * Tiny LRU cache for Client or Server\r\n- *\r\n- * @author Jason Mulligan <jason.mulligan@avoidwork.com>\r\n- * @copyright 2017\r\n- * @license BSD-3-Clause\r\n- * @link https://github.com/avoidwork/tiny-lru\r\n- * @version 1.4.5\r\n- */\r\n-\"use strict\";\r\n-\r\n-(function (global) {\r\n-\tlet next = typeof process !== \"undefined\" ? process.nextTick : arg => setTimeout(arg, 1);\r\n-\r\n-\tclass LRU {\r\n-\t\tconstructor (max) {\r\n-\t\t\tthis.cache = {};\r\n-\t\t\tthis.first = null;\r\n-\t\t\tthis.last = null;\r\n-\t\t\tthis.length = 0;\r\n-\t\t\tthis.max = max;\r\n-\t\t\tthis.notify = false;\r\n-\t\t\tthis.onchange = () => {};\r\n-\t\t\tthis.update = arg => {\r\n-\t\t\t\tlet obj = JSON.parse(arg);\r\n-\r\n-\t\t\t\tObject.keys(obj).forEach(i => {\r\n-\t\t\t\t\tthis[i] = obj[i];\r\n-\t\t\t\t});\r\n-\t\t\t};\r\n-\t\t}\r\n-\r\n-\t\tclear (silent = false) {\r\n-\t\t\tthis.cache = {};\r\n-\t\t\tthis.first = null;\r\n-\t\t\tthis.last = null;\r\n-\t\t\tthis.length = 0;\r\n-\r\n-\t\t\tif (!silent && this.notify) {\r\n-\t\t\t\tnext(this.onchange(\"clear\", this.dump()));\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn this;\r\n-\t\t}\r\n-\r\n-\t\tdelete (key, silent = false) {\r\n-\t\t\treturn this.remove(key, silent);\r\n-\t\t}\r\n-\r\n-\t\tdump () {\r\n-\t\t\treturn JSON.stringify(this, null, 0);\r\n-\t\t}\r\n-\r\n-\t\tevict () {\r\n-\t\t\tif (this.has(this.last)) {\r\n-\t\t\t\tthis.remove(this.last, true);\r\n-\t\t\t}\r\n-\r\n-\t\t\tif (this.notify) {\r\n-\t\t\t\tnext(this.onchange(\"evict\", this.dump()));\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn this;\r\n-\t\t}\r\n-\r\n-\t\tget (key) {\r\n-\t\t\tlet output;\r\n-\r\n-\t\t\tif (this.has(key)) {\r\n-\t\t\t\toutput = this.cache[key].value;\r\n-\t\t\t\tthis.set(key, output);\r\n-\r\n-\t\t\t\tif (this.notify) {\r\n-\t\t\t\t\tnext(this.onchange(\"get\", this.dump()));\r\n-\t\t\t\t}\r\n-\t\t\t}\r\n-\r\n-\t\t\treturn output;\r\n-\t\t}\r\n-\r\n-\t\thas (key) {\r\n-\t\t\treturn key in this.cache;\r\n-\t\t}\r\n-\r\n-\t\tremove (key, silent = false) {\r\n-\t\t\tlet cached = this.cache[key];\r\n-\r\n-\t\t\tif (cached) {\r\n-\t\t\t\tdelete this.cache[key];\r\n-\t\t\t\tthis.length--;\r\n-\r\n-\t\t\t\tif (this.has(cached.previous)) {\r\n-\t\t\t\t\tthis.cache[cached.previous].next = cached.next;\r\n-\r\n-\t\t\t\t\tif (this.first === key) {\r\n-\t\t\t\t\t\tthis.first = cached.previous;\r\n-\t\t\t\t\t}\r\n",
+					"match": false,
+					"packageHash": "367f03d75687fce20457467d50be3a633b0c686cbfdf9de348dce9608ce1a674",
+					"size": 3448,
+					"sourceHash": "d9275207b544287bd0f1eb27b7da0fc96748ea386af85602a576b9b35665a8aa",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 1,
+				"matchingFiles": 6,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.75,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": []
+	}
+]
