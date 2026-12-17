@@ -1,0 +1,65 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-17T00:56:37.056Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "contra@1.0.2",
+			"name": "contra",
+			"version": "1.0.2",
+			"location": "https://registry.npmjs.org/contra/-/contra-1.0.2.tgz",
+			"integrity": "sha512-r1BRKyktahV8uT1IoIcuzP1oNWdODSU6/p5gajCtHH7oQ/CjyW41ttY95IcuZh9K9D0JxSwZ3IjmqNFAwUh6QQ==",
+			"publishedAt": "2014-01-17T20:17:21.490Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.22"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/bevacqua/contra.git",
+			"spec": "github:bevacqua/contra#v1.0.2"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				"gulpfile.js": {
+					"diff": "--- published/gulpfile.js\n+++ rebuilt/gulpfile.js\n@@ -8,14 +8,14 @@\n var rename = require('gulp-rename');\n var uglify = require('gulp-uglify');\n \n-gulp.task('test', function() {\n+gulp.task('lint', function() {\n   gulp.src('./src/*.js')\n     .pipe(jshint())\n     .pipe(jshint.reporter('jshint-stylish'));\n \n   gulp\n     .src('./test/*.js')\n-    .pipe(mocha({ reporter: 'nyan' }));\n+    .pipe(mocha({reporter: 'nyan'}));\n });\n \n gulp.task('clean', function () {\n@@ -23,7 +23,7 @@\n       .pipe(clean());\n });\n \n-gulp.task('minify', ['test', 'clean'], function () {\n+gulp.task('minify', ['lint', 'clean'], function(){\n   return gulp.src('./src/*.js')\n     .pipe(concat('contra.js'))\n     .pipe(gulp.dest('./dist'))\n",
+					"match": false,
+					"packageHash": "fd4510d1b60668694f60f70ec7a992cbe2fba3c2ff4d4bf59c48608d85f2d473",
+					"size": 1302,
+					"sourceHash": "411410016852022513594acaaac3bad78f1913911dacffbc8f1f67cf3d68dfbe",
+					"status": "content"
+				},
+				"src/contra.js": {
+					"diff": "--- published/src/contra.js\n+++ rebuilt/src/contra.js\n@@ -4,7 +4,7 @@\n   // core\n   function a (o) { return o instanceof Array; }\n   function atoa (a) { return Array.prototype.slice.call(a); }\n-  function cb (fn, args, ctx) { if (!fn) { return; } tick(function run () { fn.apply(ctx || null, args || []); }); }\n+  function cb (fn, args) { if (!fn) { return; } tick(function run () { fn.apply(null, args || []); }); }\n   function once (fn) {\n     var disposed;\n     function disposable () {\n@@ -85,28 +85,19 @@\n     }\n   }\n \n-  function _map (flow, finish) {\n-    return function map (collection, iterator, done) {\n+  function _map (flow) {\n+    return function map (collection, transformer, done) {\n       var keys = Object.keys(collection);\n       var tasks = a(collection) ? [] : {};\n-      keys.forEach(function insert (key) {\n-        tasks[key] = function iterate (cb) {\n-          iterator(collection[key], cb);\n+      keys.forEach(function iterator (key) {\n+        tasks[key] = function transform (cb) {\n+          transformer(collection[key], cb);\n         };\n       });\n-      flow(tasks, finish ? finish(done) : done);\n+      flow(tasks, done);\n     };\n   }\n \n-  function _each (flow) {\n-    _each(flow, finish);\n-    function finish (done) {\n-      return function (err) {\n-        done(err); // only return an optional error\n-      };\n-    }\n-  }\n-\n   function _emitter (thing) {\n     /* jshint validthis:true */\n     var me = this;\n@@ -124,7 +115,7 @@\n       var st = sub[type];\n       if (type === 'error' && !st) { throw args.length === 1 ? args[0] : args; }\n       if (!st) { return; }\n-      st.forEach(function (s) { cb(s, args, me); });\n+      st.forEach(function (s) { s.call(me, args); });\n     };\n   }\n \n",
+					"match": false,
+					"packageHash": "cd6810eba13247001076db6a742b99bac665961ad62eb6e4eeadf17c29172e27",
+					"size": 4966,
+					"sourceHash": "184221e77f43c556fa9ad7e8a7314345f29c0ba8a0b515ca4aaaf2d7069f0d8a",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 11,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.7857142857142857,
+				"totalFiles": 14
+			}
+		},
+		"prodDependencies": []
+	}
+]
