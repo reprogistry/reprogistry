@@ -33,8 +33,8 @@ reprogistry [options] <package-spec>
 |--------|-------|-------------|
 | `--json` | `-j` | Output as JSON |
 | `--purl` | `-p` | Treat input as a Package URL (PURL) |
-| `--help` | `-h` | Show help message |
-| `--version` | `-v` | Show version number |
+| `--help` | | Show help message |
+| `--version` | | Show version number |
 
 ## Examples
 
