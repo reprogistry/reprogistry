@@ -36,9 +36,9 @@ function getMajorKey(version) {
 
 	if (major === 0) {
 		if (minor === 0) {
-			return '0.0.' + patch;
+			return `0.0.${patch}`;
 		}
-		return '0.' + minor;
+		return `0.${minor}`;
 	}
 	return String(major);
 }
@@ -116,6 +116,43 @@ const processVersion = function (safePkg, vDir) {
 	}
 };
 
+/**
+ * @param {{ score: number | null }[]} latestPerMajor
+ */
+function computeMajorStats(latestPerMajor) {
+	let perfectlyReproduced = 0;
+	let excellent = 0;
+	let partiallyReproduced = 0;
+	let failed = 0;
+	let totalScore = 0;
+	let scoredCount = 0;
+
+	for (const { score } of latestPerMajor) {
+		if (score !== null && score !== undefined) {
+			totalScore += score;
+			scoredCount += 1;
+
+			if (score === 1) {
+				perfectlyReproduced += 1;
+			} else if (score >= 0.9) {
+				excellent += 1;
+			} else if (score >= 0.8) {
+				partiallyReproduced += 1;
+			} else {
+				failed += 1;
+			}
+		}
+	}
+
+	return {
+		averageScore: scoredCount > 0 ? totalScore / scoredCount : 0,
+		excellent,
+		failed,
+		partiallyReproduced,
+		perfectlyReproduced,
+	};
+}
+
 /** @param {string} pkg */
 const processPackage = function (pkg) {
 	try {
@@ -155,50 +192,22 @@ const processPackage = function (pkg) {
 		const latestPerMajor = getLatestPerMajor(versions);
 		const majorCount = latestPerMajor.length;
 
-		let perfectlyReproduced = 0;
-		let excellent = 0;
-		let partiallyReproduced = 0;
-		let failed = 0;
-		let totalScore = 0;
-		let scoredCount = 0;
-
-		for (const v of latestPerMajor) {
-			const score = v.score;
-			if (score !== null && score !== undefined) {
-				totalScore += score;
-				scoredCount++;
-
-				if (score === 1) {
-					perfectlyReproduced++;
-				} else if (score >= 0.9) {
-					excellent++;
-				} else if (score >= 0.8) {
-					partiallyReproduced++;
-				} else {
-					failed++;
-				}
-			}
-		}
-
-		const averageScore = scoredCount > 0 ? totalScore / scoredCount : 0;
+		const stats = computeMajorStats(latestPerMajor);
+		const reproducedPercent = Math.round(stats.averageScore * 100);
 
 		// Add to index
 		const latest = versions[0];
 		packageIndex.push({
-			averageScore,
-			excellent,
-			failed,
+			...stats,
 			latestScore: latest.score,
 			latestVersion: latest.version,
 			majorCount,
 			name: pkg,
-			partiallyReproduced,
-			perfectlyReproduced,
-			reproducedPercent: Math.round(averageScore * 100),
+			reproducedPercent,
 			versionCount: versions.length,
 		});
 
-		console.log(`  ${pkg}: ${versions.length} versions, ${majorCount} majors, ${Math.round(averageScore * 100)}% reproduced`);
+		console.log(`  ${pkg}: ${versions.length} versions, ${majorCount} majors, ${reproducedPercent}% reproduced`);
 	} catch (e) {
 		const err = /** @type {Error} */ (e);
 		console.error(`  Error processing ${pkg}:`, err.message);
@@ -223,6 +232,7 @@ const overallAverageScore = totalMajors > 0 ? weightedScore / totalMajors : 0;
 // Write packages index with stats
 const indexPath = join(dirname(OUTPUT_DIR), 'packages.json');
 const indexData = {
+	generatedAt: new Date().toISOString(),
 	packages: packageIndex,
 	stats: {
 		averageScore: overallAverageScore,
@@ -235,7 +245,6 @@ const indexData = {
 		totalPackages,
 		totalVersions,
 	},
-	generatedAt: new Date().toISOString(),
 };
 writeFileSync(indexPath, JSON.stringify(indexData));
 console.log(`\nWrote index with ${packageIndex.length} packages to ${indexPath}`);
