@@ -24,8 +24,8 @@ test('reprogistry CLI', (t) => {
 		const result = runCli(['--help']);
 		st.equal(result.exitCode, 0, 'exits with 0');
 		st.ok(result.stdout.includes('reprogistry'), 'output includes package name');
-		st.ok(result.stdout.includes('--json'), 'output includes --json option');
-		st.ok(result.stdout.includes('--purl'), 'output includes --purl option');
+		st.match(result.stdout, /--(?:\[no-\])?json\b/, 'output includes --json option');
+		st.match(result.stdout, /--(?:\[no-\])?purl\b/, 'output includes --purl option');
 		st.end();
 	});
 
