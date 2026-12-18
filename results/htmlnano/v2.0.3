@@ -1,0 +1,1150 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-18T02:29:54.440Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.19.2",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "htmlnano@2.0.3",
+			"name": "htmlnano",
+			"version": "2.0.3",
+			"location": "https://registry.npmjs.org/htmlnano/-/htmlnano-2.0.3.tgz",
+			"integrity": "sha512-S4PGGj9RbdgW8LhbILNK7W9JhmYP8zmDY7KDV/8eCiJBQJlbmltp5I0gv8c5ntLljfdxxfmJ+UJVSqyH4mb41A==",
+			"publishedAt": "2022-11-13T17:55:11.131Z",
+			"publishedWith": {
+				"node": "18.11.0",
+				"npm": "8.19.2"
+			},
+			"dependencies": {
+				"timsort": "^0.3.0",
+				"posthtml": "^0.16.5",
+				"cosmiconfig": "^7.0.1"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/posthtml/htmlnano.git",
+			"spec": "github:posthtml/htmlnano#be0ae4f59749d5bf48aad981aff436f5aa88c3f3"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".eslintignore": {
+					"match": false,
+					"packageHash": "44f07d517ece64bbb0020a15b1e1039479c54d58b80c13a85666468c590a0854",
+					"size": 32,
+					"status": "missing-in-source"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"packageHash": "c0ef92a345a755821efe57ee46e1fc4ae3aff83eaede6c5ba4db65034f218874",
+					"size": 12740,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,22 +1,96 @@\n-# htmlnano\n+<h1><img src=\"docs/static/logo.png\" alt=\"htmlnano logo\" width=\"90\" align=\"absmiddle\">&nbsp;htmlnano</h1>\n+\n [![npm version](https://badge.fury.io/js/htmlnano.svg)](http://badge.fury.io/js/htmlnano)\n-![CI](https://github.com/posthtml/htmlnano/actions/workflows/ci.yml/badge.svg)\n+![CI](https://github.com/maltsev/htmlnano/actions/workflows/ci.yml/badge.svg)\n \n-Modular HTML minifier, built on top of the [PostHTML](https://github.com/posthtml/posthtml). Inspired by [cssnano](http://cssnano.co/).\n+Modular HTML minifier, built on top of the [PostHTML](https://github.com/posthtml/posthtml). Inspired by [cssnano](https://github.com/cssnano/cssnano).\n \n-## [Benchmark](https://github.com/maltsev/html-minifiers-benchmark/blob/master/README.md)\n-[html-minifier-terser@6.0.2]: https://www.npmjs.com/package/html-minifier-terser\n-[htmlnano@2.0.0]: https://www.npmjs.com/package/htmlnano\n-\n-| Website | Source (KB) | [html-minifier-terser@6.0.2] | [htmlnano@2.0.0] |\n-|---------|------------:|----------------:|-----------:|\n-| [stackoverflow.blog](https://stackoverflow.blog/) | 90 | 82 | 76 |\n-| [github.com](https://github.com/) | 232 | 203 | 173 |\n-| [en.wikipedia.org](https://en.wikipedia.org/wiki/Main_Page) | 81 | 76 | 75 |\n-| [npmjs.com](https://www.npmjs.com/features) | 43 | 40 | 38 |\n-| [tc39.es](https://tc39.es/ecma262/) | 6001 | 5465 | 5459 |\n-| **Avg. minify rate** | 0% | **9%** | **13%** |\n+## Documentation\n \n+<https://htmlnano.netlify.app>\n \n-## Documentation\n-https://htmlnano.netlify.app\n+## Usage\n+\n+```bash\n+npm install htmlnano\n+```\n+\n+```js\n+const htmlnano = require('htmlnano');\n+const options = {\n+    removeEmptyAttributes: false, // Disable the module \"removeEmptyAttributes\"\n+    collapseWhitespace: 'conservative' // Pass options to the module \"collapseWhitespace\"\n+};\n+// posthtml, posthtml-render, and posthtml-parse options\n+const postHtmlOptions = {\n+    sync: true, // https://github.com/posthtml/posthtml#usage\n+    lowerCaseTags: true, // https://github.com/posthtml/posthtml-parser#options\n+    quoteAllAttributes: false, // https://github.com/posthtml/posthtml-render#options\n+};\n+\n+htmlnano\n+    // \"preset\" arg might be skipped (see \"Presets\" section below for more info)\n+    // \"postHtmlOptions\" arg might be skipped\n+    .process(html, options, preset, postHtmlOptions)\n+    .then(function (result) {\n+        // result.html is minified\n+    })\n+    .catch(function (err) {\n+        console.error(err);\n+    });\n+```\n+\n+Also, you can use it as CLI tool:\n+\n+```bash\n+node_modules/.bin/htmlnano --help\n+\n+# STDIN -> STDOUT\n+cat test.html | node_modules/.bin/htmlnano > test.min.html\n+\n+# Single file\n+node_modules/.bin/htmlnano test.html -o test.min.html\n+\n+# Multiple files / globs (quote globs so htmlnano expands them itself)\n+node_modules/.bin/htmlnano \"dist/**/*.html\" --output-dir minified\n+node_modules/.bin/htmlnano \"dist/**/*.html\" --in-place\n+```\n+\n+More usage examples (PostHTML, CLI, Webpack): <https://htmlnano.netlify.app/usage>\n+\n+## Benchmarks\n+\n+Updated: 2026-12-12\n+\n+[html-minifier-terser]: https://www.npmjs.com/package/html-minifier-terser/v/7.2.0\n+[html-minifier-next]: https://www.npmjs.com/package/html-minifier-next/v/9.1.4\n+[htmlnano]: https://www.npmjs.com/package/htmlnano/v/3.7.0\n+[minify]: https://www.npmjs.com/package/@tdewolff/minify/v/2.24.8\n+[minify-html]: https://www.npmjs.com/package/@minify-html/node/v/0.18.1\n+[swc-html]: https://www.npmjs.com/package/@swc/html/v/1.16.30\n+\n+| Website                                                         | Source (KB) | [html-minifier-terser] | [html-minifier-next] |           [htmlnano] |  [minify] | [minify-html] | [swc-html] |\n+| --------------------------------------------------------------- | ----------: | ---------------------: | -------------------: | -------------------: | --------: | ------------: | ---------: |\n+| [developer.mozilla.org](https://developer.mozilla.org/en-US/)   |         120 |                  44.5% |                43.1% | **<ins>48.1%</ins>** |     41.4% |         41.3% |      41.4% |\n+| [css-tricks.com](https://css-tricks.com/)                       |         171 |   **<ins>34.7%</ins>** |                21.6% |                28.4% |     12.5% |         11.9% |      13.5% |\n+| [alistapart.com](https://alistapart.com/)                       |          67 |                  13.7% |                26.2% | **<ins>38.7%</ins>** |      9.9% |         11.1% |      10.5% |\n+| [en.wikipedia.org](https://en.wikipedia.org/wiki/Main_Page)     |         254 |                  11.4% |                12.6% | **<ins>12.8%</ins>** |      5.9% |          6.2% |       6.1% |\n+| [w3.org](https://w3.org/)                                       |          47 |   **<ins>29.1%</ins>** | **<ins>29.1%</ins>** |                28.7% |     24.2% |         24.1% |      24.0% |\n+| [mastodon.social](https://mastodon.social/explore)              |          36 |                   6.1% |  **<ins>9.8%</ins>** |                 9.7% |      5.5% |          8.3% |       9.1% |\n+| [stackoverflow.blog](https://stackoverflow.blog/)               |         135 |   **<ins>28.9%</ins>** |                 7.8% |                 7.6% |      4.5% |          5.0% |       5.5% |\n",
+					"match": false,
+					"packageHash": "5adf7b2b9905758a58b98f34ede4fac1087cb09c3ca51f8ae771cf13acaddfcd",
+					"size": 1105,
+					"sourceHash": "57f1242ffb5751fb3804934a46a8d9ca94573eafa4e381e9f996fd7fa5d90078",
+					"status": "content"
+				},
+				"docs/README.md": {
+					"match": false,
+					"packageHash": "b147023c1b9cc14ae2a7e1051c32020b8d9def7feb328ee8e4fc0b3e3bf09f09",
+					"size": 743,
+					"status": "missing-in-source"
+				},
+				"docs/babel.config.js": {
+					"match": false,
+					"packageHash": "cb958281c344b2a6bdb04c875d93dece8816aeffbac3a31a0e3b0ff2df5221ae",
+					"size": 91,
+					"status": "missing-in-source"
+				},
+				"docs/docs/010-introduction.md": {
+					"match": false,
+					"packageHash": "c6f03080b153e6346db41df89138b05a17db8391c61664047d35820701c70387",
+					"size": 869,
+					"status": "missing-in-source"
+				},
+				"docs/docs/020-usage.md": {
+					"match": false,
+					"packageHash": "df45b5f387f2b89cc2e59b74ad0b2897b1da4fdcc80852e581f78f69f4053f79",
+					"size": 3191,
+					"status": "missing-in-source"
+				},
+				"docs/docs/030-config.md": {
+					"match": false,
+					"packageHash": "a8a60d65358279fc8dcae0e91fbb3e4b419119b253b7f8c190ececd4c42f65dc",
+					"size": 750,
+					"status": "missing-in-source"
+				},
+				"docs/docs/040-presets.md": {
+					"match": false,
+					"packageHash": "b28273a5f510751318af9b41a3eb0bc58f8a05c5e6aac4ffbcc5f037dc6b3044",
+					"size": 2056,
+					"status": "missing-in-source"
+				},
+				"docs/docs/050-modules.md": {
+					"match": false,
+					"packageHash": "27f947507b1d27b843761c4190f859c635efee29f909eab5077cbb85f7e09da5",
+					"size": 19056,
+					"status": "missing-in-source"
+				},
+				"docs/docs/060-contribute.md": {
+					"match": false,
+					"packageHash": "393297062627c2deef1a0537a6d5c43cc612a2fc2adbf371d3a03161393cf64d",
+					"size": 915,
+					"status": "missing-in-source"
+				},
+				"docs/docusaurus.config.js": {
+					"match": false,
+					"packageHash": "ab82d488b597f0cd149d52c4d13abc77da072da479c3c1238081a838dcb7c36c",
+					"size": 1668,
+					"status": "missing-in-source"
+				},
+				"docs/netlify.toml": {
+					"match": false,
+					"packageHash": "3dacfa57bebe0008c5b5b572dacb15e477afd89bbb135d7f47c616eda6fc3717",
+					"size": 73,
+					"status": "missing-in-source"
+				},
+				"docs/package-lock.json": {
+					"match": false,
+					"packageHash": "ea432a7226542c8835481b1d8f76c4eb5a76109fd5e06a3b7234fed2dacd338b",
+					"size": 1030740,
+					"status": "missing-in-source"
+				},
+				"docs/package.json": {
+					"match": false,
+					"packageHash": "d16f6f5b72655c16e665734f8fd44775b3278386e33a9eaa868ee641f2e0ecec",
+					"size": 998,
+					"status": "missing-in-source"
+				},
+				"docs/sidebars.js": {
+					"match": false,
+					"packageHash": "7197255c0a420a3554e750ec8494c7422e3df39fd3838bc49d0f03c5a96f0382",
+					"size": 636,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/010-introduction.md": {
+					"match": false,
+					"packageHash": "f2e2b68baa01009b3d4fc51fbd9ba59c7219490a89dab92670f88ece6ea4cd50",
+					"size": 869,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/020-usage.md": {
+					"match": false,
+					"packageHash": "5c392335995c673ad01d0f7623fe2f35f8bdacc4079e050903c800f81e38c714",
+					"size": 1873,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/030-config.md": {
+					"match": false,
+					"packageHash": "a8a60d65358279fc8dcae0e91fbb3e4b419119b253b7f8c190ececd4c42f65dc",
+					"size": 750,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/040-presets.md": {
+					"match": false,
+					"packageHash": "b28273a5f510751318af9b41a3eb0bc58f8a05c5e6aac4ffbcc5f037dc6b3044",
+					"size": 2056,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/050-modules.md": {
+					"match": false,
+					"packageHash": "ee490080f32a549bc7d00856858ac0e32b943b7f258a2a757110c6e82ab936a2",
+					"size": 16637,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-1.1.1/060-contribute.md": {
+					"match": false,
+					"packageHash": "393297062627c2deef1a0537a6d5c43cc612a2fc2adbf371d3a03161393cf64d",
+					"size": 915,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/010-introduction.md": {
+					"match": false,
+					"packageHash": "c6f03080b153e6346db41df89138b05a17db8391c61664047d35820701c70387",
+					"size": 869,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/020-usage.md": {
+					"match": false,
+					"packageHash": "5c392335995c673ad01d0f7623fe2f35f8bdacc4079e050903c800f81e38c714",
+					"size": 1873,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/030-config.md": {
+					"match": false,
+					"packageHash": "c728ede099dc2eb20c57485d4ded70e4bda0aa9bc7a76272bce86dc0280d418b",
+					"size": 751,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/040-presets.md": {
+					"match": false,
+					"packageHash": "b28273a5f510751318af9b41a3eb0bc58f8a05c5e6aac4ffbcc5f037dc6b3044",
+					"size": 2056,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/050-modules.md": {
+					"match": false,
+					"packageHash": "55c82a44c5777894dfd3b2763a1386d4b54f18806b68d994f81a0f2c6df88e03",
+					"size": 17890,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_docs/version-2.0.0/060-contribute.md": {
+					"match": false,
+					"packageHash": "393297062627c2deef1a0537a6d5c43cc612a2fc2adbf371d3a03161393cf64d",
+					"size": 915,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_sidebars/version-1.1.1-sidebars.json": {
+					"match": false,
+					"packageHash": "98873dfeb715e92f6023f8330a5623a57a7eae902c90ce2d912dcdced8112ffb",
+					"size": 109,
+					"status": "missing-in-source"
+				},
+				"docs/versioned_sidebars/version-2.0.0-sidebars.json": {
+					"match": false,
+					"packageHash": "e6a2696de6b76ae2e88789602fea06247d4d22a7d5483777762bb37b8431c232",
+					"size": 109,
+					"status": "missing-in-source"
+				},
+				"docs/versions.json": {
+					"match": false,
+					"packageHash": "07e6d310f40f48af0b6a80badb1796eb56982477a49a00dc0229f6afc0740f7b",
+					"size": 25,
+					"status": "missing-in-source"
+				},
+				"index.d.ts": {
+					"match": false,
+					"packageHash": "f3b12c7942bb105fa5ac3c4320260c30bafa34130f3d3e747fa255feb09d3833",
+					"size": 2665,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"match": false,
+					"packageHash": "c32af3c8bd7179306b606ac9f1171cb51f7e0a2089e0acabf0607b4b1168eb53",
+					"size": 52,
+					"status": "missing-in-source"
+				},
+				"lib/helpers.js": {
+					"match": false,
+					"packageHash": "0223b3b5a63d1aa358706a43aa17d097a03181f3cdcfeb03d1357c0c81fa6338",
+					"size": 1533,
+					"status": "missing-in-source"
+				},
+				"lib/htmlnano.js": {
+					"match": false,
+					"packageHash": "487cc4eb6d2132d6f7ce0770615e460cf8114f0682616837c33a320a1a66ff1a",
+					"size": 5319,
+					"status": "missing-in-source"
+				},
+				"lib/modules/collapseAttributeWhitespace.js": {
+					"match": false,
+					"packageHash": "df10a7493cfd50d47af9ec6dcfa06da51a303081a519e270b87aa353b5f1453f",
+					"size": 2709,
+					"status": "missing-in-source"
+				},
+				"lib/modules/collapseBooleanAttributes.js": {
+					"match": false,
+					"packageHash": "1a2a7372a8a26693b7b383b5b15cc6c567a3b7f3d1439dd34748c7b689eb02a6",
+					"size": 3934,
+					"status": "missing-in-source"
+				},
+				"lib/modules/collapseWhitespace.js": {
+					"match": false,
+					"packageHash": "b76058fa935cb672fc8f8b9d1be25fd229367c8cf40c85fc1eced2e5ab903372",
+					"size": 4733,
+					"status": "missing-in-source"
+				},
+				"lib/modules/custom.js": {
+					"match": false,
+					"packageHash": "7e51b1de7d657f0bf187c7abb6d3d518323060371a0f5722be1fd37eaf8d140e",
+					"size": 428,
+					"status": "missing-in-source"
+				},
+				"lib/modules/deduplicateAttributeValues.js": {
+					"match": false,
+					"packageHash": "38e6ea3f7e805129bf8b6f5d6bc920d950def64392b11f4cb3d43be8bdd73918",
+					"size": 1115,
+					"status": "missing-in-source"
+				},
+				"lib/modules/mergeScripts.js": {
+					"match": false,
+					"packageHash": "14affb61931a848569855518854cb4183bc803c97122011ba1afdbb368f1ff2b",
+					"size": 1515,
+					"status": "missing-in-source"
+				},
+				"lib/modules/mergeStyles.js": {
+					"match": false,
+					"packageHash": "6069b1b1758bb5317b8cba1c8c992316a7ed75385432d96bb497fc0c39eaa796",
+					"size": 1009,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifyConditionalComments.js": {
+					"match": false,
+					"packageHash": "30d95e48cf0762720fd6835f08058e2a223823843a3b733003734b2fad2e4983",
+					"size": 1850,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifyCss.js": {
+					"match": false,
+					"packageHash": "460bef18d7be225601b22687a4b32411c1b08b141ea47f59b5306cbd2e1e51d7",
+					"size": 2495,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifyJs.js": {
+					"match": false,
+					"packageHash": "9ed780c444553f78c3e32762c52c1a193191b8d8c3254af9f92a37c372ceabbc",
+					"size": 2888,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifyJson.js": {
+					"match": false,
+					"packageHash": "175091f0317877bdd8719a08ec4716a4454271dbda1dea47146ae6b5b1217ecb",
+					"size": 504,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifySvg.js": {
+					"match": false,
+					"packageHash": "a5d9792cbcc6af80bbf2a3274102a07e09ab2ec9712cac0b375f1ac157a50547",
+					"size": 956,
+					"status": "missing-in-source"
+				},
+				"lib/modules/minifyUrls.js": {
+					"match": false,
+					"packageHash": "a9f65061ae6011cb97910e648687da22b7211628deeb0c84f405b9f3bfdf6a70",
+					"size": 5934,
+					"status": "missing-in-source"
+				},
+				"lib/modules/normalizeAttributeValues.js": {
+					"match": false,
+					"packageHash": "ce982bb0656b37ffd00cfb733e2e0dbf70e92b9996dca6d58001e9a43c6bc3ca",
+					"size": 3757,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeAttributeQuotes.js": {
+					"match": false,
+					"packageHash": "ff1310d6f6d00e6d51b5bdb820058416021a5d5e97caee8c4d9ba789050f653b",
+					"size": 608,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeComments.js": {
+					"match": false,
+					"packageHash": "929e623712d06f694692ca0e71cf83c2b7c29e1f1081b049e722f0967e0839f3",
+					"size": 2504,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeEmptyAttributes.js": {
+					"match": false,
+					"packageHash": "5b19856f6bb9e1ac24234331ccbb22373c4f0278bde6816ab92609b7e1894592",
+					"size": 2228,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeOptionalTags.js": {
+					"match": false,
+					"packageHash": "439143522637c03ddf033d0fe1766e66cb13a6b45fb6f10db49f39643aea3fb3",
+					"size": 7960,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeRedundantAttributes.js": {
+					"match": false,
+					"packageHash": "d2cecc569e840022e0a5c093853d2ec9b9f6578668bc0c67bfcc3cfefeb75492",
+					"size": 3910,
+					"status": "missing-in-source"
+				},
+				"lib/modules/removeUnusedCss.js": {
+					"match": false,
+					"packageHash": "60bac4a14acc98bad74b4aab3ea6c142e7bbef5b32e0c9ebd9931cf264ca1a75",
+					"size": 3133,
+					"status": "missing-in-source"
+				},
+				"lib/modules/sortAttributes.js": {
+					"match": false,
+					"packageHash": "3bf40be52bf91f64be90d84e90cfe3f3662a11a108c74a966a3d0d9364b7b409",
+					"size": 2831,
+					"status": "missing-in-source"
+				},
+				"lib/modules/sortAttributesWithLists.js": {
+					"match": false,
+					"packageHash": "407bb888d7861b2041651cfd4b6f9653b8d7d608e81c312de9b1804696b02713",
+					"size": 3597,
+					"status": "missing-in-source"
+				},
+				"lib/presets/ampSafe.js": {
+					"match": false,
+					"packageHash": "3fe4145ee16fad723fb5ea6055a09b552780435052feee5e543f981cca8459e9",
+					"size": 472,
+					"status": "missing-in-source"
+				},
+				"lib/presets/max.js": {
+					"match": false,
+					"packageHash": "72651eb143a3c9413962d84a28d774dc5b1972fda715f51daedcdc51eb0acfb5",
+					"size": 696,
+					"status": "missing-in-source"
+				},
+				"lib/presets/safe.js": {
+					"match": false,
+					"packageHash": "0b6fa0f7a2f38c3c7c5ffab36908cbd5fb98737e502973fe9219713a2e6fcb47",
+					"size": 2008,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,19 +1,87 @@\n {\n   \"name\": \"htmlnano\",\n-  \"version\": \"2.0.3\",\n+  \"version\": \"3.8.0\",\n   \"description\": \"Modular HTML minifier, built on top of the PostHTML\",\n-  \"main\": \"index.js\",\n-  \"types\": \"index.d.ts\",\n   \"author\": \"Kirill Maltsev <maltsevkirill@gmail.com>\",\n   \"license\": \"MIT\",\n   \"scripts\": {\n-    \"compile\": \"rimraf lib/*.js && rimraf lib/modules/*.js && babel -d lib/ lib/\",\n-    \"lint\": \"eslint *.js lib/*.es6 lib/modules/*.es6 lib/presets/*.es6 test/\",\n-    \"pretest\": \"npm run lint && npm run compile\",\n-    \"test\": \":\",\n-    \"posttest\": \"mocha --timeout 5000 --require @babel/register --recursive --check-leaks --globals addresses\",\n+    \"clean\": \"rimraf dist coverage\",\n+    \"build\": \"npm run clean && bunchee\",\n+    \"postbuild\": \"chmod +x dist/bin.js\",\n+    \"compile\": \"npm run build\",\n+    \"release\": \"node scripts/release.js\",\n+    \"lint:eslint\": \"eslint --fix .\",\n+    \"lint:markdown\": \"eslint \\\"**/*.{md,mdx}\\\"\",\n+    \"lint:markdown:fix\": \"npm run lint:markdown -- --fix\",\n+    \"lint:duplicates\": \"jscpd\",\n+    \"lint:knip\": \"knip\",\n+    \"lint\": \"npm run lint:eslint && npm run lint:duplicates && npm run lint:knip\",\n+    \"test:types\": \"tsc --noEmit -p tsconfig.typecheck.json\",\n+    \"test:package\": \"npm run compile && publint && attw --pack .\",\n+    \"test:mocha\": \"mocha --timeout 5000 --require @swc-node/register --recursive --ignore 'test/typecheck/**/*.ts' --check-leaks --globals addresses 'test/**/*.ts'\",\n+    \"pretest\": \"npm run lint && npm run compile && npm run test:types\",\n+    \"test\": \"c8 -r text -r html npm run test:mocha\",\n+    \"posttest\": \"c8 check-coverage --lines 85 --branches 75 --per-file\",\n     \"prepare\": \"npm run compile\"\n   },\n+  \"files\": [\n+    \"dist\"\n+  ],\n+  \"main\": \"./dist/index.js\",\n+  \"module\": \"./dist/index.mjs\",\n+  \"bin\": \"./dist/bin.js\",\n+  \"exports\": {\n+    \"./helpers\": {\n+      \"import\": {\n+        \"types\": \"./dist/helpers.d.mts\",\n+        \"default\": \"./dist/helpers.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/helpers.d.ts\",\n+        \"default\": \"./dist/helpers.js\"\n+      }\n+    },\n+    \".\": {\n+      \"import\": {\n+        \"types\": \"./dist/index.d.mts\",\n+        \"default\": \"./dist/index.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/index.d.ts\",\n+        \"default\": \"./dist/index.js\"\n+      }\n+    },\n+    \"./presets/ampSafe\": {\n+      \"import\": {\n+        \"types\": \"./dist/presets/ampSafe.d.mts\",\n+        \"default\": \"./dist/presets/ampSafe.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/presets/ampSafe.d.ts\",\n+        \"default\": \"./dist/presets/ampSafe.js\"\n+      }\n+    },\n+    \"./presets/max\": {\n+      \"import\": {\n+        \"types\": \"./dist/presets/max.d.mts\",\n+        \"default\": \"./dist/presets/max.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/presets/max.d.ts\",\n+        \"default\": \"./dist/presets/max.js\"\n+      }\n+    },\n+    \"./presets/safe\": {\n+      \"import\": {\n+        \"types\": \"./dist/presets/safe.d.mts\",\n+        \"default\": \"./dist/presets/safe.mjs\"\n+      },\n+      \"require\": {\n+        \"types\": \"./dist/presets/safe.d.ts\",\n+        \"default\": \"./dist/presets/safe.js\"\n+      }\n+    }\n+  },\n   \"keywords\": [\n     \"posthtml\",\n     \"posthtml-plugin\",\n@@ -21,50 +89,60 @@\n     \"postproccessor\",\n",
+					"match": false,
+					"packageHash": "8fc2b4796e8faac0bd8a8d796f2681a657f3f5c91e308c9960bd536bff70a675",
+					"size": 2352,
+					"sourceHash": "eda27c1a1c42fce5c0f8823ca5acb3f53765a8a813a7eaf0529b7a417617c933",
+					"status": "content"
+				},
+				"dist/_modules/collapseAttributeWhitespace.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseAttributeWhitespace.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseAttributeWhitespace.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseAttributeWhitespace.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseBooleanAttributes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseBooleanAttributes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseBooleanAttributes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseBooleanAttributes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseWhitespace.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseWhitespace.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseWhitespace.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/collapseWhitespace.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/custom.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/custom.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/custom.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/custom.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/deduplicateAttributeValues.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/deduplicateAttributeValues.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/deduplicateAttributeValues.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/deduplicateAttributeValues.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/example.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/example.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/example.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/example.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeScripts.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeScripts.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeScripts.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeScripts.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeStyles.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeStyles.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeStyles.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/mergeStyles.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyAttributes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyAttributes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyAttributes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyAttributes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCharacterReferences.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCharacterReferences.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCharacterReferences.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCharacterReferences.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyConditionalComments.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyConditionalComments.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyConditionalComments.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyConditionalComments.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCss.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCss.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCss.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyCss.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyHtmlTemplate.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyHtmlTemplate.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyHtmlTemplate.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyHtmlTemplate.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJs.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJs.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJs.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJs.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJson.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJson.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJson.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyJson.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifySvg.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifySvg.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifySvg.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifySvg.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyUrls.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyUrls.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyUrls.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/minifyUrls.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeAttributeValues.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeAttributeValues.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeAttributeValues.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeAttributeValues.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeDoctype.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeDoctype.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeDoctype.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/normalizeDoctype.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeAttributeQuotes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeAttributeQuotes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeAttributeQuotes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeAttributeQuotes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeComments.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeComments.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeComments.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeComments.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyAttributes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyAttributes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyAttributes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyAttributes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyElements.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyElements.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyElements.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeEmptyElements.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeOptionalTags.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeOptionalTags.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeOptionalTags.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeOptionalTags.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeRedundantAttributes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeRedundantAttributes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeRedundantAttributes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeRedundantAttributes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeUnusedCss.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeUnusedCss.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeUnusedCss.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeUnusedCss.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeXmlLeftovers.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeXmlLeftovers.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeXmlLeftovers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/removeXmlLeftovers.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributes.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributes.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributes.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributes.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributesWithLists.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributesWithLists.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributesWithLists.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/_modules/sortAttributesWithLists.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/attributeQuoting-kcsfqdpz.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/attributeQuoting-mmco6ebb.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/bin.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/escapeTextBoundary-fpx1cv75.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/escapeTextBoundary-lqh5fk4f.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/getScriptType-dh7lgzdk.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/getScriptType-k4367uq5.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/helpers.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/helpers.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/helpers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/helpers.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/index.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/isolatedScopes-bxsx98mq.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/isolatedScopes-fi5tdsog.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/normalizeAttrsForKey-n01mhhag.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/normalizeAttrsForKey-n89z9j3t.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/ampSafe.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/ampSafe.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/ampSafe.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/ampSafe.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/max.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/max.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/max.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/max.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/safe.d.mts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/safe.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/safe.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/presets/safe.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/recoverCss-lhzbkles.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/recoverCss-nywq3p12.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/serializedContent-ibyqnf9k.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/serializedContent-nmgvbi8j.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/sortAttributesShared-erzzz2xz.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/sortAttributesShared-h3ag9eue.mjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"dist/types-joyj5l3f.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 154,
+				"missingInSource": 59,
+				"score": 0.004629629629629629,
+				"totalFiles": 216
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@csstools/css-tokenizer",
+				"version": "4.0.3"
+			},
+			{
+				"name": "@types/relateurl",
+				"version": "0.2.33"
+			},
+			{
+				"name": "argparse",
+				"version": "3.0.4"
+			},
+			{
+				"name": "commander",
+				"version": "15.1.0"
+			},
+			{
+				"name": "cosmiconfig",
+				"version": "10.0.1"
+			},
+			{
+				"name": "dom-serializer",
+				"version": "2.0.0"
+			},
+			{
+				"name": "entities",
+				"version": "4.5.0"
+			},
+			{
+				"name": "domelementtype",
+				"version": "2.3.0"
+			},
+			{
+				"name": "domhandler",
+				"version": "5.0.3"
+			},
+			{
+				"name": "domutils",
+				"version": "3.2.2"
+			},
+			{
+				"name": "entities",
+				"version": "9.0.0"
+			},
+			{
+				"name": "env-paths",
+				"version": "2.2.1"
+			},
+			{
+				"name": "fdir",
+				"version": "6.5.0"
+			},
+			{
+				"name": "htmlparser2",
+				"version": "9.1.0"
+			},
+			{
+				"name": "is-json",
+				"version": "2.0.1"
+			},
+			{
+				"name": "js-yaml",
+				"version": "5.6.0"
+			},
+			{
+				"name": "parse5",
+				"version": "8.1.1"
+			},
+			{
+				"name": "picomatch",
+				"version": "4.0.7"
+			},
+			{
+				"name": "posthtml",
+				"version": "0.16.7"
+			},
+			{
+				"name": "posthtml-parser",
+				"version": "0.12.1"
+			},
+			{
+				"name": "posthtml-render",
+				"version": "3.1.3"
+			},
+			{
+				"name": "dom-serializer",
+				"version": "1.4.1"
+			},
+			{
+				"name": "entities",
+				"version": "2.2.0"
+			},
+			{
+				"name": "domhandler",
+				"version": "4.3.1"
+			},
+			{
+				"name": "domutils",
+				"version": "2.8.0"
+			},
+			{
+				"name": "entities",
+				"version": "3.0.1"
+			},
+			{
+				"name": "htmlparser2",
+				"version": "7.2.0"
+			},
+			{
+				"name": "posthtml-parser",
+				"version": "0.11.0"
+			},
+			{
+				"name": "tinyglobby",
+				"version": "0.2.17"
+			}
+		]
+	}
+]

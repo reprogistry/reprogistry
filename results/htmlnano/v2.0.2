@@ -1,0 +1,386 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-18T02:30:12.097Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.4.1",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "htmlnano@2.0.2",
+			"name": "htmlnano",
+			"version": "2.0.2",
+			"location": "https://registry.npmjs.org/htmlnano/-/htmlnano-2.0.2.tgz",
+			"integrity": "sha512-+ZrQFS4Ub+zd+/fWwfvoYCEGNEa0/zrpys6CyXxvZDwtL7Pl+pOtRkiujyvBQ7Lmfp7/iEPxtOFgxWA16Gkj3w==",
+			"publishedAt": "2022-04-06T17:31:38.334Z",
+			"publishedWith": {
+				"node": "17.5.0",
+				"npm": "8.4.1"
+			},
+			"dependencies": {
+				"timsort": "^0.3.0",
+				"posthtml": "^0.16.5",
+				"cosmiconfig": "^7.0.1"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/posthtml/htmlnano.git",
+			"spec": "github:posthtml/htmlnano#53de65e2d6ddcd4e06bc8d456e8eb470801001d9"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"lib/helpers.js": {
+					"diff": "--- published/lib/helpers.js\n+++ rebuilt/lib/helpers.js\n@@ -11,41 +11,32 @@\n exports.isStyleNode = isStyleNode;\n exports.optionalRequire = optionalRequire;\n const ampBoilerplateAttributes = ['amp-boilerplate', 'amp4ads-boilerplate', 'amp4email-boilerplate'];\n-\n function isAmpBoilerplate(node) {\n   if (!node.attrs) {\n     return false;\n   }\n-\n   for (const attr of ampBoilerplateAttributes) {\n     if (attr in node.attrs) {\n       return true;\n     }\n   }\n-\n   return false;\n }\n-\n function isComment(content) {\n   return (content || '').trim().startsWith('<!--');\n }\n-\n function isConditionalComment(content) {\n   return (content || '').trim().startsWith('<!--[if');\n }\n-\n function isStyleNode(node) {\n   return node.tag === 'style' && !isAmpBoilerplate(node) && 'content' in node && node.content.length > 0;\n }\n-\n function extractCssFromStyleNode(node) {\n   return Array.isArray(node.content) ? node.content.join(' ') : node.content;\n }\n-\n function isEventHandler(attributeName) {\n   return attributeName && attributeName.slice && attributeName.slice(0, 2).toLowerCase() === 'on' && attributeName.length >= 5;\n }\n-\n function optionalRequire(moduleName) {\n   try {\n     return require(moduleName);\n@@ -53,7 +44,6 @@\n     if (e.code === 'MODULE_NOT_FOUND') {\n       return null;\n     }\n-\n     throw e;\n   }\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "a851ad6aa77132ce56053ad5c018135adf5dc2d0dd81d1016f5e39e345d5446d",
+					"size": 1492,
+					"sourceHash": "a5a77322619b366ea08dfdc78330393cf572a49056402c3d9e523055c4e26175",
+					"status": "content"
+				},
+				"lib/htmlnano.js": {
+					"diff": "--- published/lib/htmlnano.js\n+++ rebuilt/lib/htmlnano.js\n@@ -5,84 +5,64 @@\n });\n exports.default = void 0;\n exports.loadConfig = loadConfig;\n-\n var _posthtml = _interopRequireDefault(require(\"posthtml\"));\n-\n var _cosmiconfig = require(\"cosmiconfig\");\n-\n var _safe = _interopRequireDefault(require(\"./presets/safe\"));\n-\n var _ampSafe = _interopRequireDefault(require(\"./presets/ampSafe\"));\n-\n var _max = _interopRequireDefault(require(\"./presets/max\"));\n-\n var _package = _interopRequireDefault(require(\"../package.json\"));\n-\n-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }\n-\n+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }\n const presets = {\n   safe: _safe.default,\n   ampSafe: _ampSafe.default,\n   max: _max.default\n };\n-\n function loadConfig(options, preset, configPath) {\n-  var _options;\n-\n-  if (!((_options = options) !== null && _options !== void 0 && _options.skipConfigLoading)) {\n+  if (!(options !== null && options !== void 0 && options.skipConfigLoading)) {\n     const explorer = (0, _cosmiconfig.cosmiconfigSync)(_package.default.name);\n     const rc = configPath ? explorer.load(configPath) : explorer.search();\n-\n     if (rc) {\n       const {\n         preset: presetName\n       } = rc.config;\n-\n       if (presetName) {\n         if (!preset && presets[presetName]) {\n           preset = presets[presetName];\n         }\n-\n         delete rc.config.preset;\n       }\n-\n       if (!options) {\n         options = rc.config;\n       }\n     }\n   }\n-\n   return [options || {}, preset || _safe.default];\n }\n-\n const optionalDependencies = {\n   minifyCss: ['cssnano', 'postcss'],\n   minifyJs: ['terser'],\n   minifyUrl: ['relateurl', 'srcset', 'terser'],\n   minifySvg: ['svgo']\n };\n-\n function htmlnano(optionsRun, presetRun) {\n   let [options, preset] = loadConfig(optionsRun, presetRun);\n   return function minifier(tree) {\n     const nodeHandlers = [];\n     const attrsHandlers = [];\n     const contentsHandlers = [];\n-    options = { ...preset,\n+    options = {\n+      ...preset,\n       ...options\n     };\n     let promise = Promise.resolve(tree);\n-\n     for (const [moduleName, moduleOptions] of Object.entries(options)) {\n       if (!moduleOptions) {\n         // The module is disabled\n         continue;\n       }\n-\n       if (_safe.default[moduleName] === undefined) {\n         throw new Error('Module \"' + moduleName + '\" is not defined');\n       }\n-\n       (optionalDependencies[moduleName] || []).forEach(dependency => {\n         try {\n           require(dependency);\n@@ -94,30 +74,23 @@\n           }\n         }\n       });\n-\n       const module = require('./modules/' + moduleName);\n-\n       if (typeof module.onAttrs === 'function') {\n         attrsHandlers.push(module.onAttrs(options, moduleOptions));\n",
+					"match": false,
+					"packageHash": "a477f1a2941b79d732b2114619cb7b759f97691795a8401b9fcb7ee57dd98225",
+					"size": 4945,
+					"sourceHash": "2537aea80a188b1b3574f99251053ce68febc1248dd13f6f633908d6ed7d58de",
+					"status": "content"
+				},
+				"lib/modules/collapseAttributeWhitespace.js": {
+					"diff": "--- published/lib/modules/collapseAttributeWhitespace.js\n+++ rebuilt/lib/modules/collapseAttributeWhitespace.js\n@@ -5,13 +5,13 @@\n });\n exports.attributesWithLists = void 0;\n exports.onAttrs = onAttrs;\n-\n var _helpers = require(\"../helpers\");\n-\n-const attributesWithLists = new Set(['class', 'dropzone', 'rel', // a, area, link\n-'ping', // a, area\n-'sandbox', // iframe\n-\n+const attributesWithLists = exports.attributesWithLists = new Set(['class', 'dropzone', 'rel',\n+// a, area, link\n+'ping',\n+// a, area\n+'sandbox',\n+// iframe\n /**\n  * https://github.com/posthtml/htmlnano/issues/180\n  * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/link#attr-sizes\n@@ -21,9 +21,8 @@\n // 'sizes', // link\n 'headers' // td, th\n ]);\n-/** @type Record<string, string[] | null> */\n \n-exports.attributesWithLists = attributesWithLists;\n+/** @type Record<string, string[] | null> */\n const attributesWithSingleValue = {\n   accept: ['input'],\n   action: ['form'],\n@@ -63,8 +62,8 @@\n   value: ['li', 'meter', 'progress'],\n   width: ['canvas', 'embed', 'iframe', 'img', 'input', 'object', 'video']\n };\n-/** Collapse whitespaces inside list-like attributes (e.g. class, rel) */\n \n+/** Collapse whitespaces inside list-like attributes (e.g. class, rel) */\n function onAttrs() {\n   return (attrs, node) => {\n     const newAttrs = attrs;\n@@ -74,7 +73,6 @@\n         newAttrs[attrName] = newAttrValue;\n         return;\n       }\n-\n       if ((0, _helpers.isEventHandler)(attrName) || Object.hasOwnProperty.call(attributesWithSingleValue, attrName) && (attributesWithSingleValue[attrName] === null || attributesWithSingleValue[attrName].includes(node.tag))) {\n         newAttrs[attrName] = minifySingleAttributeValue(attrValue);\n       }\n@@ -82,7 +80,6 @@\n     return newAttrs;\n   };\n }\n-\n function minifySingleAttributeValue(value) {\n   return typeof value === 'string' ? String(value).trim() : value;\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "62547ad80b7409492894aad8779d9e778af73334e7da7ebe675665ab3ae70a06",
+					"size": 2663,
+					"sourceHash": "d7295b4f9060b65f073ecf683cae409e25da24c5c373a4638d1edfa042a502f0",
+					"status": "content"
+				},
+				"lib/modules/collapseBooleanAttributes.js": {
+					"diff": "--- published/lib/modules/collapseBooleanAttributes.js\n+++ rebuilt/lib/modules/collapseBooleanAttributes.js\n@@ -7,32 +7,27 @@\n // Source: https://github.com/kangax/html-minifier/issues/63\n const htmlBooleanAttributes = new Set(['allowfullscreen', 'allowpaymentrequest', 'allowtransparency', 'async', 'autofocus', 'autoplay', 'checked', 'compact', 'controls', 'declare', 'default', 'defaultchecked', 'defaultmuted', 'defaultselected', 'defer', 'disabled', 'enabled', 'formnovalidate', 'hidden', 'indeterminate', 'inert', 'ismap', 'itemscope', 'loop', 'multiple', 'muted', 'nohref', 'noresize', 'noshade', 'novalidate', 'nowrap', 'open', 'pauseonexit', 'readonly', 'required', 'reversed', 'scoped', 'seamless', 'selected', 'sortable', 'truespeed', 'typemustmatch', 'visible']);\n const amphtmlBooleanAttributes = new Set(['⚡', 'amp', '⚡4ads', 'amp4ads', '⚡4email', 'amp4email', 'amp-custom', 'amp-boilerplate', 'amp4ads-boilerplate', 'amp4email-boilerplate', 'allow-blocked-ranges', 'amp-access-hide', 'amp-access-template', 'amp-keyframes', 'animate', 'arrows', 'data-block-on-consent', 'data-enable-refresh', 'data-multi-size', 'date-template', 'disable-double-tap', 'disable-session-states', 'disableremoteplayback', 'dots', 'expand-single-section', 'expanded', 'fallback', 'first', 'fullscreen', 'inline', 'lightbox', 'noaudio', 'noautoplay', 'noloading', 'once', 'open-after-clear', 'open-after-select', 'open-button', 'placeholder', 'preload', 'reset-on-refresh', 'reset-on-resize', 'resizable', 'rotate-to-fullscreen', 'second', 'standalone', 'stereo', 'submit-error', 'submit-success', 'submitting', 'subscriptions-actions', 'subscriptions-dialog']);\n-\n function onAttrs(options, moduleOptions) {\n   return (attrs, node) => {\n     if (!node.tag) return attrs;\n     const newAttrs = attrs;\n-\n     for (const attrName of Object.keys(attrs)) {\n       if (attrName === 'visible' && node.tag.startsWith('a-')) {\n         continue;\n       }\n-\n       if (htmlBooleanAttributes.has(attrName)) {\n         newAttrs[attrName] = true;\n       }\n-\n       if (moduleOptions.amphtml && amphtmlBooleanAttributes.has(attrName) && attrs[attrName] === '') {\n         newAttrs[attrName] = true;\n-      } // collapse crossorigin attributes\n-      // Specification: https://html.spec.whatwg.org/multipage/urls-and-fetching.html#cors-settings-attributes\n-\n+      }\n \n+      // collapse crossorigin attributes\n+      // Specification: https://html.spec.whatwg.org/multipage/urls-and-fetching.html#cors-settings-attributes\n       if (attrName.toLowerCase() === 'crossorigin' && (attrs[attrName] === 'anonymous' || attrs[attrName] === '')) {\n         newAttrs[attrName] = true;\n       }\n     }\n-\n     return newAttrs;\n   };\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "0a850bf9fba73b967b443b7389ccb540cd2afd755777462e80f3334a6c639b65",
+					"size": 2496,
+					"sourceHash": "2cf3159d3ce3b462dc40c54bdaf095900d7688be0aa4067795f22409e6419fdb",
+					"status": "content"
+				},
+				"lib/modules/collapseWhitespace.js": {
+					"diff": "--- published/lib/modules/collapseWhitespace.js\n+++ rebuilt/lib/modules/collapseWhitespace.js\n@@ -4,14 +4,15 @@\n   value: true\n });\n exports.default = collapseWhitespace;\n-\n var _helpers = require(\"../helpers\");\n-\n const noWhitespaceCollapseElements = new Set(['script', 'style', 'pre', 'textarea']);\n-const noTrimWhitespacesArroundElements = new Set([// non-empty tags that will maintain whitespace around them\n-'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'button', 'cite', 'code', 'del', 'dfn', 'em', 'font', 'i', 'ins', 'kbd', 'label', 'mark', 'math', 'nobr', 'object', 'q', 'rp', 'rt', 'rtc', 'ruby', 's', 'samp', 'select', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'svg', 'textarea', 'time', 'tt', 'u', 'var', // self-closing tags that will maintain whitespace around them\n+const noTrimWhitespacesArroundElements = new Set([\n+// non-empty tags that will maintain whitespace around them\n+'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'button', 'cite', 'code', 'del', 'dfn', 'em', 'font', 'i', 'ins', 'kbd', 'label', 'mark', 'math', 'nobr', 'object', 'q', 'rp', 'rt', 'rtc', 'ruby', 's', 'samp', 'select', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'svg', 'textarea', 'time', 'tt', 'u', 'var',\n+// self-closing tags that will maintain whitespace around them\n 'comment', 'img', 'input', 'wbr']);\n-const noTrimWhitespacesInsideElements = new Set([// non-empty tags that will maintain whitespace within them\n+const noTrimWhitespacesInsideElements = new Set([\n+// non-empty tags that will maintain whitespace within them\n 'a', 'abbr', 'acronym', 'b', 'big', 'del', 'em', 'font', 'i', 'ins', 'kbd', 'mark', 'nobr', 'rp', 's', 'samp', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var']);\n const startsWithWhitespacePattern = /^\\s/;\n const endsWithWhitespacePattern = /\\s$/;\n@@ -19,14 +20,13 @@\n const NONE = '';\n const SINGLE_SPACE = ' ';\n const validOptions = ['all', 'aggressive', 'conservative'];\n-/** Collapses redundant whitespaces */\n \n+/** Collapses redundant whitespaces */\n function collapseWhitespace(tree, options, collapseType, parent) {\n   collapseType = validOptions.includes(collapseType) ? collapseType : 'conservative';\n   tree.forEach((node, index) => {\n     const prevNode = tree[index - 1];\n     const nextNode = tree[index + 1];\n-\n     if (typeof node === 'string') {\n       const parentNodeTag = parent && parent.node && parent.node.tag;\n       const isTopLevel = !parentNodeTag || parentNodeTag === 'html' || parentNodeTag === 'head';\n@@ -38,9 +38,7 @@\n       collapseType === 'aggressive';\n       node = collapseRedundantWhitespaces(node, collapseType, shouldTrim, parent, prevNode, nextNode);\n     }\n-\n     const isAllowCollapseWhitespace = !noWhitespaceCollapseElements.has(node.tag);\n-\n     if (node.content && node.content.length && isAllowCollapseWhitespace) {\n       node.content = collapseWhitespace(node.content, options, collapseType, {\n         node,\n@@ -48,21 +46,17 @@\n         nextNode\n       });\n     }\n-\n     tree[index] = node;\n   });\n   return tree;\n }\n-\n function collapseRedundantWhitespaces(text, collapseType, shouldTrim = false, parent, prevNode, nextNode) {\n   if (!text || text.length === 0) {\n     return NONE;\n   }\n-\n   if (!(0, _helpers.isComment)(text)) {\n     text = text.replace(multipleWhitespacePattern, SINGLE_SPACE);\n   }\n-\n   if (shouldTrim) {\n     if (collapseType === 'aggressive') {\n       if (!noTrimWhitespacesInsideElements.has(parent && parent.node && parent.node.tag)) {\n@@ -70,14 +64,15 @@\n           text = text.trimStart();\n         } else {\n           // previous node is a \"no trim whitespaces arround element\"\n-          if ( // but previous node ends with a whitespace\n+          if (\n+          // but previous node ends with a whitespace\n           prevNode && prevNode.content && prevNode.content.length && endsWithWhitespacePattern.test(prevNode.content[prevNode.content.length - 1]) && (!nextNode // either the current node is the last child of the parent\n-          || // or the next node starts with a white space\n+          ||\n+          // or the next node starts with a white space\n           nextNode && nextNode.content && nextNode.content.length && !startsWithWhitespacePattern.test(nextNode.content[0]))) {\n             text = text.trimStart();\n           }\n         }\n-\n         if (!noTrimWhitespacesArroundElements.has(nextNode && nextNode.tag)) {\n           text = text.trimEnd();\n         }\n@@ -96,6 +91,5 @@\n       text = text.trim();\n     }\n   }\n-\n   return text;\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "4e8e4999b84d2a842f18678fd9cab561f3e070374d43c5422491a8ce17988a2f",
+					"size": 4486,
+					"sourceHash": "e183ed2f6d26b3804566472e74cb36681f8bed14cf9ae07675467aa6c2a13541",
+					"status": "content"
+				},
+				"lib/modules/custom.js": {
+					"diff": "--- published/lib/modules/custom.js\n+++ rebuilt/lib/modules/custom.js\n@@ -4,17 +4,14 @@\n   value: true\n });\n exports.default = custom;\n-\n /** Meta-module that runs custom modules  */\n function custom(tree, options, customModules) {\n   if (!customModules) {\n     return tree;\n   }\n-\n   if (!Array.isArray(customModules)) {\n     customModules = [customModules];\n   }\n-\n   customModules.forEach(customModule => {\n     tree = customModule(tree, options);\n   });\n",
+					"match": false,
+					"packageHash": "c2aef39910b032f2f52be0a3072840e35107d6c10b1665abebc807e4856da64f",
+					"size": 431,
+					"sourceHash": "7e51b1de7d657f0bf187c7abb6d3d518323060371a0f5722be1fd37eaf8d140e",
+					"status": "content"
+				},
+				"lib/modules/deduplicateAttributeValues.js": {
+					"diff": "--- published/lib/modules/deduplicateAttributeValues.js\n+++ rebuilt/lib/modules/deduplicateAttributeValues.js\n@@ -4,9 +4,7 @@\n   value: true\n });\n exports.onAttrs = onAttrs;\n-\n var _collapseAttributeWhitespace = require(\"./collapseAttributeWhitespace\");\n-\n /** Deduplicate values inside list-like attributes (e.g. class, rel) */\n function onAttrs() {\n   return attrs => {\n@@ -15,7 +13,6 @@\n       if (!_collapseAttributeWhitespace.attributesWithLists.has(attrName)) {\n         return;\n       }\n-\n       const attrValues = attrs[attrName].split(/\\s/);\n       const uniqeAttrValues = new Set();\n       const deduplicatedAttrValues = [];\n@@ -25,11 +22,9 @@\n           deduplicatedAttrValues.push('');\n           return;\n         }\n-\n         if (uniqeAttrValues.has(attrValue)) {\n           return;\n         }\n-\n         deduplicatedAttrValues.push(attrValue);\n         uniqeAttrValues.add(attrValue);\n       });\n",
+					"match": false,
+					"packageHash": "4f49a7627055246b61ddfcce6905b1eea76ae6063e600e73e7d2d394a1de42dc",
+					"size": 1047,
+					"sourceHash": "e08ac3d57486bc1c6e4b5192fa17960536391fd068df8c8443b175d9a25d1ab6",
+					"status": "content"
+				},
+				"lib/modules/mergeScripts.js": {
+					"diff": "--- published/lib/modules/mergeScripts.js\n+++ rebuilt/lib/modules/mergeScripts.js\n@@ -4,7 +4,6 @@\n   value: true\n });\n exports.default = mergeScripts;\n-\n /* Merge multiple <script> into one */\n function mergeScripts(tree) {\n   let scriptNodesIndex = {};\n@@ -13,18 +12,14 @@\n     tag: 'script'\n   }, node => {\n     const nodeAttrs = node.attrs || {};\n-\n     if (nodeAttrs.src) {\n       scriptSrcIndex++;\n       return node;\n     }\n-\n     const scriptType = nodeAttrs.type || 'text/javascript';\n-\n     if (scriptType !== 'text/javascript' && scriptType !== 'application/javascript') {\n       return node;\n     }\n-\n     const scriptKey = JSON.stringify({\n       id: nodeAttrs.id,\n       class: nodeAttrs.class,\n@@ -33,31 +28,25 @@\n       async: nodeAttrs.async !== undefined,\n       index: scriptSrcIndex\n     });\n-\n     if (!scriptNodesIndex[scriptKey]) {\n       scriptNodesIndex[scriptKey] = [];\n     }\n-\n     scriptNodesIndex[scriptKey].push(node);\n     return node;\n   });\n-\n   for (const scriptNodes of Object.values(scriptNodesIndex)) {\n     let lastScriptNode = scriptNodes.pop();\n     scriptNodes.reverse().forEach(scriptNode => {\n       let scriptContent = (scriptNode.content || []).join(' ');\n       scriptContent = scriptContent.trim();\n-\n       if (scriptContent.slice(-1) !== ';') {\n         scriptContent += ';';\n       }\n-\n       lastScriptNode.content = lastScriptNode.content || [];\n       lastScriptNode.content.unshift(scriptContent);\n       scriptNode.tag = false;\n       scriptNode.content = [];\n     });\n   }\n-\n   return tree;\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "92a572893f379bc4af6399dfe2bae08f827714d83bbf4397979cc3bf34f4ae99",
+					"size": 1526,
+					"sourceHash": "14affb61931a848569855518854cb4183bc803c97122011ba1afdbb368f1ff2b",
+					"status": "content"
+				},
+				"lib/modules/mergeStyles.js": {
+					"diff": "--- published/lib/modules/mergeStyles.js\n+++ rebuilt/lib/modules/mergeStyles.js\n@@ -4,36 +4,30 @@\n   value: true\n });\n exports.default = mergeStyles;\n-\n var _helpers = require(\"../helpers\");\n-\n /* Merge multiple <style> into one */\n function mergeStyles(tree) {\n   const styleNodes = {};\n   tree.match({\n     tag: 'style'\n   }, node => {\n-    const nodeAttrs = node.attrs || {}; // Skip <style scoped></style>\n+    const nodeAttrs = node.attrs || {};\n+    // Skip <style scoped></style>\n     // https://developer.mozilla.org/en/docs/Web/HTML/Element/style\n-\n     if (nodeAttrs.scoped !== undefined) {\n       return node;\n     }\n-\n     if ((0, _helpers.isAmpBoilerplate)(node)) {\n       return node;\n     }\n-\n     const styleType = nodeAttrs.type || 'text/css';\n     const styleMedia = nodeAttrs.media || 'all';\n     const styleKey = styleType + '_' + styleMedia;\n-\n     if (styleNodes[styleKey]) {\n       const styleContent = (node.content || []).join(' ');\n       styleNodes[styleKey].content.push(' ' + styleContent);\n       return '';\n     }\n-\n     node.content = node.content || [];\n     styleNodes[styleKey] = node;\n     return node;\n",
+					"match": false,
+					"packageHash": "e4eb113904ad17e5055d42f646170b899711938cb2924c10978248ac67fd254c",
+					"size": 1012,
+					"sourceHash": "6069b1b1758bb5317b8cba1c8c992316a7ed75385432d96bb497fc0c39eaa796",
+					"status": "content"
+				},
+				"lib/modules/minifyConditionalComments.js": {
+					"diff": "--- published/lib/modules/minifyConditionalComments.js\n+++ rebuilt/lib/modules/minifyConditionalComments.js\n@@ -4,55 +4,44 @@\n   value: true\n });\n exports.default = minifyConditionalComments;\n-\n var _htmlnano = _interopRequireDefault(require(\"../htmlnano\"));\n-\n var _helpers = require(\"../helpers\");\n-\n-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }\n-\n+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }\n // Spec: https://docs.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/ms537512(v=vs.85)\n const CONDITIONAL_COMMENT_REGEXP = /(<!--\\[if\\s+?[^<>[\\]]+?]>)([\\s\\S]+?)(<!\\[endif\\]-->)/gm;\n-/** Minify content inside conditional comments */\n \n+/** Minify content inside conditional comments */\n async function minifyConditionalComments(tree, htmlnanoOptions) {\n   // forEach, tree.walk, tree.match just don't support Promise.\n   for (let i = 0, len = tree.length; i < len; i++) {\n     const node = tree[i];\n-\n     if (typeof node === 'string' && (0, _helpers.isConditionalComment)(node)) {\n       tree[i] = await minifycontentInsideConditionalComments(node, htmlnanoOptions);\n     }\n-\n     if (node.content && node.content.length) {\n       tree[i].content = await minifyConditionalComments(node.content, htmlnanoOptions);\n     }\n   }\n-\n   return tree;\n }\n-\n async function minifycontentInsideConditionalComments(text, htmlnanoOptions) {\n   let match;\n-  const matches = []; // FIXME!\n-  // String#matchAll is supported since Node.js 12\n+  const matches = [];\n \n+  // FIXME!\n+  // String#matchAll is supported since Node.js 12\n   while ((match = CONDITIONAL_COMMENT_REGEXP.exec(text)) !== null) {\n     matches.push([match[1], match[2], match[3]]);\n   }\n-\n   if (!matches.length) {\n     return Promise.resolve(text);\n   }\n-\n   return Promise.all(matches.map(async match => {\n     const result = await _htmlnano.default.process(match[1], htmlnanoOptions, {}, {});\n     let minified = result.html;\n-\n     if (match[1].includes('<html') && minified.includes('</html>')) {\n       minified = minified.replace('</html>', '');\n     }\n-\n     return match[0] + minified + match[2];\n   }));\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "2cdee0d73155aff3687fa5c1e624c4addec3e221f7fa417db0da2198dfbd6537",
+					"size": 1860,
+					"sourceHash": "f45970eebd469fc2b1f8d15dd52ab17f4cec46806a6c3209507f4ebfde5d6629",
+					"status": "content"
+				},
+				"lib/modules/minifyCss.js": {
+					"diff": "--- published/lib/modules/minifyCss.js\n+++ rebuilt/lib/modules/minifyCss.js\n@@ -4,9 +4,7 @@\n   value: true\n });\n exports.default = minifyCss;\n-\n var _helpers = require(\"../helpers\");\n-\n const cssnano = (0, _helpers.optionalRequire)('cssnano');\n const postcss = (0, _helpers.optionalRequire)('postcss');\n const postcssOptions = {\n@@ -15,13 +13,12 @@\n   // > Set it to CSS file path or to `undefined` to prevent this warning.\n   from: undefined\n };\n-/** Minify CSS with cssnano */\n \n+/** Minify CSS with cssnano */\n function minifyCss(tree, options, cssnanoOptions) {\n   if (!cssnano || !postcss) {\n     return tree;\n   }\n-\n   let promises = [];\n   tree.walk(node => {\n     if ((0, _helpers.isStyleNode)(node)) {\n@@ -29,32 +26,27 @@\n     } else if (node.attrs && node.attrs.style) {\n       promises.push(processStyleAttr(node, cssnanoOptions));\n     }\n-\n     return node;\n   });\n   return Promise.all(promises).then(() => tree);\n }\n-\n function processStyleNode(styleNode, cssnanoOptions) {\n-  let css = (0, _helpers.extractCssFromStyleNode)(styleNode); // Improve performance by avoiding calling stripCdata again and again\n+  let css = (0, _helpers.extractCssFromStyleNode)(styleNode);\n \n+  // Improve performance by avoiding calling stripCdata again and again\n   let isCdataWrapped = false;\n-\n   if (css.includes('CDATA')) {\n     const strippedCss = stripCdata(css);\n     isCdataWrapped = css !== strippedCss;\n     css = strippedCss;\n   }\n-\n   return postcss([cssnano(cssnanoOptions)]).process(css, postcssOptions).then(result => {\n     if (isCdataWrapped) {\n       return styleNode.content = ['<![CDATA[' + result + ']]>'];\n     }\n-\n     return styleNode.content = [result.css];\n   });\n }\n-\n function processStyleAttr(node, cssnanoOptions) {\n   // CSS \"color: red;\" is invalid. Therefore it should be wrapped inside some selector:\n   // a{color: red;}\n@@ -62,19 +54,16 @@\n   const wrapperEnd = '}';\n   const wrappedStyle = wrapperStart + (node.attrs.style || '') + wrapperEnd;\n   return postcss([cssnano(cssnanoOptions)]).process(wrappedStyle, postcssOptions).then(result => {\n-    const minifiedCss = result.css; // Remove wrapperStart at the start and wrapperEnd at the end of minifiedCss\n-\n+    const minifiedCss = result.css;\n+    // Remove wrapperStart at the start and wrapperEnd at the end of minifiedCss\n     node.attrs.style = minifiedCss.substring(wrapperStart.length, minifiedCss.length - wrapperEnd.length);\n   });\n }\n-\n function stripCdata(css) {\n   const leftStrippedCss = css.replace('<![CDATA[', '');\n-\n   if (leftStrippedCss === css) {\n     return css;\n   }\n-\n   const strippedCss = leftStrippedCss.replace(']]>', '');\n   return leftStrippedCss === strippedCss ? css : strippedCss;\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "00129d9c403d54c006a26c46ab85f4a63a7b040bd11cc9a8ff4bc70f74488f4c",
+					"size": 2502,
+					"sourceHash": "460bef18d7be225601b22687a4b32411c1b08b141ea47f59b5306cbd2e1e51d7",
+					"status": "content"
+				},
+				"lib/modules/minifyJs.js": {
+					"diff": "--- published/lib/modules/minifyJs.js\n+++ rebuilt/lib/modules/minifyJs.js\n@@ -4,14 +4,11 @@\n   value: true\n });\n exports.default = minifyJs;\n-\n var _helpers = require(\"../helpers\");\n-\n var _removeRedundantAttributes = require(\"./removeRedundantAttributes\");\n-\n const terser = (0, _helpers.optionalRequire)('terser');\n-/** Minify JS with Terser */\n \n+/** Minify JS with Terser */\n function minifyJs(tree, options, terserOptions) {\n   if (!terser) return tree;\n   let promises = [];\n@@ -19,81 +16,65 @@\n     if (node.tag && node.tag === 'script') {\n       const nodeAttrs = node.attrs || {};\n       const mimeType = nodeAttrs.type || 'text/javascript';\n-\n       if (_removeRedundantAttributes.redundantScriptTypes.has(mimeType) || mimeType === 'module') {\n         promises.push(processScriptNode(node, terserOptions));\n       }\n     }\n-\n     if (node.attrs) {\n       promises = promises.concat(processNodeWithOnAttrs(node, terserOptions));\n     }\n-\n     return node;\n   });\n   return Promise.all(promises).then(() => tree);\n }\n-\n function stripCdata(js) {\n   const leftStrippedJs = js.replace(/\\/\\/\\s*<!\\[CDATA\\[/, '').replace(/\\/\\*\\s*<!\\[CDATA\\[\\s*\\*\\//, '');\n-\n   if (leftStrippedJs === js) {\n     return js;\n   }\n-\n   const strippedJs = leftStrippedJs.replace(/\\/\\/\\s*\\]\\]>/, '').replace(/\\/\\*\\s*\\]\\]>\\s*\\*\\//, '');\n   return leftStrippedJs === strippedJs ? js : strippedJs;\n }\n-\n function processScriptNode(scriptNode, terserOptions) {\n   let js = (scriptNode.content || []).join('').trim();\n-\n   if (!js) {\n     return scriptNode;\n-  } // Improve performance by avoiding calling stripCdata again and again\n-\n+  }\n \n+  // Improve performance by avoiding calling stripCdata again and again\n   let isCdataWrapped = false;\n-\n   if (js.includes('CDATA')) {\n     const strippedJs = stripCdata(js);\n     isCdataWrapped = js !== strippedJs;\n     js = strippedJs;\n   }\n-\n   return terser.minify(js, terserOptions).then(result => {\n     if (result.error) {\n       throw new Error(result.error);\n     }\n-\n     if (result.code === undefined) {\n       return;\n     }\n-\n     let content = result.code;\n-\n     if (isCdataWrapped) {\n       content = '/*<![CDATA[*/' + content + '/*]]>*/';\n     }\n-\n     scriptNode.content = [content];\n   });\n }\n-\n function processNodeWithOnAttrs(node, terserOptions) {\n   const jsWrapperStart = 'function a(){';\n   const jsWrapperEnd = '}a();';\n   const promises = [];\n-\n   for (const attrName of Object.keys(node.attrs || {})) {\n     if (!(0, _helpers.isEventHandler)(attrName)) {\n       continue;\n-    } // For example onclick=\"return false\" is valid,\n+    }\n+\n+    // For example onclick=\"return false\" is valid,\n     // but \"return false;\" is invalid (error: 'return' outside of function)\n     // Therefore the attribute's code should be wrapped inside function:\n     // \"function _(){return false;}\"\n",
+					"match": false,
+					"packageHash": "8fedc14cba8311dc0d4e5da00455068209bcce903b11941b348dc00865d5a034",
+					"size": 2903,
+					"sourceHash": "191f9bf5f5ea5567c2787f2b42d397cceee537f6549bffd76d58ac34a2820f32",
+					"status": "content"
+				},
+				"lib/modules/minifyJson.js": {
+					"diff": "--- published/lib/modules/minifyJson.js\n+++ rebuilt/lib/modules/minifyJson.js\n@@ -5,17 +5,16 @@\n });\n exports.onContent = onContent;\n const rNodeAttrsTypeJson = /(\\/|\\+)json/;\n-\n function onContent() {\n   return (content, node) => {\n     if (node.attrs && node.attrs.type && rNodeAttrsTypeJson.test(node.attrs.type)) {\n       try {\n         // cast minified JSON to an array\n         return [JSON.stringify(JSON.parse((content || []).join('')))];\n-      } catch (error) {// Invalid JSON\n+      } catch (error) {\n+        // Invalid JSON\n       }\n     }\n-\n     return content;\n   };\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "099cafff31447e48454294a3a413f249dbd14469c2b823e86b6db1ba302de48a",
+					"size": 497,
+					"sourceHash": "175091f0317877bdd8719a08ec4716a4454271dbda1dea47146ae6b5b1217ecb",
+					"status": "content"
+				},
+				"lib/modules/minifySvg.js": {
+					"diff": "--- published/lib/modules/minifySvg.js\n+++ rebuilt/lib/modules/minifySvg.js\n@@ -4,12 +4,10 @@\n   value: true\n });\n exports.default = minifySvg;\n-\n var _helpers = require(\"../helpers\");\n-\n const svgo = (0, _helpers.optionalRequire)('svgo');\n-/** Minify SVG with SVGO */\n \n+/** Minify SVG with SVGO */\n function minifySvg(tree, options, svgoOptions = {}) {\n   if (!svgo) return tree;\n   tree.match({\n@@ -21,8 +19,8 @@\n     });\n     const result = svgo.optimize(svgStr, svgoOptions);\n     node.tag = false;\n-    node.attrs = {}; // result.data is a string, we need to cast it to an array\n-\n+    node.attrs = {};\n+    // result.data is a string, we need to cast it to an array\n     node.content = [result.data];\n     return node;\n   });\n",
+					"match": false,
+					"packageHash": "05c585a172e850f12d49625225ae3dbe994c73b9773af99cca106c681579ab78",
+					"size": 695,
+					"sourceHash": "26a66bda0e253b9322dd4698fe2ed21180f2f58c720c63a36298599775bf093f",
+					"status": "content"
+				},
+				"lib/modules/minifyUrls.js": {
+					"diff": "--- published/lib/modules/minifyUrls.js\n+++ rebuilt/lib/modules/minifyUrls.js\n@@ -4,13 +4,12 @@\n   value: true\n });\n exports.default = minifyUrls;\n-\n var _helpers = require(\"../helpers\");\n-\n const RelateUrl = (0, _helpers.optionalRequire)('relateurl');\n const srcset = (0, _helpers.optionalRequire)('srcset');\n-const terser = (0, _helpers.optionalRequire)('terser'); // Adopts from https://github.com/kangax/html-minifier/blob/51ce10f4daedb1de483ffbcccecc41be1c873da2/src/htmlminifier.js#L209-L221\n+const terser = (0, _helpers.optionalRequire)('terser');\n \n+// Adopts from https://github.com/kangax/html-minifier/blob/51ce10f4daedb1de483ffbcccecc41be1c873da2/src/htmlminifier.js#L209-L221\n const tagsHaveUriValuesForAttributes = new Set(['a', 'area', 'link', 'base', 'object', 'blockquote', 'q', 'del', 'ins', 'form', 'input', 'head', 'audio', 'embed', 'iframe', 'img', 'script', 'track', 'video']);\n const tagsHasHrefAttributes = new Set(['a', 'area', 'link', 'base']);\n const attributesOfImgTagHasUriValues = new Set(['src', 'longdesc', 'usemap']);\n@@ -24,15 +23,12 @@\n  * but technically it does comply with HTML Standard.\n  */\n 'source']);\n-\n const isUriTypeAttribute = (tag, attr) => {\n   return tagsHasHrefAttributes.has(tag) && attr === 'href' || tag === 'img' && attributesOfImgTagHasUriValues.has(attr) || tag === 'object' && attributesOfObjectTagHasUriValues.has(attr) || tagsHasCiteAttributes.has(tag) && attr === 'cite' || tag === 'form' && attr === 'action' || tag === 'input' && attr === 'usemap' || tag === 'head' && attr === 'profile' || tag === 'script' && attr === 'for' || tagsHasSrcAttributes.has(tag) && attr === 'src';\n };\n-\n const isSrcsetAttribute = (tag, attr) => {\n   return tag === 'source' && attr === 'srcset' || tag === 'img' && attr === 'srcset' || tag === 'link' && attr === 'imagesrcset';\n };\n-\n const processModuleOptions = options => {\n   // FIXME!\n   // relateurl@1.0.0-alpha only supports URL while stable version (0.2.7) only supports string\n@@ -41,57 +37,51 @@\n   if (options instanceof URL) return options.toString();\n   return false;\n };\n-\n const isLinkRelCanonical = ({\n   tag,\n   attrs\n }) => {\n   // Return false early for non-\"link\" tag\n   if (tag !== 'link') return false;\n-\n   for (const [attrName, attrValue] of Object.entries(attrs)) {\n     if (attrName.toLowerCase() === 'rel' && attrValue === 'canonical') return true;\n   }\n-\n   return false;\n };\n-\n const JAVASCRIPT_URL_PROTOCOL = 'javascript:';\n let relateUrlInstance;\n let STORED_URL_BASE;\n-/** Convert absolute url into relative url */\n \n+/** Convert absolute url into relative url */\n function minifyUrls(tree, options, moduleOptions) {\n   let promises = [];\n-  const urlBase = processModuleOptions(moduleOptions); // Invalid configuration, return tree directly\n+  const urlBase = processModuleOptions(moduleOptions);\n \n+  // Invalid configuration, return tree directly\n   if (!urlBase) return tree;\n+\n   /** Bring up a reusable RelateUrl instances (only once)\n    *\n    * STORED_URL_BASE is used to invalidate RelateUrl instances,\n    * avoiding require.cache acrossing multiple htmlnano instance with different configuration,\n    * e.g. unit tests cases.\n    */\n-\n   if (!relateUrlInstance || STORED_URL_BASE !== urlBase) {\n     if (RelateUrl) {\n       relateUrlInstance = new RelateUrl(urlBase);\n     }\n-\n     STORED_URL_BASE = urlBase;\n   }\n-\n   tree.walk(node => {\n     if (!node.attrs) return node;\n     if (!node.tag) return node;\n-    if (!tagsHaveUriValuesForAttributes.has(node.tag)) return node; // Prevent link[rel=canonical] being processed\n-    // Can't be excluded by isUriTypeAttribute()\n+    if (!tagsHaveUriValuesForAttributes.has(node.tag)) return node;\n \n+    // Prevent link[rel=canonical] being processed\n+    // Can't be excluded by isUriTypeAttribute()\n     if (isLinkRelCanonical(node)) return node;\n-\n     for (const [attrName, attrValue] of Object.entries(node.attrs)) {\n       const attrNameLower = attrName.toLowerCase();\n-\n       if (isUriTypeAttribute(node.tag, attrNameLower)) {\n         if (isJavaScriptUrl(attrValue)) {\n           promises.push(minifyJavaScriptUrl(node, attrName));\n@@ -104,10 +94,8 @@\n",
+					"match": false,
+					"packageHash": "18558041a7441e85e20e8d7fc964af409fb5475acff624087907f943d7f7ddc6",
+					"size": 5839,
+					"sourceHash": "a3eed6066351d0845245a63869b919d89a26db674d9cb6cae63dc92601b49919",
+					"status": "content"
+				},
+				"lib/modules/normalizeAttributeValues.js": {
+					"diff": "--- published/lib/modules/normalizeAttributeValues.js\n+++ rebuilt/lib/modules/normalizeAttributeValues.js\n@@ -28,7 +28,6 @@\n   type: ['a', 'link', 'button', 'embed', 'object', 'script', 'source', 'style', 'input', 'menu', 'menuitem'],\n   wrap: ['textarea']\n };\n-\n function onAttrs() {\n   return (attrs, node) => {\n     const newAttrs = attrs;\n",
+					"match": false,
+					"packageHash": "27282807b860c6186a7c0528e211b64eb8d1a2004baf92c2190aad41f63c1c99",
+					"size": 1263,
+					"sourceHash": "8740180099156071fa206789fbf0c89bdb8c43dde3dba2ead701766ceeb48247",
+					"status": "content"
+				},
+				"lib/modules/removeAttributeQuotes.js": {
+					"diff": "--- published/lib/modules/removeAttributeQuotes.js\n+++ rebuilt/lib/modules/removeAttributeQuotes.js\n@@ -4,7 +4,6 @@\n   value: true\n });\n exports.default = removeAttributeQuotes;\n-\n // Specification: https://html.spec.whatwg.org/multipage/syntax.html#attributes-2\n // See also: https://github.com/posthtml/posthtml-render/pull/30\n // See also: https://github.com/posthtml/htmlnano/issues/6#issuecomment-707105334\n@@ -14,6 +13,5 @@\n   if (tree.options && typeof tree.options.quoteAllAttributes === 'undefined') {\n     tree.options.quoteAllAttributes = false;\n   }\n-\n   return tree;\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "d1226d8d8f77138b5adaed37835d3965801df4c66cc6675541faf39bf42ca401",
+					"size": 610,
+					"sourceHash": "ff1310d6f6d00e6d51b5bdb820058416021a5d5e97caee8c4d9ba789050f653b",
+					"status": "content"
+				},
+				"lib/modules/removeComments.js": {
+					"diff": "--- published/lib/modules/removeComments.js\n+++ rebuilt/lib/modules/removeComments.js\n@@ -5,100 +5,82 @@\n });\n exports.onContent = onContent;\n exports.onNode = onNode;\n-\n var _helpers = require(\"../helpers\");\n-\n const MATCH_EXCERPT_REGEXP = /<!-- ?more ?-->/i;\n-/** Removes HTML comments */\n \n+/** Removes HTML comments */\n function onNode(options, removeType) {\n   if (removeType !== 'all' && removeType !== 'safe' && !isMatcher(removeType)) {\n     removeType = 'safe';\n   }\n-\n   return node => {\n     if (isCommentToRemove(node, removeType)) {\n       return '';\n     }\n-\n     return node;\n   };\n }\n-\n function onContent(options, removeType) {\n   if (removeType !== 'all' && removeType !== 'safe' && !isMatcher(removeType)) {\n     removeType = 'safe';\n   }\n-\n   return contents => {\n     return contents.filter(content => !isCommentToRemove(content, removeType));\n   };\n }\n-\n function isCommentToRemove(text, removeType) {\n   if (typeof text !== 'string') {\n     return false;\n   }\n-\n   if (!(0, _helpers.isComment)(text)) {\n     // Not HTML comment\n     return false;\n   }\n-\n   if (removeType === 'safe') {\n-    const isNoindex = text === '<!--noindex-->' || text === '<!--/noindex-->'; // Don't remove noindex comments.\n+    const isNoindex = text === '<!--noindex-->' || text === '<!--/noindex-->';\n+    // Don't remove noindex comments.\n     // See: https://yandex.com/support/webmaster/controlling-robot/html.xml\n-\n     if (isNoindex) {\n       return false;\n     }\n-\n-    const isServerSideExclude = text === '<!--sse-->' || text === '<!--/sse-->'; // Don't remove sse comments.\n+    const isServerSideExclude = text === '<!--sse-->' || text === '<!--/sse-->';\n+    // Don't remove sse comments.\n     // See: https://support.cloudflare.com/hc/en-us/articles/200170036-What-does-Server-Side-Excludes-SSE-do-\n-\n     if (isServerSideExclude) {\n       return false;\n-    } // https://en.wikipedia.org/wiki/Conditional_comment\n-\n+    }\n \n+    // https://en.wikipedia.org/wiki/Conditional_comment\n     if ((0, _helpers.isConditionalComment)(text)) {\n       return false;\n-    } // Hexo: https://hexo.io/docs/tag-plugins#Post-Excerpt\n+    }\n+\n+    // Hexo: https://hexo.io/docs/tag-plugins#Post-Excerpt\n     // Hugo: https://gohugo.io/content-management/summaries/#manual-summary-splitting\n     // WordPress: https://wordpress.com/support/wordpress-editor/blocks/more-block/2/\n     // Jekyll: https://jekyllrb.com/docs/posts/#post-excerpts\n-\n-\n     const isCMSExcerptComment = MATCH_EXCERPT_REGEXP.test(text);\n-\n     if (isCMSExcerptComment) {\n       return false;\n     }\n   }\n-\n   if (isMatcher(removeType)) {\n     return isMatch(text, removeType);\n   }\n-\n   return true;\n }\n-\n function isMatch(input, matcher) {\n   if (matcher instanceof RegExp) {\n     return matcher.test(input);\n   }\n-\n   if (typeof matcher === 'function') {\n",
+					"match": false,
+					"packageHash": "ace9c283c05876dfae05261d8d4fb80d3ac9766da0f61c43039057c333ae665d",
+					"size": 2510,
+					"sourceHash": "929e623712d06f694692ca0e71cf83c2b7c29e1f1081b049e722f0967e0839f3",
+					"status": "content"
+				},
+				"lib/modules/removeEmptyAttributes.js": {
+					"diff": "--- published/lib/modules/removeEmptyAttributes.js\n+++ rebuilt/lib/modules/removeEmptyAttributes.js\n@@ -4,9 +4,7 @@\n   value: true\n });\n exports.onAttrs = onAttrs;\n-\n var _helpers = require(\"../helpers\");\n-\n const safeToRemoveAttrs = {\n   id: null,\n   class: null,\n@@ -55,10 +53,10 @@\n   value: ['button', 'input', 'li'],\n   width: ['canvas', 'embed', 'iframe', 'img', 'input', 'object', 'video']\n };\n-\n function onAttrs() {\n   return (attrs, node) => {\n-    const newAttrs = { ...attrs\n+    const newAttrs = {\n+      ...attrs\n     };\n     Object.entries(attrs).forEach(([attrName, attrValue]) => {\n       if ((0, _helpers.isEventHandler)(attrName) || Object.hasOwnProperty.call(safeToRemoveAttrs, attrName) && (safeToRemoveAttrs[attrName] === null || safeToRemoveAttrs[attrName].includes(node.tag))) {\n",
+					"match": false,
+					"packageHash": "fe483aa8ff2ac4b9fdc8dc7fe881af932f6bf9de5eec7f63924a6983573e867f",
+					"size": 2173,
+					"sourceHash": "a485d154b2978696b68641f2980d8d1e767c9c6e5b61ce6d6e8384fe9f7d1b34",
+					"status": "content"
+				},
+				"lib/modules/removeOptionalTags.js": {
+					"diff": "--- published/lib/modules/removeOptionalTags.js\n+++ rebuilt/lib/modules/removeOptionalTags.js\n@@ -4,34 +4,26 @@\n   value: true\n });\n exports.default = removeOptionalTags;\n-\n var _helpers = require(\"../helpers\");\n-\n const startWithWhitespacePattern = /^\\s+/;\n const bodyStartTagCantBeOmittedWithFirstChildTags = new Set(['meta', 'link', 'script', 'style']);\n const tbodyStartTagCantBeOmittedWithPrecededTags = new Set(['tbody', 'thead', 'tfoot']);\n const tbodyEndTagCantBeOmittedWithFollowedTags = new Set(['tbody', 'tfoot']);\n-\n function isEmptyTextNode(node) {\n   if (typeof node === 'string' && node.trim() === '') {\n     return true;\n   }\n-\n   return false;\n }\n-\n function isEmptyNode(node) {\n   if (!node.content) {\n     return true;\n   }\n-\n   if (node.content.length) {\n     return !node.content.filter(n => typeof n === 'string' && isEmptyTextNode(n) ? false : true).length;\n   }\n-\n   return true;\n }\n-\n function getFirstChildTag(node, nonEmpty = true) {\n   if (node.content && node.content.length) {\n     if (nonEmpty) {\n@@ -43,10 +35,8 @@\n       return node.content[0] || null;\n     }\n   }\n-\n   return null;\n }\n-\n function getPrevNode(tree, currentNodeIndex, nonEmpty = false) {\n   if (nonEmpty) {\n     for (let i = currentNodeIndex - 1; i >= 0; i--) {\n@@ -57,10 +47,8 @@\n   } else {\n     return tree[currentNodeIndex - 1] || null;\n   }\n-\n   return null;\n }\n-\n function getNextNode(tree, currentNodeIndex, nonEmpty = false) {\n   if (nonEmpty) {\n     for (let i = currentNodeIndex + 1; i < tree.length; i++) {\n@@ -71,149 +59,124 @@\n   } else {\n     return tree[currentNodeIndex + 1] || null;\n   }\n-\n   return null;\n-} // Specification https://html.spec.whatwg.org/multipage/syntax.html#optional-tags\n+}\n \n+// Specification https://html.spec.whatwg.org/multipage/syntax.html#optional-tags\n /** Remove optional tag in the DOM */\n-\n-\n function removeOptionalTags(tree) {\n   tree.forEach((node, index) => {\n     if (!node.tag) return node;\n-    if (node.attrs && Object.keys(node.attrs).length) return node; // const prevNode = getPrevNode(tree, index);\n+    if (node.attrs && Object.keys(node.attrs).length) return node;\n \n+    // const prevNode = getPrevNode(tree, index);\n     const prevNonEmptyNode = getPrevNode(tree, index, true);\n     const nextNode = getNextNode(tree, index);\n     const nextNonEmptyNode = getNextNode(tree, index, true);\n     const firstChildNode = getFirstChildTag(node, false);\n     const firstNonEmptyChildNode = getFirstChildTag(node);\n+\n     /**\n      * An \"html\" element's start tag may be omitted if the first thing inside the \"html\" element is not a comment.\n      * An \"html\" element's end tag may be omitted if the \"html\" element is not IMMEDIATELY followed by a comment.\n      */\n-\n     if (node.tag === 'html') {\n       let isHtmlStartTagCanBeOmitted = true;\n       let isHtmlEndTagCanBeOmitted = true;\n-\n       if (typeof firstNonEmptyChildNode === 'string' && (0, _helpers.isComment)(firstNonEmptyChildNode)) {\n         isHtmlStartTagCanBeOmitted = false;\n       }\n-\n       if (typeof nextNonEmptyNode === 'string' && (0, _helpers.isComment)(nextNonEmptyNode)) {\n         isHtmlEndTagCanBeOmitted = false;\n",
+					"match": false,
+					"packageHash": "36ea8c537df7943a3f9dc59ef56a8e15a4f655636a7a4e38b1eddbbb1724a23c",
+					"size": 7995,
+					"sourceHash": "439143522637c03ddf033d0fe1766e66cb13a6b45fb6f10db49f39643aea3fb3",
+					"status": "content"
+				},
+				"lib/modules/removeRedundantAttributes.js": {
+					"diff": "--- published/lib/modules/removeRedundantAttributes.js\n+++ rebuilt/lib/modules/removeRedundantAttributes.js\n@@ -6,8 +6,7 @@\n exports.onAttrs = onAttrs;\n exports.redundantScriptTypes = void 0;\n // https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types#JavaScript_types\n-const redundantScriptTypes = new Set(['application/javascript', 'application/ecmascript', 'application/x-ecmascript', 'application/x-javascript', 'text/javascript', 'text/ecmascript', 'text/javascript1.0', 'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5', 'text/jscript', 'text/livescript', 'text/x-ecmascript', 'text/x-javascript']);\n-exports.redundantScriptTypes = redundantScriptTypes;\n+const redundantScriptTypes = exports.redundantScriptTypes = new Set(['application/javascript', 'application/ecmascript', 'application/x-ecmascript', 'application/x-javascript', 'text/javascript', 'text/ecmascript', 'text/javascript1.0', 'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5', 'text/jscript', 'text/livescript', 'text/x-ecmascript', 'text/x-javascript']);\n const redundantAttributes = {\n   'form': {\n     'method': 'get'\n@@ -25,10 +24,8 @@\n         if (attrName.toLowerCase() !== 'type') {\n           continue;\n         }\n-\n         return redundantScriptTypes.has(attrValue);\n       }\n-\n       return false;\n     },\n     // Remove attribute if the function returns false\n@@ -48,20 +45,18 @@\n       // https://html.spec.whatwg.org/multipage/links.html#link-type-stylesheet\n       let isRelStyleSheet = false;\n       let isTypeTextCSS = false;\n-\n       if (attrs) {\n         for (const [attrName, attrValue] of Object.entries(attrs)) {\n           if (attrName.toLowerCase() === 'rel' && attrValue === 'stylesheet') {\n             isRelStyleSheet = true;\n           }\n-\n           if (attrName.toLowerCase() === 'type' && attrValue === 'text/css') {\n             isTypeTextCSS = true;\n           }\n         }\n-      } // Only \"text/css\" is redudant for link[rel=stylesheet]. Otherwise \"type\" shouldn't be removed\n-\n+      }\n \n+      // Only \"text/css\" is redudant for link[rel=stylesheet]. Otherwise \"type\" shouldn't be removed\n       return isRelStyleSheet && isTypeTextCSS;\n     }\n   },\n@@ -72,8 +67,9 @@\n   'iframe': {\n     'loading': 'eager'\n   }\n-}; // See: https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#missing-value-default\n+};\n \n+// See: https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#missing-value-default\n const canBeReplacedWithEmptyStringAttributes = {\n   audio: {\n     // https://html.spec.whatwg.org/#attr-media-preload\n@@ -113,49 +109,40 @@\n };\n const tagsHaveRedundantAttributes = new Set(Object.keys(redundantAttributes));\n const tagsHaveMissingValueDefaultAttributes = new Set(Object.keys(canBeReplacedWithEmptyStringAttributes));\n-/** Removes redundant attributes */\n \n+/** Removes redundant attributes */\n function onAttrs() {\n   return (attrs, node) => {\n     if (!node.tag) return attrs;\n     const newAttrs = attrs;\n-\n     if (tagsHaveRedundantAttributes.has(node.tag)) {\n       const tagRedundantAttributes = redundantAttributes[node.tag];\n-\n       for (const redundantAttributeName of Object.keys(tagRedundantAttributes)) {\n         let tagRedundantAttributeValue = tagRedundantAttributes[redundantAttributeName];\n         let isRemove = false;\n-\n         if (typeof tagRedundantAttributeValue === 'function') {\n           isRemove = tagRedundantAttributeValue(attrs);\n         } else if (attrs[redundantAttributeName] === tagRedundantAttributeValue) {\n           isRemove = true;\n         }\n-\n         if (isRemove) {\n           delete newAttrs[redundantAttributeName];\n         }\n       }\n     }\n-\n     if (tagsHaveMissingValueDefaultAttributes.has(node.tag)) {\n       const tagMissingValueDefaultAttributes = canBeReplacedWithEmptyStringAttributes[node.tag];\n-\n       for (const canBeReplacedWithEmptyStringAttributeName of Object.keys(tagMissingValueDefaultAttributes)) {\n         let tagMissingValueDefaultAttribute = tagMissingValueDefaultAttributes[canBeReplacedWithEmptyStringAttributeName];\n         let isReplace = false;\n-\n         if (attrs[canBeReplacedWithEmptyStringAttributeName] === tagMissingValueDefaultAttribute) {\n           isReplace = true;\n         }\n-\n         if (isReplace) {\n",
+					"match": false,
+					"packageHash": "ab68a235df61bcc499dbe31b29c1e8e0889de501f38a5edcdc4619c906332dd3",
+					"size": 5195,
+					"sourceHash": "5210d14908b786efec1f896bbda9021b90182c32179a45da91e82c680ba47f8c",
+					"status": "content"
+				},
+				"lib/modules/removeUnusedCss.js": {
+					"diff": "--- published/lib/modules/removeUnusedCss.js\n+++ rebuilt/lib/modules/removeUnusedCss.js\n@@ -4,17 +4,15 @@\n   value: true\n });\n exports.default = removeUnusedCss;\n-\n var _helpers = require(\"../helpers\");\n-\n const uncss = (0, _helpers.optionalRequire)('uncss');\n-const purgecss = (0, _helpers.optionalRequire)('purgecss'); // These options must be set and shouldn't be overriden to ensure uncss doesn't look at linked stylesheets.\n+const purgecss = (0, _helpers.optionalRequire)('purgecss');\n \n+// These options must be set and shouldn't be overriden to ensure uncss doesn't look at linked stylesheets.\n const uncssOptions = {\n   ignoreSheets: [/\\s*/],\n   stylesheets: []\n };\n-\n function processStyleNodeUnCSS(html, styleNode, uncssOptions) {\n   const css = (0, _helpers.extractCssFromStyleNode)(styleNode);\n   return runUncss(html, css, uncssOptions).then(css => {\n@@ -24,17 +22,15 @@\n       styleNode.content = [];\n       return;\n     }\n-\n     styleNode.content = [css];\n   });\n }\n-\n function runUncss(html, css, userOptions) {\n   if (typeof userOptions !== 'object') {\n     userOptions = {};\n   }\n-\n-  const options = { ...userOptions,\n+  const options = {\n+    ...userOptions,\n     ...uncssOptions\n   };\n   return new Promise((resolve, reject) => {\n@@ -44,12 +40,10 @@\n         reject(error);\n         return;\n       }\n-\n       resolve(output);\n     });\n   });\n }\n-\n const purgeFromHtml = function (tree) {\n   // content is not used as we can directly used the parsed HTML,\n   // making the process faster\n@@ -63,7 +57,6 @@\n   });\n   return () => selectors;\n };\n-\n function processStyleNodePurgeCSS(tree, styleNode, purgecssOptions) {\n   const css = (0, _helpers.extractCssFromStyleNode)(styleNode);\n   return runPurgecss(tree, css, purgecssOptions).then(css => {\n@@ -72,17 +65,15 @@\n       styleNode.content = [];\n       return;\n     }\n-\n     styleNode.content = [css];\n   });\n }\n-\n function runPurgecss(tree, css, userOptions) {\n   if (typeof userOptions !== 'object') {\n     userOptions = {};\n   }\n-\n-  const options = { ...userOptions,\n+  const options = {\n+    ...userOptions,\n     content: [{\n       raw: tree,\n       extension: 'html'\n@@ -100,9 +91,8 @@\n     return result[0].css;\n   });\n }\n-/** Remove unused CSS */\n-\n \n+/** Remove unused CSS */\n function removeUnusedCss(tree, options, userOptions) {\n   const promises = [];\n   const html = userOptions.tool !== 'purgeCSS' && tree.render(tree);\n@@ -118,7 +108,6 @@\n         }\n       }\n     }\n-\n     return node;\n",
+					"match": false,
+					"packageHash": "053f6286c5965e1cd985dc2226a7709e32b6264cc8c6d9aefcb462aef0cd02d0",
+					"size": 3139,
+					"sourceHash": "60bac4a14acc98bad74b4aab3ea6c142e7bbef5b32e0c9ebd9931cf264ca1a75",
+					"status": "content"
+				},
+				"lib/modules/sortAttributes.js": {
+					"diff": "--- published/lib/modules/sortAttributes.js\n+++ rebuilt/lib/modules/sortAttributes.js\n@@ -4,25 +4,19 @@\n   value: true\n });\n exports.default = sortAttributes;\n-\n var _timsort = require(\"timsort\");\n-\n const validOptions = new Set(['frequency', 'alphabetical']);\n-\n const processModuleOptions = options => {\n   if (options === true) return 'alphabetical';\n   return validOptions.has(options) ? options : false;\n };\n-\n class AttributeTokenChain {\n   constructor() {\n     this.freqData = new Map(); // <attr, frequency>[]\n   }\n-\n   addFromNodeAttrs(nodeAttrs) {\n     Object.keys(nodeAttrs).forEach(attrName => {\n       const attrNameLower = attrName.toLowerCase();\n-\n       if (this.freqData.has(attrNameLower)) {\n         this.freqData.set(attrNameLower, this.freqData.get(attrNameLower) + 1);\n       } else {\n@@ -30,25 +24,22 @@\n       }\n     });\n   }\n-\n   createSortOrder() {\n     let _sortOrder = [...this.freqData.entries()];\n     (0, _timsort.sort)(_sortOrder, (a, b) => b[1] - a[1]);\n     this.sortOrder = _sortOrder.map(i => i[0]);\n   }\n-\n   sortFromNodeAttrs(nodeAttrs) {\n-    const newAttrs = {}; // Convert node.attrs attrName into lower case.\n+    const newAttrs = {};\n \n+    // Convert node.attrs attrName into lower case.\n     const loweredNodeAttrs = {};\n     Object.entries(nodeAttrs).forEach(([attrName, attrValue]) => {\n       loweredNodeAttrs[attrName.toLowerCase()] = attrValue;\n     });\n-\n     if (!this.sortOrder) {\n       this.createSortOrder();\n     }\n-\n     this.sortOrder.forEach(attrNameLower => {\n       // The attrName inside \"sortOrder\" has been lowered\n       if (loweredNodeAttrs[attrNameLower]) {\n@@ -57,32 +48,26 @@\n     });\n     return newAttrs;\n   }\n-\n }\n-/** Sort attibutes */\n-\n \n+/** Sort attibutes */\n function sortAttributes(tree, options, moduleOptions) {\n   const sortType = processModuleOptions(moduleOptions);\n-\n   if (sortType === 'alphabetical') {\n     return sortAttributesInAlphabeticalOrder(tree);\n   }\n-\n   if (sortType === 'frequency') {\n     return sortAttributesByFrequency(tree);\n-  } // Invalid configuration\n-\n+  }\n \n+  // Invalid configuration\n   return tree;\n }\n-\n function sortAttributesInAlphabeticalOrder(tree) {\n   tree.walk(node => {\n     if (!node.attrs) {\n       return node;\n     }\n-\n     const newAttrs = {};\n     Object.keys(node.attrs).sort((a, b) => typeof a.localeCompare === 'function' ? a.localeCompare(b) : a - b).forEach(attr => newAttrs[attr] = node.attrs[attr]);\n     node.attrs = newAttrs;\n@@ -90,24 +75,23 @@\n   });\n   return tree;\n }\n-\n function sortAttributesByFrequency(tree) {\n-  const tokenchain = new AttributeTokenChain(); // Traverse through tree to get frequency\n+  const tokenchain = new AttributeTokenChain();\n",
+					"match": false,
+					"packageHash": "5b95b4b6ffcaf73c74cdfe1ce5c0cec434b69ec34de97ecb65486180dc101a3d",
+					"size": 2832,
+					"sourceHash": "b921174ab482d802f91b3928b984cc46b0107e9f4efd426805673844a707bdcd",
+					"status": "content"
+				},
+				"lib/modules/sortAttributesWithLists.js": {
+					"diff": "--- published/lib/modules/sortAttributesWithLists.js\n+++ rebuilt/lib/modules/sortAttributesWithLists.js\n@@ -4,24 +4,19 @@\n   value: true\n });\n exports.default = collapseAttributeWhitespace;\n-\n var _timsort = require(\"timsort\");\n-\n var _collapseAttributeWhitespace = require(\"./collapseAttributeWhitespace\");\n-\n // class, rel, ping\n-const validOptions = new Set(['frequency', 'alphabetical']);\n \n+const validOptions = new Set(['frequency', 'alphabetical']);\n const processModuleOptions = options => {\n   if (options === true) return 'alphabetical';\n   return validOptions.has(options) ? options : false;\n };\n-\n class AttributeTokenChain {\n   constructor() {\n     this.freqData = new Map(); // <attrValue, frequency>[]\n   }\n-\n   addFromNodeAttrsArray(attrValuesArray) {\n     attrValuesArray.forEach(attrValue => {\n       if (this.freqData.has(attrValue)) {\n@@ -31,20 +26,16 @@\n       }\n     });\n   }\n-\n   createSortOrder() {\n     let _sortOrder = [...this.freqData.entries()];\n     (0, _timsort.sort)(_sortOrder, (a, b) => b[1] - a[1]);\n     this.sortOrder = _sortOrder.map(i => i[0]);\n   }\n-\n   sortFromNodeAttrsArray(attrValuesArray) {\n     const resultArray = [];\n-\n     if (!this.sortOrder) {\n       this.createSortOrder();\n     }\n-\n     this.sortOrder.forEach(k => {\n       if (attrValuesArray.includes(k)) {\n         resultArray.push(k);\n@@ -52,39 +43,31 @@\n     });\n     return resultArray;\n   }\n-\n }\n-/** Sort values inside list-like attributes (e.g. class, rel) */\n-\n \n+/** Sort values inside list-like attributes (e.g. class, rel) */\n function collapseAttributeWhitespace(tree, options, moduleOptions) {\n   const sortType = processModuleOptions(moduleOptions);\n-\n   if (sortType === 'alphabetical') {\n     return sortAttributesWithListsInAlphabeticalOrder(tree);\n   }\n-\n   if (sortType === 'frequency') {\n     return sortAttributesWithListsByFrequency(tree);\n-  } // Invalid configuration\n-\n+  }\n \n+  // Invalid configuration\n   return tree;\n }\n-\n function sortAttributesWithListsInAlphabeticalOrder(tree) {\n   tree.walk(node => {\n     if (!node.attrs) {\n       return node;\n     }\n-\n     Object.keys(node.attrs).forEach(attrName => {\n       const attrNameLower = attrName.toLowerCase();\n-\n       if (!_collapseAttributeWhitespace.attributesWithLists.has(attrNameLower)) {\n         return;\n       }\n-\n       const attrValues = node.attrs[attrName].split(/\\s/);\n       node.attrs[attrName] = attrValues.sort((a, b) => {\n         return typeof a.localeCompare === 'function' ? a.localeCompare(b) : a - b;\n@@ -94,41 +77,35 @@\n   });\n   return tree;\n }\n-\n function sortAttributesWithListsByFrequency(tree) {\n   const tokenChainObj = {}; // <attrNameLower: AttributeTokenChain>[]\n-  // Traverse through tree to get frequency\n",
+					"match": false,
+					"packageHash": "3d6272858782ed8bf9ea3f4a376e71eaef948cc9826dee46e37e8178e65f5aa6",
+					"size": 3617,
+					"sourceHash": "479c0852c02af34c23383d85a83bf2a12aa0da3a88bde4f714e0dfefbb549fdd",
+					"status": "content"
+				},
+				"lib/presets/ampSafe.js": {
+					"diff": "--- published/lib/presets/ampSafe.js\n+++ rebuilt/lib/presets/ampSafe.js\n@@ -4,23 +4,15 @@\n   value: true\n });\n exports.default = void 0;\n-\n var _safe = _interopRequireDefault(require(\"./safe\"));\n-\n-function _interopRequireDefault(obj) {\n-  return obj && obj.__esModule ? obj : {\n-    default: obj\n-  };\n-}\n+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }\n /**\n  * A safe preset for AMP pages (https://www.ampproject.org)\n  */\n-\n-\n-var _default = { ..._safe.default,\n+var _default = exports.default = {\n+  ..._safe.default,\n   collapseBooleanAttributes: {\n     amphtml: true\n   },\n   minifyJs: false\n-};\n-exports.default = _default;\n\\ No newline at end of file\n+};\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "63d7dddad2c1b25cd2ea165b69d11d591c636de6304c61a938bef06a424ea194",
+					"size": 474,
+					"sourceHash": "c93002993d5a8ff5968f5e2b15446713f20dfd70d4f7275d8208337e6b95d7a0",
+					"status": "content"
+				},
+				"lib/presets/max.js": {
+					"diff": "--- published/lib/presets/max.js\n+++ rebuilt/lib/presets/max.js\n@@ -4,20 +4,13 @@\n   value: true\n });\n exports.default = void 0;\n-\n var _safe = _interopRequireDefault(require(\"./safe\"));\n-\n-function _interopRequireDefault(obj) {\n-  return obj && obj.__esModule ? obj : {\n-    default: obj\n-  };\n-}\n+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }\n /**\n  * Maximal minification (might break some pages)\n  */\n-\n-\n-var _default = { ..._safe.default,\n+var _default = exports.default = {\n+  ..._safe.default,\n   collapseWhitespace: 'all',\n   removeComments: 'all',\n   removeAttributeQuotes: true,\n@@ -31,5 +24,4 @@\n   minifySvg: {},\n   minifyConditionalComments: true,\n   removeOptionalTags: true\n-};\n-exports.default = _default;\n\\ No newline at end of file\n+};\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "0463a70510706a020c9855b53abd01e0db106737a3253a0713e601461813be66",
+					"size": 698,
+					"sourceHash": "bde012ebdecb4650b6904821f268ff082626e8631efce7da906982f7095a709a",
+					"status": "content"
+				},
+				"lib/presets/safe.js": {
+					"diff": "--- published/lib/presets/safe.js\n+++ rebuilt/lib/presets/safe.js\n@@ -7,8 +7,7 @@\n /**\n  * Minify HTML in a safe way without breaking anything.\n  */\n-\n-var _default = {\n+var _default = exports.default = {\n   sortAttributes: false,\n   collapseAttributeWhitespace: true,\n   collapseBooleanAttributes: {\n@@ -45,5 +44,4 @@\n   sortAttributesWithLists: 'alphabetical',\n   minifyUrls: false,\n   removeOptionalTags: false\n-};\n-exports.default = _default;\n\\ No newline at end of file\n+};\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "20c9707583211dd652f406e5ac0605b9ecc5985d629b0bfd34a27382ee3411d5",
+					"size": 1054,
+					"sourceHash": "c83403d6d3b24329ef73045c344ef190192f4b433b8390161e49a625899c66c6",
+					"status": "content"
+				},
+				"test.js": {
+					"match": false,
+					"packageHash": "38fd6f7edeebe76d677cfb3f6e3d0b54a59eeedeab225cd970d34e78a4ba392d",
+					"size": 1474,
+					"status": "missing-in-source"
+				}
+			},
+			"summary": {
+				"differentFiles": 27,
+				"matchingFiles": 34,
+				"missingInPackage": 0,
+				"missingInSource": 1,
+				"score": 0.5483870967741935,
+				"totalFiles": 62
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@babel/code-frame",
+				"version": "7.29.20"
+			},
+			{
+				"name": "@babel/helper-validator-identifier",
+				"version": "7.29.20"
+			},
+			{
+				"name": "@types/parse-json",
+				"version": "4.0.2"
+			},
+			{
+				"name": "callsites",
+				"version": "3.1.0"
+			},
+			{
+				"name": "cosmiconfig",
+				"version": "7.1.0"
+			},
+			{
+				"name": "dom-serializer",
+				"version": "1.4.1"
+			},
+			{
+				"name": "entities",
+				"version": "2.2.0"
+			},
+			{
+				"name": "domelementtype",
+				"version": "2.3.0"
+			},
+			{
+				"name": "domhandler",
+				"version": "4.3.1"
+			},
+			{
+				"name": "domutils",
+				"version": "2.8.0"
+			},
+			{
+				"name": "entities",
+				"version": "3.0.1"
+			},
+			{
+				"name": "error-ex",
+				"version": "1.3.4"
+			},
+			{
+				"name": "htmlparser2",
+				"version": "7.2.0"
+			},
+			{
+				"name": "import-fresh",
+				"version": "3.3.1"
+			},
+			{
+				"name": "is-arrayish",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-json",
+				"version": "2.0.1"
+			},
+			{
+				"name": "js-tokens",
+				"version": "4.0.0"
+			},
+			{
+				"name": "json-parse-even-better-errors",
+				"version": "2.3.1"
+			},
+			{
+				"name": "lines-and-columns",
+				"version": "1.2.4"
+			},
+			{
+				"name": "parent-module",
+				"version": "1.0.1"
+			},
+			{
+				"name": "parse-json",
+				"version": "5.2.0"
+			},
+			{
+				"name": "path-type",
+				"version": "4.0.0"
+			},
+			{
+				"name": "picocolors",
+				"version": "1.1.1"
+			},
+			{
+				"name": "posthtml",
+				"version": "0.16.7"
+			},
+			{
+				"name": "posthtml-parser",
+				"version": "0.11.0"
+			},
+			{
+				"name": "posthtml-render",
+				"version": "3.1.3"
+			},
+			{
+				"name": "resolve-from",
+				"version": "4.0.0"
+			},
+			{
+				"name": "timsort",
+				"version": "0.3.0"
+			},
+			{
+				"name": "yaml",
+				"version": "1.10.3"
+			}
+		]
+	}
+]
