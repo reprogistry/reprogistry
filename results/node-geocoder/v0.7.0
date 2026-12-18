@@ -1,0 +1,370 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-18T01:39:19.093Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "node-geocoder@0.7.0",
+			"name": "node-geocoder",
+			"version": "0.7.0",
+			"location": "https://registry.npmjs.org/node-geocoder/-/node-geocoder-0.7.0.tgz",
+			"integrity": "sha512-mpDD5exrRWV+AqK+OvXrgygM5ivoTcAhgaSeJiuzGgRULO0b6f0z8GQlsEeZp/vKcM3BbGVVog5+MqjXHmXiQA==",
+			"publishedAt": "2013-12-19T19:10:11.750Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.14"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/nchaulet/node-geocoder.git",
+			"spec": "github:nchaulet/node-geocoder#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".jshintrc": {
+					"match": false,
+					"packageHash": "bf1600cc41a2783fc3f54b5bb3310f8b1ef570f973f5ac88ad1120b52893352d",
+					"size": 65,
+					"status": "missing-in-source"
+				},
+				".npmignore": {
+					"match": false,
+					"packageHash": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"match": false,
+					"packageHash": "e6c07cdc24c5a030d24e746f55cd513691c63b6a70a7f2e6f04f1e81c0a800ff",
+					"size": 48,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,89 +1,190 @@\n # node-geocoder\n \n-[![Build Status](https://travis-ci.org/nchaulet/node-geocoder.png?branch=master)](https://travis-ci.org/nchaulet/node-geocoder)\n+[![Test Status](https://github.com/nchaulet/node-geocoder/actions/workflows/test.yml/badge.svg)](https://github.com/nchaulet/node-geocoder/actions/workflows/test.yml)\n+[![npm version](https://img.shields.io/npm/v/node-geocoder.svg?style=flat-square)](https://www.npmjs.com/package/node-geocoder)\n \n-Node library for geocoding and reverse geocoding\n+Node library for geocoding and reverse geocoding. Can be used as a nodejs library\n \n-Currently in development\n-\n-## Installation\n+## Installation (nodejs library)\n \n     npm install node-geocoder\n \n ## Usage example\n \n-    var geocoderProvider = 'google';\n-    var httpAdapter = 'http';\n-    // optionnal\n-    var extra = {\n-        apiKey: 'YOUR_API_KEY',\n-        formatter: null\n-    };\n+```javascript\n+const NodeGeocoder = require('node-geocoder');\n \n-    var geocoder = require('node-geocoder').getGeocoder(geocoderProvider, httpAdapter, extra);\n+const options = {\n+  provider: 'google',\n \n-    geocoder.geocode('29 champs elysée paris', function(err, res) {\n-        console.log(res);\n+  // Optional depending on the providers\n+  fetch: customFetchImplementation,\n+  apiKey: 'YOUR_API_KEY', // for Mapquest, OpenCage, APlace, Google Premier\n+  formatter: null // 'gpx', 'string', ...\n+};\n+\n+const geocoder = NodeGeocoder(options);\n+\n+// Using callback\n+const res = await geocoder.geocode('29 champs elysée paris');\n+\n+// output :\n+[\n+  {\n+    latitude: 48.8698679,\n+    longitude: 2.3072976,\n+    country: 'France',\n+    countryCode: 'FR',\n+    city: 'Paris',\n+    zipcode: '75008',\n+    streetName: 'Champs-Élysées',\n+    streetNumber: '29',\n+    administrativeLevels: {\n+      level1long: 'Île-de-France',\n+      level1short: 'IDF',\n+      level2long: 'Paris',\n+      level2short: '75'\n+    },\n+    provider: 'google'\n+  }\n+];\n+```\n+\n+## Advanced usage (only google, here, mapquest, locationiq, and opencage providers)\n+\n+```javascript\n+const res = await geocoder.geocode({\n+  address: '29 champs elysée',\n+  country: 'France',\n+  zipcode: '75008'\n+});\n+\n+// OpenCage advanced usage example\n+const res = await geocoder.geocode({\n+  address: '29 champs elysée',\n+  countryCode: 'fr',\n+  minConfidence: 0.5,\n+  limit: 5\n+});\n+\n+// Reverse example\n+\n+const res = await geocoder.reverse({ lat: 45.767, lon: 4.833 });\n+\n+// Batch geocode\n+\n+const results = await geocoder.batchGeocode([\n+  '13 rue sainte catherine',\n+  'another address'\n+]);\n+\n+// Set specific http request headers:\n+const nodeFetch = require('node-fetch');\n",
+					"match": false,
+					"packageHash": "621a21fa0355cdcbf4e46b07e197eace6e6041ea868284b963fe914a25442a50",
+					"size": 2283,
+					"sourceHash": "4540862735fe4e6c94cc762d22db5110e245f4dfd1ebe02885ad7a6f7027b93b",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,7 +1,7 @@\n-(function() {\n+'use strict';\n \n+const GeocoderFactory = require('./lib/geocoderfactory.js');\n \n-\tvar GeocoderFactory = require('./lib/geocoderfactory.js');\n+const Exports = GeocoderFactory.getGeocoder.bind(GeocoderFactory);\n \n-\tmodule.exports =  GeocoderFactory;\n-})();\n+module.exports = Exports;\n",
+					"match": false,
+					"packageHash": "a9f5fe9c5f9806b36070f9d99d82f057854e038c672dc7cfaae9e57e3dba1faf",
+					"size": 119,
+					"sourceHash": "fdf0624fcd677c99a507a52eab84822786828244b54c106a9705ac2d653affe0",
+					"status": "content"
+				},
+				"lib/formatter/gpxformatter.js": {
+					"diff": "--- published/lib/formatter/gpxformatter.js\n+++ rebuilt/lib/formatter/gpxformatter.js\n@@ -1,26 +1,22 @@\n-(function() {\n+var GpxFormatter = function() {\n \n-    var GpxFormatter = function() {\n+};\n \n-    };\n+GpxFormatter.prototype.format = function(data) {\n+    var gpx = '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n';\n+    gpx += '<gpx version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"';\n+    gpx += ' xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\"';\n+    gpx += ' creator=\"geocoder.js\">';\n \n-    GpxFormatter.prototype.format = function(data) {\n-        var gpx = '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n';\n-        gpx += '<gpx version=\"1.1\" xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"';\n-        gpx += ' xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\"';\n-        gpx += ' creator=\"geocoder.js\">';\n+    for (var i = 0; i < data.length; i++) {\n+        gpx += '<wpt lat=\"' + data[i].latitude + '\" lon=\"' + data[i].longitude + '\">';\n+        gpx += '<name></name>';\n+        gpx += '</wpt>';\n+    }\n \n-        for (var i = 0; i < data.length; i++) {\n-            gpx += '<wpt lat=\"' + data[i].latitude+ '\" lon=\"' + data[i].longitude + '\">';\n-            gpx += '<name></name>';\n-            gpx += '</wpt>';\n-        }\n-  \n-        gpx += '</gpx>';\n+    gpx += '</gpx>';\n \n-        return gpx;\n-    };\n+    return gpx;\n+};\n \n-    module.exports = GpxFormatter;\n-\n-}());\n\\ No newline at end of file\n+module.exports = GpxFormatter;\n",
+					"match": false,
+					"packageHash": "82e033f8a9e50b393fc298a746e8b0a6f271ae4a88f396d074c1a84036dc65af",
+					"size": 778,
+					"sourceHash": "5cec22ac61abcb795ede5a608330e474ec5ae3506ca1ce84f18e7e332facb204",
+					"status": "content"
+				},
+				"lib/formatter/stringformatter.js": {
+					"diff": "--- published/lib/formatter/stringformatter.js\n+++ rebuilt/lib/formatter/stringformatter.js\n@@ -1,35 +1,31 @@\n-(function() {\n+var StringFormatter = function(pattern) {\n \n-    var StringFormatter = function(pattern) {\n+    if (!pattern || pattern === 'undefined') {\n+        throw new Error('StringFormatter need a pattern');\n+    }\n \n-        if (!pattern || pattern === 'undefinded') {\n-            throw new Error('StringFormatter need a pattern');\n-        }\n-\n-        this.pattern = pattern;\n-    };\n-\n-    StringFormatter.prototype.format = function(data) {\n-        \n-        var strings = [];\n-\n-        for (var i = 0; i < data.length; i++) {\n-            var str = this.pattern\n-                .replace(/%n/, data[i].streetNumber)\n-                .replace(/%S/, data[i].streetName)\n-                .replace(/%z/, data[i].zipcode)\n-                .replace(/%P/, data[i].country)\n-                .replace(/%p/, data[i].countryCode)\n-                .replace(/%c/, data[i].city)\n-                .replace(/%T/, data[i].state)\n-                .replace(/%t/, data[i].stateCode);\n-\n-            strings.push(str);\n-        }\n-        \n-        return strings;\n-    };\n+    this.pattern = pattern;\n+};\n \n-    module.exports = StringFormatter;\n+StringFormatter.prototype.format = function(data) {\n \n-}());\n\\ No newline at end of file\n+    var strings = [];\n+\n+    for (var i = 0; i < data.length; i++) {\n+        var str = this.pattern\n+            .replace(/%n/, data[i].streetNumber)\n+            .replace(/%S/, data[i].streetName)\n+            .replace(/%z/, data[i].zipcode)\n+            .replace(/%P/, data[i].country)\n+            .replace(/%p/, data[i].countryCode)\n+            .replace(/%c/, data[i].city)\n+            .replace(/%T/, data[i].state)\n+            .replace(/%t/, data[i].stateCode);\n+\n+        strings.push(str);\n+    }\n+\n+    return strings;\n+};\n+\n+module.exports = StringFormatter;\n",
+					"match": false,
+					"packageHash": "f7a0b8fb3325d0bfd523e65ee0005a1760f4da9ffb98c1fef829b316a7438de5",
+					"size": 924,
+					"sourceHash": "fca847696226a66d13076dc104ae0973120db37f77cc4b2a5f7b4ece857460d0",
+					"status": "content"
+				},
+				"lib/geocoder/datasciencetoolkitgeocoder.js": {
+					"diff": "--- published/lib/geocoder/datasciencetoolkitgeocoder.js\n+++ rebuilt/lib/geocoder/datasciencetoolkitgeocoder.js\n@@ -1,63 +1,74 @@\n-'use strict';\n-(function () {\n-\n-    var net = require('net');\n+var util             = require('util'),\n+    net              = require('net'),\n+    AbstractGeocoder = require('./abstractgeocoder');\n+\n+/**\n+ * Constructor\n+ */\n+var DataScienceToolkitGeocoder = function DataScienceToolkitGeocoder(httpAdapter,options) {\n+    this.options     = ['host'];\n+    this.supportIPv4 = true;\n+\n+    DataScienceToolkitGeocoder.super_.call(this, httpAdapter, options);\n+};\n+\n+util.inherits(DataScienceToolkitGeocoder, AbstractGeocoder);\n+\n+/**\n+* Build DSTK endpoint, allows for local DSTK installs\n+* @param <string>   value    Value to geocode (Address or IPv4)\n+*/\n+DataScienceToolkitGeocoder.prototype._endpoint = function(value) {\n+   var ep = { };\n+   var host = 'www.datasciencetoolkit.org';\n+\n+   if(this.options.host) {\n+        host =  this.options.host;\n+    }\n+\n+    ep.ipv4Endpoint = 'http://' + host + '/ip2coordinates/';\n+    ep.street2coordinatesEndpoint = 'http://' + host + '/street2coordinates/';\n+\n+    return net.isIPv4(value) ? ep.ipv4Endpoint : ep.street2coordinatesEndpoint;\n+};\n+\n+/**\n+* Geocode\n+* @param <string>   value    Value to geocode (Address or IPv4)\n+* @param <function> callback Callback method\n+*/\n+DataScienceToolkitGeocoder.prototype._geocode = function(value, callback) {\n+\n+    var ep = this._endpoint(value);\n+    this.httpAdapter.get(ep + value , { }, function(err, result) {\n+        if (err) {\n+            return callback(err);\n+        } else {\n+            result = result[value];\n+            if (!result) {\n+                return callback(new Error('Could not geocode \"' + value + '\".'));\n+            }\n \n-    /**\n-     * Constructor\n-     */\n-    var DataScienceToolkitGeocoder = function(httpAdapter) {\n+            var results = [];\n \n-        if (!httpAdapter || httpAdapter == 'undefinded') {\n+            results.push({\n+                'latitude' : result.latitude,\n+                'longitude' : result.longitude,\n+                'country' : result.country_name,\n+                'city' : result.city || result.locality,\n+                'state' : result.state || result.region,\n+                'zipcode' : result.postal_code,\n+                'streetName': result.street_name,\n+                'streetNumber' : result.street_number,\n+                'countryCode' : result.country_code\n+            });\n \n-            throw new Error('DataScienceToolkitGeocoder need an httpAdapter');\n+            results.raw = result;\n+            callback(false, results);\n         }\n \n-        this.httpAdapter = httpAdapter;\n-    };\n-\n-    DataScienceToolkitGeocoder.prototype._ipv4Endpoint = 'http://www.datasciencetoolkit.org/ip2coordinates/';\n-\n-    DataScienceToolkitGeocoder.prototype._street2coordinatesEndpoint = 'http://www.datasciencetoolkit.org/street2coordinates/';\n-\n-    DataScienceToolkitGeocoder.prototype.geocode = function(value, callback) {\n-\n-        this._endpoint = net.isIPv4(value) ? this._ipv4Endpoint : this._street2coordinatesEndpoint;\n-\n-        this.httpAdapter.get(this._endpoint + value , { }, function(err, result) {\n-            if (err) {\n-                throw err;\n-            } else {\n-                result = result[value];\n-\n-                if (!result) {\n",
+					"match": false,
+					"packageHash": "bca8da497c672e7a0e644a87e82b1f9cb1e2eae87a6b9290109aaddf52de09c4",
+					"size": 1940,
+					"sourceHash": "3b2dee4611927be01ae62bdd1664aad999e76994ade1f301cdc4e56c8b7d6635",
+					"status": "content"
+				},
+				"lib/geocoder/freegeoipgeocoder.js": {
+					"diff": "--- published/lib/geocoder/freegeoipgeocoder.js\n+++ rebuilt/lib/geocoder/freegeoipgeocoder.js\n@@ -1,62 +1,55 @@\n-'use strict';\n-(function () {\n+var util             = require('util'),\n+    AbstractGeocoder = require('./abstractgeocoder');\n \n-    var net = require('net');\n+/**\n+ * Constructor\n+ */\n+var FreegeoipGeocoder = function FreegeoipGeocoder(httpAdapter) {\n+    this.supportIPv4   = true;\n+    this.supportIPv6   = true;\n+    this.supportAddress = false;\n+    FreegeoipGeocoder.super_.call(this, httpAdapter);\n+};\n+\n+util.inherits(FreegeoipGeocoder, AbstractGeocoder);\n+\n+// WS endpoint\n+FreegeoipGeocoder.prototype._endpoint = 'https://freegeoip.net/json/';\n+\n+/**\n+* Geocode\n+* @param <string>   value    Value to geocode (IP only)\n+* @param <function> callback Callback method\n+*/\n+FreegeoipGeocoder.prototype._geocode = function(value, callback) {\n+    this.httpAdapter.get(this._endpoint + value , { }, function(err, result) {\n+        if (err) {\n+            return callback(err);\n+        } else {\n+\n+            var results = [];\n+\n+            results.push({\n+                'ip' : result.ip,\n+                'countryCode' : result.country_code,\n+                'country' : result.country_name,\n+                'regionCode' : result.region_code,\n+                'regionName' : result.region_name,\n+                'city' : result.city,\n+                'zipcode' : result.zip_code,\n+                'timeZone' : result.time_zone,\n+                'latitude' : result.latitude,\n+                'longitude' : result.longitude,\n+                'metroCode' : result.metro_code\n \n-    /**\n-     * Constructor\n-     */\n-    var FreegeoipGeocoder = function(httpAdapter) {\n+            });\n \n-        if (!httpAdapter || httpAdapter == 'undefinded') {\n-\n-            throw new Error('FreegeoipGeocoder need an httpAdapter');\n-        }\n-\n-        this.httpAdapter = httpAdapter;\n-    };\n-\n-    FreegeoipGeocoder.prototype._endpoint = 'http://freegeoip.net/json/';\n-\n-    FreegeoipGeocoder.prototype.geocode = function(value, callback) {\n-\n-        if (!net.isIP(value)) {\n-            throw new Error('FreegeoipGeocoder suport only ip geocoding');\n+            results.raw = result;\n+            callback(false, results);\n         }\n-        var _this = this;\n-\n-        this.httpAdapter.get(this._endpoint + value , { }, function(err, result) {\n-            if (err) {\n-                throw err;\n-            } else {\n-\n-                var results = [];\n-\n-                results.push({\n-                    'latitude' : result.latitude,\n-                    'longitude' : result.longitude,\n-                    'country' : result.country_name,\n-                    'city' : result.city,\n-                    'zipcode' : result.zipcode,\n-                    'streetName': null,\n-                    'streetNumber' : null,\n-                    'countryCode' : result.country_code\n-\n-                });\n-\n-                callback(false, results);\n-            }\n-\n-        });\n-\n-    };\n",
+					"match": false,
+					"packageHash": "59d8e7353cea39e5868fb10dee9b477f671de51f825ffa6032dea3f4e6f5d1b7",
+					"size": 1537,
+					"sourceHash": "d34c6efb6f2e1421e5b87071297f4029b9c3556d2365d365f823e569c4e243a3",
+					"status": "content"
+				},
+				"lib/geocoder/googlegeocoder.js": {
+					"diff": "--- published/lib/geocoder/googlegeocoder.js\n+++ rebuilt/lib/geocoder/googlegeocoder.js\n@@ -1,150 +1,355 @@\n 'use strict';\n-(function () {\n \n-    var net = require('net');\n-\n-    /**\n-     * Constructor\n-     * @param <object> httpAdapter Http Adapter\n-     */\n-    var GoogleGeocoder = function(httpAdapter) {\n-\n-        if (!httpAdapter || httpAdapter == 'undefinded') {\n-\n-            throw new Error('Google Geocoder need an httpAdapter');\n-        }\n-\n-        this.httpAdapter = httpAdapter;\n-    };\n-\n-    // Google geocoding API endpoint\n-    GoogleGeocoder.prototype._endpoint = 'https://maps.googleapis.com/maps/api/geocode/json';\n-\n-    /**\n-    * Geocode\n-    * @param <string>   value    Value to geocode (Adress)\n-    * @param <function> callback Callback method\n-    */\n-    GoogleGeocoder.prototype.geocode = function(value, callback) {\n-\n-        if (net.isIP(value)) {\n-            throw new Error('Google Geocoder no suport geocoding ip');\n-        }\n-        var _this = this;\n-\n-        this.httpAdapter.get(this._endpoint , { 'address' : value, 'sensor' : false}, function(err, result) {\n-            if (err) {\n-                throw err;\n-            } else {\n-                // status can be \"OK\", \"ZERO_RESULTS\", \"OVER_QUERY_LIMIT\", \"REQUEST_DENIED\", \"INVALID_REQUEST\", or \"UNKNOWN_ERROR\"\n-                // error_message may or may not be present\n-                if (result.status !== 'OK') {\n-                    return callback(new Error('Status is ' + result.status + '.' + (result.error_message ? ' ' + result.error_message : '')));\n-                }\n-\n-                var results = [];\n-\n-                for(var i = 0; i < result.results.length; i++) {\n-                    results.push(_this._formatResult(result.results[i]));\n-                }\n-\n-                callback(false, results);\n-            }\n-\n-        });\n-\n-    };\n-\n-    GoogleGeocoder.prototype._formatResult = function(result) {\n-\n-        var country = null;\n-        var countryCode = null;\n-        var city = null;\n-        var state = null;\n-        var stateCode = null;\n-        var zipcode = null;\n-        var streetName = null;\n-        var streetNumber = null;\n-\n-\n-        for (var i = 0; i < result.address_components.length; i++) {\n-            // Country\n-            if (result.address_components[i].types.indexOf('country') >= 0) {\n-                country = result.address_components[i].long_name;\n-            }\n-            if (result.address_components[i].types.indexOf('country') >= 0) {\n-                countryCode = result.address_components[i].short_name;\n-            }\n-            // State\n-            if (result.address_components[i].types.indexOf('administrative_area_level_1') >= 0) {\n-                state = result.address_components[i].long_name;\n-            }\n-            if (result.address_components[i].types.indexOf('administrative_area_level_1') >= 0) {\n-                stateCode = result.address_components[i].short_name;\n-            }\n-            // City\n-            if (result.address_components[i].types.indexOf('locality') >= 0) {\n-                city = result.address_components[i].long_name;\n-            }\n-            // Adress\n-            if (result.address_components[i].types.indexOf('postal_code') >= 0) {\n-                zipcode = result.address_components[i].long_name;\n-            }\n-            if (result.address_components[i].types.indexOf('route') >= 0) {\n-                streetName = result.address_components[i].long_name;\n-            }\n-            if (result.address_components[i].types.indexOf('street_number') >= 0) {\n-                streetNumber = result.address_components[i].long_name;\n",
+					"match": false,
+					"packageHash": "9e4a939208938b216d76a2b88a68c4acc4c70b9267e96972b89fe52f068fadcd",
+					"size": 5082,
+					"sourceHash": "69fa1c2d2d040c6d743066fc787d67c6491367870af8e34cd2dc65e57cb64bfa",
+					"status": "content"
+				},
+				"lib/geocoder/mapquestgeocoder.js": {
+					"diff": "--- published/lib/geocoder/mapquestgeocoder.js\n+++ rebuilt/lib/geocoder/mapquestgeocoder.js\n@@ -1,95 +1,117 @@\n-'use strict';\n-(function () {\n+var querystring      = require('querystring'),\n+    util             = require('util'),\n+    AbstractGeocoder = require('./abstractgeocoder');\n+\n+/**\n+ * Constructor\n+ */\n+var MapQuestGeocoder = function MapQuestGeocoder(httpAdapter, apiKey) {\n+\n+  MapQuestGeocoder.super_.call(this, httpAdapter);\n+\n+  if (!apiKey || apiKey == 'undefined') {\n+\n+    throw new Error('MapQuestGeocoder needs an apiKey');\n+  }\n+\n+  this.apiKey = apiKey;\n+};\n+\n+util.inherits(MapQuestGeocoder, AbstractGeocoder);\n+\n+MapQuestGeocoder.prototype._endpoint = 'https://www.mapquestapi.com/geocoding/v1';\n+\n+/**\n+* Geocode\n+* @param <string>   value    Value to geocode (Address)\n+* @param <function> callback Callback method\n+*/\n+MapQuestGeocoder.prototype._geocode = function(value, callback) {\n+  var params = {'key' : querystring.unescape(this.apiKey)};\n+  if (typeof value === 'object') {\n+    if (value.address) {\n+      params.street = value.address;\n+    }\n+    if (value.country) {\n+      params.country = value.country;\n+    }\n+    if (value.zipcode) {\n+      params.postalCode = value.zipcode;\n+    }\n+    if (value.city) {\n+      params.city = value.city;\n+    }\n+  } else {\n+    params.location = value;\n+  }\n+\n+  var _this = this;\n+  this.httpAdapter.get(this._endpoint + '/address' , params, function(err, result) {\n+    if (err) {\n+        return callback(err);\n+    } else {\n+      if (result.info.statuscode !== 0) {\n+        return callback(new Error('Status is ' + result.info.statuscode + ' ' + result.info.messages[0]),{raw:result});\n+      }\n+\n+      var results = [];\n+      if (result.results && result.results.length) {\n+        var locations = result.results[0].locations;\n \n-    var net = require('net');\n-    var querystring = require('querystring');\n-\n-    /**\n-     * Constructor\n-     */\n-    var MapQuestGeocoder = function(httpAdapter, apiKey) {\n-\n-        if (!httpAdapter || httpAdapter == 'undefinded') {\n-\n-            throw new Error('MapQuest Geocoder need an httpAdapter');\n-        }\n-\n-        this.httpAdapter = httpAdapter;\n-\n-        if (!apiKey || apiKey == 'undefinded') {\n-\n-            throw new Error('MapQuest Geocoder need an apiKey');\n+        for(var i = 0; i < locations.length; i++) {\n+          results.push(_this._formatResult(locations[i]));\n         }\n+      }\n \n-        this.apiKey = apiKey;\n-    };\n-\n-    MapQuestGeocoder.prototype._endpoint = 'http://www.mapquestapi.com/geocoding/v1';\n+      results.raw = result;\n \n-    MapQuestGeocoder.prototype.geocode = function(value, callback) {\n-\n-        if (net.isIP(value)) {\n-            throw new Error('MapQuest Geocoder no suport geocoding ip');\n-        }\n+      callback(false, results);\n",
+					"match": false,
+					"packageHash": "a60f4dfbd6a0ca1f81e097da19761f0e91fffa0742146c79959978c904a33075",
+					"size": 2705,
+					"sourceHash": "aec86dcbf80d2c52d255fed76df55acdb43135f77771a50234855974f3b487e7",
+					"status": "content"
+				},
+				"lib/geocoder/openstreetmapgeocoder.js": {
+					"diff": "--- published/lib/geocoder/openstreetmapgeocoder.js\n+++ rebuilt/lib/geocoder/openstreetmapgeocoder.js\n@@ -1,83 +1,168 @@\n-'use strict';\n-(function () {\n+var util             = require('util'),\n+    AbstractGeocoder = require('./abstractgeocoder');\n \n-    var net = require('net');\n+/**\n+ * Constructor\n+ */\n+var OpenStreetMapGeocoder = function OpenStreetMapGeocoder(httpAdapter, options) {\n+    this.options = ['language','email','apiKey', 'osmServer'];\n+\n+    OpenStreetMapGeocoder.super_.call(this, httpAdapter, options);\n+    var osmServer = (options && options.osmServer) || 'http://nominatim.openstreetmap.org';\n+    OpenStreetMapGeocoder.prototype._endpoint = osmServer + '/search';\n+    OpenStreetMapGeocoder.prototype._endpoint_reverse = osmServer + '/reverse';\n+};\n+\n+util.inherits(OpenStreetMapGeocoder, AbstractGeocoder);\n+\n+OpenStreetMapGeocoder.prototype._endpoint = 'https://nominatim.openstreetmap.org/search';\n+\n+OpenStreetMapGeocoder.prototype._endpoint_reverse = 'https://nominatim.openstreetmap.org/reverse';\n+\n+/**\n+* Geocode\n+* @param <string|object>   value    Value to geocode (Address or parameters, as specified at https://wiki.openstreetmap.org/wiki/Nominatim#Parameters)\n+* @param <function> callback Callback method\n+*/\n+OpenStreetMapGeocoder.prototype._geocode = function(value, callback) {\n+    var _this = this;\n+\n+    var params = this._getCommonParams();\n+    params.addressdetails = 1;\n+    if (typeof value == 'string') {\n+      params.q = value;\n+    } else {\n+      for (var k in value) {\n+        var v = value[k];\n+        params[k] = v;\n+      }\n+    }\n+    this._forceParams(params);\n+\n+    this.httpAdapter.get(this._endpoint , params, function(err, result) {\n+        if (err) {\n+            return callback(err);\n+        } else {\n \n-    /**\n-     * Constructor\n-     */\n-    var OpenStreetMapGeocoder = function(httpAdapter) {\n+            var results = [];\n \n-        if (!httpAdapter || httpAdapter == 'undefinded') {\n-\n-            throw new Error('OpenStreetMapGeocoder need an httpAdapter');\n-        }\n-\n-        this.httpAdapter = httpAdapter;\n-    };\n-\n-    OpenStreetMapGeocoder.prototype._endpoint = 'http://nominatim.openstreetmap.org/search';\n-\n-    OpenStreetMapGeocoder.prototype.geocode = function(value, callback) {\n-\n-        if (net.isIP(value)) {\n-            throw new Error('OpenStreetMapGeocoder no suport geocoding ip');\n-        }\n-        var _this = this;\n+            if(result.error) {\n+              return callback(new Error(result.error));\n+            }\n \n-        this.httpAdapter.get(this._endpoint , {'q' : value, 'format' : 'json','addressdetails' : 1}, function(err, result) {\n-            if (err) {\n-                throw err;\n+            if (result instanceof Array) {\n+              for (var i = 0; i < result.length; i++) {\n+                results.push(_this._formatResult(result[i]));\n+              }\n             } else {\n-\n-                var results = [];\n-\n-                for (var i = 0; i < result.length; i++) {\n-                    results.push(_this._formatResult(result[i]));\n-                }\n-\n-                callback(false, results);\n+              results.push(_this._formatResult(result));\n             }\n \n-        });\n-\n-    };\n",
+					"match": false,
+					"packageHash": "817490e3750927610d3f5c8801df3b22d94e52ba6b78d956e0e5332a0579768d",
+					"size": 2181,
+					"sourceHash": "fd5a0c52a30b0d39f56ae01fc0c906eaf3e78e6446620c5513eef9eb7d7003e2",
+					"status": "content"
+				},
+				"lib/geocoder.js": {
+					"diff": "--- published/lib/geocoder.js\n+++ rebuilt/lib/geocoder.js\n@@ -1,46 +1,122 @@\n-(function () {\n+'use strict';\n \n-        /**\n-        * Constructor\n-        * @param <object> geocoder  Geocoder Adapter\n-        * @param <object> formatter Formatter adapter or null\n-        */\n-        var Geocoder = function (geocoder, formatter) {\n-            this._geocoder = geocoder;\n-            this._formatter = formatter;\n-        };\n-\n-        /**\n-        * Geocode a value (address or ip)\n-        * @param <string>   value    Value to geocoder (address or IP)\n-        * @param <function> callback Callback method\n-        */\n-        Geocoder.prototype.geocode = function (value, callback) {\n-            var _this = this;\n-            this._geocoder.geocode(value, function(err, data) { _this._format(err, data, callback); });\n-        };\n-\n-        /**\n-        * Reverse geocoding\n-        * @param <number> lat  Latitude\n-        * @param <number> long Longitude\n-        */\n-        Geocoder.prototype.reverse = function (lat, long, callback) {\n-            var _this = this;\n-            this._geocoder.reverse(lat, long, function(err, data) { _this._format(err, data, callback); });\n-        };\n-\n-        Geocoder.prototype._format = function (err, data, callback) {\n-            if (err) {\n-                return callback(err, data);\n-            }\n-\n-            if (this._formatter && this._formatter !== 'undefined') {\n-                data = this._formatter.format(data);\n-            }\n-            \n-            callback(err, data);\n-        };\n+var BPromise = require('bluebird');\n \n-        module.exports = Geocoder;\n-}());\n\\ No newline at end of file\n+/**\n+* Constructor\n+* @param <object> geocoder  Geocoder Adapter\n+* @param <object> formatter Formatter adapter or null\n+*/\n+var Geocoder = function (geocoder, formatter) {\n+  this._geocoder = geocoder;\n+  this._formatter = formatter;\n+};\n+\n+/**\n+* Geocode a value (address or ip)\n+* @param <string>   value    Value to geocoder (address or IP)\n+* @param <function> callback Callback method\n+*/\n+Geocoder.prototype.geocode = function (value, callback) {\n+  return BPromise.resolve()\n+    .bind(this)\n+    .then(function() {\n+      return BPromise.fromCallback(function(callback) {\n+        this._geocoder.geocode(value, callback);\n+      }.bind(this));\n+    })\n+    .then(function(data) {\n+      return this._filter(value, data);\n+    })\n+    .then(function(data) {\n+      return this._format(data);\n+    })\n+    .asCallback(callback);\n+};\n+\n+/**\n+* Reverse geocoding\n+* @param {lat:<number>,lon:<number>}  lat: Latitude, lon: Longitude\n+* @param {function} callback Callback method\n+*/\n+Geocoder.prototype.reverse = function(query, callback) {\n+  return BPromise.resolve()\n+    .bind(this)\n+    .then(function() {\n+      return BPromise.fromCallback(function(callback) {\n+        this._geocoder.reverse(query, callback);\n+      }.bind(this));\n+    })\n+    .then(function(data) {\n+      return this._format(data);\n+    })\n",
+					"match": false,
+					"packageHash": "3879809aa4684aec2c7c1f9c100a8d6aba86a37eb8e74db1d72b4c64102dca65",
+					"size": 1464,
+					"sourceHash": "9e753ff1be56e2ca7caed58a99e9fce2671fab798d8fc9f1cec87ac631bd1b3d",
+					"status": "content"
+				},
+				"lib/geocoderfactory.js": {
+					"diff": "--- published/lib/geocoderfactory.js\n+++ rebuilt/lib/geocoderfactory.js\n@@ -1,121 +1,218 @@\n-(function() {\n+'use strict';\n \n-\tvar Helper = require('./helper.js');\n+const Helper = require('./helper.js');\n+const Geocoder = require('./geocoder.js');\n \n-\tvar Geocoder = require('./geocoder.js');\n+const FetchAdapter = require('./httpadapter/fetchadapter.js');\n \n-\t/**\n-\t* Geocoder Facotry\n-\t*/\n-\tvar GeocoderFactory = {\n-\n-\t\t/**\n-\t\t* Return an http adapter by name\n-\t\t* @param  <string> adapterName adapter name\n-\t\t* @return <object>\n-\t\t*/\n-\t\t_getHttpAdapter: function(adapterName) {\n-\n-\t\t\tif (adapterName === 'requestify') {\n-\t\t\t\tvar RequestifyAdapter = new require('./httpadapter/requestifyadapter.js');\n-\n-\t\t\t\treturn new RequestifyAdapter();\n-\t\t\t}\n-\n-\t\t\tif (adapterName === 'http') {\n-\t\t\t\tvar HttpAdapter = new require('./httpadapter/httpadapter.js');\n-\n-\t\t\t\treturn new HttpAdapter();\n-\t\t\t}\n-\t\t},\n-\t\t/**\n-\t\t* Return a geocoder adapter by name\n-\t\t* @param  <string> adapterName adapter name\n-\t\t* @return <object>\n-\t\t*/\n-\t\t_getGeocoder: function(geocoderName, adapter, extra) {\n-\t\t\tif (geocoderName === 'google') {\n-\t\t\t\tvar GoogleGeocoder = new require('./geocoder/googlegeocoder.js');\n-\n-\t\t\t\treturn new GoogleGeocoder(adapter);\n-\t\t\t}\n-\t\t\tif (geocoderName === 'freegeoip') {\n-\t\t\t\tvar FreegeoipGeocoder = new require('./geocoder/freegeoipgeocoder.js');\n-\n-\t\t\t\treturn new FreegeoipGeocoder(adapter);\n-\t\t\t}\n-\t\t\tif (geocoderName === 'datasciencetoolkit') {\n-\t\t\t\tvar DataScienceToolkitGeocoder = new require('./geocoder/datasciencetoolkitgeocoder.js');\n-\n-\t\t\t\treturn new DataScienceToolkitGeocoder(adapter);\n-\t\t\t}\n-\t\t\tif (geocoderName === 'openstreetmap') {\n-\t\t\t\tvar OpenStreetMapGeocoder = new require('./geocoder/openstreetmapgeocoder.js');\n-\n-\t\t\t\treturn new OpenStreetMapGeocoder(adapter);\n-\t\t\t}\n-\t\t\tif (geocoderName === 'mapquest') {\n-\t\t\t\tvar MapQuestGeocoder = new require('./geocoder/mapquestgeocoder.js');\n-\n-\t\t\t\treturn new MapQuestGeocoder(adapter, extra.apiKey);\n-\t\t\t}\n-\t\t},\n-\t\t/**\n-\t\t* Return an formatter adapter by name\n-\t\t* @param  <string> adapterName adapter name\n-\t\t* @return <object>\n-\t\t*/\n-\t\t_getFormatter: function(formatterName, extra) {\n-\t\t\tif (formatterName === 'gpx') {\n-\t\t\t\tvar GpxFormatter = new require('./formatter/gpxformatter.js');\n-\n-\t\t\t\treturn new GpxFormatter();\n-\t\t\t}\n-\n-\t\t\tif (formatterName === 'string') {\n-\t\t\t\tvar StringFormatter = new require('./formatter/stringformatter.js');\n-\n-\t\t\t\treturn new StringFormatter(extra.formatterPattern);\n-\t\t\t}\n-\t\t},\n-\t\t/**\n-\t\t* Return a geocoder \n-\t\t* @param  <string|object> geocoderAdapter Geocoder adapter name or adapter object\n-\t\t* @param  <string|object> httpAdapter     Http adapter name or adapter object\n-\t\t* @param  <array>         extra           Extra parameters array\n-\t\t* @return <object>\n-\t\t*/\n-\t\tgetGeocoder: function(geocoderAdapter, httpAdapter, extra) {\n-\n-\t\t\tif (!httpAdapter || httpAdapter === 'undefined') {\n-\t\t\t\thttpAdapter = 'http';\n-\t\t\t}\n-\n",
+					"match": false,
+					"packageHash": "90ef72659fe59e0eb4a0e133d25f22ca5aaea905975d1a4e43e4c0102b0ea2b7",
+					"size": 3134,
+					"sourceHash": "43026b160cc56d994e2e599e2cf722d65ccd03bd8acd35c68b24053c166737e0",
+					"status": "content"
+				},
+				"lib/helper.js": {
+					"diff": "--- published/lib/helper.js\n+++ rebuilt/lib/helper.js\n@@ -1,14 +1,12 @@\n-(function() {\n+'use strict';\n \n-\t/**\n-\t* Helper object\n-\t*/\n-    var Helper = {\n-        isString: function(testVar) {\n-            return typeof testVar == 'string' || testVar instanceof String;\n-        }\n-    };\n+/**\n+* Helper object\n+*/\n+var Helper = {\n+  isString: function(testVar) {\n+    return typeof testVar === 'string' || testVar instanceof String;\n+  }\n+};\n \n-    module.exports = Helper;\n-\n-})();\n\\ No newline at end of file\n+module.exports = Helper;\n",
+					"match": false,
+					"packageHash": "e3d2b9cc1b4f0f4428258db101f2c68436c3886d3c9605ba145b79d5ae48cf4c",
+					"size": 227,
+					"sourceHash": "d1a7f4a29028a56b87814b51e970307b31bf02b22205a832172fcef59d83a645",
+					"status": "content"
+				},
+				"lib/httpadapter/httpadapter.js": {
+					"match": false,
+					"packageHash": "a2f82551e9765c0611071f100ee07c68565d5eb456cfbf2674788ee375af0424",
+					"size": 1132,
+					"status": "missing-in-source"
+				},
+				"lib/httpadapter/requestifyadapter.js": {
+					"match": false,
+					"packageHash": "fd8866e4923bf3d7946a5d0be8b2649c2e783c240db0e5b99ae3d8b186fc8515",
+					"size": 559,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,10 +1,16 @@\n {\n   \"name\": \"node-geocoder\",\n-  \"version\": \"0.7.0\",\n-  \"description\": \"node geocoding library, supports google maps, mapquest, open street map, ...\",\n-  \"main\": \"lib/geocoderfactory.js\",\n+  \"version\": \"4.4.1\",\n+  \"description\": \"Node Geocoder, node geocoding library, supports google maps, mapquest, open street map, tom tom, promise\",\n+  \"main\": \"index.js\",\n+  \"engines\": {\n+    \"node\": \">=18\"\n+  },\n   \"scripts\": {\n-    \"test\": \"mocha\"\n+    \"test\": \"jest --maxWorkers=2 ./test\",\n+    \"lint\": \"eslint lib\",\n+    \"ci\": \"npm run lint && npm run test\",\n+    \"test:integration\": \"jest --maxWorkers=2 ./integration_test\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n@@ -12,10 +18,14 @@\n   },\n   \"keywords\": [\n     \"geocoder\",\n+    \"geocoding\",\n     \"geo\",\n     \"google\",\n     \"maps\",\n-    \"mapquest\"\n+    \"mapquest\",\n+    \"agol\",\n+    \"arcgis\",\n+    \"tomtom\"\n   ],\n   \"author\": \"nchaulet\",\n   \"license\": \"MIT\",\n@@ -23,11 +33,42 @@\n     \"url\": \"https://github.com/nchaulet/node-geocoder/issues\"\n   },\n   \"dependencies\": {\n+    \"bluebird\": \"^3.5.2\",\n+    \"node-fetch\": \"^2.6.0\"\n   },\n   \"devDependencies\": {\n-    \"chai\": \"~1.8\",\n-    \"mocha\": \"~1.14\",\n-    \"sinon\": \"~1.7\",\n-    \"requestify\": \"~0.1\"\n+    \"chai\": \"^3.5.0\",\n+    \"eslint\": \"^6.8.0\",\n+    \"jest\": \"^27.5.0\",\n+    \"sinon\": \"^1.17.3\"\n+  },\n+  \"eslintConfig\": {\n+    \"env\": {\n+      \"node\": true,\n+      \"es6\": true\n+    },\n+    \"parserOptions\": {\n+      \"ecmaVersion\": 2019,\n+      \"sourceType\": \"module\"\n+    },\n+    \"rules\": {\n+      \"strict\": 0,\n+      \"quotes\": [\n+        1,\n+        \"single\"\n+      ],\n+      \"no-console\": 1,\n+      \"camelcase\": 0,\n+      \"no-underscore-dangle\": 0,\n+      \"no-shadow\": 0,\n+      \"no-multi-spaces\": 0,\n+      \"eqeqeq\": 0,\n+      \"key-spacing\": 0,\n+      \"comma-spacing\": 0,\n+      \"no-unreachable\": 1\n+    }\n+  },\n+  \"jest\": {\n+    \"testEnvironment\": \"node\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "1ca0bbe9f32e22a69cc8bb892ce98b48d4ac5133ea9cf3d2d62a5efde9f8d055",
+					"size": 679,
+					"sourceHash": "ca49eed556111e099a6453811bc96d01ca836612c1ec495b87c9e1547d563666",
+					"status": "content"
+				},
+				"test/formatter/stringformatter.js": {
+					"match": false,
+					"packageHash": "9967861d93196d7484009173d23e54ca97066107995c1df20f288aa01a242e32",
+					"size": 1293,
+					"status": "missing-in-source"
+				},
+				"test/geocoder/datasciencetoolkitgeocoder.js": {
+					"match": false,
+					"packageHash": "9fc64632f43892dd4abed00ec7f56b08f437438fa8e78ac3ff1c13ce8944ff79",
+					"size": 5857,
+					"status": "missing-in-source"
+				},
+				"test/geocoder/freegeoipgeocoder.js": {
+					"match": false,
+					"packageHash": "b685077cb02cb3ada9045138f3304dfa8bc16979c1f44ccf3f954233a8287277",
+					"size": 3332,
+					"status": "missing-in-source"
+				},
+				"test/geocoder/googlegeocoder.js": {
+					"match": false,
+					"packageHash": "a657ba3ad0b4ed2e63b7f725bed69cc70dfa3bc18ed153b4c306b1658457770d",
+					"size": 9329,
+					"status": "missing-in-source"
+				},
+				"test/geocoder/mapquestgeocoder.js": {
+					"match": false,
+					"packageHash": "3a561d63836b674276949730ad10e0c0e412070dea2b104035cc19ce15eb4e0a",
+					"size": 2361,
+					"status": "missing-in-source"
+				},
+				"test/geocoder/openstreetmapgeocoder.js": {
+					"match": false,
+					"packageHash": "d2eba2d07786637ec617308082255b37872719d5f816d215f777d35f5ceb452a",
+					"size": 5014,
+					"status": "missing-in-source"
+				},
+				"test/geocoder.js": {
+					"match": false,
+					"packageHash": "71ec74081fe4e17d483de2098335a7794a960091c60944307560ad8473ad5e94",
+					"size": 1442,
+					"status": "missing-in-source"
+				},
+				"test/geocoderfactory.js": {
+					"match": false,
+					"packageHash": "d6689588306f6ae5fcb982919d6d9970eb1421da97584f0ed06fee6400b6fa03",
+					"size": 3799,
+					"status": "missing-in-source"
+				},
+				"test/httpadapter/httpadapter.js": {
+					"match": false,
+					"packageHash": "55abf2dc369fcdfeb20b2e5fc6e8ee5756854aac16effaf04acc52e548d2ac3b",
+					"size": 1293,
+					"status": "missing-in-source"
+				},
+				"test/httpadapter/requestifyadapter.js": {
+					"match": false,
+					"packageHash": "dfdab2fdaaca1960e92aac20b3eb3b3396c69c2fd0717230febdf0b0ef741104",
+					"size": 1426,
+					"status": "missing-in-source"
+				},
+				"test/mocha.opts": {
+					"match": false,
+					"packageHash": "fbc4b6572b40c3f5f94139665ac3f39f48a35e8ddad92523b90a706b6756c0d4",
+					"size": 27,
+					"status": "missing-in-source"
+				},
+				"test.js": {
+					"match": false,
+					"packageHash": "f0c54f91f3139f9ef931d8e8383cb4761e6eb3bd3fe4772cbf071233e5558dbe",
+					"size": 675,
+					"status": "missing-in-source"
+				},
+				".prettierrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENCE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/error/httperror.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/error/valueerror.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/abstractgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/agolgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/aplacegeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/geocodiogeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/heregeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/locationiqgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/mapboxgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/mapzengeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/nominatimmapquestgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/opencagegeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/opendatafrancegeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/openmapquestgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/pickpointgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/smartystreetsgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/teleportgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/tomtomgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/virtualearth.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/geocoder/yandexgeocoder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/httpadapter/fetchadapter.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 13,
+				"matchingFiles": 0,
+				"missingInPackage": 25,
+				"missingInSource": 17,
+				"score": 0,
+				"totalFiles": 55
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "bluebird",
+				"version": "3.7.2"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.7.0"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			}
+		]
+	}
+]
