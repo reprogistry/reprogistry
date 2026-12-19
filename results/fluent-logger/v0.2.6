@@ -1,0 +1,184 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T02:18:51.968Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fluent-logger@0.2.6",
+			"name": "fluent-logger",
+			"version": "0.2.6",
+			"location": "https://registry.npmjs.org/fluent-logger/-/fluent-logger-0.2.6.tgz",
+			"integrity": "sha512-VWWvzzoI5Qm+Mm4/EfWeWkwyTmsY+Ln7RHRqIHu46TDKjs9AZoCU6ltudRcStx9BSf21ccHrV8+LM7+9dhHxzA==",
+			"publishedAt": "2014-01-12T12:55:21.990Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.21"
+			},
+			"dependencies": {
+				"msgpack": ""
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/fluent/fluent-logger-node",
+			"spec": "github:fluent/fluent-logger-node#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,4 +1,6 @@\n+sudo: false\n language: node_js\n node_js:\n-  - 0.6\n-  - 0.8\n+  - \"6\"\n+  - \"8\"\n+  - \"10\"\n",
+					"match": false,
+					"packageHash": "070dffc7dc13bf0be3cefbef8f39ce015537ad397abb812e2cad8f1df9f459e1",
+					"size": 43,
+					"sourceHash": "d232a72f6189ac1ada9c09f253e24663d1f404243727101d27417dbf09c26114",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,66 +1,418 @@\n-# fluent-logger for node.js\n+# fluent-logger for Node.js\n \n-fluent-logger implementation for node.js inspired by [fluent-logger-python].\n+fluent-logger implementation for Node.js inspired by [fluent-logger-python].\n+\n+[![NPM](https://nodei.co/npm/fluent-logger.png?downloads=true&downloadRank=true)](https://nodei.co/npm/fluent-logger/)\n \n [![Build Status](https://secure.travis-ci.org/fluent/fluent-logger-node.png?branch=master,develop)](http://travis-ci.org/fluent/fluent-logger-node)\n \n ## Install\n \n     $ npm install fluent-logger\n-    \n+\n ## Prerequistes\n \n Fluent daemon should listen on TCP port.\n \n+Simple configuration is following:\n+\n+```aconf\n+<source>\n+  @type forward\n+  port 24224\n+</source>\n+\n+<match **.*>\n+  @type stdout\n+</match>\n+```\n+\n ## Usage\n \n-### Send an event record to fluentd\n+### Send an event record to Fluentd\n \n Singleton style\n \n-    var logger = require('fluent-logger')\n-    // The 2nd argument can be omitted. Here is a defualt value for options.\n-    logger.configure('tag', {\n-       host: 'localhost',  \n-       port: 24224,\n-       timeout: 3.0\n-    });\n-   \n-    // send an event record with 'tag.label'\n-    logger.emit('label', {record: 'this is a log'});\n-    \n+```js\n+var logger = require('fluent-logger')\n+// The 2nd argument can be omitted. Here is a default value for options.\n+logger.configure('tag_prefix', {\n+   host: 'localhost',\n+   port: 24224,\n+   timeout: 3.0,\n+   reconnectInterval: 600000 // 10 minutes\n+});\n+\n+// send an event record with 'tag.label'\n+logger.emit('label', {record: 'this is a log'});\n+```\n+\n Instance style\n \n-    var logger = require('fluent-logger').createFluentSender('tag', {\n-       host: 'localhost',  \n-       port: 24224,\n-       timeout: 3.0\n-    });\n-   \n+```js\n+var logger = require('fluent-logger').createFluentSender('tag_prefix', {\n+   host: 'localhost',\n+   port: 24224,\n+   timeout: 3.0,\n+   reconnectInterval: 600000 // 10 minutes\n+});\n+```\n \n The emit method has following signature\n \n-   .emit([label string], <record object>, [timestamp number/date], [callback function])\n+```js\n+.emit([label string], <record object>, [timestamp number/date], [callback function])\n+```\n \n Where only the `record` argument is required. If the label is set it will be\n appended to the configured tag.\n \n+### Disable automatic reconnect \n+Both Singleton and Instance style can disable automatic reconnect allowing the user to handle reconnect himself\n+```js\n+logger.configure('tag_prefix', {\n+   host: 'localhost',\n+   port: 24224,\n",
+					"match": false,
+					"packageHash": "33415021eb0f6e6030579bb8d178c37f234f09719a5f01574526c0c022e5ae9f",
+					"size": 1698,
+					"sourceHash": "d9bba5284cc5b5fc25dc6e9b3bbe5011bfa6497861fd5c8d6acb4ab1051666fc",
+					"status": "content"
+				},
+				"lib/index.js": {
+					"diff": "--- published/lib/index.js\n+++ rebuilt/lib/index.js\n@@ -1,31 +1,44 @@\n-var FluentSender = require('./sender').FluentSender;\n+'use strict';\n \n-var sender = new FluentSender('debug');\n+const FluentSender = require('./sender');\n+const EventTime = require('./event-time');\n+let sender = new FluentSender('debug');\n \n module.exports = {\n-  configure: function(tag, options){\n+  configure: function(tag, options) {\n     sender.end();\n     sender = new FluentSender(tag, options);\n+    sender._setupErrorHandler();\n+    // Optimization -- see note at end\n+    module.exports.emit = sender.emit.bind(sender);\n   },\n \n-  createFluentSender: function(tag, options){\n-    return new FluentSender(tag, options);\n+  createFluentSender: function(tag, options) {\n+    const _sender = new FluentSender(tag, options);\n+    _sender._setupErrorHandler();\n+    return _sender;\n   },\n \n   support: {\n-    log4jsAppender: function(tag, options){\n-      var log4jsSupport = require('../lib/log4js');\n-      return log4jsSupport.appender(tag, options);\n+    winstonTransport: function() {\n+      const transport = require('../lib/winston');\n+      return transport;\n     }\n-  }\n+  },\n+\n+  EventTime: EventTime\n };\n \n // delegate logger interfaces to default sender object\n-var methods = ['emit', 'end', 'addListener', 'on', 'once', 'removeListener', 'removeAllListeners'];\n-methods.forEach(function(attr, i){\n-  module.exports[attr] = function(){\n-    if( sender ){\n-      sender[attr].apply(sender, Array.prototype.slice.call(arguments));\n+const methods = ['end', 'addListener', 'on', 'once', 'removeListener', 'removeAllListeners', 'setMaxListeners', 'getMaxListeners'];\n+methods.forEach((attr, i) => {\n+  module.exports[attr] = function() {\n+    if (sender) {\n+      return sender[attr].apply(sender, arguments);\n     }\n+    return undefined;\n   };\n });\n+\n+// Export emit() directly so that calls to it can be inlined properly.\n+module.exports.emit = sender.emit.bind(sender);\n",
+					"match": false,
+					"packageHash": "f51700b0bfaa0c5765d88e0ddfc31eae391bc064a2c9a260b9cce3be702f4a7c",
+					"size": 822,
+					"sourceHash": "dc0d3a0cbb3943cf32c39a0c952993e56f53b5e1ce54049068f9dec7fc4160db",
+					"status": "content"
+				},
+				"lib/log4js.js": {
+					"match": false,
+					"packageHash": "279f7f3a01ddb24729c2353fa6178e856d8cbc08c2072a61fd61d46fa24c7a44",
+					"size": 1104,
+					"status": "missing-in-source"
+				},
+				"lib/sender.js": {
+					"diff": "--- published/lib/sender.js\n+++ rebuilt/lib/sender.js\n@@ -1,150 +1,603 @@\n-var util = require('util');\n-var EventEmitter = require('events').EventEmitter;\n-var pack = require('msgpack').pack;\n-var net = require('net');\n-\n-\n-function FluentSender(tag, options){\n-  options = options || {};\n-  this.tag = tag;\n-  this.host = options.host || 'localhost';\n-  this.port = options.port || 24224;\n-  this.timeout = options.timeout || 3.0;\n-  this.verbose = this.verbose || false;\n-  this._timeResolution = options.milliseconds ? 1 : 1000;\n-  this._socket = null;\n-  this._sendQueue  = [];    // queue for items waiting for being sent.\n-  this._sendQueueTail = -1;\n-  this._eventEmitter = new EventEmitter();\n-}\n+'use strict';\n+const EventEmitter = require('events').EventEmitter;\n+const msgpack = require('msgpack-lite');\n+const net = require('net');\n+const stream = require('stream');\n+const crypto = require('crypto');\n+const tls = require('tls');\n+const zlib = require('zlib');\n+const FluentLoggerError = require('./logger-error');\n+const EventTime = require('./event-time');\n+\n+const codec = msgpack.createCodec();\n+codec.addExtPacker(0x00, EventTime, EventTime.pack);\n+codec.addExtUnpacker(0x00, EventTime.unpack);\n+\n+class FluentSender {\n+  constructor(tag_prefix, options) {\n+    options = options || {};\n+    this._eventMode = options.eventMode || 'Message'; // Message, PackedForward, CompressedPackedForward\n+    if (!/^Message|PackedForward|CompressedPackedForward$/.test(this._eventMode)) {\n+      throw new FluentLoggerError.ConfigError('Unknown event mode: ' + this._eventMode);\n+    }\n+    this.tag_prefix = tag_prefix;\n+    this.host = options.host || 'localhost';\n+    this.port = options.port || 24224;\n+    this.path = options.path;\n+    this.timeout = options.timeout || 3.0;\n+    this.tls = !!options.tls;\n+    this.tlsOptions = options.tlsOptions || {};\n+    this.enableReconnect = typeof options.enableReconnect === 'boolean' ? options.enableReconnect : true;\n+    this.reconnectInterval = options.reconnectInterval || 600000; // Default is 10 minutes\n+    this.requireAckResponse = options.requireAckResponse;\n+    this.ackResponseTimeout = options.ackResponseTimeout || 190000; // Default is 190 seconds\n+    this.internalLogger = options.internalLogger || console;\n+    this._timeResolution = options.milliseconds ? 1 : 1000;\n+    this._socket = null;\n+    if (this._eventMode === 'Message') {\n+      this._sendQueue = []; // queue for items waiting for being sent.\n+      this._flushInterval = 0;\n+      this._messageQueueSizeLimit = options.messageQueueSizeLimit || 0;\n+    } else {\n+      this._sendQueue = new Map();\n+      this._flushInterval = options.flushInterval || 100;\n+      this._sendQueueSizeLimit = options.sendQueueSizeLimit || 8 * 1024 * 1024; // 8MiB\n+      this._sendQueueSize = 0;\n+      this._flushSendQueueTimeoutId = null;\n+      this._compressed = (this._eventMode === 'CompressedPackedForward');\n+    }\n+    this._eventEmitter = new EventEmitter();\n+    // options.security = { clientHostname: \"client.localdomain\", sharedKey: \"very-secret-shared-key\" }\n+    this.security = options.security || {\n+      clientHostname: null,\n+      sharedKey: null,\n+      username: '',\n+      password: ''\n+    };\n+    this.sharedKeySalt = crypto.randomBytes(16).toString('hex');\n+    // helo, pingpong, established\n+    this._status = null;\n+    this._connecting = false;\n+  }\n \n-FluentSender.prototype.emit = function(/*[label] <data>, [timestamp], [callback] */){\n-  var label, data, timestamp, callback;\n-  var args = Array.prototype.slice.call(arguments);\n-  // Label must be string always\n-  if (typeof args[0] === \"string\") label = args.shift();\n+  emit(/*[label] <data>, [timestamp], [callback] */a0, a1, a2, a3) {\n+    let label, data, timestamp, callback;\n+    let timestampOrCallback, cbArg;\n+    // Label must be string always\n+    // Data can be almost anything\n+    // Date can be either timestamp number or Date object\n+    // Last argument is an optional callback\n+    if (typeof a0 === 'string') {\n+      label = a0;\n+      data = a1;\n+      timestampOrCallback = a2;\n",
+					"match": false,
+					"packageHash": "b90815a792ee6d49039f3a6852f9cb3bd50aa51352295f54efc25030234f97fb",
+					"size": 3946,
+					"sourceHash": "6eef77857992d185cffb2c84efc4cf71415b850d2e95d25812f84f2074c735ea",
+					"status": "content"
+				},
+				"lib/testHelper.js": {
+					"diff": "--- published/lib/testHelper.js\n+++ rebuilt/lib/testHelper.js\n@@ -1,81 +1,210 @@\n-var net = require('net');\n-var fs = require('fs');\n-var msgpack = require('msgpack');\n-\n-function MockFluentdServer(){\n-  var self = this;\n-  this._port = null;\n-  this._received = [];\n-  this._clients  = {};\n-  this._server = net.createServer(function(socket){\n-    var clientKey = socket.remoteAddress + \":\" + socket.remotePort;\n-    self._clients[clientKey] = socket;\n-    socket.on('end', function(){\n-      delete(self._clients[clientKey]);\n-    });\n-    var ms = new msgpack.Stream(socket);\n-    ms.on('msg', function(m){\n-      self._received.push({\n-        tag: m[0],\n-        time: m[1],\n-        data: m[2]\n+'use strict';\n+const net = require('net');\n+const tls = require('tls');\n+const msgpack = require('msgpack-lite');\n+const crypto = require('crypto');\n+const zlib = require('zlib');\n+\n+class MockFluentdServer {\n+  constructor(options, tlsOptions) {\n+    this._port = null;\n+    this._options = options;\n+    this._tlsOptions = tlsOptions || {};\n+    this._received = [];\n+    this._clients  = {};\n+    this._state = null;\n+    this._nonce = null;\n+    this._userAuthSalt = null;\n+    let server = (socket) => {\n+      const clientKey = socket.remoteAddress + ':' + socket.remotePort;\n+      this._clients[clientKey] = socket;\n+      socket.on('end', () => {\n+        delete this._clients[clientKey];\n+      });\n+      const stream = msgpack.createDecodeStream();\n+      socket.pipe(stream).on('data', (m) => {\n+        if (this._state === 'pingpong') {\n+          const authResult = this._checkPing(m);\n+          socket.write(msgpack.encode(this._generatePong(authResult, this._nonce, this._options.security.sharedKey)));\n+          if (authResult.succeeded) {\n+            this._state = 'established';\n+          } else {\n+            socket.end();\n+          }\n+        } else if (this._state === 'established') {\n+          let entries = m[1];\n+          let options = null;\n+          if (entries instanceof Buffer) {\n+            options = m[2];\n+            if (options.compressed === 'gzip') {\n+              entries = zlib.gunzipSync(entries);\n+            }\n+            let s = msgpack.createDecodeStream();\n+            s.on('data', (data) => {\n+              let _time = data[0];\n+              let record = data[1];\n+              this._received.push({\n+                tag: m[0],\n+                data: record,\n+                options: options\n+              });\n+            });\n+            s.write(entries);\n+          } else {\n+            this._received.push({\n+              tag: m[0],\n+              time: m[1],\n+              data: m[2],\n+              options: m[3]\n+            });\n+            options = m[3];\n+          }\n+          if (this._options.requireAckResponse && options && options.chunk) {\n+            const response = {\n+              ack: options.chunk\n+            };\n+            socket.write(msgpack.encode(response));\n+          }\n+        }\n       });\n+    };\n+    let connectionEventType = 'connection';\n+    if (this._tlsOptions.tls) {\n+      connectionEventType = 'secureConnection';\n+      this._server = tls.createServer(this._tlsOptions, server);\n+    } else {\n+      this._server = net.createServer(server);\n",
+					"match": false,
+					"packageHash": "f8c7a5af6783d5f636a74704afb21621ae1ec9e8cc1ec4e9f3ed5a2bc0397684",
+					"size": 1979,
+					"sourceHash": "7ba41d3b7c0fb20b24444e7e312c4d078e60f492d8f190ba1e5e40b3f3bf7586",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,31 +1,51 @@\n {\n-    \"name\": \"fluent-logger\",\n-    \"version\": \"0.2.6\",\n-    \"main\": \"./lib/index.js\",\n-    \"scripts\": {\n-        \"test\": \"./node_modules/.bin/mocha -t 10000 --recursive\"\n+  \"name\": \"fluent-logger\",\n+  \"version\": \"3.4.1\",\n+  \"main\": \"./lib/index.js\",\n+  \"scripts\": {\n+    \"test\": \"mocha -t 10000 --recursive\",\n+    \"lint\": \"eslint .\"\n+  },\n+  \"author\": {\n+    \"name\": \"Yohei Sasaki\",\n+    \"email\": \"yssk22@gmail.com\",\n+    \"url\": \"http://github.com/yssk22\"\n+  },\n+  \"contributors\": [\n+    {\n+      \"name\": \"Eduardo Silva\",\n+      \"email\": \"eduardo@treasure-data.com\",\n+      \"url\": \"http://edsiper.linuxchile.cl\"\n     },\n-    \"author\": {\n-        \"name\": \"Yohei Sasaki\",\n-        \"email\": \"yssk22@gmail.com\",\n-        \"url\": \"http://github.com/yssk22\"\n-    },\n-    \"repository\": {\n-        \"type\": \"git\",\n-        \"url\": \"http://github.com/fluent/fluent-logger-node\"\n-    },\n-    \"dependencies\": {\n-        \"msgpack\": \"\"\n-    },\n-    \"devDependencies\": {\n-        \"mocha\": \"\",\n-        \"chai\": \"\",\n-        \"log4js\": \"\",\n-        \"async\": \"\"\n-    },\n-    \"licenses\": [{\n-        \"type\" : \"Apache\",\n-        \"url\"  : \"http://www.apache.org/licenses/LICENSE-2.0.html\"\n-    }],\n-    \"keywords\": [\"logger\", \"fluent\"]\n+    {\n+      \"name\": \"okkez\",\n+      \"email\": \"okkez000@gmail.com\",\n+      \"url\": \"http://okkez.net\"\n+    }\n+  ],\n+  \"repository\": {\n+    \"type\": \"git\",\n+    \"url\": \"https://github.com/fluent/fluent-logger-node\"\n+  },\n+  \"engines\": {\n+    \"node\": \">=6\"\n+  },\n+  \"dependencies\": {\n+    \"msgpack-lite\": \"*\"\n+  },\n+  \"devDependencies\": {\n+    \"async\": \"*\",\n+    \"chai\": \"*\",\n+    \"eslint\": \"^5.1.0\",\n+    \"eslint-plugin-node\": \"*\",\n+    \"mocha\": \"*\",\n+    \"selfsigned\": \"*\",\n+    \"winston\": \"*\"\n+  },\n+  \"license\": \"Apache-2.0\",\n+  \"keywords\": [\n+    \"logger\",\n+    \"fluent\",\n+    \"fluentd\"\n+  ]\n }\n",
+					"match": false,
+					"packageHash": "4ea53d7f9557cac4ad07ee92e02afac756fc069934f67d19ab2d142e2918d1b2",
+					"size": 745,
+					"sourceHash": "2d4326c6e49b268aedb0a8a17afedc95784c7e4b74072289f106fd27523d8f3b",
+					"status": "content"
+				},
+				"test/test.log4js.js": {
+					"match": false,
+					"packageHash": "7aae07c5e2ec923c2ed0dca1a7728ef5e2b88e74c4af9c80f3b789f645dabf97",
+					"size": 1364,
+					"status": "missing-in-source"
+				},
+				"test/test.sender.js": {
+					"diff": "--- published/test/test.sender.js\n+++ rebuilt/test/test.sender.js\n@@ -1,25 +1,57 @@\n-var expect = require('chai').expect;\n-var sender = require('../lib/sender');\n-var runServer = require('../lib/testHelper').runServer;\n-var async = require('async');\n-\n-describe(\"FluentSender\", function(){\n-  it('should send records', function(done){\n-    runServer(function(server, finish){\n-      var s1 = new sender.FluentSender('debug', { port: server.port });\n-      var emits = [];\n-      function emit(k){\n-        emits.push(function(done){ s1.emit('record', k, done); });\n+'use strict';\n+/* globals describe, it */\n+/* eslint brace-style: [\"error\", \"1tbs\", {\"allowSingleLine\": true}] */\n+/* eslint no-unused-vars: [\"error\", {\"args\": \"none\"}] */\n+/* eslint node/no-unpublished-require: [\"error\", {\"allowModules\": [\"async\", \"chai\"]}] */\n+const expect = require('chai').expect;\n+const FluentSender = require('../lib/sender');\n+const EventTime = require('../lib/event-time');\n+const runServer = require('../lib/testHelper').runServer;\n+const stream = require('stream');\n+const async = require('async');\n+const EventEmitter = require('events').EventEmitter;\n+const msgpack = require('msgpack-lite');\n+\n+const codec = msgpack.createCodec();\n+codec.addExtPacker(0x00, EventTime, EventTime.pack);\n+codec.addExtUnpacker(0x00, EventTime.unpack);\n+\n+let doTest = (tls) => {\n+  let serverOptions = {};\n+  let clientOptions = {};\n+  if (tls) {\n+    /* eslint-disable-next-line node/no-unpublished-require */\n+    const selfsigned = require('selfsigned');\n+    const attrs = [{ name: 'commonName', value: 'foo.com' }];\n+    const pems = selfsigned.generate(attrs, { days: 365 });\n+    serverOptions = { tls: true, key: pems.private, cert: pems.cert, ca: pems.cert };\n+    clientOptions = { tls: true, tlsOptions: { rejectUnauthorized: false } };\n+  }\n+  it('should throw error', (done) => {\n+    try {\n+      new FluentSender('debug', Object.assign({}, clientOptions, { eventMode: 'Unknown' }));\n+    } catch (e) {\n+      expect(e.message).to.be.equal('Unknown event mode: Unknown');\n+      done();\n+    }\n+  });\n+\n+  it('should send records', (done) => {\n+    runServer({}, serverOptions, (server, finish) => {\n+      const s1 = new FluentSender('debug', Object.assign({}, clientOptions, { port: server.port }));\n+      const emits = [];\n+      function emit(k) {\n+        emits.push((done) => { s1.emit('record', k, done); });\n       }\n-      for(var i=0; i<10; i++){\n-        emit(i);\n+      for (let i = 0; i < 10; i++) {\n+        emit({ number: i });\n       }\n-      emits.push(function(){\n-        finish(function(data){\n+      emits.push(() => {\n+        finish((data) => {\n           expect(data.length).to.be.equal(10);\n-          for(var i=0; i<10; i++){\n-            expect(data[i].tag).to.be.equal(\"debug.record\");\n-            expect(data[i].data).to.be.equal(i);\n+          for (let i = 0; i < 10; i++) {\n+            expect(data[i].tag).to.be.equal('debug.record');\n+            expect(data[i].data.number).to.be.equal(i);\n           }\n           done();\n         });\n@@ -28,59 +60,105 @@\n     });\n   });\n \n-  it('should raise error when connection fails', function(done){\n-    var s = new sender.FluentSender('debug', {\n+  it('should emit connect event', (done) => {\n+    runServer({}, serverOptions, (server, finish) => {\n+      const s = new FluentSender('debug', Object.assign({}, clientOptions, {port: server.port}));\n+      let called = false;\n+      s.on('connect', () => {\n+        called = true;\n+      });\n+      s.emit({message: '1st message'}, () => {\n+        finish((data) => {\n+          expect(called).to.equal(true);\n+          done();\n+        });\n+      });\n+    });\n+  });\n",
+					"match": false,
+					"packageHash": "a1a58977a1cc3f81f60f87d0cec8fe1c65690df55e3fae456073f1aee85ffc46",
+					"size": 7992,
+					"sourceHash": "4552de6556ea8d8aeae8608b17a4002a68e8d1221855f4b4e8a1bda7da01a360",
+					"status": "content"
+				},
+				".eslintrc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/winston/data/fluentd.d/fluent.conf": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/winston/docker-compose.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/winston/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/event-time.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/logger-error.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/winston.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test.event-time.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test.winston.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 7,
+				"matchingFiles": 1,
+				"missingInPackage": 11,
+				"missingInSource": 3,
+				"score": 0.045454545454545456,
+				"totalFiles": 22
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "event-lite",
+				"version": "1.0.2"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "int64-buffer",
+				"version": "1.1.3"
+			},
+			{
+				"name": "isarray",
+				"version": "2.0.5"
+			},
+			{
+				"name": "msgpack-lite",
+				"version": "0.2.4"
+			}
+		]
+	}
+]

@@ -1,0 +1,126 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T02:20:24.864Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "fluent-logger@0.0.1",
+			"name": "fluent-logger",
+			"version": "0.0.1",
+			"location": "https://registry.npmjs.org/fluent-logger/-/fluent-logger-0.0.1.tgz",
+			"integrity": "sha512-+H1VZbH3tSLoc08DUktxDnHFyusrenuCLaKHO51NFcpXU7W5RAK2VabIbTh0cvtapkxEBMR2F14mDW5PSxHwuA==",
+			"publishedAt": "2011-10-07T14:41:16.089Z",
+			"publishedWith": {
+				"node": "v0.4.5",
+				"npm": "1.0.27"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/yssk22/fluent-logger-node.git",
+			"spec": "github:yssk22/fluent-logger-node#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,34 +1,3 @@\n-fluent-logger for node.js\n-=====================================================================\n+*This repository was moved to the one under the official fluentd project!*\n \n-Install\n----------------------------------------------------------------------\n-\n-    $ npm install fluent-logger\n-    \n-Prerequistes\n----------------------------------------------------------------------\n-\n-Fluent daemon should listen on TCP port.\n-\n-Usage\n----------------------------------------------------------------------\n-\n-Send an event record to fluentd\n-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n-\n-   var logger = require('fluent-logger')\n-   // The 2nd argument can be omitted. Here is a defualt value for options.\n-   logger.configure('tag', {\n-      host: 'localhost',  \n-      port: 24224\n-      timeout: 3.0\n-   });\n-   \n-   // send an event record with 'tag.label'\n-   logger.emit('label', {record: 'this is a log'});\n-\n-License\n----------------------------------------------------------------------\n-\n-Apache License, Version 2.0\n+https://github.com/fluent/fluent-logger-node\n",
+					"match": false,
+					"packageHash": "64d3e2a2b3eea1894321d6bcd0e3820a866bf484a37a9cb147f84e43e3c47dbe",
+					"size": 945,
+					"sourceHash": "8f7cbd626ad2b314daadd5b59015459740b053a5aabac12e2bf2f3001eaee782",
+					"status": "content"
+				},
+				"lib/index.js": {
+					"diff": "--- published/lib/index.js\n+++ rebuilt/lib/index.js\n@@ -18,5 +18,12 @@\n \n   createFluentSender: function(tag, options){\n     return new FluentSender(tag, options);\n+  },\n+\n+  support: {\n+    log4jsAppender: function(options){\n+      var log4jsSupport = require('../lib/log4js');\n+      return log4jsSupport.appender(options);\n+    }\n   }\n }\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "e7e7413f8a63b97ec948f5be5f2e4f6f722a64543b631f530f5f4aa778af261b",
+					"size": 466,
+					"sourceHash": "feead1dfe832dcc95fef34cddb5ae74eb7540cccf828d0f7a69359f52410d476",
+					"status": "content"
+				},
+				"lib/sender.js": {
+					"diff": "--- published/lib/sender.js\n+++ rebuilt/lib/sender.js\n@@ -1,6 +1,6 @@\n var util = require('util');\n var EventEmitter = require('events').EventEmitter;\n-var pack = require('../vendor/uupa-js/msgpack').pack;\n+var pack = require('msgpack').pack;\n var net = require('net');\n \n \n@@ -11,21 +11,21 @@\n   this.port = options.port || 24224;\n   this.timeout = options.timeout || 3.0;\n   this.verbose = this.verbose || false;\n+  this._timeResolution = options.milliseconds ? 1 : 1000;\n   this._socket = null;\n-  this._queue  = [];\n-  this._queueTail = -1;\n+  this._sendQueue  = [];    // queue for items waiting for being sent.\n+  this._sendQueueTail = -1;\n   this._eventEmitter = new EventEmitter();\n }\n-// util.inherits(FluentSender, EventEmitter);\n \n FluentSender.prototype.emit = function(label, data, callback){\n   var self = this;\n   var item = self._makePacketItem(label, data);\n   item.callback = callback;\n-  self._queue.push(item);\n-  self._queueTail++;\n+  self._sendQueue.push(item);\n+  self._sendQueueTail++;\n   self._connect(function(){\n-    self._sendQueue();\n+    self._flushSendQueue();\n   });\n };\n \n@@ -35,14 +35,18 @@\n   };\n });\n \n-FluentSender.prototype.end = function(label, data){\n+FluentSender.prototype.end = function(label, data, callback){\n   var self = this;\n   if( (label != null && data != null) ){\n     self.emit(label, data, function(err){\n       self._close();\n+      callback && callback(err);\n     });\n   }else{\n-    self._close();\n+    process.nextTick(function(){\n+      self._close();\n+      callback && callback(err);\n+    });\n   }\n };\n \n@@ -57,7 +61,7 @@\n FluentSender.prototype._makePacketItem = function(label, data, callback){\n   var self = this;\n   var tag = [self.tag, label].join('.');\n-      var time = (new Date()).getTime();\n+  var time = (new Date()).getTime() / this._timeResolution;\n   var packet = [tag, time, data];\n   return {\n     packet: pack(packet),\n@@ -83,25 +87,28 @@\n       callback();\n     });\n   }else{\n-    callback();\n+    process.nextTick(function(){\n+      callback();\n+    });\n   }\n };\n \n-FluentSender.prototype._sendQueue = function(){\n+FluentSender.prototype._flushSendQueue = function(){\n   var self = this;\n-  var pos = self._queue.length - self._queueTail - 1;\n-  var item = self._queue[pos];\n+  var pos = self._sendQueue.length - self._sendQueueTail - 1;\n+  var item = self._sendQueue[pos];\n   if( item === undefined ){\n     // nothing written;\n   }else{\n-    self._queueTail--;\n+    self._sendQueueTail--;\n+    self._sendQueue.shift();\n     self._socket.write(new Buffer(item.packet), function(){\n-      self._queue.shift();\n-      self._sendQueue();\n-      process.nextTick(function(){\n-        item.callback && item.callback();\n-      });\n+      item.callback && item.callback();\n+    });\n",
+					"match": false,
+					"packageHash": "f4d9eefa4f13875b681bbf81995bd9b0e5cf25d1c1b63128cfdeafcb6aeba371",
+					"size": 2736,
+					"sourceHash": "101a349ee99e8584238c3780cd01d88555e17ef947a556a9dc59cdb4869a29cd",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,10 @@\n {\n     \"name\": \"fluent-logger\",\n-    \"version\": \"0.0.1\",\n+    \"version\": \"0.2.0\",\n     \"main\": \"./lib/index.js\",\n+    \"scripts\": {\n+        \"test\": \"./node_modules/.bin/mocha --recursive\"\n+    },\n     \"author\": {\n         \"name\": \"Yohei Sasaki\",\n         \"email\": \"yssk22@gmail.com\",\n@@ -11,5 +14,14 @@\n         \"type\": \"git\",\n         \"url\": \"http://github.com/yssk22/fluent-logger-node\"\n     },\n+    \"dependencies\": {\n+        \"msgpack\": \"\"\n+    },\n+    \"devDependencies\": {\n+        \"mocha\": \"\",\n+        \"chai\": \"\",\n+        \"log4js\": \"\",\n+        \"async\": \"\"\n+    },\n     \"keywords\": [\"logger\", \"fluent\"]\n-}\n\\ No newline at end of file\n+}\n",
+					"match": false,
+					"packageHash": "a88cac9e40ad0f5d92eced7ad1f8524541b48bb4e37c9ee2144b8fd4df327e1a",
+					"size": 368,
+					"sourceHash": "b457e6cd74c63de6da1234f38cf20933716943be79421aa04065a0a28850d653",
+					"status": "content"
+				},
+				"test/fluent-config/fluent.conf": {
+					"match": false,
+					"packageHash": "0f20bb1e0bed3c09de2693ba6e485c0ed389c209426869dbe7c3fd797c438847",
+					"size": 114,
+					"status": "missing-in-source"
+				},
+				"test/test.sender.js": {
+					"diff": "--- published/test/test.sender.js\n+++ rebuilt/test/test.sender.js\n@@ -1,91 +1,85 @@\n-var assert = require('assert');\n+var expect = require('chai').expect;\n var sender = require('../lib/sender');\n+var runServer = require('../lib/testHelper').runServer;\n+var async = require('async');\n \n-module.exports = {\n-  \"test send object\": function(){\n-    var s = new sender.FluentSender('debug');\n-    s.end('test send object', {\n-      string: 'a',\n-      number: 1,\n-      object: {\n-        a: 'b'\n-      },\n-      array: [1,2,3],\n-      bool: true,\n-      null: null,\n-      undefined: undefined\n-    }, function(err){\n-      assert.isNull(err);\n-    });\n-  },\n-\n-  \"test once\": function(){\n-    var s = new sender.FluentSender('debug');\n-    s.end('test once', 'test once', function(){\n-      assert.eql(s._queueTail.length, 0);\n-    });\n-    assert.eql(s._queue.length, 1);\n-  },\n-\n-  \"test many\": function(){\n-    var s = new sender.FluentSender('debug');\n-    s.emit('test many', 'test many1', function(){\n-      s.emit('test many', 'test many2', function(){\n-        s.end();\n+describe(\"FluentSender\", function(){\n+  it('should send records', function(done){\n+    runServer(function(server, finish){\n+      var s1 = new sender.FluentSender('debug', { port: server.port });\n+      var emits = [];\n+      function emit(k){\n+        emits.push(function(done){ s1.emit('record', k, done); });\n+      }\n+      for(var i=0; i<10; i++){\n+        emit(i);\n+      }\n+      emits.push(function(){\n+        finish(function(data){\n+          expect(data.length).to.be.equal(10);\n+          for(var i=0; i<10; i++){\n+            expect(data[i].tag).to.be.equal(\"debug.record\");\n+            expect(data[i].data).to.be.equal(i);\n+          }\n+          done();\n+        });\n       });\n+      async.series(emits);\n     });\n-  },\n-\n-  \"test many async\": function(){\n-    var s = new sender.FluentSender('debug');\n-    var order = -1;\n-    s.emit('test many async', 'test many' + (++order), function(){\n-      assert.eql(order, 2);\n-      order--;\n-    });\n+  });\n \n-    s.emit('test many async', 'test many' + (++order), function(){\n-      assert.eql(order, 1);\n-      order--;\n-    });;\n-\n-    s.emit('test many async', 'test many' + (++order), function(){\n-      assert.eql(order, 0);\n-      order--;\n-      s.end();\n-    });;\n-    assert.eql(s._queue.length, 3);\n-  },\n-\n-\n-  \"test connection error\": function(){\n+  it('should raise error when connection fails', function(done){\n     var s = new sender.FluentSender('debug', {\n       host: 'localhost',\n       port: 65535\n     });\n     s.on('error', function(err){\n-      assert.eql(err.code, 'ECONNREFUSED');\n-      assert.eql(s._queue.length, 1);\n+      expect(err.code).to.be.equal('ECONNREFUSED');\n+      done();\n     });\n",
+					"match": false,
+					"packageHash": "1ff2b844bb3fb68e73eaf0ef4a719ea56711d95d3e40a3a94095178951e98a27",
+					"size": 2178,
+					"sourceHash": "78513c076f98644c092ee6796453080d7d3df68e76e174074c6c4a7278934f92",
+					"status": "content"
+				},
+				"vendor/uupa-js/a.js": {
+					"match": false,
+					"packageHash": "d5377417cd8cbef7bd4cded65727afc67326ec1a5a8a0142fe4bc311d1ebcb66",
+					"size": 24469,
+					"status": "missing-in-source"
+				},
+				"vendor/uupa-js/msgpack.js": {
+					"match": false,
+					"packageHash": "3db4a4a24753492c9b075abe49093ea6fdde64500fe1729dd9583e3d17dfd2c3",
+					"size": 5817,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/log4js.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/testHelper.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test.log4js.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 5,
+				"matchingFiles": 0,
+				"missingInPackage": 4,
+				"missingInSource": 3,
+				"score": 0,
+				"totalFiles": 12
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "msgpack",
+				"version": "1.0.3"
+			},
+			{
+				"name": "nan",
+				"version": "2.30.0"
+			}
+		]
+	}
+]
