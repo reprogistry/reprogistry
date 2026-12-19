@@ -1,0 +1,193 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T01:22:48.193Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "motion@0.2.0",
+			"name": "motion",
+			"version": "0.2.0",
+			"location": "https://registry.npmjs.org/motion/-/motion-0.2.0.tgz",
+			"integrity": "sha512-11OwHKU+HdaMaXMN5rm8nHKlGPHNXaeOwVSYw05ZaAAr6NwpaZRmGKI2xhfSjtk2OTkRxsdKFsIDWeoBDETzKA==",
+			"publishedAt": "2014-01-05T05:49:26.656Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.21"
+			},
+			"dependencies": {
+				"ttq": "~0.1.1",
+				"im-decode": "~0.1.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/mmaelzer/motion",
+			"spec": "github:mmaelzer/motion#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				"example/motionstream-example.js": {
+					"diff": "--- published/example/motionstream-example.js\n+++ rebuilt/example/motionstream-example.js\n@@ -18,13 +18,8 @@\n var consumer = new MjpegConsumer();\n var motion = new MotionStream();\n \n-var username = \"admin\";\n-var password = \"password\";\n var options = {\n-  url: \"http://192.168.1.5/videostream.cgi\",\n-  headers: {\n-    'Authorization': 'Basic ' + new Buffer(username + ':' + password).toString('base64')\n-  }  \n+  url: 'http://rax1.bsn.net/mjpg/video.mjpg?streamprofile=Balanced'\n };\n \n-request(options).pipe(consumer).pipe(motion).pipe(writer);\n\\ No newline at end of file\n+request(options).pipe(consumer).pipe(motion).pipe(writer);\n",
+					"match": false,
+					"packageHash": "b55808af4c4e17726d6800c4ed6abc725cf229ca91b5a29e9736f04d5c22d297",
+					"size": 730,
+					"sourceHash": "67887fe83c1325d9dce0673a1c3709b909b45bda50b7b41dbf15e2c81e394b11",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1 +1,2 @@\n-module.exports = require('./lib/motion');\n+module.exports.Motion = require('./lib/motion');\n+module.exports.Stream = require('./lib/motionstream');\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "6faf87cd375c1edce03c208a03a60af386a12abc90f39924ab9029becc859b7b",
+					"size": 42,
+					"sourceHash": "d76a248fabe7816aaf1676ead16c153867ea701d47cbe5da650fe548dc717429",
+					"status": "content"
+				},
+				"lib/motion.js": {
+					"diff": "--- published/lib/motion.js\n+++ rebuilt/lib/motion.js\n@@ -67,7 +67,6 @@\n  *  @return {Number}\n  */\n MotionDetection.prototype.diff = function(img1, img2) {\n-  if (img1.length !== img2.length) return null;\n   var i = 0;\n   var changed = 0;\n   while (i < (img1.length * 0.25)) {    \n@@ -94,4 +93,4 @@\n  */\n function threshold(value, minValue) {\n   return (value > minValue) ? 0xFF : 0;\n-}\n\\ No newline at end of file\n+}\n",
+					"match": false,
+					"packageHash": "eca11efdf70bab57870a37a360391e5de28f93b0deedd3dc5932016a07e16a2d",
+					"size": 2627,
+					"sourceHash": "07183d4ba7820d386f314b6332a64dc9ef3e1af0ca9e58d7f604cf2aae7b20b5",
+					"status": "content"
+				},
+				"lib/motionstream.js": {
+					"diff": "--- published/lib/motionstream.js\n+++ rebuilt/lib/motionstream.js\n@@ -1,16 +1,20 @@\n var Motion = require('./motion');\n var decode = require('im-decode');\n var TimedQueue = require('ttq');\n+var util = require('util');\n \n function MotionStream(options) {\n   options = options || {};\n \n-  this.prebuf = options.prebuffer || 2;\n-  this.postbuf = options.postbuffer || 2;\n+  this.minimumMotion = options.minimumMotion || 2;\n+\n+  this.prebuf = (options.prebuffer || 4) + this.minimumMotion;\n+  this.postbuf = options.postbuffer || 4;\n \n   this.preframes = [];\n   this.postframes = [];\n   this.nomotion = 0;\n+  this.foundMotion = 0;\n \n   this.resolution = options.resolution;\n   this.interval = options.interval || 1000;\n@@ -32,8 +36,14 @@\n   this.readable = true;\n   this.writable = true;\n };\n-require('util').inherits(MotionStream, require('stream'));\n+util.inherits(MotionStream, require('stream'));\n \n+/**\n+ *  TimeTestQueue test callback to determine whether motion was found\n+ *  in the array of frames \n+ *  @param {Array.<Object>} frames\n+ *  @param {Function(Boolean)} done\n+ */\n MotionStream.prototype.queueTest = function(frames, done) {\n   if (!frames || frames.length < 1) {\n     process.nextTick(function() { done(false); });\n@@ -45,30 +55,80 @@\n   }).bind(this));\n };\n \n+/**\n+ *  On TimeTestQueue fail, cache frames as the prebuffer \n+ *  @param {Array.<Object>} frames\n+ */\n MotionStream.prototype.queueFail = function(frames) {\n   if (this.postBuffering()) {\n     frames.forEach(this.sendFrame, this);\n   } else {\n-    this.preframes.unshift(frames);\n-    this.preframes = this.preframes.slice(0, \n-        Math.max(Math.floor(this.prebuf*1000 / this.interval), 1));\n+    this.cacheFrames(frames);\n   }\n+  this.foundMotion = 0;\n+};\n+\n+MotionStream.prototype.cacheFrames = function(frames) {\n+  this.preframes.unshift(frames);\n+  this.preframes = this.preframes.slice(0, this.prebufferCap());\n+};\n+\n+/**\n+ *  Get the prebuffer size\n+ *  @return {Number} \n+ */\n+MotionStream.prototype.prebufferCap = function() {\n+  return Math.max(Math.floor(this.prebuf*1000 / this.interval), 1);\n };\n \n+/**\n+ *  On TimeTestQueue success, write frames with any prebuffered frames\n+ *  @param {Array.<Object>} frames\n+ */\n MotionStream.prototype.queueSuccess = function(frames) {\n-  [].concat.apply([], this.preframes.reverse()).concat(frames).forEach(this.sendFrame, this);\n-  this.preframes.length = 0;\n+  if (++this.foundMotion >= this.minimumMotion) {\n+    this.withPrebuffer(frames).forEach(this.sendFrame, this);\n+    // clear the frame cache\n+    this.preframes.length = 0;  \n+  } else {\n+    this.cacheFrames(frames);\n+  }\n   this.nomotion = 0;\n };\n \n+/**\n+ *  Concat frames onto prebuffer frames\n+ *  @param {Array.<Object>} frames\n+ *  @return {Array.<Object>}\n+ */\n+MotionStream.prototype.withPrebuffer = function(frames) {\n+  return [].concat.apply([], this.preframes.slice(0).reverse()).concat(frames);\n+};\n+\n",
+					"match": false,
+					"packageHash": "81c7414bf6a2699f94b1524a554466176c8d15a7c072d29bd45fd9a633536a0a",
+					"size": 2131,
+					"sourceHash": "f0176023d2d38672cea1291113e0643010acb16c7f359ebc505a8ce6bcc39814",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,7 @@\n {\n-  \"name\": \"motion\",\n-  \"version\": \"0.2.0\",\n-  \"description\": \"A node.js motion detection library written in JavaScript\",\n+  \"name\": \"motion-detect\",\n+  \"version\": \"0.2.5\",\n+  \"description\": \"A node.js motion detection library that supports node.js streams\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n     \"test\": \"mocha\"\n@@ -21,18 +21,19 @@\n     \"streams\"\n   ],\n   \"author\": \"Mike Maelzer <mmaelzer@gmail.com>\",\n-  \"license\": \"BSD\",\n+  \"license\": \"MIT\",\n   \"bugs\": {\n     \"url\": \"https://github.com/mmaelzer/motion/issues\"\n   },\n   \"homepage\": \"https://github.com/mmaelzer/motion\",\n   \"dependencies\": {\n-    \"ttq\": \"~0.1.1\",\n-    \"im-decode\": \"~0.1.0\"\n+    \"im-decode\": \"~0.1.0\",\n+    \"inkjet\": \"^1.2.0\",\n+    \"ttq\": \"~0.1.1\"\n   },\n   \"devDependencies\": {\n     \"request\": \"~2.30.0\",\n-    \"mjpeg-consumer\": \"~0.3.1\",\n-    \"file-on-write\": \"~0.2.0\"\n+    \"mjpeg-consumer\": \"~1.1.0\",\n+    \"file-on-write\": \"~1.1.1\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "431e7ef9d845ce3c2fb2873d1858c203aa9714973d732c528578f5e771e62191",
+					"size": 793,
+					"sourceHash": "eeac662033e4aba846d9e24be2a4769959b5044b36b189579fe2a3b80904cb8a",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,35 +1,85 @@\n Motion\n ======\n   \n-A node.js motion detection library written in JavaScript.\n+A node.js motion detection library that supports node.js streams.  \n   \n+Using motion streams requires [ImageMagick](http://www.imagemagick.org) CLI tools to be installed. There's plenty of ways to install ImageMagick, choose what's right for you.\n   \n-## Install\n+Install\n+------------\n \n ```\n-npm install motion\n-```  \n+npm install motion-detect\n+```\n+\n+\n+Motion Stream\n+------------\n+Write images of any format to a motion stream, and the motion stream will emit, if motion is detected, objects of the format `{ time: 1394600350750, data: <Buffer ...> }` where `time` is the moment the motion stream received the frame.\n+\n+### Usage\n+\n+```javascript\n+var request = require(\"request\");\n+var MjpegConsumer = require(\"mjpeg-consumer\");\n+var MotionStream = require(\"motion-detect\").Stream;\n+var FileOnWrite = require(\"file-on-write\");\n+\n+var writer = new FileOnWrite({ \n+  path: './video',\n+  ext: '.jpg',\n+  filename: function(image) {\n+    return image.time;\n+  },\n+  transform: function(image) {\n+    return image.data;\n+  },\n+  sync: true\n+});\n+\n+var consumer = new MjpegConsumer();\n+var motion = new MotionStream();\n+\n+var username = \"admin\";\n+var password = \"password\";\n+var options = {\n+  url: \"http://192.168.1.5/videostream.cgi\",\n+  headers: {\n+    'Authorization': 'Basic ' + new Buffer(username + ':' + password).toString('base64')\n+  }  \n+};\n+\n+request(options).pipe(consumer).pipe(motion).pipe(writer);\n+```\n   \n+### Stream Options\n+* **minimumMotion**: Number : default `2` : The minimum number of seconds of motion required before emitting data\n+* **prebuffer**: Number : default `4` : The motion stream will cache and emit the prebuffer number of seconds of images prior to motion occurring.\n+* **postbuffer**: Number : default `4` : The motion stream will emit the postbuffer number of seconds of images after motion occurs.\n+\n   \n-## Usage\n+Motion Object\n+-------------\n+\n+### Usage\n \n ```javascript\n-var Motion = require('motion');\n+var Motion = require('motion-detect').Motion;\n var motion = new Motion();\n var hasMotion = motion.detect(image1, image2);\n ```\n   \n   \n-## Methods\n+### Methods\n   \n-### detect(image1, [image2])\n+#### detect(image1, [image2])\n * image1 `Array` of `Number`\n * image2 (optional): `Array` of `Number`\n   \n Detect is called with one or two flat arrays of RGBA values. If called with one parameter, detect will use the last `image1` as `image2`.\n   \n ```javascript\n-var Motion = require('motion');\n+var Motion = require('motion-detect').Motion;\n var motion = new Motion();\n   \n // img1, img2, img3, img4 created ... \n@@ -52,7 +102,7 @@\n ```\n   \n",
+					"match": false,
+					"packageHash": "3bb27fdc09f81833fa7803192a27b7b95996858e72bd665cd3b7e94b63401033",
+					"size": 1626,
+					"sourceHash": "37336b0c3bdc3a80cb0daeecc650e42a6c03fd915eb0b054fefb67dbd9399f78",
+					"status": "content"
+				},
+				"test/motion-test.js": {
+					"diff": "--- published/test/motion-test.js\n+++ rebuilt/test/motion-test.js\n@@ -1,5 +1,5 @@\n var assert = require('assert');\n-var Motion = require('../index');\n+var Motion = require('../index').Motion;\n \n var IMG1 = [128,128,128,255,128,128,128,255,64,64,64,255,255,255,255,255];\n var IMG2 = [96,96,96,255,128,128,128,255,64,64,64,255,255,255,255,255];\n",
+					"match": false,
+					"packageHash": "17ce20e916072febb377e6235f381db12e26a7910cd1d337dd30f7496891ba12",
+					"size": 1458,
+					"sourceHash": "d0163662f4119702c4c044c2183ec401a788c924069ecd3c437c6e3810a0be8a",
+					"status": "content"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 7,
+				"matchingFiles": 0,
+				"missingInPackage": 1,
+				"missingInSource": 1,
+				"score": 0,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "im-decode",
+				"version": "0.1.2"
+			},
+			{
+				"name": "imageinfo",
+				"version": "1.0.4"
+			},
+			{
+				"name": "inkjet",
+				"version": "1.2.0"
+			},
+			{
+				"name": "lodash._basecallback",
+				"version": "3.3.1"
+			},
+			{
+				"name": "lodash._baseeach",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash._basefind",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._basefindindex",
+				"version": "3.6.0"
+			},
+			{
+				"name": "lodash._baseisequal",
+				"version": "3.0.7"
+			},
+			{
+				"name": "lodash._bindcallback",
+				"version": "3.0.1"
+			},
+			{
+				"name": "lodash._getnative",
+				"version": "3.9.1"
+			},
+			{
+				"name": "lodash.find",
+				"version": "3.2.1"
+			},
+			{
+				"name": "lodash.isarguments",
+				"version": "3.1.0"
+			},
+			{
+				"name": "lodash.isarray",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash.istypedarray",
+				"version": "3.0.6"
+			},
+			{
+				"name": "lodash.keys",
+				"version": "3.1.2"
+			},
+			{
+				"name": "lodash.pairs",
+				"version": "3.0.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "ttq",
+				"version": "0.1.2"
+			},
+			{
+				"name": "webworkify",
+				"version": "1.5.0"
+			}
+		]
+	}
+]

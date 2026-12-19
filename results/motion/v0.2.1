@@ -1,0 +1,1139 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T01:18:39.575Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "motion@0.2.1",
+			"name": "motion",
+			"version": "0.2.1",
+			"location": "https://registry.npmjs.org/motion/-/motion-0.2.1.tgz",
+			"integrity": "sha512-NGdp9nUPj7fSaB8Y0FyJ/sqgc3RN0rQqQ29mdSCfiH23ASgEH6Uv/tZemt/WSv+EJypTsH/MQNGU6wvBETLp1g==",
+			"publishedAt": "2014-01-09T04:28:37.901Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.3.21"
+			},
+			"dependencies": {
+				"ttq": "~0.1.1",
+				"im-decode": "~0.1.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/mmaelzer/motion",
+			"spec": "github:mmaelzer/motion#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				"example/motionstream-example.js": {
+					"diff": "--- published/example/motionstream-example.js\n+++ rebuilt/example/motionstream-example.js\n@@ -18,13 +18,8 @@\n var consumer = new MjpegConsumer();\n var motion = new MotionStream();\n \n-var username = \"admin\";\n-var password = \"sweety\";\n var options = {\n-  url: \"http://192.168.7.6/videostream.cgi\",\n-  headers: {\n-    'Authorization': 'Basic ' + new Buffer(username + ':' + password).toString('base64')\n-  }  \n+  url: 'http://rax1.bsn.net/mjpg/video.mjpg?streamprofile=Balanced'\n };\n \n-request(options).pipe(consumer).pipe(motion).pipe(writer);\n\\ No newline at end of file\n+request(options).pipe(consumer).pipe(motion).pipe(writer);\n",
+					"match": false,
+					"packageHash": "2a0da99cc782ac749bd4bbae5501d4231870b53fff4a53641f7d41778ab91075",
+					"size": 728,
+					"sourceHash": "67887fe83c1325d9dce0673a1c3709b909b45bda50b7b41dbf15e2c81e394b11",
+					"status": "content"
+				},
+				"lib/motion.js": {
+					"diff": "--- published/lib/motion.js\n+++ rebuilt/lib/motion.js\n@@ -67,7 +67,6 @@\n  *  @return {Number}\n  */\n MotionDetection.prototype.diff = function(img1, img2) {\n-  if (img1.length !== img2.length) return null;\n   var i = 0;\n   var changed = 0;\n   while (i < (img1.length * 0.25)) {    \n@@ -94,4 +93,4 @@\n  */\n function threshold(value, minValue) {\n   return (value > minValue) ? 0xFF : 0;\n-}\n\\ No newline at end of file\n+}\n",
+					"match": false,
+					"packageHash": "eca11efdf70bab57870a37a360391e5de28f93b0deedd3dc5932016a07e16a2d",
+					"size": 2627,
+					"sourceHash": "07183d4ba7820d386f314b6332a64dc9ef3e1af0ca9e58d7f604cf2aae7b20b5",
+					"status": "content"
+				},
+				"lib/motionstream.js": {
+					"diff": "--- published/lib/motionstream.js\n+++ rebuilt/lib/motionstream.js\n@@ -6,12 +6,15 @@\n function MotionStream(options) {\n   options = options || {};\n \n-  this.prebuf = options.prebuffer || 2;\n-  this.postbuf = options.postbuffer || 2;\n+  this.minimumMotion = options.minimumMotion || 2;\n+\n+  this.prebuf = (options.prebuffer || 4) + this.minimumMotion;\n+  this.postbuf = options.postbuffer || 4;\n \n   this.preframes = [];\n   this.postframes = [];\n   this.nomotion = 0;\n+  this.foundMotion = 0;\n \n   this.resolution = options.resolution;\n   this.interval = options.interval || 1000;\n@@ -60,9 +63,14 @@\n   if (this.postBuffering()) {\n     frames.forEach(this.sendFrame, this);\n   } else {\n-    this.preframes.unshift(frames);\n-    this.preframes = this.preframes.slice(0, this.prebufferCap());\n+    this.cacheFrames(frames);\n   }\n+  this.foundMotion = 0;\n+};\n+\n+MotionStream.prototype.cacheFrames = function(frames) {\n+  this.preframes.unshift(frames);\n+  this.preframes = this.preframes.slice(0, this.prebufferCap());\n };\n \n /**\n@@ -78,8 +86,13 @@\n  *  @param {Array.<Object>} frames\n  */\n MotionStream.prototype.queueSuccess = function(frames) {\n-  this.withPrebuffer(frames).forEach(this.sendFrame, this);\n-  this.preframes.length = 0;\n+  if (++this.foundMotion >= this.minimumMotion) {\n+    this.withPrebuffer(frames).forEach(this.sendFrame, this);\n+    // clear the frame cache\n+    this.preframes.length = 0;  \n+  } else {\n+    this.cacheFrames(frames);\n+  }\n   this.nomotion = 0;\n };\n \n@@ -105,7 +118,11 @@\n  *  @return {Boolean}\n  */\n MotionStream.prototype.postBuffering = function() {\n-  return (++this.nomotion * this.interval) <= (this.postbuf * 1000);\n+  // This test makes sure\n+  // 1. motion was found\n+  // 2. our time without motion is less than or equal to the postbuffer time\n+  return this.foundMotion > 1 \n+      && (++this.nomotion * this.interval) <= (this.postbuf * 1000);\n };\n \n /** \n",
+					"match": false,
+					"packageHash": "7965cffe47c01a701fd0cd8350975944384ebfe9e28e399d489a45b4e8310ef7",
+					"size": 3171,
+					"sourceHash": "f0176023d2d38672cea1291113e0643010acb16c7f359ebc505a8ce6bcc39814",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,7 +1,7 @@\n {\n-  \"name\": \"motion\",\n-  \"version\": \"0.2.1\",\n-  \"description\": \"A node.js motion detection library written in JavaScript\",\n+  \"name\": \"motion-detect\",\n+  \"version\": \"0.2.5\",\n+  \"description\": \"A node.js motion detection library that supports node.js streams\",\n   \"main\": \"index.js\",\n   \"scripts\": {\n     \"test\": \"mocha\"\n@@ -21,18 +21,19 @@\n     \"streams\"\n   ],\n   \"author\": \"Mike Maelzer <mmaelzer@gmail.com>\",\n-  \"license\": \"BSD\",\n+  \"license\": \"MIT\",\n   \"bugs\": {\n     \"url\": \"https://github.com/mmaelzer/motion/issues\"\n   },\n   \"homepage\": \"https://github.com/mmaelzer/motion\",\n   \"dependencies\": {\n-    \"ttq\": \"~0.1.1\",\n-    \"im-decode\": \"~0.1.0\"\n+    \"im-decode\": \"~0.1.0\",\n+    \"inkjet\": \"^1.2.0\",\n+    \"ttq\": \"~0.1.1\"\n   },\n   \"devDependencies\": {\n     \"request\": \"~2.30.0\",\n-    \"mjpeg-consumer\": \"~0.3.1\",\n-    \"file-on-write\": \"~0.2.0\"\n+    \"mjpeg-consumer\": \"~1.1.0\",\n+    \"file-on-write\": \"~1.1.1\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "0c095603aa3756d4906a0260dbc3c02dbed04fd318d1f2eb13631613e807b6ba",
+					"size": 793,
+					"sourceHash": "eeac662033e4aba846d9e24be2a4769959b5044b36b189579fe2a3b80904cb8a",
+					"status": "content"
+				},
+				"readme.md": {
+					"diff": "--- published/readme.md\n+++ rebuilt/readme.md\n@@ -1,35 +1,85 @@\n Motion\n ======\n   \n-A node.js motion detection library written in JavaScript.\n+A node.js motion detection library that supports node.js streams.  \n   \n+Using motion streams requires [ImageMagick](http://www.imagemagick.org) CLI tools to be installed. There's plenty of ways to install ImageMagick, choose what's right for you.\n   \n-## Install\n+Install\n+------------\n \n ```\n-npm install motion\n-```  \n+npm install motion-detect\n+```\n+\n+\n+Motion Stream\n+------------\n+Write images of any format to a motion stream, and the motion stream will emit, if motion is detected, objects of the format `{ time: 1394600350750, data: <Buffer ...> }` where `time` is the moment the motion stream received the frame.\n+\n+### Usage\n+\n+```javascript\n+var request = require(\"request\");\n+var MjpegConsumer = require(\"mjpeg-consumer\");\n+var MotionStream = require(\"motion-detect\").Stream;\n+var FileOnWrite = require(\"file-on-write\");\n+\n+var writer = new FileOnWrite({ \n+  path: './video',\n+  ext: '.jpg',\n+  filename: function(image) {\n+    return image.time;\n+  },\n+  transform: function(image) {\n+    return image.data;\n+  },\n+  sync: true\n+});\n+\n+var consumer = new MjpegConsumer();\n+var motion = new MotionStream();\n+\n+var username = \"admin\";\n+var password = \"password\";\n+var options = {\n+  url: \"http://192.168.1.5/videostream.cgi\",\n+  headers: {\n+    'Authorization': 'Basic ' + new Buffer(username + ':' + password).toString('base64')\n+  }  \n+};\n+\n+request(options).pipe(consumer).pipe(motion).pipe(writer);\n+```\n   \n+### Stream Options\n+* **minimumMotion**: Number : default `2` : The minimum number of seconds of motion required before emitting data\n+* **prebuffer**: Number : default `4` : The motion stream will cache and emit the prebuffer number of seconds of images prior to motion occurring.\n+* **postbuffer**: Number : default `4` : The motion stream will emit the postbuffer number of seconds of images after motion occurs.\n+\n   \n-## Usage\n+Motion Object\n+-------------\n+\n+### Usage\n \n ```javascript\n-var Motion = require('motion').Motion;\n+var Motion = require('motion-detect').Motion;\n var motion = new Motion();\n var hasMotion = motion.detect(image1, image2);\n ```\n   \n   \n-## Methods\n+### Methods\n   \n-### detect(image1, [image2])\n+#### detect(image1, [image2])\n * image1 `Array` of `Number`\n * image2 (optional): `Array` of `Number`\n   \n Detect is called with one or two flat arrays of RGBA values. If called with one parameter, detect will use the last `image1` as `image2`.\n   \n ```javascript\n-var Motion = require('motion').Motion;\n+var Motion = require('motion-detect').Motion;\n var motion = new Motion();\n   \n // img1, img2, img3, img4 created ... \n@@ -52,7 +102,7 @@\n ```\n   \n",
+					"match": false,
+					"packageHash": "e3e0d618387b664d9ff3e6a1269ba73bc470fc352bf3b1ea4449a48b56d00ea4",
+					"size": 1640,
+					"sourceHash": "37336b0c3bdc3a80cb0daeecc650e42a6c03fd915eb0b054fefb67dbd9399f78",
+					"status": "content"
+				},
+				"test/motion-test.js": {
+					"diff": "--- published/test/motion-test.js\n+++ rebuilt/test/motion-test.js\n@@ -1,5 +1,5 @@\n var assert = require('assert');\n-var Motion = require('../index');\n+var Motion = require('../index').Motion;\n \n var IMG1 = [128,128,128,255,128,128,128,255,64,64,64,255,255,255,255,255];\n var IMG2 = [96,96,96,255,128,128,128,255,64,64,64,255,255,255,255,255];\n",
+					"match": false,
+					"packageHash": "17ce20e916072febb377e6235f381db12e26a7910cd1d337dd30f7496891ba12",
+					"size": 1458,
+					"sourceHash": "d0163662f4119702c4c044c2183ec401a788c924069ecd3c437c6e3810a0be8a",
+					"status": "content"
+				},
+				"video/1389157870503.jpg": {
+					"match": false,
+					"packageHash": "fb708dda2448689f7171e0131764711a9ea86df38019ddcf4c7206334cda1c2c",
+					"size": 34624,
+					"status": "missing-in-source"
+				},
+				"video/1389157870982.jpg": {
+					"match": false,
+					"packageHash": "d94a15e62fdc47244ebb95ca6aa031b7c469cd809f783f2caafa7f83231b2f3d",
+					"size": 34864,
+					"status": "missing-in-source"
+				},
+				"video/1389157871155.jpg": {
+					"match": false,
+					"packageHash": "c05778868c75d58232b21baa912ec62d422f91a7cdb3a2e289f2fe577949a0d6",
+					"size": 34456,
+					"status": "missing-in-source"
+				},
+				"video/1389157871814.jpg": {
+					"match": false,
+					"packageHash": "1ce420fcc7f4bd7462d1b588e5debb039d71b0df06ea9ba6d94ba33b62a7be32",
+					"size": 34672,
+					"status": "missing-in-source"
+				},
+				"video/1389157872237.jpg": {
+					"match": false,
+					"packageHash": "ad740ee564d9d99cbf34e24c9f86afa3f73bf5cbb19997f6283aa061ea6030c0",
+					"size": 34464,
+					"status": "missing-in-source"
+				},
+				"video/1389157872650.jpg": {
+					"match": false,
+					"packageHash": "effda6813147dfc19bf57cbf4ad4cf3f5f60966fbf56d1f9f04cd04edbd6485c",
+					"size": 34420,
+					"status": "missing-in-source"
+				},
+				"video/1389157873161.jpg": {
+					"match": false,
+					"packageHash": "7916594bf9860d66426f251bd2470cc913f56f3d5c8679578278f3c2b608168d",
+					"size": 34524,
+					"status": "missing-in-source"
+				},
+				"video/1389157873361.jpg": {
+					"match": false,
+					"packageHash": "dbb0b8a6a8ffd75de32455d20e3cde261bbeb49b27d35a2b091814be97a1b41b",
+					"size": 34644,
+					"status": "missing-in-source"
+				},
+				"video/1389157873735.jpg": {
+					"match": false,
+					"packageHash": "347b86211077045f0e9a20bc7774d3cac9cb2620fbedf47e24e05474ba50dff7",
+					"size": 34764,
+					"status": "missing-in-source"
+				},
+				"video/1389157873899.jpg": {
+					"match": false,
+					"packageHash": "31b091887198b10513841f990d07f9347bd2f5ba20356b1b2a131f461d5d716e",
+					"size": 34420,
+					"status": "missing-in-source"
+				},
+				"video/1389157874068.jpg": {
+					"match": false,
+					"packageHash": "5c6d20dcfac8fa04f0bc01792947404fcad3bb40152cd7b91d230f6ed99f8ebf",
+					"size": 34812,
+					"status": "missing-in-source"
+				},
+				"video/1389157874525.jpg": {
+					"match": false,
+					"packageHash": "485b4197f95a7e8c6ea6e4e6e981cd313ec75cdc12980ce35ec7167b6f32eae7",
+					"size": 34772,
+					"status": "missing-in-source"
+				},
+				"video/1389157874753.jpg": {
+					"match": false,
+					"packageHash": "2f8cb1b72507ed824284d0158bcd9bb6848998dfeac8deacd34aebad45ab99a3",
+					"size": 34724,
+					"status": "missing-in-source"
+				},
+				"video/1389157875089.jpg": {
+					"match": false,
+					"packageHash": "45465be5735de22f8c198a6d03283acec61013e2d8d325abfc8af257530cf865",
+					"size": 34792,
+					"status": "missing-in-source"
+				},
+				"video/1389157875226.jpg": {
+					"match": false,
+					"packageHash": "ec5577ad6e56efd59d94bde6f640d3af5151ebdb381c4b72c31ff3520e54750b",
+					"size": 34352,
+					"status": "missing-in-source"
+				},
+				"video/1389157875482.jpg": {
+					"match": false,
+					"packageHash": "906154b41ec2e5f985baf954e43dc33fa5c82c7ab58efe9017ee826a61180558",
+					"size": 34404,
+					"status": "missing-in-source"
+				},
+				"video/1389157875904.jpg": {
+					"match": false,
+					"packageHash": "3297538bc12f0d0c39b1653f222689022084e9da3650553203fecda472789fb5",
+					"size": 34676,
+					"status": "missing-in-source"
+				},
+				"video/1389157876086.jpg": {
+					"match": false,
+					"packageHash": "ec11b49d1ad1c5b6aeb2bc7a43787747c676536b30b67de6f3b70f3213376bcb",
+					"size": 34744,
+					"status": "missing-in-source"
+				},
+				"video/1389157876495.jpg": {
+					"match": false,
+					"packageHash": "87928859773e25a73ca2cd5f026c51cdc0d2cec72be2b5ec725553a5264dbbed",
+					"size": 34700,
+					"status": "missing-in-source"
+				},
+				"video/1389157876730.jpg": {
+					"match": false,
+					"packageHash": "eb89b184df6564e3e14d8062f7dc8ae1689eb69899b3e9e7a34596fd6745d588",
+					"size": 34944,
+					"status": "missing-in-source"
+				},
+				"video/1389157876877.jpg": {
+					"match": false,
+					"packageHash": "f677a6f328c8aeb77d3c3177032c8810e251d5f84ccdd22536bae5b7f781ff6f",
+					"size": 35036,
+					"status": "missing-in-source"
+				},
+				"video/1389157877252.jpg": {
+					"match": false,
+					"packageHash": "6cf105485e63f78ea3e08e9b364426290a48d5be36a22f77ef6e7c8b89b9ca2f",
+					"size": 34984,
+					"status": "missing-in-source"
+				},
+				"video/1389157877810.jpg": {
+					"match": false,
+					"packageHash": "ecc0c309167a6392bc11440a13d0c12993a3e4981cc0418300ffdb20bcef005e",
+					"size": 34932,
+					"status": "missing-in-source"
+				},
+				"video/1389157878565.jpg": {
+					"match": false,
+					"packageHash": "fd7163202c57e23371fa53bb383909adbf9810afdfcce6c0b7ef3bce4062a633",
+					"size": 35084,
+					"status": "missing-in-source"
+				},
+				"video/1389157879364.jpg": {
+					"match": false,
+					"packageHash": "40cb3847acc50dc215bf5072d47300bdf192411d6645d81406bb9b14a61717e3",
+					"size": 35076,
+					"status": "missing-in-source"
+				},
+				"video/1389157879882.jpg": {
+					"match": false,
+					"packageHash": "d9135e3bae6878bae5ff6741f1f9c499b207c214226db78a42f5d126b3976aed",
+					"size": 35144,
+					"status": "missing-in-source"
+				},
+				"video/1389157880530.jpg": {
+					"match": false,
+					"packageHash": "272f9d4dc5b1ad3310be2dbea94fb164322dc7ebd6dcb69ad907e12bb54578e7",
+					"size": 35464,
+					"status": "missing-in-source"
+				},
+				"video/1389157881223.jpg": {
+					"match": false,
+					"packageHash": "8a46de604ede1b02f67bc1d35f8da10fd0bb7e1d58b3c65ceb212aa1b70eb288",
+					"size": 35308,
+					"status": "missing-in-source"
+				},
+				"video/1389157881714.jpg": {
+					"match": false,
+					"packageHash": "9ecba3197228d821cf87227703e90f1d22fd35fb0f2669386482ce90b6333d0d",
+					"size": 34484,
+					"status": "missing-in-source"
+				},
+				"video/1389157882000.jpg": {
+					"match": false,
+					"packageHash": "d34094af6235955cf0687a44937ab8eb31acfd2914f7f271c0904b7418228af9",
+					"size": 34704,
+					"status": "missing-in-source"
+				},
+				"video/1389157882553.jpg": {
+					"match": false,
+					"packageHash": "1e92f0db5e8222eda94612f3d57d16eabc462b520e88d5ad428b0f3bfcea36df",
+					"size": 34992,
+					"status": "missing-in-source"
+				},
+				"video/1389157882637.jpg": {
+					"match": false,
+					"packageHash": "76e59f98a036b453131464f567deefc3e819db5e3e34928cd91cb97868a34f83",
+					"size": 34876,
+					"status": "missing-in-source"
+				},
+				"video/1389157883143.jpg": {
+					"match": false,
+					"packageHash": "039e7e6bdf27a793e04f92a675df3c5394e8fe75a352bde5961bb249c8dfe646",
+					"size": 35212,
+					"status": "missing-in-source"
+				},
+				"video/1389157883408.jpg": {
+					"match": false,
+					"packageHash": "f2bf327d94cdbed6aaca2540118fd9e8c4d5cb1dc1666b17d1397a65a98fca64",
+					"size": 35044,
+					"status": "missing-in-source"
+				},
+				"video/1389157883860.jpg": {
+					"match": false,
+					"packageHash": "405f9c8014e662fbb684275fa3460f8ecc573271590c4ecb991d1b8a10e8cb98",
+					"size": 35060,
+					"status": "missing-in-source"
+				},
+				"video/1389157884208.jpg": {
+					"match": false,
+					"packageHash": "054c873c261214cf801c7fac76be666e387e15e1018fa0ae5b6ca8382e570bfb",
+					"size": 34888,
+					"status": "missing-in-source"
+				},
+				"video/1389157884532.jpg": {
+					"match": false,
+					"packageHash": "5e4d198a16092826fc3d2fd7310c3bb5b2e38e4f7e87fe366ae79b1a8446e0ed",
+					"size": 34924,
+					"status": "missing-in-source"
+				},
+				"video/1389157885199.jpg": {
+					"match": false,
+					"packageHash": "6f040ee51c75c3477474f012cb5b0026552fda604694fd11f9db08de7a859815",
+					"size": 35044,
+					"status": "missing-in-source"
+				},
+				"video/1389157885306.jpg": {
+					"match": false,
+					"packageHash": "e8b9e2159a8ef4f07ec297cb09d0660db2c8a6f17ba6f6a02b1951d54e775dca",
+					"size": 34764,
+					"status": "missing-in-source"
+				},
+				"video/1389157885608.jpg": {
+					"match": false,
+					"packageHash": "be74f9c68ca71ed224fbe8b7c5f3057bc9e182fd823fd6b4dc94ae0f455e755e",
+					"size": 34952,
+					"status": "missing-in-source"
+				},
+				"video/1389157886048.jpg": {
+					"match": false,
+					"packageHash": "d9898fec8efb8e6ef34cdb44d192b6059e9ce6d67a6132f2dd94aa8c7f5185be",
+					"size": 34808,
+					"status": "missing-in-source"
+				},
+				"video/1389157886240.jpg": {
+					"match": false,
+					"packageHash": "071d47f42757a590cb10babaa61f4f2012f50d3ed9b4ea5446d0f2a541599567",
+					"size": 34536,
+					"status": "missing-in-source"
+				},
+				"video/1389157886550.jpg": {
+					"match": false,
+					"packageHash": "76f6a6e0d4dbbe5dc9d577a15626fc693cd852617daabbb55306ef293d4d4b50",
+					"size": 34576,
+					"status": "missing-in-source"
+				},
+				"video/1389157886654.jpg": {
+					"match": false,
+					"packageHash": "edcf3a292c35da71fdacd06081cbbabf5199aa64c2097335ee9e51032b93e06d",
+					"size": 34616,
+					"status": "missing-in-source"
+				},
+				"video/1389157886783.jpg": {
+					"match": false,
+					"packageHash": "c9d5e405a6cf19b157b13a675ab3ad0e074508e07af56fe5c6072d0ac364167e",
+					"size": 34584,
+					"status": "missing-in-source"
+				},
+				"video/1389157886921.jpg": {
+					"match": false,
+					"packageHash": "09fae0255decbf29bd80297ec28edb90932b63855d317d98e1f4c33d4e920b60",
+					"size": 34988,
+					"status": "missing-in-source"
+				},
+				"video/1389157887076.jpg": {
+					"match": false,
+					"packageHash": "3c56f331065a66f27a2ad7a993f649af986e9c334c0266a3a38af1e32f9964d0",
+					"size": 34964,
+					"status": "missing-in-source"
+				},
+				"video/1389157887238.jpg": {
+					"match": false,
+					"packageHash": "62397b3f440d0324de1e5b9a8d9f8e1765effa20b7fb6f64d29b5a4e7d10df97",
+					"size": 34968,
+					"status": "missing-in-source"
+				},
+				"video/1389157887589.jpg": {
+					"match": false,
+					"packageHash": "5bab0e83228e7fda39f88db05c914bc0ccbf9d62cf458a21d322bcb731be71c8",
+					"size": 34712,
+					"status": "missing-in-source"
+				},
+				"video/1389157887705.jpg": {
+					"match": false,
+					"packageHash": "e1ead4021f76d1e023f66e5613c9e7691a59ba8ce943e5bb8f70693822878185",
+					"size": 34504,
+					"status": "missing-in-source"
+				},
+				"video/1389157887840.jpg": {
+					"match": false,
+					"packageHash": "c398413a5f1a65ea80b00a666487ebe793f9e2e339f06672fcc5e48a3bd99964",
+					"size": 34272,
+					"status": "missing-in-source"
+				},
+				"video/1389157887905.jpg": {
+					"match": false,
+					"packageHash": "b4e399d32840abf6ea7584c9959b67b67b35f88298bbb4212617c090d689816a",
+					"size": 34408,
+					"status": "missing-in-source"
+				},
+				"video/1389157888084.jpg": {
+					"match": false,
+					"packageHash": "21354ca726210a3bf2d578d90ad2ea436d48b97f912cba3e54445ed65e2a9088",
+					"size": 34408,
+					"status": "missing-in-source"
+				},
+				"video/1389157888293.jpg": {
+					"match": false,
+					"packageHash": "0d191e83879ea36207858ef0098d29e7b1fba80b5f8a6a3431b54ff7ac06041e",
+					"size": 34488,
+					"status": "missing-in-source"
+				},
+				"video/1389157888457.jpg": {
+					"match": false,
+					"packageHash": "e99150880da62e321d278a831c2fc0dbbc5ebcfb584445fb4352af08e5191423",
+					"size": 34472,
+					"status": "missing-in-source"
+				},
+				"video/1389157888645.jpg": {
+					"match": false,
+					"packageHash": "d7fc11f6e9f6d89b64ccce66a0423fae0ddad6222e28633de0fda762fde3362c",
+					"size": 34548,
+					"status": "missing-in-source"
+				},
+				"video/1389157888937.jpg": {
+					"match": false,
+					"packageHash": "a807a797ac0ee462f3665fe78e546eb8af0f297e9c12e6a763d55b1e5534257b",
+					"size": 34464,
+					"status": "missing-in-source"
+				},
+				"video/1389157889100.jpg": {
+					"match": false,
+					"packageHash": "d90023f9c784caf0d86bf9445dbae0f7e0a7437e707e5f7d3285d1d1130cc1b2",
+					"size": 34528,
+					"status": "missing-in-source"
+				},
+				"video/1389157889270.jpg": {
+					"match": false,
+					"packageHash": "84065963847ca90c1c0f91ab75b4aa5f20675470d03e0638ebe29d73512cbcc5",
+					"size": 34280,
+					"status": "missing-in-source"
+				},
+				"video/1389157889415.jpg": {
+					"match": false,
+					"packageHash": "dc03765d3be7bab520b6630a9ace54349297b2b9e15a98d132fbac4804862d77",
+					"size": 34380,
+					"status": "missing-in-source"
+				},
+				"video/1389157889500.jpg": {
+					"match": false,
+					"packageHash": "26595387dd63deab8c72ebc21d2782ca54157b062a533c0eb18bb3fdb70884d1",
+					"size": 34212,
+					"status": "missing-in-source"
+				},
+				"video/1389157889705.jpg": {
+					"match": false,
+					"packageHash": "478753773c16fa9e02a3fcb6a425b068aafeb91d761c30c51495791d703ac1c4",
+					"size": 34208,
+					"status": "missing-in-source"
+				},
+				"video/1389157889971.jpg": {
+					"match": false,
+					"packageHash": "1166b22e71a120fec83da98cd06a39d5b58d277b5ee3b7accb109033b8cb6aba",
+					"size": 34308,
+					"status": "missing-in-source"
+				},
+				"video/1389157890071.jpg": {
+					"match": false,
+					"packageHash": "1c520f0c8a0433ff72dc1d16b4e1149b931b832e127f8a79e2e8264a6da2d726",
+					"size": 34136,
+					"status": "missing-in-source"
+				},
+				"video/1389157890450.jpg": {
+					"match": false,
+					"packageHash": "fce23c2027802743a5d8c71e6af6b726877d70d9f82cd4746a0f8db115b3ebe9",
+					"size": 34420,
+					"status": "missing-in-source"
+				},
+				"video/1389157905722.jpg": {
+					"match": false,
+					"packageHash": "6dae538bf1cb1cdab376265a07ba1e17d865b52695cd2c77346bf4946f76f36b",
+					"size": 34068,
+					"status": "missing-in-source"
+				},
+				"video/1389157906022.jpg": {
+					"match": false,
+					"packageHash": "6072b1d1953b5ecd1a8ec50bccd764178610d3a8fb2d714da9823c52f6d9a2aa",
+					"size": 34092,
+					"status": "missing-in-source"
+				},
+				"video/1389157906110.jpg": {
+					"match": false,
+					"packageHash": "44393835d3acb75c8ce889c29b0f657e39131562fcf7b571bd50a0abce45de82",
+					"size": 34124,
+					"status": "missing-in-source"
+				},
+				"video/1389157906237.jpg": {
+					"match": false,
+					"packageHash": "b6ca4bfbe009a9cc33e7ce5b72273162edbeb8d8b376871751fe18edd65cd463",
+					"size": 34136,
+					"status": "missing-in-source"
+				},
+				"video/1389157906373.jpg": {
+					"match": false,
+					"packageHash": "d91f1c14db631c1ed41d406c2b17717d948693830f8647d2b36f34aa97f07695",
+					"size": 34012,
+					"status": "missing-in-source"
+				},
+				"video/1389157906498.jpg": {
+					"match": false,
+					"packageHash": "b85059e737ae045ff3ca728ab4bd28085fb0fde7da86ea41abf710656ed4affb",
+					"size": 34084,
+					"status": "missing-in-source"
+				},
+				"video/1389157906641.jpg": {
+					"match": false,
+					"packageHash": "b6f15d7ba822e77fea0a882575ca785e0ebc7dd68eda2b6ff480754434223204",
+					"size": 33908,
+					"status": "missing-in-source"
+				},
+				"video/1389157906789.jpg": {
+					"match": false,
+					"packageHash": "a505118cce72c8f2cbbfa2f640d35d8ee70aa71c19c51cbc60ff370134a9e246",
+					"size": 33948,
+					"status": "missing-in-source"
+				},
+				"video/1389157907036.jpg": {
+					"match": false,
+					"packageHash": "d78aa552485fe209241b42482ea05568bf602c4ace131d7fdf0b0a14ae02989d",
+					"size": 34128,
+					"status": "missing-in-source"
+				},
+				"video/1389157907173.jpg": {
+					"match": false,
+					"packageHash": "cea38e485117935c14049a5c2bf381f487da68a6acc19fb39fbb5bdf4274f6f1",
+					"size": 34140,
+					"status": "missing-in-source"
+				},
+				"video/1389157907367.jpg": {
+					"match": false,
+					"packageHash": "89c2ee32e5dfc231b06cd032771c9b0f225b5317d5ca1a582a754b99605b97b8",
+					"size": 34120,
+					"status": "missing-in-source"
+				},
+				"video/1389157907457.jpg": {
+					"match": false,
+					"packageHash": "4ff542a96dd5a5d3bdb3dc1a27d1263b76c889866d3498fb6aca7212fb622f55",
+					"size": 34120,
+					"status": "missing-in-source"
+				},
+				"video/1389157907619.jpg": {
+					"match": false,
+					"packageHash": "c294ba4b568db3bdfcaf35e4e4ec309029aadbec401c98971d94796c4b4bcd0b",
+					"size": 34136,
+					"status": "missing-in-source"
+				},
+				"video/1389157907811.jpg": {
+					"match": false,
+					"packageHash": "e7a8261c038e8c5c8b99779d95d42808ae098c18d45ebbaff8eba5c785fb06e5",
+					"size": 34192,
+					"status": "missing-in-source"
+				},
+				"video/1389157908099.jpg": {
+					"match": false,
+					"packageHash": "369c8e46447cbfaf2edcdca17a472f2a274b164202125e01e410469341736a13",
+					"size": 34064,
+					"status": "missing-in-source"
+				},
+				"video/1389157908278.jpg": {
+					"match": false,
+					"packageHash": "530f5b7ebc7cac5a067387672008c0546c79ac4b989701743e9fd79d691f390f",
+					"size": 34076,
+					"status": "missing-in-source"
+				},
+				"video/1389157908545.jpg": {
+					"match": false,
+					"packageHash": "bed6066a33f34a7b6d3d9f3d31caa26ab677ae362c4f29dd20255d768d112af1",
+					"size": 34012,
+					"status": "missing-in-source"
+				},
+				"video/1389157909265.jpg": {
+					"match": false,
+					"packageHash": "d56935f22413bd9849e88b69ac45754116d6e5c6cf57bb1b414e2dc5d4800235",
+					"size": 34024,
+					"status": "missing-in-source"
+				},
+				"video/1389157909986.jpg": {
+					"match": false,
+					"packageHash": "06d09a1ef07b4058b441482719566d9ad7a2ddc71e410e40f329586d65923dda",
+					"size": 33932,
+					"status": "missing-in-source"
+				},
+				"video/1389157910573.jpg": {
+					"match": false,
+					"packageHash": "255b78c270b7b366bcd3721ec35fc937f559f98db6bee59a1f682569f01d5057",
+					"size": 34324,
+					"status": "missing-in-source"
+				},
+				"video/1389157910941.jpg": {
+					"match": false,
+					"packageHash": "dcf9b8e2b00e59a376a2d7d05284f980600f1b6b4ef3f39d9a64e7326cce659b",
+					"size": 34136,
+					"status": "missing-in-source"
+				},
+				"video/1389157911187.jpg": {
+					"match": false,
+					"packageHash": "7c52f429cb594732886d418d30944d6945351982aa862db364157415b51e39a4",
+					"size": 34236,
+					"status": "missing-in-source"
+				},
+				"video/1389157911393.jpg": {
+					"match": false,
+					"packageHash": "9017dc72d199eaf9dd896392727701df38a36c45f5021c8a11d0b7d4d445d234",
+					"size": 34244,
+					"status": "missing-in-source"
+				},
+				"video/1389157911882.jpg": {
+					"match": false,
+					"packageHash": "0ff96c0149ad5d8984a87d82dffc6baca31343e760edcfa02d60813fbd55423c",
+					"size": 34400,
+					"status": "missing-in-source"
+				},
+				"video/1389157911960.jpg": {
+					"match": false,
+					"packageHash": "b4de03fea03fbde9cd208329b8a7bb81624ca233155cefe03e3f580ded6b2ba7",
+					"size": 34480,
+					"status": "missing-in-source"
+				},
+				"video/1389157912200.jpg": {
+					"match": false,
+					"packageHash": "94d960672dee8d4bc2f0a034e8f33b7328a4a0cc07dbc99e7f221cbd5da566b6",
+					"size": 34448,
+					"status": "missing-in-source"
+				},
+				"video/1389157912445.jpg": {
+					"match": false,
+					"packageHash": "38b49d71d661b0cacd9ca798b68d89a3d9b3cb1c85fee29f156292cf3d820249",
+					"size": 34420,
+					"status": "missing-in-source"
+				},
+				"video/1389157912782.jpg": {
+					"match": false,
+					"packageHash": "412ba25a41306e023f0777e40d39297b3812151ee20e9082163122c1a9be2e96",
+					"size": 34596,
+					"status": "missing-in-source"
+				},
+				"video/1389157943576.jpg": {
+					"match": false,
+					"packageHash": "5ab71d4f6ca361c82beafcdac7ad07883ba17e6e4f1528b979c69737a67bdfd6",
+					"size": 34180,
+					"status": "missing-in-source"
+				},
+				"video/1389157944099.jpg": {
+					"match": false,
+					"packageHash": "e22c3953e27db2ccfb7ded294dae00569f89cd078a3dfaaca97ee74672878258",
+					"size": 34220,
+					"status": "missing-in-source"
+				},
+				"video/1389157944100.jpg": {
+					"match": false,
+					"packageHash": "1e96f66e60879902baa6d0e225a66e9987116657147fae847acc14c05a536011",
+					"size": 34288,
+					"status": "missing-in-source"
+				},
+				"video/1389157944470.jpg": {
+					"match": false,
+					"packageHash": "9a196db57821f1b742b9b5baad488a945130fa372bd6c2df61f4cd734fc342ab",
+					"size": 34196,
+					"status": "missing-in-source"
+				},
+				"video/1389157944890.jpg": {
+					"match": false,
+					"packageHash": "f0507cbefeb7020ea628cdf7f0b0a6b6a403658c88eb81202cb5c5046c4bc5ed",
+					"size": 34248,
+					"status": "missing-in-source"
+				},
+				"video/1389157945263.jpg": {
+					"match": false,
+					"packageHash": "b725013ba4c92dbe7f65dc949722ead80f781ba68359fb987817a462574a2949",
+					"size": 34232,
+					"status": "missing-in-source"
+				},
+				"video/1389157945687.jpg": {
+					"match": false,
+					"packageHash": "2269489ed4115c7328acb9f96e0780b74fcde85268dcf0495efc8c477592f9a5",
+					"size": 34276,
+					"status": "missing-in-source"
+				},
+				"video/1389157946460.jpg": {
+					"match": false,
+					"packageHash": "ad1dad1eca9ce040f777836f54b879a76d362e32e65436dfce61bce5988db7e3",
+					"size": 34260,
+					"status": "missing-in-source"
+				},
+				"video/1389157947218.jpg": {
+					"match": false,
+					"packageHash": "57c2b69279a469020e8deb553f720f17be120395dcf2131dda88cd29c629d9d1",
+					"size": 34300,
+					"status": "missing-in-source"
+				},
+				"video/1389157947871.jpg": {
+					"match": false,
+					"packageHash": "897acbcce133980a74334501044a4a7ac4ba7a6918f98cb8d741e244eade9a3a",
+					"size": 34204,
+					"status": "missing-in-source"
+				},
+				"video/1389157948291.jpg": {
+					"match": false,
+					"packageHash": "820c168c9322018a008e96cd18422096c1007520c6d4041946a7446757c77bce",
+					"size": 34128,
+					"status": "missing-in-source"
+				},
+				"video/1389157948705.jpg": {
+					"match": false,
+					"packageHash": "37662d712c2db41c09741bda43c771e0a4d7071b059504f7725a16bbeec83554",
+					"size": 34080,
+					"status": "missing-in-source"
+				},
+				"video/1389157949184.jpg": {
+					"match": false,
+					"packageHash": "94ee08790dbf410e3143abee1868e52d7bc056d6a092d17de025547533656efb",
+					"size": 34056,
+					"status": "missing-in-source"
+				},
+				"video/1389157949706.jpg": {
+					"match": false,
+					"packageHash": "4346920c92049bfab284c0707dc1776db6218e98b235aea701382afa4d88749a",
+					"size": 34020,
+					"status": "missing-in-source"
+				},
+				"video/1389157950123.jpg": {
+					"match": false,
+					"packageHash": "a185227178eeaac2ba616a01c474b9b4f1f06bc549c33be70cd730a29081d9c5",
+					"size": 33912,
+					"status": "missing-in-source"
+				},
+				"video/1389157950642.jpg": {
+					"match": false,
+					"packageHash": "b1430617a3c6327785e775e415dfd8a0080f1386e46ec16eb25a370b1212ccdf",
+					"size": 33896,
+					"status": "missing-in-source"
+				},
+				"video/1389157951043.jpg": {
+					"match": false,
+					"packageHash": "7c266fa4661aa042c4b5815be73a1ec2967e517a78b4e9fb2b380c586ab50a92",
+					"size": 34028,
+					"status": "missing-in-source"
+				},
+				"video/1389157951446.jpg": {
+					"match": false,
+					"packageHash": "6fe3db2d9c52e876979cdf59692fee9a00fa1d5e50024af7a21649f1befc3bee",
+					"size": 34144,
+					"status": "missing-in-source"
+				},
+				"video/1389157951966.jpg": {
+					"match": false,
+					"packageHash": "a59efcf077b9bff20e6235be5c810fc64b6c79f56c9157d37df4a2e51efe36d1",
+					"size": 34208,
+					"status": "missing-in-source"
+				},
+				"video/1389157952470.jpg": {
+					"match": false,
+					"packageHash": "4468b204bed7af8740418a12197256b44b6d3483230d95eac0e87ac49b7b4988",
+					"size": 34152,
+					"status": "missing-in-source"
+				},
+				"video/1389157952753.jpg": {
+					"match": false,
+					"packageHash": "3abf1f233a2a011e13daa38265955039acb4478b85644c21360f6540ca406ad3",
+					"size": 34316,
+					"status": "missing-in-source"
+				},
+				"video/1389157952951.jpg": {
+					"match": false,
+					"packageHash": "1448130595296bb2992d3d11a0862941edccc229d3a5d83b687842619546721b",
+					"size": 34112,
+					"status": "missing-in-source"
+				},
+				"video/1389157953280.jpg": {
+					"match": false,
+					"packageHash": "fa9897903d87bd2fe4e29a93191fa305d7c3647f1606a4a1c496b7ca57361732",
+					"size": 34320,
+					"status": "missing-in-source"
+				},
+				"video/1389157953599.jpg": {
+					"match": false,
+					"packageHash": "d738ce56d7d931da7d0b630a686382f0a5914a302dd60388c5069a1aef8ae809",
+					"size": 34188,
+					"status": "missing-in-source"
+				},
+				"video/1389157953781.jpg": {
+					"match": false,
+					"packageHash": "9be6a3192ca421e7320fc664b78fc7578ad311a0dac56f631804e96964ea4c86",
+					"size": 34164,
+					"status": "missing-in-source"
+				},
+				"video/1389157953952.jpg": {
+					"match": false,
+					"packageHash": "25fe3a998b4c17d0efcd663a86cab3e0b4237b599677fcc71789b19d11ae1c34",
+					"size": 34272,
+					"status": "missing-in-source"
+				},
+				"video/1389157954215.jpg": {
+					"match": false,
+					"packageHash": "96e9af31b95658441145ffed331bcc15623c55e510ad0ff628135c44a8c8fcfe",
+					"size": 34092,
+					"status": "missing-in-source"
+				},
+				"video/1389157954588.jpg": {
+					"match": false,
+					"packageHash": "88aea75407c88835d8429108ca36415128507a7de1d976d0524bf84077b7bff5",
+					"size": 34220,
+					"status": "missing-in-source"
+				},
+				"video/1389157954917.jpg": {
+					"match": false,
+					"packageHash": "3bd46c91faa349b5cd10ca453ce7109866716e8d30165a63ae575ece63263291",
+					"size": 34288,
+					"status": "missing-in-source"
+				},
+				"video/1389157955657.jpg": {
+					"match": false,
+					"packageHash": "01fa29a062dcd7bba1b773b2d45f18c9fa4f2a3eedcb3fcf77e54126b66ff571",
+					"size": 34244,
+					"status": "missing-in-source"
+				},
+				"video/1389157956416.jpg": {
+					"match": false,
+					"packageHash": "070bf041ebb84dcd18cbdee48597ba09c3cac1cf54806a380a5a4f9fa809f4da",
+					"size": 34232,
+					"status": "missing-in-source"
+				},
+				"video/1389157989105.jpg": {
+					"match": false,
+					"packageHash": "497e5785dfd8113f2c970368983edae1f1a57ad1f1216f3e99ad8c3c57e684fa",
+					"size": 34660,
+					"status": "missing-in-source"
+				},
+				"video/1389157990608.jpg": {
+					"match": false,
+					"packageHash": "3502e6160374bc6770a0a63de475e9eb5930b87e50e86f34d4514c34d3382ceb",
+					"size": 34876,
+					"status": "missing-in-source"
+				},
+				"video/1389157991358.jpg": {
+					"match": false,
+					"packageHash": "8147d0e82e6b297053f2afc95aa0ec72bf453ca4339f2960c3b21c2131596975",
+					"size": 35040,
+					"status": "missing-in-source"
+				},
+				"video/1389157992198.jpg": {
+					"match": false,
+					"packageHash": "abec07f9c5bb6d61cbf8f2a554a0f1392b075d51d5a1289aa5c038a629a45467",
+					"size": 34904,
+					"status": "missing-in-source"
+				},
+				"video/1389157993002.jpg": {
+					"match": false,
+					"packageHash": "da35f80f3f3ad59c1e4fbd8bccdb0ed2d128e00bea32f55133ec6e76fcdc6344",
+					"size": 34892,
+					"status": "missing-in-source"
+				},
+				"video/1389157993597.jpg": {
+					"match": false,
+					"packageHash": "5228d21ef24155ab3307d0d2fddb7cd9991752b3be8d6569497205e934ad62e5",
+					"size": 34432,
+					"status": "missing-in-source"
+				},
+				"video/1389157994306.jpg": {
+					"match": false,
+					"packageHash": "bb89d8c41103d218d094470b2bcd99b8b452be2a29cb6357496cb55a4d53cc01",
+					"size": 34644,
+					"status": "missing-in-source"
+				},
+				"video/1389157995027.jpg": {
+					"match": false,
+					"packageHash": "150cdfcdd2775b6528651246e93e8c4d371ce2d3703021d5b85ee47b7cb5c03a",
+					"size": 34600,
+					"status": "missing-in-source"
+				},
+				"video/1389157995861.jpg": {
+					"match": false,
+					"packageHash": "7b7d3c2e8e75b61c64f683e780092d2079eb24fc0aeb10f5c2ee4fbab1244c3c",
+					"size": 34484,
+					"status": "missing-in-source"
+				},
+				"video/1389157996340.jpg": {
+					"match": false,
+					"packageHash": "11379f00f6cf9ac7b831cda98360428007b62f71edad0d819687b41b999a6884",
+					"size": 34588,
+					"status": "missing-in-source"
+				},
+				"video/1389157996799.jpg": {
+					"match": false,
+					"packageHash": "a42e95a627fc647ddee33cfab58e0015c850eb93e918e194b163990a6db9ee3c",
+					"size": 34160,
+					"status": "missing-in-source"
+				},
+				"video/1389157997043.jpg": {
+					"match": false,
+					"packageHash": "1b62651dbe098b48e6572c7ba6579a698b535849bf42598821b97e75616e1721",
+					"size": 34432,
+					"status": "missing-in-source"
+				},
+				"video/1389157997182.jpg": {
+					"match": false,
+					"packageHash": "3e7af1ebbd38cb76fa43720578dbbc2630258bdcf9e27dda18ef2f935ba64d6b",
+					"size": 34332,
+					"status": "missing-in-source"
+				},
+				"video/1389157997243.jpg": {
+					"match": false,
+					"packageHash": "1c5c4013ffa51ed5e66b64d2d4d55c867f441b7cf04467a2546323840118ffb3",
+					"size": 34232,
+					"status": "missing-in-source"
+				},
+				"video/1389157997657.jpg": {
+					"match": false,
+					"packageHash": "fbf86e7dbffd5981ccc721a994180f77f9c06af0d18639760054803a418f3597",
+					"size": 34444,
+					"status": "missing-in-source"
+				},
+				"video/1389157997839.jpg": {
+					"match": false,
+					"packageHash": "18e42b9b84ae9c85fe931de30746ec50b33164520c0f2ca9b5bf6f9a016044be",
+					"size": 34424,
+					"status": "missing-in-source"
+				},
+				"video/1389157998037.jpg": {
+					"match": false,
+					"packageHash": "ad33e497e270bc1dd6fb206a2c2cc0f633667aa228ad9d371420bab97e477c6a",
+					"size": 34636,
+					"status": "missing-in-source"
+				},
+				"video/1389157998203.jpg": {
+					"match": false,
+					"packageHash": "009843181993faeeb288f0c56dd4dd07fd7090197cfd3218b11a5578696afa3b",
+					"size": 34308,
+					"status": "missing-in-source"
+				},
+				"video/1389157998491.jpg": {
+					"match": false,
+					"packageHash": "849fa9452c1dae889e04fdad96625dd34a4bbdd81296045cdd2d2bdf22a64d80",
+					"size": 34232,
+					"status": "missing-in-source"
+				},
+				"video/1389157998594.jpg": {
+					"match": false,
+					"packageHash": "f056d302d3fe9667810b32b201c7d84a4e7e0aa7f633b59d2f7ff0ce2f70a2b3",
+					"size": 34520,
+					"status": "missing-in-source"
+				},
+				"video/1389158009231.jpg": {
+					"match": false,
+					"packageHash": "c7258e058b048ad56d78ee027206b5c971b86f6d29142b3ff3583d60c3416a02",
+					"size": 34468,
+					"status": "missing-in-source"
+				},
+				"video/1389158009392.jpg": {
+					"match": false,
+					"packageHash": "944886172d532ad5ba6530720931cfa29a0143a76ac307fd7b29cc99fc376326",
+					"size": 34284,
+					"status": "missing-in-source"
+				},
+				"video/1389158009595.jpg": {
+					"match": false,
+					"packageHash": "353c851112ebcd076e00b2126f7dcadf179c6519a8d7ac1bda881f291c788170",
+					"size": 34084,
+					"status": "missing-in-source"
+				},
+				"video/1389158009842.jpg": {
+					"match": false,
+					"packageHash": "8db0323b0bde39053785d3f226a2bef1a6c15608d62d9d72b554eabace42bbd2",
+					"size": 34260,
+					"status": "missing-in-source"
+				},
+				"video/1389158010301.jpg": {
+					"match": false,
+					"packageHash": "703d0721424becdec1d7c486b82a5793ee2fcea48588f93361b07bc2e5fdf7a3",
+					"size": 34392,
+					"status": "missing-in-source"
+				},
+				"video/1389158010947.jpg": {
+					"match": false,
+					"packageHash": "cb6ae1d7d28c7ffc9c8d9443bb650477ea060c9ef28f447c6489315a0e05f43d",
+					"size": 34428,
+					"status": "missing-in-source"
+				},
+				"video/1389158011204.jpg": {
+					"match": false,
+					"packageHash": "db808ffee87148694be36e545a8e13454c84f8adc2e407bcdb7d933a70119fae",
+					"size": 34364,
+					"status": "missing-in-source"
+				},
+				"video/1389158011975.jpg": {
+					"match": false,
+					"packageHash": "1cd8a31546528a4079591612ffddeccdbf0be3685e4f4de65e37f5e18b28c04c",
+					"size": 34176,
+					"status": "missing-in-source"
+				},
+				"video/1389158012674.jpg": {
+					"match": false,
+					"packageHash": "3ae1d27a59479823825f5d1ebce1071c3e45ebc5494eae8ca7d924e9d4c3ae54",
+					"size": 34332,
+					"status": "missing-in-source"
+				},
+				"video/1389158013285.jpg": {
+					"match": false,
+					"packageHash": "cce89a748884641e5f52be1a6a3dcc0fd0c912acb69400abb8b970acaad14484",
+					"size": 34400,
+					"status": "missing-in-source"
+				},
+				"video/1389158013470.jpg": {
+					"match": false,
+					"packageHash": "a1800b7bfd5b4da44f73bb5aedc02d098546697ddefab3243ceefdb4d94e291b",
+					"size": 34432,
+					"status": "missing-in-source"
+				},
+				"video/1389158014140.jpg": {
+					"match": false,
+					"packageHash": "4a0cc058509a9d44283fd5a55d1e5bf9a56c1d89a73f9c464572108a9d3e7c9d",
+					"size": 34272,
+					"status": "missing-in-source"
+				},
+				"video/1389158014705.jpg": {
+					"match": false,
+					"packageHash": "d0213e97a9b9c835784ab7bcba442d461846702a81759f1c9fc6db20403a47d6",
+					"size": 34184,
+					"status": "missing-in-source"
+				},
+				"video/1389158015060.jpg": {
+					"match": false,
+					"packageHash": "3cbf67e90d9f3e72e32de5b48a5576234a27bdbde34066706744116750e43594",
+					"size": 34388,
+					"status": "missing-in-source"
+				},
+				"video/1389158015518.jpg": {
+					"match": false,
+					"packageHash": "6e6a0f6df41347181a34fec8aab0ec2b2b70258f01a3582f4363e2cb3ca74edd",
+					"size": 34088,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 1,
+				"missingInPackage": 1,
+				"missingInSource": 160,
+				"score": 0.005952380952380952,
+				"totalFiles": 168
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "im-decode",
+				"version": "0.1.2"
+			},
+			{
+				"name": "imageinfo",
+				"version": "1.0.4"
+			},
+			{
+				"name": "inkjet",
+				"version": "1.2.0"
+			},
+			{
+				"name": "lodash._basecallback",
+				"version": "3.3.1"
+			},
+			{
+				"name": "lodash._baseeach",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash._basefind",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash._basefindindex",
+				"version": "3.6.0"
+			},
+			{
+				"name": "lodash._baseisequal",
+				"version": "3.0.7"
+			},
+			{
+				"name": "lodash._bindcallback",
+				"version": "3.0.1"
+			},
+			{
+				"name": "lodash._getnative",
+				"version": "3.9.1"
+			},
+			{
+				"name": "lodash.find",
+				"version": "3.2.1"
+			},
+			{
+				"name": "lodash.isarguments",
+				"version": "3.1.0"
+			},
+			{
+				"name": "lodash.isarray",
+				"version": "3.0.4"
+			},
+			{
+				"name": "lodash.istypedarray",
+				"version": "3.0.6"
+			},
+			{
+				"name": "lodash.keys",
+				"version": "3.1.2"
+			},
+			{
+				"name": "lodash.pairs",
+				"version": "3.0.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "ttq",
+				"version": "0.1.2"
+			},
+			{
+				"name": "webworkify",
+				"version": "1.5.0"
+			}
+		]
+	}
+]
