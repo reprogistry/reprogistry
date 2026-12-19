@@ -1,0 +1,427 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T13:51:55.566Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:6.13.4",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "ipfs-unixfs-importer@0.45.1-rc.115",
+			"name": "ipfs-unixfs-importer",
+			"version": "0.45.1-rc.115",
+			"location": "https://registry.npmjs.org/ipfs-unixfs-importer/-/ipfs-unixfs-importer-0.45.1-rc.115.tgz",
+			"integrity": "sha512-Fj6bs9s7880EBxtBqM5Neee5246VBqd1sy0XSIt/7qBWusf6vWadelhECy77X2ZTZNzlgu2viBcUdHRAq/hdiw==",
+			"publishedAt": "2020-02-20T23:22:10.055Z",
+			"publishedWith": {
+				"node": "12.16.1",
+				"npm": "lerna/3.20.2/node@v12.16.1+x64 (linux)"
+			},
+			"dependencies": {
+				"bl": "^4.0.0",
+				"it-all": "^1.0.1",
+				"err-code": "^2.0.0",
+				"it-batch": "^1.0.3",
+				"it-first": "^1.0.1",
+				"multicodec": "^1.0.0",
+				"rabin-wasm": "~0.0.8",
+				"ipfs-unixfs": "^0.3.1-rc.115+a012f22",
+				"ipld-dag-pb": "^0.18.0",
+				"hamt-sharding": "^1.0.0",
+				"merge-options": "^2.0.0",
+				"it-parallel-batch": "^1.0.3",
+				"multihashing-async": "^0.8.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/ipfs/js-ipfs-unixfs.git",
+			"spec": "github:ipfs/js-ipfs-unixfs#a012f22cf08683f9d6d5a3ddf34baf39ee29e24a"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".aegir.js": {
+					"match": false,
+					"packageHash": "391a5d48bfd272d183953089fdaa26059ee9505fa022a474bbb393bc413f7771",
+					"size": 91,
+					"status": "missing-in-source"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"packageHash": "425a29f46aeb77a5e81e500c7fd26150f72eafa6c93e0c543bdd87c85075989e",
+					"size": 27638,
+					"status": "missing-in-source"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,12 +1,15 @@\n-# ipfs-unixfs-importer <!-- omit in toc -->\n+# ipfs-unixfs <!-- omit in toc -->\n \n [![](https://img.shields.io/badge/made%20by-Protocol%20Labs-blue.svg?style=flat-square)](http://ipn.io)\n [![](https://img.shields.io/badge/project-IPFS-blue.svg?style=flat-square)](http://ipfs.io/)\n [![](https://img.shields.io/badge/freenode-%23ipfs-blue.svg?style=flat-square)](http://webchat.freenode.net/?channels=%23ipfs)\n-[![Build Status](https://flat.badgen.net/travis/ipfs/js-ipfs-unixfs)](https://travis-ci.com/ipfs/js-ipfs-unixfs)\n+[![Travis CI](https://flat.badgen.net/travis/ipfs/js-ipfs-unixfs)](https://travis-ci.com/ipfs/js-ipfs-unixfs)\n [![Codecov](https://codecov.io/gh/ipfs/js-ipfs-unixfs/branch/master/graph/badge.svg)](https://codecov.io/gh/ipfs/js-ipfs-unixfs)\n+[![Style](https://img.shields.io/badge/code%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/feross/standard)\n \n-> JavaScript implementation of the layout and chunking mechanisms used by IPFS to handle Files\n+> JavaScript implementation of IPFS' UnixFS (a representation of a Unix file system on top of a MerkleDAG)\n+\n+The UnixFS spec can be found at [ipfs/specs/UNIXFS.md](https://github.com/ipfs/specs/blob/master/UNIXFS.md)\n \n ## Lead Maintainer <!-- omit in toc -->\n \n@@ -14,163 +17,46 @@\n \n ## Table of Contents <!-- omit in toc -->\n \n-- [Install](#install)\n-- [Usage](#usage)\n-  - [Example](#example)\n-    - [API](#api)\n-    - [const import = importer(source, ipld [, options])](#const-import--importersource-ipld--options)\n-- [Overriding internals](#overriding-internals)\n+- [Structure](#structure)\n+- [Development](#development)\n+  - [Publishing new versions](#publishing-new-versions)\n+  - [Publishing release candidates](#publishing-release-candidates)\n - [Contribute](#contribute)\n - [License](#license)\n \n-## Install\n+## Structure\n+\n+This project is broken into several modules, their purposes are:\n+\n+* `/packages/ipfs-unixfs` Serialization/deserialization of UnixFS objects to protocol buffers\n+* `/packages/ipfs-unixfs-importer` Builds DAGs from files and directories\n+* `/packages/ipfs-unixfs-exporter` Exports DAGs\n+\n+## Development\n+\n+1. Clone this repo\n+2. Run `npm install`\n+\n+This will install lerna and bootstrap the various packages, dedpuing and hoisting dependencies into the root folder.\n+\n+If later you wish to remove all the `node_modules`/`dist` folders and start again, run `npm reset && npm install` from the root.\n+\n+See the scripts section of the root [`package.json`](./package.json) for more commands.\n+\n+### Publishing new versions\n+\n+1. Ensure you have a `GH_TOKEN` env var containing a GitHub [Personal Access Token](https://github.com/settings/tokens) with `public_repo` permissions\n+2. From the root of this repo run `npm run release` and follow the on screen prompts.  It will use [conventional commits](https://www.conventionalcommits.org) to work out the new package version\n+\n+### Publishing release candidates\n+\n+To publish a release candidate use `npm run release:rc`.  This will result in version numbers similar to `0.4.4-rc.0+8d4b747` published under the npm tag `next`.\n \n-```\n-> npm install ipfs-unixfs-importer\n-```\n-\n-## Usage\n-\n-### Example\n-\n-Let's create a little directory to import:\n-\n-```sh\n-> cd /tmp\n-> mkdir foo\n-> echo 'hello' > foo/bar\n-> echo 'world' > foo/quux\n-```\n-\n-And write the importing logic:\n-\n-```js\n-const importer = require('ipfs-unixfs-importer')\n-\n-// Import path /tmp/foo/bar\n-const source = [{\n-  path: '/tmp/foo/bar',\n-  content: fs.createReadStream(file)\n-}, {\n-  path: '/tmp/foo/quxx',\n-  content: fs.createReadStream(file2)\n-}]\n-\n-// You need to create and pass an ipld-resolve instance\n-// https://github.com/ipld/js-ipld-resolver\n",
+					"match": false,
+					"packageHash": "1c6e130a43c34cc1b9ab2e59e116e774f7a4ef760ddc04561e827ecfc08686bb",
+					"size": 9262,
+					"sourceHash": "c2c6bb21c6c10d69cdd973d0a06987ece3c275c2b5f68a76209503b30ab1c862",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,68 +1,51 @@\n {\n-  \"name\": \"ipfs-unixfs-importer\",\n-  \"version\": \"0.45.1-rc.115+a012f22\",\n-  \"description\": \"JavaScript implementation of the UnixFs importer used by IPFS\",\n-  \"leadMaintainer\": \"Alex Potsides <alex.potsides@protocol.ai>\",\n-  \"main\": \"src/index.js\",\n-  \"browser\": {\n-    \"fs\": false\n-  },\n+  \"name\": \"js-ipfs-unixfs\",\n+  \"version\": \"1.0.0\",\n+  \"description\": \"JS implementation of the IPFS UnixFS\",\n   \"scripts\": {\n-    \"test\": \"aegir test\",\n-    \"test:node\": \"aegir test -t node\",\n-    \"test:browser\": \"aegir test -t browser\",\n-    \"test:webworker\": \"aegir test -t webworker\",\n-    \"build\": \"aegir build\",\n-    \"clean\": \"rm -rf ./dist\",\n-    \"lint\": \"aegir lint\",\n-    \"coverage\": \"nyc -s npm run test:node && nyc report --reporter=html\",\n-    \"depcheck\": \"aegir dep-check\"\n+    \"postinstall\": \"lerna bootstrap\",\n+    \"reset\": \"lerna run --parallel clean && rm -rf packages/*/node_modules node_modules\",\n+    \"test\": \"lerna run --parallel test\",\n+    \"test:node\": \"lerna run --parallel test:node\",\n+    \"test:browser\": \"lerna run --parallel test:browser\",\n+    \"test:webworker\": \"lerna run --parallel test:webworker\",\n+    \"coverage\": \"lerna run --parallel coverage\",\n+    \"build\": \"lerna run --parallel build\",\n+    \"clean\": \"lerna run --parallel clean\",\n+    \"lint\": \"lerna run --parallel lint\",\n+    \"depcheck\": \"lerna run --parallel depcheck\",\n+    \"release\": \"npm run update-contributors && lerna publish\",\n+    \"release:rc\": \"lerna publish --canary --preid rc --dist-tag next\",\n+    \"update-contributors\": \"aegir release --lint=false --test=false --bump=false --build=false --changelog=false --commit=false --tag=false --push=false --ghrelease=false --docs=false --publish=false\"\n+  },\n+  \"devDependencies\": {\n+    \"lerna\": \"^3.20.2\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git+https://github.com/ipfs/js-ipfs-unixfs.git\"\n   },\n-  \"keywords\": [\n-    \"IPFS\"\n-  ],\n-  \"license\": \"MIT\",\n-  \"bugs\": {\n-    \"url\": \"https://github.com/ipfs/js-ipfs-unixfs/issues\"\n-  },\n-  \"engines\": {\n-    \"node\": \">=10.0.0\",\n-    \"npm\": \">=4.0.0\"\n-  },\n-  \"homepage\": \"https://github.com/ipfs/js-ipfs-unixfs#readme\",\n-  \"devDependencies\": {\n-    \"aegir\": \"^21.3.0\",\n-    \"chai\": \"^4.2.0\",\n-    \"cids\": \"^0.7.3\",\n-    \"deep-extend\": \"^0.6.0\",\n-    \"detect-node\": \"^2.0.4\",\n-    \"dirty-chai\": \"^2.0.1\",\n-    \"ipfs-unixfs-exporter\": \"^0.41.2-rc.115+a012f22\",\n-    \"ipld\": \"^0.25.0\",\n-    \"ipld-in-memory\": \"^3.0.0\",\n-    \"it-buffer-stream\": \"^1.0.0\",\n-    \"it-last\": \"^1.0.1\",\n-    \"nyc\": \"^15.0.0\",\n-    \"sinon\": \"^8.0.4\"\n-  },\n-  \"dependencies\": {\n-    \"bl\": \"^4.0.0\",\n-    \"err-code\": \"^2.0.0\",\n-    \"hamt-sharding\": \"^1.0.0\",\n-    \"ipfs-unixfs\": \"^0.3.1-rc.115+a012f22\",\n-    \"ipld-dag-pb\": \"^0.18.0\",\n-    \"it-all\": \"^1.0.1\",\n-    \"it-batch\": \"^1.0.3\",\n-    \"it-first\": \"^1.0.1\",\n-    \"it-parallel-batch\": \"^1.0.3\",\n-    \"merge-options\": \"^2.0.0\",\n-    \"multicodec\": \"^1.0.0\",\n-    \"multihashing-async\": \"^0.8.0\",\n-    \"rabin-wasm\": \"~0.0.8\"\n-  },\n-  \"gitHead\": \"a012f22cf08683f9d6d5a3ddf34baf39ee29e24a\"\n+  \"private\": true,\n+  \"contributors\": [\n+    \"achingbrain <alex@achingbrain.net>\",\n+    \"David Dias <daviddias.p@gmail.com>\",\n+    \"Friedel Ziegelmayer <dignifiedquire@gmail.com>\",\n+    \"Stephen Whitmore <stephen.whitmore@gmail.com>\",\n+    \"Alan Shaw <alan@tableflip.io>\",\n+    \"Pedro Teixeira <i@pgte.me>\",\n+    \"nginnever <ginneversource@gmail.com>\",\n+    \"Volker Mische <volker.mische@gmail.com>\",\n",
+					"match": false,
+					"packageHash": "770a8030d49daf9d8e1b10531b21c9646534d22c3df3560c75c4588474b7c762",
+					"size": 1873,
+					"sourceHash": "b6612dd4598f4b41e831a414fe138ae43db379b1f7e0d9e9171a4b72f1c1e4b1",
+					"status": "content"
+				},
+				"src/chunker/fixed-size.js": {
+					"match": false,
+					"packageHash": "86c10b9ee4ec9aaecdebe91de22318ec08a6b6a97f04bc72af15cbc6255ceb46",
+					"size": 925,
+					"status": "missing-in-source"
+				},
+				"src/chunker/index.js": {
+					"match": false,
+					"packageHash": "ce77d6d49fce38759b40b903c0efad6282c599448864561c64763edd703f5bb3",
+					"size": 378,
+					"status": "missing-in-source"
+				},
+				"src/chunker/rabin.js": {
+					"match": false,
+					"packageHash": "15a999705ce4632a535adc6be63305ca3b029dce3320e8fb6585d0dc635572ec",
+					"size": 1673,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/dir.js": {
+					"match": false,
+					"packageHash": "b98b27f5723aa8227457b36fb9ef26016eab469c88bb8d7870a071ddd306afb2",
+					"size": 517,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file/balanced.js": {
+					"match": false,
+					"packageHash": "7cff8f7430fde6c566c389bd15c3c03af5fb5070bbc30e4902f58fb555b360f7",
+					"size": 487,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file/buffer-importer.js": {
+					"match": false,
+					"packageHash": "d5d98305bcf2fcc9890cc5723f467b24d3e8244363ef2ec51f45e257ee5cdd32",
+					"size": 960,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file/flat.js": {
+					"match": false,
+					"packageHash": "be2919688321a7cfab4e7bb2dc1e21f1e4245b61754ff8899257e732090911c1",
+					"size": 140,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file/index.js": {
+					"match": false,
+					"packageHash": "ef5eb61d5555a9f354ac5faf0fc348e12d6fe0cd384fdd7011c2ff13615728dc",
+					"size": 3555,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file/trickle.js": {
+					"match": false,
+					"packageHash": "4a0c032bbc9836602d774423aa8d2c06f82f8ab4844298526248719b68fb8900",
+					"size": 3208,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/index.js": {
+					"match": false,
+					"packageHash": "e8cd9240198e97c1c78f56b39dc9a253f30b11074f0dae11231daec5c1587cfe",
+					"size": 1523,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"packageHash": "d0d859439287784951cdc956c0bdb8822ac9b8be9a1d67452f054c46c6d23e4c",
+					"size": 570,
+					"status": "missing-in-source"
+				},
+				"src/dir-flat.js": {
+					"match": false,
+					"packageHash": "a400d907dd37e9a12881f4dcdc868c90f62ee34a1ec3ec54ab2b03e07547b23a",
+					"size": 1727,
+					"status": "missing-in-source"
+				},
+				"src/dir-sharded.js": {
+					"match": false,
+					"packageHash": "48cc3083c7ca2eb01e6dd8c57d6b46376f0216d5c836054a6faecf5d66f7c9ac",
+					"size": 3859,
+					"status": "missing-in-source"
+				},
+				"src/dir.js": {
+					"match": false,
+					"packageHash": "b139b6f9749886d4432a3ebaffaaaf2ed99de1168599b7305e79437edec3cc80",
+					"size": 146,
+					"status": "missing-in-source"
+				},
+				"src/flat-to-shard.js": {
+					"match": false,
+					"packageHash": "77d214d60b50441cd01e1b4bf8a0b708b65d01a2c98e122ae4559b0aa7b5d613",
+					"size": 972,
+					"status": "missing-in-source"
+				},
+				"src/index.js": {
+					"match": false,
+					"packageHash": "f82bde602f5db03efb8044157f360f428898c7ae602cbcf0122e7bdb5f3acf67",
+					"size": 2273,
+					"status": "missing-in-source"
+				},
+				"src/tree-builder.js": {
+					"match": false,
+					"packageHash": "b37448df58ceed258b9ecec216aa2c4adf4bac53a6661d597eddd7b5dbc7ca3d",
+					"size": 2224,
+					"status": "missing-in-source"
+				},
+				"src/utils/persist.js": {
+					"match": false,
+					"packageHash": "a721a8d44f7886e649f2d52ad191429ae82c22108fb1633cb385a4154bc9ec62",
+					"size": 666,
+					"status": "missing-in-source"
+				},
+				"src/utils/to-path-components.js": {
+					"match": false,
+					"packageHash": "06194320b164446e7318363ff49bb5d5116d6443243761e8d140b1d69add9a49",
+					"size": 217,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lerna.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.proto.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/raw.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/symlink.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/unixfs-format.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/.aegir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/dag-cbor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/identity.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/raw.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/directory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/file.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/hamt-sharded-directory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/raw.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/extract-data-from-block.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/find-cid-in-shard.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/validate-offset-and-length.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/.aegir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/fixed-size.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/rabin.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/dir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/balanced.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/buffer-importer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/flat.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/trickle.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-flat.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-sharded.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/flat-to-shard.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/tree-builder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/persist.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/to-path-components.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 57,
+				"missingInSource": 21,
+				"score": 0.012345679012345678,
+				"totalFiles": 81
+			}
+		},
+		"prodDependencies": []
+	}
+]

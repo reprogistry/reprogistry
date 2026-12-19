@@ -1,0 +1,1683 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T14:47:36.061Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:11.11.0",
+		"reproduced": false,
+		"attested": true,
+		"package": {
+			"spec": "ipfs-unixfs-importer@16.1.5",
+			"name": "ipfs-unixfs-importer",
+			"version": "16.1.5",
+			"location": "https://registry.npmjs.org/ipfs-unixfs-importer/-/ipfs-unixfs-importer-16.1.5.tgz",
+			"integrity": "sha512-w/voTDW5gt5RlZlJ/EljU4q4s+4any2LZ+10UJR7i24+xWWv1+ReyaC9dz46U6HB5YqztAKCzBB123OOsDsNFg==",
+			"publishedAt": "2026-04-16T12:40:39.975Z",
+			"publishedWith": {
+				"node": "24.14.1",
+				"npm": "11.12.1"
+			},
+			"dependencies": {
+				"it-all": "^3.0.9",
+				"it-batch": "^3.0.9",
+				"it-first": "^3.0.9",
+				"rabin-wasm": "^0.1.5",
+				"ipfs-unixfs": "^12.0.0",
+				"uint8arrays": "^5.1.0",
+				"@ipld/dag-pb": "^4.1.5",
+				"multiformats": "^13.3.7",
+				"hamt-sharding": "^3.0.6",
+				"uint8arraylist": "^2.4.8",
+				"blockstore-core": "^6.1.2",
+				"interface-store": "^7.0.0",
+				"progress-events": "^1.0.1",
+				"it-parallel-batch": "^3.0.9",
+				"interface-blockstore": "^6.0.1",
+				"@multiformats/murmur3": "^2.1.8"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/ipfs/js-ipfs-unixfs.git",
+			"spec": "github:ipfs/js-ipfs-unixfs#38dec1c52748fbfcae4026f6ff485a2d35195ee8"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,113 +1,32 @@\n-# ipfs-unixfs-importer\n+# js-ipfs-unixfs\n \n [![ipfs.tech](https://img.shields.io/badge/project-IPFS-blue.svg?style=flat-square)](https://ipfs.tech)\n [![Discuss](https://img.shields.io/discourse/https/discuss.ipfs.tech/posts.svg?style=flat-square)](https://discuss.ipfs.tech)\n [![codecov](https://img.shields.io/codecov/c/github/ipfs/js-ipfs-unixfs.svg?style=flat-square)](https://codecov.io/gh/ipfs/js-ipfs-unixfs)\n [![CI](https://img.shields.io/github/actions/workflow/status/ipfs/js-ipfs-unixfs/js-test-and-release.yml?branch=main\\&style=flat-square)](https://github.com/ipfs/js-ipfs-unixfs/actions/workflows/js-test-and-release.yml?query=branch%3Amain)\n \n-> JavaScript implementation of the UnixFs importer used by IPFS\n+> JS implementation of the IPFS UnixFS\n \n-# About\n+The UnixFS spec can be found at [ipfs/specs/UNIXFS.md](https://github.com/ipfs/specs/blob/master/UNIXFS.md)\n \n-<!--\n+# Packages\n \n-!IMPORTANT!\n-\n-Everything in this README between \"# About\" and \"# Install\" is automatically\n-generated and will be overwritten the next time the doc generator is run.\n-\n-To make changes to this section, please update the @packageDocumentation section\n-of src/index.js or src/index.ts\n-\n-To experiment with formatting, please run \"npm run docs\" from the root of this\n-repo and examine the changes made.\n-\n--->\n-\n-## Example\n-\n-Let's create a little directory to import:\n-\n-```console\n-> cd /tmp\n-> mkdir foo\n-> echo 'hello' > foo/bar\n-> echo 'world' > foo/quux\n-```\n-\n-And write the importing logic:\n-\n-```TypeScript\n-import { importer } from 'ipfs-unixfs-importer'\n-import { MemoryBlockstore } from 'blockstore-core/memory'\n-import * as fs from 'node:fs'\n-\n-// Where the blocks will be stored\n-const blockstore = new MemoryBlockstore()\n-\n-// Import path /tmp/foo/\n-const source = [{\n-  path: '/tmp/foo/bar',\n-  content: fs.createReadStream('/tmp/foo/bar')\n-}, {\n-  path: '/tmp/foo/quxx',\n-  content: fs.createReadStream('/tmp/foo/quux')\n-}]\n-\n-for await (const entry of importer(source, blockstore)) {\n-  console.info(entry)\n-}\n-```\n-\n-When run, metadata about DAGNodes in the created tree is printed until the root:\n-\n-```\n-{\n-  cid: CID, // see https://github.com/multiformats/js-cid\n-  path: 'tmp/foo/bar',\n-  unixfs: UnixFS // see https://github.com/ipfs/js-ipfs-unixfs\n-}\n-{\n-  cid: CID, // see https://github.com/multiformats/js-cid\n-  path: 'tmp/foo/quxx',\n-  unixfs: UnixFS // see https://github.com/ipfs/js-ipfs-unixfs\n-}\n-{\n-  cid: CID, // see https://github.com/multiformats/js-cid\n-  path: 'tmp/foo',\n-  unixfs: UnixFS // see https://github.com/ipfs/js-ipfs-unixfs\n-}\n-{\n-  cid: CID, // see https://github.com/multiformats/js-cid\n-  path: 'tmp',\n-  unixfs: UnixFS // see https://github.com/ipfs/js-ipfs-unixfs\n-}\n-```\n-\n-# Install\n-\n-```console\n-$ npm i ipfs-unixfs-importer\n-```\n-\n-## Browser `<script>` tag\n",
+					"match": false,
+					"packageHash": "33c4236d9f5e06ff5dfbee1608072900691cf52ad7808143ff3ca10cf66b9b89",
+					"size": 4066,
+					"sourceHash": "5e2f79222acba6229525eb38a351a66d9ea2bc94c232e37a339ce9c5851aa3fc",
+					"status": "content"
+				},
+				"dist/index.min.js": {
+					"match": false,
+					"packageHash": "b308d0af8cf7dad4ea2305e97444fb180e1f2f54af50dba581d6f0a8104bae2d",
+					"size": 79463,
+					"status": "missing-in-source"
+				},
+				"dist/index.min.js.map": {
+					"match": false,
+					"packageHash": "dcf4bc459276b0c37abeb3af6e9e61f51bcaec471c7a2a5ba883bed6ff07d2fa",
+					"size": 400434,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.d.ts": {
+					"match": false,
+					"packageHash": "14619ca400b9304f85a6a849caf4e20e341717d5cbf8db54ba3019d07c048c25",
+					"size": 218,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.d.ts.map": {
+					"match": false,
+					"packageHash": "f53d572ffd8c43ffb49b32b5f711c880d72f009c82dd9e8a482f3b1637870666",
+					"size": 286,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.js": {
+					"match": false,
+					"packageHash": "b0268364018034255bf8bff752942593f8420e8e526624bc6da6417db029c2d0",
+					"size": 1366,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.js.map": {
+					"match": false,
+					"packageHash": "271f0ce8da69904ff64b614770098013f87080dc1fd4ff4e13cc6b068ce77d15",
+					"size": 1266,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/index.d.ts": {
+					"match": false,
+					"packageHash": "dc0c706326f950367c6119d36d3a20867a0a73f5f0f8b04722324236510e34a3",
+					"size": 468,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/index.d.ts.map": {
+					"match": false,
+					"packageHash": "6a566df265e43c65f5246533ed80a55d4c6d750aecef77ea1c932faf17c21dcc",
+					"size": 312,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/index.js": {
+					"match": false,
+					"packageHash": "84cebefe587d85998f662997d04dd8f350d02848280498c25ae3bcbb9f0dd851",
+					"size": 369,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/index.js.map": {
+					"match": false,
+					"packageHash": "4aa80648eebef0945e769958b3496ed539bd48ff670bddd9011219ef87104e42",
+					"size": 214,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.d.ts": {
+					"match": false,
+					"packageHash": "88c0dca42616a0ba1c6eec37b4e3f487e166d927a93e18daea69d4745b8d1a31",
+					"size": 279,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.d.ts.map": {
+					"match": false,
+					"packageHash": "628b45cb90b9d50a6b1dee68e1a26895406785a7a71070664d576ac43850b8bd",
+					"size": 367,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.js": {
+					"match": false,
+					"packageHash": "b338bd0598ad5080b45c52881d489bc701052c947eb075add0daf8a53158b5ce",
+					"size": 2265,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.js.map": {
+					"match": false,
+					"packageHash": "9ac8e31fe1bb098105bf2ad928ec63f14fbcfc986d3a66104f00af93acdc54c6",
+					"size": 2447,
+					"status": "missing-in-source"
+				},
+				"dist/src/constants.d.ts": {
+					"match": false,
+					"packageHash": "cbf374095844fe3aaa9629ebcd6a0fc75ce365b4a3ea988960b3c9d6a39215a3",
+					"size": 775,
+					"status": "missing-in-source"
+				},
+				"dist/src/constants.d.ts.map": {
+					"match": false,
+					"packageHash": "fb3dfefc1730bd85e99fc0e815f234b30c9e0a3c572a1086b70db5726278c8a1",
+					"size": 544,
+					"status": "missing-in-source"
+				},
+				"dist/src/constants.js": {
+					"match": false,
+					"packageHash": "706c039c0353671bf8e0e646284591cd349a9b6ce22008d5be49c2c7a05603ff",
+					"size": 680,
+					"status": "missing-in-source"
+				},
+				"dist/src/constants.js.map": {
+					"match": false,
+					"packageHash": "5a9bb2d5d125c16dd6b2e6364e31ee6e3ecb6a99cb2bf4a149e176c00e5d899e",
+					"size": 685,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/buffer-importer.d.ts": {
+					"match": false,
+					"packageHash": "81cd5968676b507be72a53456d0a41ad32df628893900388d79ac74f2eed3904",
+					"size": 1085,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/buffer-importer.d.ts.map": {
+					"match": false,
+					"packageHash": "bf13c2878ff440141deade6ee919bea1bcfb70d3133db39df572da1c4a027ed5",
+					"size": 726,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/buffer-importer.js": {
+					"match": false,
+					"packageHash": "27d73bc80eafad452381f371421622483ce9fcc186279f6115bf170de65b81ea",
+					"size": 1734,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/buffer-importer.js.map": {
+					"match": false,
+					"packageHash": "c1704b88eb8e69275369bcedf91cf887064c92ac445a2ca45c2b5ee41ba9854c",
+					"size": 1459,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.d.ts": {
+					"match": false,
+					"packageHash": "2963f1e6cff5f408bfe180f315526942bfac0219378c2c244c42bf7cf27c2554",
+					"size": 455,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "b94b161e5152b2f2cc03758b51eb5dbec65660d372a952a9e7a08bb8b3a5b0ec",
+					"size": 483,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.js": {
+					"match": false,
+					"packageHash": "9876e0452782e74e957bac2af189525b9992f16825754eda4b472bde42f1df81",
+					"size": 656,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.js.map": {
+					"match": false,
+					"packageHash": "631f95e343ffd9d2dfea95581f5ea2752ada434cbb9eff803ded8e918c522728",
+					"size": 824,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file.d.ts": {
+					"match": false,
+					"packageHash": "cce5a4c7de04a71dfb474f343e2d32db2410113fd8b3e25f59f17afe5102f71c",
+					"size": 1244,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file.d.ts.map": {
+					"match": false,
+					"packageHash": "c0901d3564f2099f75715f1564184a1fba117fea67c6a1c1dc01f67654f33edf",
+					"size": 999,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file.js": {
+					"match": false,
+					"packageHash": "3acd3f7e8c8249afd0387d420a27e9673c633d63c3ffd66f47fe6d431a83e6e9",
+					"size": 5114,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file.js.map": {
+					"match": false,
+					"packageHash": "af88c1fdc161c06efe68f66c7b9ebc122127979250c5da8c71dd435e94f5ae79",
+					"size": 4725,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.d.ts": {
+					"match": false,
+					"packageHash": "e00a316aaa841f18e063133d02ffc1649ece80e37986e436d8b34a00206e0e9f",
+					"size": 1562,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.d.ts.map": {
+					"match": false,
+					"packageHash": "488d05a34c6ddc7dca79e130caef26b5b6381109e6a1f9eb7385dd578dafb362",
+					"size": 1178,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.js": {
+					"match": false,
+					"packageHash": "767c90c6bbc223ad7b22947618e26ed408deaac11de6e8fdfddbbda1a458e707",
+					"size": 3169,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.js.map": {
+					"match": false,
+					"packageHash": "30e452f28686889afd833a2e0b27936a51952d875893539e8333f30d03deb18a",
+					"size": 2710,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.d.ts": {
+					"match": false,
+					"packageHash": "ef3875df900b4712d0a1039aaf2d8a8b66a9b31ae8356e9683b6e1faab269d40",
+					"size": 215,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.d.ts.map": {
+					"match": false,
+					"packageHash": "81ff6b66d7bba8b647821c6c13dd584677311338615367022ec7693ce5dcf9d3",
+					"size": 276,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"packageHash": "dfd35b0c56fcf7afddffaee2df9ad618d7e64598ff8cf1250185a42f16b76f2f",
+					"size": 933,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.js.map": {
+					"match": false,
+					"packageHash": "e8c2f0328467fe5ba469a5d02a5354720a6236df4d6cb272e1b20e69f3cf8f62",
+					"size": 889,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.d.ts": {
+					"match": false,
+					"packageHash": "b968682f49d7b50f044cf74338d80f9642b9cb11e620349019198ee3e30a1cd1",
+					"size": 926,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.d.ts.map": {
+					"match": false,
+					"packageHash": "bd122c049a7ffe6087d542e3408fd0bf3a182bbfc4a83c90912a777db7d54063",
+					"size": 921,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.js": {
+					"match": false,
+					"packageHash": "b8fffee8d61bd76b523819b4a452c97fc96bda0a4a7f009531862ecd174213c1",
+					"size": 5772,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.js.map": {
+					"match": false,
+					"packageHash": "3e27b8ed5374d1e5d30b8903660425bfeaa261d3d03fc1a4031750ce7d37dfd8",
+					"size": 5528,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.d.ts": {
+					"match": false,
+					"packageHash": "be3ba89ae2b53874c8fd9ea9a8d2ba3d72e23d58edb1ffd595b3425678758987",
+					"size": 1070,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.d.ts.map": {
+					"match": false,
+					"packageHash": "c37e7b43a0bb86ad121f411a525cc6686840afb132bf20973945e3dc4bfc0c22",
+					"size": 1051,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.js": {
+					"match": false,
+					"packageHash": "c3bff98fd608c02c38c2df8c71e8630484b098c21a08370af3d3b75c2981fb3d",
+					"size": 7526,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.js.map": {
+					"match": false,
+					"packageHash": "71795ee2d7a37eff70e65fe2c099e1aa00419c618b0e605f031e206f072a8595",
+					"size": 7426,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.d.ts": {
+					"match": false,
+					"packageHash": "4584b0ed7f3eb228d6217ebb96ae55b08ca4703f25cde02548ea54c769fdd327",
+					"size": 1404,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "1dc5f53caab9e34a85a9705ead8020b4a4e4edaadaeaed965cfb965fba34af28",
+					"size": 1589,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.js": {
+					"match": false,
+					"packageHash": "2d9b3872e56cb66835cf5c64b5acaa331e2f29a4d4de25a9a7db6317532a7b9c",
+					"size": 666,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.js.map": {
+					"match": false,
+					"packageHash": "05244931aedded53381adf25c9c5c5f74c6522e75f45cea453b0a797f6996da4",
+					"size": 928,
+					"status": "missing-in-source"
+				},
+				"dist/src/errors.d.ts": {
+					"match": false,
+					"packageHash": "82ac48359b5d403599ff035fd18a78dac666ca11b9c3437841f259664f707e7c",
+					"size": 1105,
+					"status": "missing-in-source"
+				},
+				"dist/src/errors.d.ts.map": {
+					"match": false,
+					"packageHash": "62a4f589434c56e9114fb99d30ea1bfdf413f862a996d0851e98791faf88c473",
+					"size": 930,
+					"status": "missing-in-source"
+				},
+				"dist/src/errors.js": {
+					"match": false,
+					"packageHash": "37d21452119e7a596689c4d9455b71627fedc580523579b6acee0ffc3aa5fa0b",
+					"size": 1777,
+					"status": "missing-in-source"
+				},
+				"dist/src/errors.js.map": {
+					"match": false,
+					"packageHash": "dac3d7c35299aab4e73c7db3a8dae2bd6d192273fc5254ec4cad4b2a99ee258b",
+					"size": 1565,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.d.ts": {
+					"match": false,
+					"packageHash": "fe9aa3b5e9be95e316bd974758b32e4a5eb812713260e95aafbc80195cd93ee7",
+					"size": 210,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.d.ts.map": {
+					"match": false,
+					"packageHash": "399b2e3b585f1f3d392b791ae104bd28c6c9f57d73f0f0ccc34f329e3be7e1c3",
+					"size": 300,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.js": {
+					"match": false,
+					"packageHash": "07e608b45a061413fc1acf08085697f76461a8083e1d4ab5df5ffa87fb4614a5",
+					"size": 1423,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.js.map": {
+					"match": false,
+					"packageHash": "7cb7fcd59f8b661412f0dd78c1b161bddc025a4847d9b37a7f8aeca3cac2456e",
+					"size": 1526,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.d.ts": {
+					"match": false,
+					"packageHash": "5f747752f60bc30f29023552061ffbe085a9c27b5efd75d13b3dc242c7e8cd0c",
+					"size": 14027,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.d.ts.map": {
+					"match": false,
+					"packageHash": "13d1f37bf5651074d3baa75c01caca292d0db2cd5f22fdb146e9c4cb755e3848",
+					"size": 4386,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.js": {
+					"match": false,
+					"packageHash": "ae8254c2287283e9334fae423d3bc685f8e8ad8d4eef23aeef83f50b40972b89",
+					"size": 9314,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.js.map": {
+					"match": false,
+					"packageHash": "acfc354446543a0f9750a7b6d90a4bbd4849a3a7c89e40303b5b6a51e7ec3dd5",
+					"size": 4228,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/balanced.d.ts": {
+					"match": false,
+					"packageHash": "f879abf691f051d085e2a310561f62ef12209d96d04007a6a3e2e5142678798a",
+					"size": 227,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/balanced.d.ts.map": {
+					"match": false,
+					"packageHash": "bb07bbea849f19a34307f90f9565a38e9d1ed02622edb57553fcb99f3f84a02f",
+					"size": 286,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/balanced.js": {
+					"match": false,
+					"packageHash": "e69e20806a661e23ba7f086e356ca0fb6d63cb7474e46fab25813fe440a6c934",
+					"size": 579,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/balanced.js.map": {
+					"match": false,
+					"packageHash": "c4f94bc12de53c07103fa34c454c6941af9431f6fc462373eeec56b4ec252c8e",
+					"size": 662,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/flat.d.ts": {
+					"match": false,
+					"packageHash": "3a4060815b313f49e5b36782e25889bef9c4e9fe79975aad2fa0fc56b71700eb",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/flat.d.ts.map": {
+					"match": false,
+					"packageHash": "7978dbb8b957807c1cdce3cb52349fe7ff4f6b8f56008fa62f99baa7a250425c",
+					"size": 193,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/flat.js": {
+					"match": false,
+					"packageHash": "89aa5923bd0d9cc4ec7414f8c30883e2c00ed1b0a67dda0076153f677f76505d",
+					"size": 189,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/flat.js.map": {
+					"match": false,
+					"packageHash": "05ad8b0f1291600f2144d5d88af887152e8c8ff3d8adaf96bdcb59db634f0a52",
+					"size": 291,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/index.d.ts": {
+					"match": false,
+					"packageHash": "8d9a4032cd5ecb27fa5a966efd0c1d13bb18534dbb77240212754a6ffa09115e",
+					"size": 665,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/index.d.ts.map": {
+					"match": false,
+					"packageHash": "340008df48edf0ffe93c3b97b459a36865029faeac503f2601d36f840a56f8f1",
+					"size": 538,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/index.js": {
+					"match": false,
+					"packageHash": "9b5040f0b59702d4613a151daa9208a8fb2f41c42fe489229a0f1d0e8183fe0a",
+					"size": 331,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/index.js.map": {
+					"match": false,
+					"packageHash": "772ae56df5d7d67340f5b3e074e6ab2669a6576524f4678e41c225dabeee576a",
+					"size": 251,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/trickle.d.ts": {
+					"match": false,
+					"packageHash": "5e232a245aae934ecd26ba2af32cb444d996ab577847dc3feb91be69020a07a0",
+					"size": 334,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/trickle.d.ts.map": {
+					"match": false,
+					"packageHash": "044db83a68e6116cb679fb70dd1a34be459c15b1584329a6c319a40f86480e49",
+					"size": 329,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/trickle.js": {
+					"match": false,
+					"packageHash": "b605393b61bdaaed9cd2153fb19f447183d5fe46232f5a3af3d2c95beaadc651",
+					"size": 4259,
+					"status": "missing-in-source"
+				},
+				"dist/src/layout/trickle.js.map": {
+					"match": false,
+					"packageHash": "e24582e96ba123c591356ececf1b30aa07556c82f8cdb0fd0842343c41b71c9a",
+					"size": 4264,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.d.ts": {
+					"match": false,
+					"packageHash": "8f167769327da7a47aababa28c52c483fe3fb1c66cd9e67cf9c19d71fab08a2a",
+					"size": 525,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.d.ts.map": {
+					"match": false,
+					"packageHash": "c3b6c085df43d996fb86a560cf55e45a3c7eb461a9d7615d033333ca9f958fd5",
+					"size": 492,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.js": {
+					"match": false,
+					"packageHash": "26f84edbf21bc31ba10f0fba146aa95e791d8bd0406b04c69a67cae002da497f",
+					"size": 3206,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.js.map": {
+					"match": false,
+					"packageHash": "b0e67c92447486d328901740b3257572b2eaf1d640b5cb1390ee51c3abdfa7d4",
+					"size": 3256,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/index.d.ts": {
+					"match": false,
+					"packageHash": "0e13911c6e280c6e7f4e52a30036321bd5d27b5c2e20b28bbb20689bd17daeda",
+					"size": 124,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/index.d.ts.map": {
+					"match": false,
+					"packageHash": "d333a74f38b110cd9533343c356bd6b6572a2ed8b8f1434746ff539a40bf383c",
+					"size": 188,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/index.js": {
+					"match": false,
+					"packageHash": "203fe30aec4f8f459b9e5ee5f3934cddf646d572304d96888559ebc2b48caf7d",
+					"size": 122,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/index.js.map": {
+					"match": false,
+					"packageHash": "389e8b042c30f65c83fc87f64339c50221d4579bd245d3d792aff1ee0fd9096f",
+					"size": 186,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/pb-size.d.ts": {
+					"match": false,
+					"packageHash": "4d26d32b82f84047c30f317f8af51595304e17c659744702f3ca2d8d11671576",
+					"size": 1820,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/pb-size.d.ts.map": {
+					"match": false,
+					"packageHash": "e030c2fea1a6f12dc989c223d6e95c9eb18385dee931243df483ef5a643305db",
+					"size": 532,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/pb-size.js": {
+					"match": false,
+					"packageHash": "2a7343ea7453e15780a005e105434b33776ba99eb7b50f9b6392ff12e7a687bf",
+					"size": 5378,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/pb-size.js.map": {
+					"match": false,
+					"packageHash": "527fa77a908107a9be11a96744df090dd5189b80d8c637997a50ac303217937d",
+					"size": 5403,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.d.ts": {
+					"match": false,
+					"packageHash": "83cf3a28a909c1474cd517b0ff5008a6a9cc54bc9c509b899eea7fbf4b271f3a",
+					"size": 584,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.d.ts.map": {
+					"match": false,
+					"packageHash": "5f4ad91b08d65ac0ffdc3dac9ba5a35c114e9e2d42ac6545b4de8ba32993f1e0",
+					"size": 612,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.js": {
+					"match": false,
+					"packageHash": "80ff8b5919e6c1b2ca0ae6ed9b8064e96f60394327ed5bddf7db942bb3a6f6ed",
+					"size": 574,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.js.map": {
+					"match": false,
+					"packageHash": "7fff98e983b234c9970faf8bf0ef5ede0ea27ff1f4cf1e6c332df3edaed839d1",
+					"size": 736,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.d.ts": {
+					"match": false,
+					"packageHash": "b982312a9242f7901c91dc9d40739eb7626d75872f70dce443632e59a670ada7",
+					"size": 116,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.d.ts.map": {
+					"match": false,
+					"packageHash": "5b85db8a412ecc21b361e2557a6a8ff0953fb95da7b87ee867eb7261c744eb62",
+					"size": 199,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.js": {
+					"match": false,
+					"packageHash": "93fa7e6f1d148e917569b5449b5f41768cee8edc784edd188367fee8a8dd46a9",
+					"size": 190,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.js.map": {
+					"match": false,
+					"packageHash": "e9a41d351bb58caa74496fb299877cbb5ef14d578b9cbeb9c89578846697ddef",
+					"size": 296,
+					"status": "missing-in-source"
+				},
+				"dist/typedoc-urls.json": {
+					"match": false,
+					"packageHash": "f24f802789a093f0d5bcf3d02944d251c6efe554cc820891d2003b451561a472",
+					"size": 8211,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,9 +1,9 @@\n {\n-  \"name\": \"ipfs-unixfs-importer\",\n-  \"version\": \"16.1.5\",\n-  \"description\": \"JavaScript implementation of the UnixFs importer used by IPFS\",\n+  \"name\": \"js-ipfs-unixfs\",\n+  \"version\": \"1.0.0\",\n+  \"description\": \"JS implementation of the IPFS UnixFS\",\n   \"license\": \"Apache-2.0 OR MIT\",\n-  \"homepage\": \"https://github.com/ipfs/js-ipfs-unixfs/tree/main/packages/ipfs-unixfs-importer#readme\",\n+  \"homepage\": \"https://github.com/ipfs/js-ipfs-unixfs#readme\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git+https://github.com/ipfs/js-ipfs-unixfs.git\"\n@@ -11,186 +11,34 @@\n   \"bugs\": {\n     \"url\": \"https://github.com/ipfs/js-ipfs-unixfs/issues\"\n   },\n-  \"publishConfig\": {\n-    \"access\": \"public\",\n-    \"provenance\": true\n-  },\n-  \"keywords\": [\n-    \"IPFS\"\n-  ],\n-  \"type\": \"module\",\n-  \"types\": \"./dist/src/index.d.ts\",\n-  \"typesVersions\": {\n-    \"*\": {\n-      \"*\": [\n-        \"*\",\n-        \"dist/*\",\n-        \"dist/src/*\",\n-        \"dist/src/*/index\"\n-      ],\n-      \"src/*\": [\n-        \"*\",\n-        \"dist/*\",\n-        \"dist/src/*\",\n-        \"dist/src/*/index\"\n-      ]\n-    }\n-  },\n-  \"files\": [\n-    \"src\",\n-    \"dist\",\n-    \"!dist/test\",\n-    \"!**/*.tsbuildinfo\"\n-  ],\n-  \"exports\": {\n-    \".\": {\n-      \"types\": \"./dist/src/index.d.ts\",\n-      \"import\": \"./dist/src/index.js\"\n-    },\n-    \"./chunker\": {\n-      \"types\": \"./dist/src/chunker/index.d.ts\",\n-      \"import\": \"./dist/src/chunker/index.js\"\n-    },\n-    \"./layout\": {\n-      \"types\": \"./dist/src/layout/index.d.ts\",\n-      \"import\": \"./dist/src/layout/index.js\"\n-    },\n-    \"./utils\": {\n-      \"types\": \"./dist/src/utils/index.d.ts\",\n-      \"import\": \"./dist/src/utils/index.js\"\n-    }\n-  },\n-  \"release\": {\n-    \"branches\": [\n-      \"main\"\n-    ],\n-    \"plugins\": [\n-      [\n-        \"@semantic-release/commit-analyzer\",\n-        {\n-          \"preset\": \"conventionalcommits\",\n-          \"releaseRules\": [\n-            {\n-              \"breaking\": true,\n-              \"release\": \"major\"\n-            },\n-            {\n-              \"revert\": true,\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"feat\",\n-              \"release\": \"minor\"\n-            },\n-            {\n-              \"type\": \"fix\",\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"docs\",\n-              \"release\": \"patch\"\n-            },\n-            {\n",
+					"match": false,
+					"packageHash": "4a6aec0dfe14c2168ef6ed8289c6c441301ac9684cf09507cfda452a9aa6f1ff",
+					"size": 4616,
+					"sourceHash": "629710b98e287b99102ee0d8b1e1f7a9839afb6b08f8857db618c17537d4b18c",
+					"status": "content"
+				},
+				"src/chunker/fixed-size.ts": {
+					"match": false,
+					"packageHash": "fda0b1fded67fcd2fce3cb94a51ff678a8b3bcac7bc9e265abefd0895335ece7",
+					"size": 1236,
+					"status": "missing-in-source"
+				},
+				"src/chunker/index.ts": {
+					"match": false,
+					"packageHash": "24b539ac4113c7937746e44f79abb7c46df1922f61539d27733f45162901e74c",
+					"size": 428,
+					"status": "missing-in-source"
+				},
+				"src/chunker/rabin.ts": {
+					"match": false,
+					"packageHash": "48d132cd1c73db402e23d27027ec65bdb515dd30c37cbfd9c50c495fbb5eacbb",
+					"size": 2322,
+					"status": "missing-in-source"
+				},
+				"src/constants.ts": {
+					"match": false,
+					"packageHash": "24ada778040edf7a0e8be45de9947a22d0693c2658d8c46eb093afd4a25bc0ee",
+					"size": 630,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/buffer-importer.ts": {
+					"match": false,
+					"packageHash": "9686f02092e4bfdc209bb742d95706b5daa2634cf86175db2284055a884ba699",
+					"size": 2417,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/dir.ts": {
+					"match": false,
+					"packageHash": "fcd70de8c09408f647f11884f52c786c39f6ef07b1524736dec8a70f1cc035bd",
+					"size": 1022,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/file.ts": {
+					"match": false,
+					"packageHash": "c979ba807e58af9db09ed3e02c445b39f7847c0d3adf805bbf472b68d9fbb30c",
+					"size": 5934,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/index.ts": {
+					"match": false,
+					"packageHash": "81dc8f59ad05ff1bfa75d8549d6427092cd4bc6c6e3f40f55f4dcf32b6e9431c",
+					"size": 4284,
+					"status": "missing-in-source"
+				},
+				"src/dag-builder/validate-chunks.ts": {
+					"match": false,
+					"packageHash": "85ced2327657f8bff21d9f6bb5ab0ef336d57bdd521471d641a2c987ee7b6c68",
+					"size": 871,
+					"status": "missing-in-source"
+				},
+				"src/dir-flat.ts": {
+					"match": false,
+					"packageHash": "6051667013a64253e14e97e2d968eedc051885faa4ec22746a748c2a60e34c50",
+					"size": 5862,
+					"status": "missing-in-source"
+				},
+				"src/dir-sharded.ts": {
+					"match": false,
+					"packageHash": "318ef8d166959dc7e516d32fbd358609bc67016cf99a2c4715252721700d8d2f",
+					"size": 7773,
+					"status": "missing-in-source"
+				},
+				"src/dir.ts": {
+					"match": false,
+					"packageHash": "c8b2627eb71e8a2d7edc30c294dafbf3d9f47b13d67ee82917b157fb6b81a559",
+					"size": 1683,
+					"status": "missing-in-source"
+				},
+				"src/errors.ts": {
+					"match": false,
+					"packageHash": "eb64834f34101deda84729e871fb9d4dd98ee15f1b5a967c35bd788585374bef",
+					"size": 1641,
+					"status": "missing-in-source"
+				},
+				"src/flat-to-shard.ts": {
+					"match": false,
+					"packageHash": "01833ec308bba28628b738619ad0985c16128c069a23938980c01244b4cbbf90",
+					"size": 1370,
+					"status": "missing-in-source"
+				},
+				"src/index.ts": {
+					"match": false,
+					"packageHash": "9a59808c7fa147ce768cfb0a175d45a9ef121ef64c315904fab35cd33f1f36d2",
+					"size": 17892,
+					"status": "missing-in-source"
+				},
+				"src/layout/balanced.ts": {
+					"match": false,
+					"packageHash": "9c028d24b2d6dc88515c9aaeff2d1b005fd6b0d27a023d1ce50401cb7597e8c6",
+					"size": 735,
+					"status": "missing-in-source"
+				},
+				"src/layout/flat.ts": {
+					"match": false,
+					"packageHash": "5be467a4c99b825f69b058c333b1b02462f1fbd53864983f1c2eeb20e553c2b3",
+					"size": 297,
+					"status": "missing-in-source"
+				},
+				"src/layout/index.ts": {
+					"match": false,
+					"packageHash": "4e870eefec47dfe4eb46c4a3a9129b29e3e598493d1ebd9a816365fc078dab1f",
+					"size": 619,
+					"status": "missing-in-source"
+				},
+				"src/layout/trickle.ts": {
+					"match": false,
+					"packageHash": "8b581b77d979f6312c39ef5ba5e5f84d49d8772651f5372936ebb5be0241ecb3",
+					"size": 4815,
+					"status": "missing-in-source"
+				},
+				"src/tree-builder.ts": {
+					"match": false,
+					"packageHash": "3f22a2a93b8c6d77eeaafa2dae80b85b6743a51cfd260a3123dd3b79d62c8a64",
+					"size": 3288,
+					"status": "missing-in-source"
+				},
+				"src/utils/index.ts": {
+					"match": false,
+					"packageHash": "533881219cefbdb986596888ca1148d2f641c67610e74b9f044c027af4bc8386",
+					"size": 87,
+					"status": "missing-in-source"
+				},
+				"src/utils/pb-size.ts": {
+					"match": false,
+					"packageHash": "5630f40f724fda39c55251eb7ebb74723fd71802e673f53c18c77f7a97ddf6b6",
+					"size": 5145,
+					"status": "missing-in-source"
+				},
+				"src/utils/persist.ts": {
+					"match": false,
+					"packageHash": "46779df37bf30aa83a5c69e17ba05db7fc2ae9c30f9a838804a3a95d6acfcb46",
+					"size": 949,
+					"status": "missing-in-source"
+				},
+				"src/utils/to-path-components.ts": {
+					"match": false,
+					"packageHash": "7399599773da86208d66aa94ced280e5eb4274b0bdac72221e16d414e8b309ee",
+					"size": 156,
+					"status": "missing-in-source"
+				},
+				".github/ISSUE_TEMPLATE/config.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/open_an_issue.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/dependabot.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/generated-pr.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/js-test-and-release.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/semantic-pull-request.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/stale.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/import/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/import/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/import/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/import/test/index.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/import/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/memory/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/memory/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/memory/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/memory/test/index.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"benchmarks/memory/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/.aegir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/CODE_OF_CONDUCT.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/errors.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.proto": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/raw.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/symlink.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/unixfs-format.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/typedoc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/.aegir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/CODE_OF_CONDUCT.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/errors.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/dag-cbor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/dag-json.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/identity.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/json.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/raw.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/unixfs-v1/content/directory.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/unixfs-v1/content/file.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/unixfs-v1/content/hamt-sharded-directory.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/unixfs-v1/content/raw.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/unixfs-v1/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/utils/extract-data-from-block.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/utils/raw-content.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/exporters/utils/validate-offset-and-length.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/dag-cbor.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/dag-json.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/dag-pb.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/identity.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/json.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/raw.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/utils/find-cid-in-shard.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/utils/is-cid.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/walk-path/utils/resolve-object-path.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter-esoteric.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter-sharded.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter-subtree.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/1.2MiB.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/200Bytes.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/dir-with-empty-files/empty-file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/hamt.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/as-async-iterable.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/collect-leaf-cids.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/print-dag.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export-dir-sharding.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export-nested-dir.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/importer.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/walk-path/utils/resolve-object-path.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/walk-path.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/typedoc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/.aegir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/CODE_OF_CONDUCT.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/fixed-size.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/rabin.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/constants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/buffer-importer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/dir.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/validate-chunks.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-flat.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-sharded.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/errors.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/flat-to-shard.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/layout/balanced.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/layout/flat.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/layout/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/layout/trickle.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/tree-builder.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/pb-size.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/persist.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/to-path-components.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-balanced.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-flat.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-trickle-dag.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-custom.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-fixed-size.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-rabin.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/custom-dag-builder-params.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/hash-parity-with-go-ipfs.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/as-async-iterable.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/deterministic.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/finite-pseudorandom-byte-stream.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/random-byte-stream.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/ipip-499-profiles.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/pb-size.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/test-repo/config": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/utils.spec.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/typedoc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typedoc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 0,
+				"missingInPackage": 143,
+				"missingInSource": 123,
+				"score": 0,
+				"totalFiles": 268
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@assemblyscript/loader",
+				"version": "0.9.4"
+			},
+			{
+				"name": "@chainsafe/is-ip",
+				"version": "2.1.0"
+			},
+			{
+				"name": "@dnsquery/dns-packet",
+				"version": "6.1.1"
+			},
+			{
+				"name": "@ipld/dag-cbor",
+				"version": "9.2.7"
+			},
+			{
+				"name": "@ipld/dag-json",
+				"version": "10.2.9"
+			},
+			{
+				"name": "@ipld/dag-pb",
+				"version": "4.2.0"
+			},
+			{
+				"name": "multiformats",
+				"version": "14.0.8"
+			},
+			{
+				"name": "@leichtgewicht/ip-codec",
+				"version": "2.0.5"
+			},
+			{
+				"name": "@libp2p/interface",
+				"version": "3.4.0"
+			},
+			{
+				"name": "@libp2p/logger",
+				"version": "6.2.17"
+			},
+			{
+				"name": "@multiformats/dns",
+				"version": "1.0.15"
+			},
+			{
+				"name": "uint8arrays",
+				"version": "6.1.1"
+			},
+			{
+				"name": "@multiformats/multiaddr",
+				"version": "13.0.3"
+			},
+			{
+				"name": "@multiformats/murmur3",
+				"version": "2.2.8"
+			},
+			{
+				"name": "abort-error",
+				"version": "1.0.2"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "bl",
+				"version": "5.1.0"
+			},
+			{
+				"name": "blockstore-core",
+				"version": "6.1.3"
+			},
+			{
+				"name": "buffer",
+				"version": "6.0.3"
+			},
+			{
+				"name": "cborg",
+				"version": "5.1.11"
+			},
+			{
+				"name": "debug",
+				"version": "4.4.3"
+			},
+			{
+				"name": "eventemitter3",
+				"version": "5.0.4"
+			},
+			{
+				"name": "hamt-sharding",
+				"version": "3.0.8"
+			},
+			{
+				"name": "hashlru",
+				"version": "2.3.0"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "interface-blockstore",
+				"version": "6.0.2"
+			},
+			{
+				"name": "interface-datastore",
+				"version": "10.0.1"
+			},
+			{
+				"name": "interface-store",
+				"version": "8.0.0"
+			},
+			{
+				"name": "interface-store",
+				"version": "7.0.2"
+			},
+			{
+				"name": "it-all",
+				"version": "3.0.11"
+			},
+			{
+				"name": "it-batch",
+				"version": "3.0.11"
+			},
+			{
+				"name": "it-filter",
+				"version": "3.1.6"
+			},
+			{
+				"name": "it-first",
+				"version": "3.0.11"
+			},
+			{
+				"name": "it-last",
+				"version": "3.0.11"
+			},
+			{
+				"name": "it-map",
+				"version": "3.1.6"
+			},
+			{
+				"name": "it-merge",
+				"version": "3.0.15"
+			},
+			{
+				"name": "it-parallel",
+				"version": "3.0.16"
+			},
+			{
+				"name": "it-parallel-batch",
+				"version": "3.0.11"
+			},
+			{
+				"name": "it-peekable",
+				"version": "3.0.10"
+			},
+			{
+				"name": "it-pipe",
+				"version": "3.0.1"
+			},
+			{
+				"name": "it-pushable",
+				"version": "3.2.4"
+			},
+			{
+				"name": "it-queueless-pushable",
+				"version": "2.0.5"
+			},
+			{
+				"name": "it-stream-types",
+				"version": "2.0.4"
+			},
+			{
+				"name": "it-to-buffer",
+				"version": "4.0.12"
+			},
+			{
+				"name": "main-event",
+				"version": "1.0.5"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "multiformats",
+				"version": "13.4.2"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.7.0"
+			},
+			{
+				"name": "p-defer",
+				"version": "4.0.1"
+			},
+			{
+				"name": "p-queue",
+				"version": "9.3.5"
+			},
+			{
+				"name": "p-timeout",
+				"version": "7.0.2"
+			},
+			{
+				"name": "progress-events",
+				"version": "1.1.0"
+			},
+			{
+				"name": "protons-runtime",
+				"version": "6.0.2"
+			},
+			{
+				"name": "uint8-varint",
+				"version": "2.0.5"
+			},
+			{
+				"name": "uint8arraylist",
+				"version": "2.4.9"
+			},
+			{
+				"name": "rabin-wasm",
+				"version": "0.1.5"
+			},
+			{
+				"name": "race-signal",
+				"version": "2.0.2"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "sparse-array",
+				"version": "1.3.2"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.4.0"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "uint8-varint",
+				"version": "3.0.0"
+			},
+			{
+				"name": "uint8arraylist",
+				"version": "3.0.2"
+			},
+			{
+				"name": "uint8arrays",
+				"version": "5.1.1"
+			},
+			{
+				"name": "utf8-codec",
+				"version": "1.0.0"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "weald",
+				"version": "1.1.3"
+			},
+			{
+				"name": "ms",
+				"version": "4.0.0-nightly.202508271359"
+			},
+			{
+				"name": "supports-color",
+				"version": "10.2.2"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			}
+		]
+	}
+]

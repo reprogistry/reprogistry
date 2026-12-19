@@ -1,0 +1,4090 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T14:43:00.407Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.5.5",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "ipfs-unixfs-importer@9.0.10",
+			"name": "ipfs-unixfs-importer",
+			"version": "9.0.10",
+			"location": "https://registry.npmjs.org/ipfs-unixfs-importer/-/ipfs-unixfs-importer-9.0.10.tgz",
+			"integrity": "sha512-W+tQTVcSmXtFh7FWYWwPBGXJ1xDgREbIyI1E5JzDcimZLIyT5gGMfxR3oKPxxWj+GKMpP5ilvMQrbsPzWcm3Fw==",
+			"publishedAt": "2022-05-27T12:00:55.036Z",
+			"publishedWith": {
+				"node": "16.15.0",
+				"npm": "7.24.2"
+			},
+			"dependencies": {
+				"bl": "^5.0.0",
+				"it-all": "^1.0.5",
+				"err-code": "^3.0.1",
+				"it-batch": "^1.0.8",
+				"it-first": "^1.0.6",
+				"rabin-wasm": "^0.1.4",
+				"ipfs-unixfs": "^6.0.0",
+				"uint8arrays": "^3.0.0",
+				"@ipld/dag-pb": "^2.0.2",
+				"multiformats": "^9.4.2",
+				"hamt-sharding": "^2.0.0",
+				"merge-options": "^3.0.4",
+				"it-parallel-batch": "^1.0.9",
+				"interface-blockstore": "^2.0.3",
+				"@multiformats/murmur3": "^1.0.3"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/ipfs/js-ipfs-unixfs.git",
+			"spec": "github:ipfs/js-ipfs-unixfs#97bdb9cf02fa225e5e109b687fe63a9cee325842"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,12 +1,15 @@\n-# ipfs-unixfs-importer <!-- omit in toc -->\n+# ipfs-unixfs <!-- omit in toc -->\n \n [![](https://img.shields.io/badge/made%20by-Protocol%20Labs-blue.svg?style=flat-square)](http://ipn.io)\n [![](https://img.shields.io/badge/project-IPFS-blue.svg?style=flat-square)](http://ipfs.io/)\n [![](https://img.shields.io/badge/freenode-%23ipfs-blue.svg?style=flat-square)](http://webchat.freenode.net/?channels=%23ipfs)\n-[![Build Status](https://flat.badgen.net/travis/ipfs/js-ipfs-unixfs)](https://travis-ci.com/ipfs/js-ipfs-unixfs)\n+[![Travis CI](https://flat.badgen.net/travis/ipfs/js-ipfs-unixfs)](https://travis-ci.com/ipfs/js-ipfs-unixfs)\n [![Codecov](https://codecov.io/gh/ipfs/js-ipfs-unixfs/branch/master/graph/badge.svg)](https://codecov.io/gh/ipfs/js-ipfs-unixfs)\n+[![Style](https://img.shields.io/badge/code%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/feross/standard)\n \n-> JavaScript implementation of the layout and chunking mechanisms used by IPFS to handle Files\n+> JavaScript implementation of IPFS' UnixFS (a representation of a Unix file system on top of a MerkleDAG)\n+\n+The UnixFS spec can be found at [ipfs/specs/UNIXFS.md](https://github.com/ipfs/specs/blob/master/UNIXFS.md)\n \n ## Lead Maintainer <!-- omit in toc -->\n \n@@ -14,165 +17,46 @@\n \n ## Table of Contents <!-- omit in toc -->\n \n-- [Install](#install)\n-- [Usage](#usage)\n-  - [Example](#example)\n-    - [API](#api)\n-    - [const stream = importer(source, blockstore [, options])](#const-stream--importersource-blockstore--options)\n-- [Overriding internals](#overriding-internals)\n+- [Structure](#structure)\n+- [Development](#development)\n+  - [Publishing new versions](#publishing-new-versions)\n+  - [Using prerelease versions](#using-prerelease-versions)\n - [Contribute](#contribute)\n - [License](#license)\n \n-## Install\n+## Structure\n+\n+This project is broken into several modules, their purposes are:\n+\n+* [`/packages/ipfs-unixfs`](./packages/ipfs-unixfs) Serialization/deserialization of UnixFS objects to protocol buffers\n+* [`/packages/ipfs-unixfs-importer`](./packages/ipfs-unixfs-importer) Builds DAGs from files and directories\n+* [`/packages/ipfs-unixfs-exporter`](./packages/ipfs-unixfs-exporter) Exports DAGs\n+\n+## Development\n+\n+1. Clone this repo\n+2. Run `npm install`\n+\n+This will install [lerna](https://www.npmjs.com/package/lerna) and bootstrap the various packages, dedpuing and hoisting dependencies into the root folder.\n+\n+If later you wish to remove all the `node_modules`/`dist` folders and start again, run `npm run reset && npm install` from the root.\n+\n+See the scripts section of the root [`package.json`](./package.json) for more commands.\n+\n+### Publishing new versions\n+\n+1. Ensure you have a `GH_TOKEN` env var containing a GitHub [Personal Access Token](https://github.com/settings/tokens) with `public_repo` permissions\n+2. From the root of this repo run `npm run release` and follow the on screen prompts.  It will use [conventional commits](https://www.conventionalcommits.org) to work out the new package version\n+\n+### Using prerelease versions\n+\n+Any changed packages from each successful build of master are published to npm as canary builds under the npm tag `next`.\n \n-```\n-> npm install ipfs-unixfs-importer\n-```\n-\n-## Usage\n-\n-### Example\n-\n-Let's create a little directory to import:\n-\n-```sh\n-> cd /tmp\n-> mkdir foo\n-> echo 'hello' > foo/bar\n-> echo 'world' > foo/quux\n-```\n-\n-And write the importing logic:\n-\n-```js\n-import { importer } from 'ipfs-unixfs-importer'\n-import { MemoryBlockstore } from 'blockstore-core/memory'\n-\n-// Where the blocks will be stored\n-const blockstore = new MemoryBlockstore()\n-\n-// Import path /tmp/foo/bar\n-const source = [{\n-  path: '/tmp/foo/bar',\n-  content: fs.createReadStream(file)\n-}, {\n-  path: '/tmp/foo/quxx',\n-  content: fs.createReadStream(file2)\n",
+					"match": false,
+					"packageHash": "ccf1698787815a29e0ddfcd81b7bc92371e3e66e287e42e9bb6dc14c34e16efb",
+					"size": 9259,
+					"sourceHash": "87b506d3176fe3d8f8f06822c87100820f1fd6e3fdea53102eb3255ae865fea1",
+					"status": "content"
+				},
+				"cjs/src/chunker/fixed-size.js": {
+					"match": false,
+					"packageHash": "a50544c3231132dd3a6a19863e296f2bcd0e8d26dd7cef7e3b383ddc366f0370",
+					"size": 1088,
+					"status": "missing-in-source"
+				},
+				"cjs/src/chunker/rabin.js": {
+					"match": false,
+					"packageHash": "28031191ddb643ace5238fa30c739fda95e0dff7fa7b912203515c8ee50d5230",
+					"size": 1901,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/dir.js": {
+					"match": false,
+					"packageHash": "d614cd3bc74d535b12d565608254c3d45c83c33d25ea3b7320d5454c4b69da31",
+					"size": 573,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/file/balanced.js": {
+					"match": false,
+					"packageHash": "a07e3073b41d3a4b4c2a534bffe3b22551cadb744d29ab7c1c0a9247724528c9",
+					"size": 675,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/file/buffer-importer.js": {
+					"match": false,
+					"packageHash": "8f259cfd067de88b19f59c33cda794f1189b10d791d20022172ce578386fec4b",
+					"size": 1632,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/file/flat.js": {
+					"match": false,
+					"packageHash": "82173270eb5da89667d2161de111ef26c3fead1317d91f91b87817b77c4893c3",
+					"size": 342,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/file/index.js": {
+					"match": false,
+					"packageHash": "e27ca6ab3d4837b1320d26743c767a54e48e751f958f77abb7ee7d4def5dffaf",
+					"size": 4656,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/file/trickle.js": {
+					"match": false,
+					"packageHash": "73d8eb0b71199f84a3dbc0a39671bcdf5175cdb3a8418a6e724adb01addd316d",
+					"size": 3127,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/index.js": {
+					"match": false,
+					"packageHash": "2bb101758b93ea09862f6c36d3a4155034ee903d99cbdf8e2a45533b2d79aca9",
+					"size": 2492,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"packageHash": "3c2634d31ed267eb692e362a4f06b4a837144f181fb321b306529826d8a05cfa",
+					"size": 942,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dir-flat.js": {
+					"match": false,
+					"packageHash": "9365147715ac357da58ba4eaaff5f9feb17a65350b691a4eca8782133bc0e2df",
+					"size": 2014,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dir-sharded.js": {
+					"match": false,
+					"packageHash": "151b60ac1a39ebfbdcaa065f5af0e9ef716458a65005a4a10166e7591c7242d6",
+					"size": 3200,
+					"status": "missing-in-source"
+				},
+				"cjs/src/dir.js": {
+					"match": false,
+					"packageHash": "4c5e095f26577a3cb2de740df761a3fa8fd93c6635d676ba0ee6b8b0e4f661a9",
+					"size": 624,
+					"status": "missing-in-source"
+				},
+				"cjs/src/flat-to-shard.js": {
+					"match": false,
+					"packageHash": "e5df77055acf5cc0a5b613fbcf3208da5a5f8e815fae7f458e62ca44d6524245",
+					"size": 1127,
+					"status": "missing-in-source"
+				},
+				"cjs/src/index.js": {
+					"match": false,
+					"packageHash": "b08dbada7f6a0fd07494bc6323caa89d5ab1171daab4c7dca7022e095006b909",
+					"size": 1346,
+					"status": "missing-in-source"
+				},
+				"cjs/src/options.js": {
+					"match": false,
+					"packageHash": "4198f29c63fb5f0c8ffd6e6ef9de86a73d43b00df2a8509d43778d4e26d91275",
+					"size": 1295,
+					"status": "missing-in-source"
+				},
+				"cjs/src/tree-builder.js": {
+					"match": false,
+					"packageHash": "58ac1bcb66cb00fcdc649ba5034e6c18d0cab1642d45e564cd57c171e77b736a",
+					"size": 2236,
+					"status": "missing-in-source"
+				},
+				"cjs/src/utils/persist.js": {
+					"match": false,
+					"packageHash": "f8c262bdfbb41f121077fdeeadd193b976c462032d1f68fb4cab271b3a9b5bf6",
+					"size": 1298,
+					"status": "missing-in-source"
+				},
+				"cjs/src/utils/to-path-components.js": {
+					"match": false,
+					"packageHash": "6e9879206e350b57d21a023aa55e2b1b6c404623a08a4433b86d57ae5527d10a",
+					"size": 167,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.d.ts": {
+					"match": false,
+					"packageHash": "77768facabb1054584d0eef2b5b403ee111a7251628ffc76cb65fb9fe96831e3",
+					"size": 261,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/fixed-size.d.ts.map": {
+					"match": false,
+					"packageHash": "887e42c5376ef120b850dec94e46844c8372a12670d6e3d6efd301529b59a3ef",
+					"size": 151,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.d.ts": {
+					"match": false,
+					"packageHash": "5c35371d5a3d8accf844b1d8635242af0d3193aa8fb06142746fd649148071fa",
+					"size": 559,
+					"status": "missing-in-source"
+				},
+				"dist/src/chunker/rabin.d.ts.map": {
+					"match": false,
+					"packageHash": "85ff40587289389cde7683da251867479c79a1a6697534cf920a2d6f6119fa78",
+					"size": 211,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.d.ts": {
+					"match": false,
+					"packageHash": "66e55967d24bc474ffef2c9b64749787235b3167dd1c0dba251d1e67cadfc679",
+					"size": 319,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "1b6500fae212ffdbca93705bf01438f6abd87c7c112b3a25a168aed7dd092e28",
+					"size": 222,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/balanced.d.ts": {
+					"match": false,
+					"packageHash": "1465e754cf475984a3ebb0868a35195676fc2ceff2f9c60a1a7d4b301d5e2c5c",
+					"size": 533,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/balanced.d.ts.map": {
+					"match": false,
+					"packageHash": "9d12e5c4946b7be1f69d12b0833aa457cceac97080ad582afca8da4c2bfed3bd",
+					"size": 196,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/buffer-importer.d.ts": {
+					"match": false,
+					"packageHash": "14c9ca28568b44fc8253ed727d1a48ad66a91e27fa9710e0b83189ce0fe9110d",
+					"size": 492,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/buffer-importer.d.ts.map": {
+					"match": false,
+					"packageHash": "9e08429226ce647277b2e58b9e916cf62bfa9ca21d5672b68fc6903dd43902e6",
+					"size": 211,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/flat.d.ts": {
+					"match": false,
+					"packageHash": "d53f27dcb0d978e78e21546532ea2366a936023f351756368fb64959dfa3d7a9",
+					"size": 354,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/flat.d.ts.map": {
+					"match": false,
+					"packageHash": "4ece110072c4a298347ae8470700623f43cd89b4b947c3594248d81831bca66f",
+					"size": 150,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/index.d.ts": {
+					"match": false,
+					"packageHash": "24823ff94ad1bff79b330ba5570ab40d9293ca524afc76edc3c92afb11fa1306",
+					"size": 709,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/index.d.ts.map": {
+					"match": false,
+					"packageHash": "7c78ff35cfb9e793ce1243fa21247ef71c0a79f32ecb87d96ccb463d924eee17",
+					"size": 317,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/trickle.d.ts": {
+					"match": false,
+					"packageHash": "0b49e3c0d31a1ad4ef104a11575cd7f8b203a03f425079d0f165ddc8fe444238",
+					"size": 1183,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/file/trickle.d.ts.map": {
+					"match": false,
+					"packageHash": "85c4b96179034f0efdd6a84d9c79f68d855104478756767b159d18d34cc7fd90",
+					"size": 337,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.d.ts": {
+					"match": false,
+					"packageHash": "9a3e3772171ed276dba4f0ae4a14a022aaf119c6f860bbd06f23d7d4cc75db31",
+					"size": 668,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/index.d.ts.map": {
+					"match": false,
+					"packageHash": "fa2ed16201de1b3ccf44c6edafdfa4b872a948b16ed7ffea25c2b13c359260a1",
+					"size": 281,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.d.ts": {
+					"match": false,
+					"packageHash": "bda3ff3ee764e061b14481c0303bc14f358321efa0af6ac2baa458e58ae25d9b",
+					"size": 340,
+					"status": "missing-in-source"
+				},
+				"dist/src/dag-builder/validate-chunks.d.ts.map": {
+					"match": false,
+					"packageHash": "46bacbe9f57a0000ad17269921d7210376ba9ef2e9ede2f5dc49f380f681645f",
+					"size": 203,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.d.ts": {
+					"match": false,
+					"packageHash": "8663c920449f6755eed736f9c363d67b82f1088164ab2bf67de8b87fa544502f",
+					"size": 1265,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-flat.d.ts.map": {
+					"match": false,
+					"packageHash": "4dff0f54e4637ca7a12fbf5a43874cf2b8a751bc167808d244f3492aa1957acb",
+					"size": 394,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.d.ts": {
+					"match": false,
+					"packageHash": "2650f019b82e07e328e3c17aebe3cb8b47740a20039439a6d9ff233b309bbcee",
+					"size": 1138,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir-sharded.d.ts.map": {
+					"match": false,
+					"packageHash": "5a42d96cc063bb9e1483ff58d4e6786410350983fb9cb0a3cd25b5ec25d167c6",
+					"size": 384,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.d.ts": {
+					"match": false,
+					"packageHash": "c408bf1c1f0b904f2037b9b76fdddc766644ea849911b760d8e38801effe5682",
+					"size": 2798,
+					"status": "missing-in-source"
+				},
+				"dist/src/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "37e9763b7c90c37c0f8caf0296108347cd1071922ecbab1f1f7a3f854b5ba87d",
+					"size": 903,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.d.ts": {
+					"match": false,
+					"packageHash": "06ef5cd68ac6766c851d047f3a904511b8d267729702381866d2a836daabc8bd",
+					"size": 617,
+					"status": "missing-in-source"
+				},
+				"dist/src/flat-to-shard.d.ts.map": {
+					"match": false,
+					"packageHash": "bb28311e1bc1dd80508ca5f95280358b054da0c445ddc732d7d4b7583160a19b",
+					"size": 287,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.d.ts": {
+					"match": false,
+					"packageHash": "4ff5a8969d31d20ffad6257ee361ca1d636b4a3122af1d2878608e5b42ac0510",
+					"size": 2206,
+					"status": "missing-in-source"
+				},
+				"dist/src/index.d.ts.map": {
+					"match": false,
+					"packageHash": "9965e0cf521cf07dc07ce6def9da485e84a216d917fb043305b47f79a84d698a",
+					"size": 618,
+					"status": "missing-in-source"
+				},
+				"dist/src/options.d.ts": {
+					"match": false,
+					"packageHash": "492c14c8cb67067fda0bf4cedae30d4974f4166340d1194b7188e386740eda29",
+					"size": 275,
+					"status": "missing-in-source"
+				},
+				"dist/src/options.d.ts.map": {
+					"match": false,
+					"packageHash": "12bea1e1c8f9380c5ac53b659a50a192b51a49c1541443f8e413875142276000",
+					"size": 203,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.d.ts": {
+					"match": false,
+					"packageHash": "9ca04290fc97a28f5fe904b1994eff7f32707e752f2735610da18272668c643b",
+					"size": 764,
+					"status": "missing-in-source"
+				},
+				"dist/src/tree-builder.d.ts.map": {
+					"match": false,
+					"packageHash": "11e5807a6c7931878f3abecbd71c9105e0b064d42b262ee743ada47ad12264b0",
+					"size": 321,
+					"status": "missing-in-source"
+				},
+				"dist/src/types.d.ts": {
+					"match": false,
+					"packageHash": "5a1391fbe4d66076bba112487fbe6da88b2735cbf98be8fd9b358c9ce0dd3cbe",
+					"size": 4658,
+					"status": "missing-in-source"
+				},
+				"dist/src/types.d.ts.map": {
+					"match": false,
+					"packageHash": "ff67bf5f349a98e784eeebf6319b5b144e86312671c74bb4b0a6f1a48c8a57e2",
+					"size": 4719,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.d.ts": {
+					"match": false,
+					"packageHash": "9eb0652008684a22637f306e5b06960a451414db3b54670835007a2192e2a253",
+					"size": 417,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/persist.d.ts.map": {
+					"match": false,
+					"packageHash": "24e77ee9e4bbcce60bb38422b6204ca45cf64906f8f044bcf5bd51578f04ebe8",
+					"size": 210,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.d.ts": {
+					"match": false,
+					"packageHash": "d43c697ed9ead26b184d7f418fe608a088f019357b2c5a755d919249cabb2f62",
+					"size": 141,
+					"status": "missing-in-source"
+				},
+				"dist/src/utils/to-path-components.d.ts.map": {
+					"match": false,
+					"packageHash": "25cf93d68017e3a41666aee98d770882c83b3f18bd9106178794a47a299c436f",
+					"size": 153,
+					"status": "missing-in-source"
+				},
+				"dist/test/benchmark.spec.d.ts": {
+					"match": false,
+					"packageHash": "834a59f44392421b1357b6fcfab880ccfc77542ed511cb60445574e2900682ef",
+					"size": 55,
+					"status": "missing-in-source"
+				},
+				"dist/test/benchmark.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "85e9ef7b41900389a50cd72f2eed076377974640c25fe00590da5ecced046788",
+					"size": 126,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-balanced.spec.d.ts": {
+					"match": false,
+					"packageHash": "02d2d9cc9161f54cf3d20b3e8fd811a55512189cd3f1b01e7056aec9637431c5",
+					"size": 135,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-balanced.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "40ace6eb5f37a64d079c43f7cb15d90a98f103d6940baa9e8e33b0f499d82e0b",
+					"size": 167,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-flat.spec.d.ts": {
+					"match": false,
+					"packageHash": "1be44b11515bcbac562798e9d89c429d339bc175be1d6b2ef338ee6af79153c9",
+					"size": 58,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-flat.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "d6b3d94bac787eda7a6ba0598969b63cb19a6ffdf3278b7aee7d754926c8f806",
+					"size": 132,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-only-hash.spec.d.ts": {
+					"match": false,
+					"packageHash": "97dedd56e4d606e2e3476d29bf20eb62e26f3d09228c68b09d98e557a2a81bf4",
+					"size": 63,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-only-hash.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "ce75fca1296f2544c7cad371ae1a28656f3c0bd4a5564f8b341741dbeb64bb44",
+					"size": 142,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-trickle-dag.spec.d.ts": {
+					"match": false,
+					"packageHash": "7b3d6e026e9a0164103f4485bc63f3ad48c31f70d22985f5677176a3e7440e37",
+					"size": 65,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder-trickle-dag.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "975f54b07c3029afa9f0aa51bf539136d92ec7fb2a1b05a1fc763b96457b9284",
+					"size": 146,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder.spec.d.ts": {
+					"match": false,
+					"packageHash": "bdc65780d5d1e9f667151b1d7c9c16b22d965684e1b67f73323ceb866cf16d89",
+					"size": 53,
+					"status": "missing-in-source"
+				},
+				"dist/test/builder.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "92d3843e54c0f1d7ca7d997034e7cd281d145bf5e30d54cfc19568ce33b1ece3",
+					"size": 122,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-custom.spec.d.ts": {
+					"match": false,
+					"packageHash": "6ee137cdf6b7ab8bed0d3f8f3891f797c0565db8267e2968ff41b97311a82611",
+					"size": 60,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-custom.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "1dc575393f1d701f6243b3bd8f0ad99e041f14cc286e29e05ca11ba8471573e3",
+					"size": 136,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-fixed-size.spec.d.ts": {
+					"match": false,
+					"packageHash": "01901611f2cfc5a3bee06ef5713956ed37de8f68a38a78f860d1ad455e64e2f8",
+					"size": 64,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-fixed-size.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "210bcddf1573a73d6c6ff1bdfacf994da29762e24f90218d8475e3c70629a6f7",
+					"size": 144,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-rabin.spec.d.ts": {
+					"match": false,
+					"packageHash": "00c8412b24e45ad539c35deacd88ca8de7a2cee1e98bf951c57392b002e68821",
+					"size": 59,
+					"status": "missing-in-source"
+				},
+				"dist/test/chunker-rabin.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "1546e8127a4f0fee9432024238f745d11473293bb99419ca7cd1210882f26b14",
+					"size": 134,
+					"status": "missing-in-source"
+				},
+				"dist/test/hash-parity-with-go-ipfs.spec.d.ts": {
+					"match": false,
+					"packageHash": "f0832b4427b057e1b9afd0f0743735349a0c4cd5b338e946b8144cf83d34d70b",
+					"size": 70,
+					"status": "missing-in-source"
+				},
+				"dist/test/hash-parity-with-go-ipfs.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "5141d106134622e53da8df6b59a5727ebe8aec9b7ce5b7261ddd54d05bff37cb",
+					"size": 156,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/as-async-iterable.d.ts": {
+					"match": false,
+					"packageHash": "1d2b0586f2639f261bb21a7b04c521d030bf214cb0449df71937f1f4767ebede",
+					"size": 240,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/as-async-iterable.d.ts.map": {
+					"match": false,
+					"packageHash": "49eaa2ee59184155c79d2fcc522e50ab76c40526e8aa6789a3e15e47806e588e",
+					"size": 192,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/block.d.ts": {
+					"match": false,
+					"packageHash": "622bfb989aa726cb233703f07b377da76777d0945b17101a0c762b709cefd935",
+					"size": 251,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/block.d.ts.map": {
+					"match": false,
+					"packageHash": "5ab38e1e7111c109c7462c44ae889ed9fe41757d553b2618c826d3b1a9563601",
+					"size": 171,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/finite-pseudorandom-byte-stream.d.ts": {
+					"match": false,
+					"packageHash": "02cebf348d413335091837709631e749bc1a30e7a86e5bf1eff5268447541dee",
+					"size": 242,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/finite-pseudorandom-byte-stream.d.ts.map": {
+					"match": false,
+					"packageHash": "1c1d633d6a703cf31faac7a8f54ac3cdd8af5df086402f685e876895e608208b",
+					"size": 217,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/random-byte-stream.d.ts": {
+					"match": false,
+					"packageHash": "044b54ea653aaa622e7ac02866b3da91f6d8822d8909b4ca7ea0dc3c3f1f135f",
+					"size": 205,
+					"status": "missing-in-source"
+				},
+				"dist/test/helpers/random-byte-stream.d.ts.map": {
+					"match": false,
+					"packageHash": "65cecc8012a1d1c0eec2f355e036649270d1f0f79eb4de2542980c61531dbd5c",
+					"size": 179,
+					"status": "missing-in-source"
+				},
+				"dist/test/utils.spec.d.ts": {
+					"match": false,
+					"packageHash": "96babe3a69eac2df10f6f4d925925c60a21706cf90819dbb1ad9b77c96a73907",
+					"size": 51,
+					"status": "missing-in-source"
+				},
+				"dist/test/utils.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "78d93c1a16b31cac2fdbe5805b55111947858b2eb6792f604a505afbf5c8ff94",
+					"size": 118,
+					"status": "missing-in-source"
+				},
+				"esm/package.json": {
+					"match": false,
+					"packageHash": "9601e40843df1b73a2a73980bc0c2bf23f05a08df4e1db079648f51cea9d6344",
+					"size": 39,
+					"status": "missing-in-source"
+				},
+				"esm/src/chunker/fixed-size.js": {
+					"match": false,
+					"packageHash": "19555d96fe607bd209509e42b666604e20bf0087953858b0cae651014295c7e7",
+					"size": 814,
+					"status": "missing-in-source"
+				},
+				"esm/src/chunker/rabin.js": {
+					"match": false,
+					"packageHash": "5dff6056e2022ae90ca82d13e86771dcd8bafea9eaf2d2d1feb5f8df72eb0300",
+					"size": 1544,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/dir.js": {
+					"match": false,
+					"packageHash": "0f0fd6129dfdfaaffa5d6577bbd1c5df36d2439dfb7da74c4f594d258d865a7c",
+					"size": 539,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/file/balanced.js": {
+					"match": false,
+					"packageHash": "4ddba9546e6c6a460ae9e3b78f8e7ab6dea936115b760a693d8ee03d1a6f4bf9",
+					"size": 451,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/file/buffer-importer.js": {
+					"match": false,
+					"packageHash": "e222e374452e3398b1c3791a0d65263012ea702aedee0bdc5a01978fae15d01b",
+					"size": 986,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/file/flat.js": {
+					"match": false,
+					"packageHash": "ade669123b40bab549a99591cbc698874697a07b98bee51a6be68e41ea3fb508",
+					"size": 122,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/file/index.js": {
+					"match": false,
+					"packageHash": "3c84d5c66731977f22370e97b6ab7c0d04b8f27f2182d2bdc7e5933f45ff877e",
+					"size": 3729,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/file/trickle.js": {
+					"match": false,
+					"packageHash": "e30ef46fc3cc266a6245b5c6bf4f6095dacd50ee44b71fedeb78c74611da0bd3",
+					"size": 2903,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/index.js": {
+					"match": false,
+					"packageHash": "ce141337afaf9010666fe339d5f80e088461315344dfeebe2ddca3357fae3e76",
+					"size": 2251,
+					"status": "missing-in-source"
+				},
+				"esm/src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"packageHash": "33412feb7c7ab0155283d14560df105db5ed750ceaa45581ce95a63bb0c54752",
+					"size": 718,
+					"status": "missing-in-source"
+				},
+				"esm/src/dir-flat.js": {
+					"match": false,
+					"packageHash": "b2a68f6c9a1f73ea018e9669f2afcde7ead61185183d607300952ee5089fd7da",
+					"size": 1977,
+					"status": "missing-in-source"
+				},
+				"esm/src/dir-sharded.js": {
+					"match": false,
+					"packageHash": "9db5b0fc71ae7b72f2980ee19b7f627ac65869fdef90f5cd0e7b34ba882a5765",
+					"size": 3148,
+					"status": "missing-in-source"
+				},
+				"esm/src/dir.js": {
+					"match": false,
+					"packageHash": "5e0374ac5cac7e758352a3126a4254a829c001a9e2f9f682f2c3da4834959a8c",
+					"size": 605,
+					"status": "missing-in-source"
+				},
+				"esm/src/flat-to-shard.js": {
+					"match": false,
+					"packageHash": "3841b19770ce0a9ecc93e05a25d5208bae919787339f49fe3efef26dec2e5038",
+					"size": 1101,
+					"status": "missing-in-source"
+				},
+				"esm/src/index.js": {
+					"match": false,
+					"packageHash": "03f3070ec24ea3240caaf32d8ec5c838b8fe28b18ba9a473dd152ca845f28bc0",
+					"size": 1025,
+					"status": "missing-in-source"
+				},
+				"esm/src/options.js": {
+					"match": false,
+					"packageHash": "5c0f6540ebf34994b7e4cf04c8b34e660a8bb8b3f741b36604d71aa1e4060e95",
+					"size": 1010,
+					"status": "missing-in-source"
+				},
+				"esm/src/tree-builder.js": {
+					"match": false,
+					"packageHash": "2860ad3685490ef44cf9efccb97fa07c6a395d931bde5d04e9b6972138a555e7",
+					"size": 2180,
+					"status": "missing-in-source"
+				},
+				"esm/src/utils/persist.js": {
+					"match": false,
+					"packageHash": "bc29ff2cbbcec9a281e8670ed329bdb42566d9d93cd879cf729831f7b1c82d28",
+					"size": 740,
+					"status": "missing-in-source"
+				},
+				"esm/src/utils/to-path-components.js": {
+					"match": false,
+					"packageHash": "c61141ab1ec00aae170fa0b608880cf68fc463468d351ef2f45fb687aa36203a",
+					"size": 148,
+					"status": "missing-in-source"
+				},
+				"index.js": {
+					"match": false,
+					"packageHash": "7b9b4ee3ece18726b9e43910d338cc469f40f981c21c85fbe8747eae9084163a",
+					"size": 47,
+					"status": "missing-in-source"
+				},
+				"index.min.js": {
+					"match": false,
+					"packageHash": "8d644068b87717ef58959506294114b289ddf5e3f6879fa7147484f2556c4f0f",
+					"size": 141459,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,9 +1,9 @@\n {\n-  \"name\": \"ipfs-unixfs-importer\",\n-  \"version\": \"9.0.10\",\n-  \"description\": \"JavaScript implementation of the UnixFs importer used by IPFS\",\n+  \"name\": \"js-ipfs-unixfs\",\n+  \"version\": \"1.0.0\",\n+  \"description\": \"JS implementation of the IPFS UnixFS\",\n   \"license\": \"Apache-2.0 OR MIT\",\n-  \"homepage\": \"https://github.com/ipfs/js-ipfs-unixfs/tree/master/packages/ipfs-unixfs-importer#readme\",\n+  \"homepage\": \"https://github.com/ipfs/js-ipfs-unixfs#readme\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git+https://github.com/ipfs/js-ipfs-unixfs.git\"\n@@ -11,168 +11,31 @@\n   \"bugs\": {\n     \"url\": \"https://github.com/ipfs/js-ipfs-unixfs/issues\"\n   },\n-  \"keywords\": [\n-    \"IPFS\"\n-  ],\n   \"engines\": {\n     \"node\": \">=16.0.0\",\n     \"npm\": \">=7.0.0\"\n   },\n-  \"types\": \"types/src/index.d.ts\",\n-  \"files\": [\n-    \"*\",\n-    \"!**/*.tsbuildinfo\",\n-    \"!**/browser-test\",\n-    \"!**/node-test\"\n-  ],\n-  \"exports\": {\n-    \".\": {\n-      \"browser\": \"./esm/src/index.js\",\n-      \"require\": \"./cjs/src/index.js\",\n-      \"import\": \"./esm/src/index.js\"\n-    }\n-  },\n-  \"eslintConfig\": {\n-    \"extends\": \"ipfs\",\n-    \"parserOptions\": {\n-      \"sourceType\": \"module\"\n-    }\n-  },\n-  \"release\": {\n-    \"branches\": [\n-      \"master\"\n-    ],\n-    \"plugins\": [\n-      [\n-        \"@semantic-release/commit-analyzer\",\n-        {\n-          \"preset\": \"conventionalcommits\",\n-          \"releaseRules\": [\n-            {\n-              \"breaking\": true,\n-              \"release\": \"major\"\n-            },\n-            {\n-              \"revert\": true,\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"feat\",\n-              \"release\": \"minor\"\n-            },\n-            {\n-              \"type\": \"fix\",\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"chore\",\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"docs\",\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"type\": \"test\",\n-              \"release\": \"patch\"\n-            },\n-            {\n-              \"scope\": \"no-release\",\n-              \"release\": false\n-            }\n-          ]\n-        }\n-      ],\n-      [\n-        \"@semantic-release/release-notes-generator\",\n-        {\n-          \"preset\": \"conventionalcommits\",\n-          \"presetConfig\": {\n-            \"types\": [\n-              {\n-                \"type\": \"feat\",\n",
+					"match": false,
+					"packageHash": "73973c72ed70845555b4ad105873624108aabc8951f255f6943eb9fd7f72171d",
+					"size": 4515,
+					"sourceHash": "34d58f1055e28798f9285f6418c878fbc2807da2a346cfe15b33e83f7ed4b82a",
+					"status": "content"
+				},
+				"types/src/chunker/fixed-size.d.ts": {
+					"match": false,
+					"packageHash": "77768facabb1054584d0eef2b5b403ee111a7251628ffc76cb65fb9fe96831e3",
+					"size": 261,
+					"status": "missing-in-source"
+				},
+				"types/src/chunker/fixed-size.d.ts.map": {
+					"match": false,
+					"packageHash": "887e42c5376ef120b850dec94e46844c8372a12670d6e3d6efd301529b59a3ef",
+					"size": 151,
+					"status": "missing-in-source"
+				},
+				"types/src/chunker/rabin.d.ts": {
+					"match": false,
+					"packageHash": "5c35371d5a3d8accf844b1d8635242af0d3193aa8fb06142746fd649148071fa",
+					"size": 559,
+					"status": "missing-in-source"
+				},
+				"types/src/chunker/rabin.d.ts.map": {
+					"match": false,
+					"packageHash": "85ff40587289389cde7683da251867479c79a1a6697534cf920a2d6f6119fa78",
+					"size": 211,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/dir.d.ts": {
+					"match": false,
+					"packageHash": "66e55967d24bc474ffef2c9b64749787235b3167dd1c0dba251d1e67cadfc679",
+					"size": 319,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "1b6500fae212ffdbca93705bf01438f6abd87c7c112b3a25a168aed7dd092e28",
+					"size": 222,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/balanced.d.ts": {
+					"match": false,
+					"packageHash": "1465e754cf475984a3ebb0868a35195676fc2ceff2f9c60a1a7d4b301d5e2c5c",
+					"size": 533,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/balanced.d.ts.map": {
+					"match": false,
+					"packageHash": "9d12e5c4946b7be1f69d12b0833aa457cceac97080ad582afca8da4c2bfed3bd",
+					"size": 196,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/buffer-importer.d.ts": {
+					"match": false,
+					"packageHash": "14c9ca28568b44fc8253ed727d1a48ad66a91e27fa9710e0b83189ce0fe9110d",
+					"size": 492,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/buffer-importer.d.ts.map": {
+					"match": false,
+					"packageHash": "9e08429226ce647277b2e58b9e916cf62bfa9ca21d5672b68fc6903dd43902e6",
+					"size": 211,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/flat.d.ts": {
+					"match": false,
+					"packageHash": "d53f27dcb0d978e78e21546532ea2366a936023f351756368fb64959dfa3d7a9",
+					"size": 354,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/flat.d.ts.map": {
+					"match": false,
+					"packageHash": "4ece110072c4a298347ae8470700623f43cd89b4b947c3594248d81831bca66f",
+					"size": 150,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/index.d.ts": {
+					"match": false,
+					"packageHash": "24823ff94ad1bff79b330ba5570ab40d9293ca524afc76edc3c92afb11fa1306",
+					"size": 709,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/index.d.ts.map": {
+					"match": false,
+					"packageHash": "7c78ff35cfb9e793ce1243fa21247ef71c0a79f32ecb87d96ccb463d924eee17",
+					"size": 317,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/trickle.d.ts": {
+					"match": false,
+					"packageHash": "0b49e3c0d31a1ad4ef104a11575cd7f8b203a03f425079d0f165ddc8fe444238",
+					"size": 1183,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/file/trickle.d.ts.map": {
+					"match": false,
+					"packageHash": "85c4b96179034f0efdd6a84d9c79f68d855104478756767b159d18d34cc7fd90",
+					"size": 337,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/index.d.ts": {
+					"match": false,
+					"packageHash": "9a3e3772171ed276dba4f0ae4a14a022aaf119c6f860bbd06f23d7d4cc75db31",
+					"size": 668,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/index.d.ts.map": {
+					"match": false,
+					"packageHash": "fa2ed16201de1b3ccf44c6edafdfa4b872a948b16ed7ffea25c2b13c359260a1",
+					"size": 281,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/validate-chunks.d.ts": {
+					"match": false,
+					"packageHash": "bda3ff3ee764e061b14481c0303bc14f358321efa0af6ac2baa458e58ae25d9b",
+					"size": 340,
+					"status": "missing-in-source"
+				},
+				"types/src/dag-builder/validate-chunks.d.ts.map": {
+					"match": false,
+					"packageHash": "46bacbe9f57a0000ad17269921d7210376ba9ef2e9ede2f5dc49f380f681645f",
+					"size": 203,
+					"status": "missing-in-source"
+				},
+				"types/src/dir-flat.d.ts": {
+					"match": false,
+					"packageHash": "8663c920449f6755eed736f9c363d67b82f1088164ab2bf67de8b87fa544502f",
+					"size": 1265,
+					"status": "missing-in-source"
+				},
+				"types/src/dir-flat.d.ts.map": {
+					"match": false,
+					"packageHash": "4dff0f54e4637ca7a12fbf5a43874cf2b8a751bc167808d244f3492aa1957acb",
+					"size": 394,
+					"status": "missing-in-source"
+				},
+				"types/src/dir-sharded.d.ts": {
+					"match": false,
+					"packageHash": "2650f019b82e07e328e3c17aebe3cb8b47740a20039439a6d9ff233b309bbcee",
+					"size": 1138,
+					"status": "missing-in-source"
+				},
+				"types/src/dir-sharded.d.ts.map": {
+					"match": false,
+					"packageHash": "5a42d96cc063bb9e1483ff58d4e6786410350983fb9cb0a3cd25b5ec25d167c6",
+					"size": 384,
+					"status": "missing-in-source"
+				},
+				"types/src/dir.d.ts": {
+					"match": false,
+					"packageHash": "c408bf1c1f0b904f2037b9b76fdddc766644ea849911b760d8e38801effe5682",
+					"size": 2798,
+					"status": "missing-in-source"
+				},
+				"types/src/dir.d.ts.map": {
+					"match": false,
+					"packageHash": "37e9763b7c90c37c0f8caf0296108347cd1071922ecbab1f1f7a3f854b5ba87d",
+					"size": 903,
+					"status": "missing-in-source"
+				},
+				"types/src/flat-to-shard.d.ts": {
+					"match": false,
+					"packageHash": "06ef5cd68ac6766c851d047f3a904511b8d267729702381866d2a836daabc8bd",
+					"size": 617,
+					"status": "missing-in-source"
+				},
+				"types/src/flat-to-shard.d.ts.map": {
+					"match": false,
+					"packageHash": "bb28311e1bc1dd80508ca5f95280358b054da0c445ddc732d7d4b7583160a19b",
+					"size": 287,
+					"status": "missing-in-source"
+				},
+				"types/src/index.d.ts": {
+					"match": false,
+					"packageHash": "4ff5a8969d31d20ffad6257ee361ca1d636b4a3122af1d2878608e5b42ac0510",
+					"size": 2206,
+					"status": "missing-in-source"
+				},
+				"types/src/index.d.ts.map": {
+					"match": false,
+					"packageHash": "9965e0cf521cf07dc07ce6def9da485e84a216d917fb043305b47f79a84d698a",
+					"size": 618,
+					"status": "missing-in-source"
+				},
+				"types/src/options.d.ts": {
+					"match": false,
+					"packageHash": "492c14c8cb67067fda0bf4cedae30d4974f4166340d1194b7188e386740eda29",
+					"size": 275,
+					"status": "missing-in-source"
+				},
+				"types/src/options.d.ts.map": {
+					"match": false,
+					"packageHash": "12bea1e1c8f9380c5ac53b659a50a192b51a49c1541443f8e413875142276000",
+					"size": 203,
+					"status": "missing-in-source"
+				},
+				"types/src/tree-builder.d.ts": {
+					"match": false,
+					"packageHash": "9ca04290fc97a28f5fe904b1994eff7f32707e752f2735610da18272668c643b",
+					"size": 764,
+					"status": "missing-in-source"
+				},
+				"types/src/tree-builder.d.ts.map": {
+					"match": false,
+					"packageHash": "11e5807a6c7931878f3abecbd71c9105e0b064d42b262ee743ada47ad12264b0",
+					"size": 321,
+					"status": "missing-in-source"
+				},
+				"types/src/types.d.ts": {
+					"match": false,
+					"packageHash": "5a1391fbe4d66076bba112487fbe6da88b2735cbf98be8fd9b358c9ce0dd3cbe",
+					"size": 4658,
+					"status": "missing-in-source"
+				},
+				"types/src/types.d.ts.map": {
+					"match": false,
+					"packageHash": "ff67bf5f349a98e784eeebf6319b5b144e86312671c74bb4b0a6f1a48c8a57e2",
+					"size": 4719,
+					"status": "missing-in-source"
+				},
+				"types/src/utils/persist.d.ts": {
+					"match": false,
+					"packageHash": "9eb0652008684a22637f306e5b06960a451414db3b54670835007a2192e2a253",
+					"size": 417,
+					"status": "missing-in-source"
+				},
+				"types/src/utils/persist.d.ts.map": {
+					"match": false,
+					"packageHash": "24e77ee9e4bbcce60bb38422b6204ca45cf64906f8f044bcf5bd51578f04ebe8",
+					"size": 210,
+					"status": "missing-in-source"
+				},
+				"types/src/utils/to-path-components.d.ts": {
+					"match": false,
+					"packageHash": "d43c697ed9ead26b184d7f418fe608a088f019357b2c5a755d919249cabb2f62",
+					"size": 141,
+					"status": "missing-in-source"
+				},
+				"types/src/utils/to-path-components.d.ts.map": {
+					"match": false,
+					"packageHash": "25cf93d68017e3a41666aee98d770882c83b3f18bd9106178794a47a299c436f",
+					"size": 153,
+					"status": "missing-in-source"
+				},
+				"types/test/benchmark.spec.d.ts": {
+					"match": false,
+					"packageHash": "834a59f44392421b1357b6fcfab880ccfc77542ed511cb60445574e2900682ef",
+					"size": 55,
+					"status": "missing-in-source"
+				},
+				"types/test/benchmark.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "85e9ef7b41900389a50cd72f2eed076377974640c25fe00590da5ecced046788",
+					"size": 126,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-balanced.spec.d.ts": {
+					"match": false,
+					"packageHash": "02d2d9cc9161f54cf3d20b3e8fd811a55512189cd3f1b01e7056aec9637431c5",
+					"size": 135,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-balanced.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "40ace6eb5f37a64d079c43f7cb15d90a98f103d6940baa9e8e33b0f499d82e0b",
+					"size": 167,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-flat.spec.d.ts": {
+					"match": false,
+					"packageHash": "1be44b11515bcbac562798e9d89c429d339bc175be1d6b2ef338ee6af79153c9",
+					"size": 58,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-flat.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "d6b3d94bac787eda7a6ba0598969b63cb19a6ffdf3278b7aee7d754926c8f806",
+					"size": 132,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-only-hash.spec.d.ts": {
+					"match": false,
+					"packageHash": "97dedd56e4d606e2e3476d29bf20eb62e26f3d09228c68b09d98e557a2a81bf4",
+					"size": 63,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-only-hash.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "ce75fca1296f2544c7cad371ae1a28656f3c0bd4a5564f8b341741dbeb64bb44",
+					"size": 142,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-trickle-dag.spec.d.ts": {
+					"match": false,
+					"packageHash": "7b3d6e026e9a0164103f4485bc63f3ad48c31f70d22985f5677176a3e7440e37",
+					"size": 65,
+					"status": "missing-in-source"
+				},
+				"types/test/builder-trickle-dag.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "975f54b07c3029afa9f0aa51bf539136d92ec7fb2a1b05a1fc763b96457b9284",
+					"size": 146,
+					"status": "missing-in-source"
+				},
+				"types/test/builder.spec.d.ts": {
+					"match": false,
+					"packageHash": "bdc65780d5d1e9f667151b1d7c9c16b22d965684e1b67f73323ceb866cf16d89",
+					"size": 53,
+					"status": "missing-in-source"
+				},
+				"types/test/builder.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "92d3843e54c0f1d7ca7d997034e7cd281d145bf5e30d54cfc19568ce33b1ece3",
+					"size": 122,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-custom.spec.d.ts": {
+					"match": false,
+					"packageHash": "6ee137cdf6b7ab8bed0d3f8f3891f797c0565db8267e2968ff41b97311a82611",
+					"size": 60,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-custom.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "1dc575393f1d701f6243b3bd8f0ad99e041f14cc286e29e05ca11ba8471573e3",
+					"size": 136,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-fixed-size.spec.d.ts": {
+					"match": false,
+					"packageHash": "01901611f2cfc5a3bee06ef5713956ed37de8f68a38a78f860d1ad455e64e2f8",
+					"size": 64,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-fixed-size.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "210bcddf1573a73d6c6ff1bdfacf994da29762e24f90218d8475e3c70629a6f7",
+					"size": 144,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-rabin.spec.d.ts": {
+					"match": false,
+					"packageHash": "00c8412b24e45ad539c35deacd88ca8de7a2cee1e98bf951c57392b002e68821",
+					"size": 59,
+					"status": "missing-in-source"
+				},
+				"types/test/chunker-rabin.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "1546e8127a4f0fee9432024238f745d11473293bb99419ca7cd1210882f26b14",
+					"size": 134,
+					"status": "missing-in-source"
+				},
+				"types/test/hash-parity-with-go-ipfs.spec.d.ts": {
+					"match": false,
+					"packageHash": "f0832b4427b057e1b9afd0f0743735349a0c4cd5b338e946b8144cf83d34d70b",
+					"size": 70,
+					"status": "missing-in-source"
+				},
+				"types/test/hash-parity-with-go-ipfs.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "5141d106134622e53da8df6b59a5727ebe8aec9b7ce5b7261ddd54d05bff37cb",
+					"size": 156,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/as-async-iterable.d.ts": {
+					"match": false,
+					"packageHash": "1d2b0586f2639f261bb21a7b04c521d030bf214cb0449df71937f1f4767ebede",
+					"size": 240,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/as-async-iterable.d.ts.map": {
+					"match": false,
+					"packageHash": "49eaa2ee59184155c79d2fcc522e50ab76c40526e8aa6789a3e15e47806e588e",
+					"size": 192,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/block.d.ts": {
+					"match": false,
+					"packageHash": "622bfb989aa726cb233703f07b377da76777d0945b17101a0c762b709cefd935",
+					"size": 251,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/block.d.ts.map": {
+					"match": false,
+					"packageHash": "5ab38e1e7111c109c7462c44ae889ed9fe41757d553b2618c826d3b1a9563601",
+					"size": 171,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/finite-pseudorandom-byte-stream.d.ts": {
+					"match": false,
+					"packageHash": "02cebf348d413335091837709631e749bc1a30e7a86e5bf1eff5268447541dee",
+					"size": 242,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/finite-pseudorandom-byte-stream.d.ts.map": {
+					"match": false,
+					"packageHash": "1c1d633d6a703cf31faac7a8f54ac3cdd8af5df086402f685e876895e608208b",
+					"size": 217,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/random-byte-stream.d.ts": {
+					"match": false,
+					"packageHash": "044b54ea653aaa622e7ac02866b3da91f6d8822d8909b4ca7ea0dc3c3f1f135f",
+					"size": 205,
+					"status": "missing-in-source"
+				},
+				"types/test/helpers/random-byte-stream.d.ts.map": {
+					"match": false,
+					"packageHash": "65cecc8012a1d1c0eec2f355e036649270d1f0f79eb4de2542980c61531dbd5c",
+					"size": 179,
+					"status": "missing-in-source"
+				},
+				"types/test/utils.spec.d.ts": {
+					"match": false,
+					"packageHash": "96babe3a69eac2df10f6f4d925925c60a21706cf90819dbb1ad9b77c96a73907",
+					"size": 51,
+					"status": "missing-in-source"
+				},
+				"types/test/utils.spec.d.ts.map": {
+					"match": false,
+					"packageHash": "78d93c1a16b31cac2fdbe5805b55111947858b2eb6792f604a505afbf5c8ff94",
+					"size": 118,
+					"status": "missing-in-source"
+				},
+				".github/ISSUE_TEMPLATE/config.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/open_an_issue.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/dependabot.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/automerge.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/js-test-and-release.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lerna.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/.aegir.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/src/unixfs.proto": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/directory.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/file.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/raw.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/fixtures/symlink.txt.unixfs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/test/unixfs-format.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/.aegir.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/dag-cbor.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/identity.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/raw.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/directory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/file.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/hamt-sharded-directory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/content/raw.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/resolvers/unixfs-v1/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/extract-data-from-block.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/find-cid-in-shard.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/src/utils/validate-offset-and-length.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter-sharded.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter-subtree.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/exporter.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/1.2MiB.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/200Bytes.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/fixtures/dir-with-empty-files/empty-file.txt": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/as-async-iterable.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/block.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/helpers/collect-leaf-cids.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export-dir-sharding.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export-nested-dir.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/import-export.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/test/importer.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-exporter/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/.aegir.cjs": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE-APACHE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/LICENSE-MIT": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/fixed-size.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/chunker/rabin.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/dir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/balanced.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/buffer-importer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/flat.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/file/trickle.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dag-builder/validate-chunks.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-flat.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir-sharded.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/dir.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/flat-to-shard.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/options.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/tree-builder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/types.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/persist.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/src/utils/to-path-components.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/benchmark.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-balanced.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-flat.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-only-hash.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder-trickle-dag.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/builder.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-custom.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-fixed-size.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/chunker-rabin.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/hash-parity-with-go-ipfs.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/as-async-iterable.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/block.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/finite-pseudorandom-byte-stream.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/helpers/random-byte-stream.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/test-repo/config": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/test/utils.spec.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/ipfs-unixfs-importer/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 3,
+				"missingInPackage": 105,
+				"missingInSource": 181,
+				"score": 0.010309278350515464,
+				"totalFiles": 291
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@assemblyscript/loader",
+				"version": "0.9.4"
+			},
+			{
+				"name": "@babel/code-frame",
+				"version": "7.12.11"
+			},
+			{
+				"name": "@babel/helper-validator-identifier",
+				"version": "7.29.20"
+			},
+			{
+				"name": "@babel/highlight",
+				"version": "7.25.9"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "3.2.1"
+			},
+			{
+				"name": "chalk",
+				"version": "2.4.2"
+			},
+			{
+				"name": "color-convert",
+				"version": "1.9.3"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.3"
+			},
+			{
+				"name": "has-flag",
+				"version": "3.0.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "5.5.0"
+			},
+			{
+				"name": "@gar/promisify",
+				"version": "1.1.3"
+			},
+			{
+				"name": "@hutson/parse-repository-url",
+				"version": "3.0.2"
+			},
+			{
+				"name": "@inquirer/external-editor",
+				"version": "1.0.3"
+			},
+			{
+				"name": "@ipld/dag-cbor",
+				"version": "7.0.3"
+			},
+			{
+				"name": "@ipld/dag-pb",
+				"version": "2.1.18"
+			},
+			{
+				"name": "@isaacs/string-locale-compare",
+				"version": "1.1.0"
+			},
+			{
+				"name": "@lerna/add",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/bootstrap",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/changed",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/check-working-tree",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/child-process",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/clean",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/cli",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/collect-uncommitted",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/collect-updates",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/command",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/conventional-commits",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/create",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/create-symlink",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/describe-ref",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/diff",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/exec",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/filter-options",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/filter-packages",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/get-npm-exec-opts",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/get-packed",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/github-client",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/gitlab-client",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/global-options",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/has-npm-version",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/import",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/info",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/init",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/link",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/list",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/listable",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/log-packed",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/npm-conf",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/npm-dist-tag",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/npm-install",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/npm-publish",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/npm-run-script",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/otplease",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/output",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/pack-directory",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/package",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/package-graph",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/prerelease-id-from-version",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/profiler",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/project",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/prompt",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/publish",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/pulse-till-done",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/query-graph",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/resolve-symlink",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/rimraf-dir",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/run",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/run-lifecycle",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/run-topologically",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/symlink-binary",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/symlink-dependencies",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/temp-write",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/timer",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/validation-error",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/version",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@lerna/write-log-file",
+				"version": "5.6.2"
+			},
+			{
+				"name": "@multiformats/murmur3",
+				"version": "1.1.3"
+			},
+			{
+				"name": "@nodelib/fs.scandir",
+				"version": "2.1.5"
+			},
+			{
+				"name": "@nodelib/fs.stat",
+				"version": "2.0.5"
+			},
+			{
+				"name": "@nodelib/fs.walk",
+				"version": "1.2.8"
+			},
+			{
+				"name": "@npmcli/arborist",
+				"version": "5.3.0"
+			},
+			{
+				"name": "hosted-git-info",
+				"version": "5.2.1"
+			},
+			{
+				"name": "npm-package-arg",
+				"version": "9.1.2"
+			},
+			{
+				"name": "@npmcli/fs",
+				"version": "2.1.2"
+			},
+			{
+				"name": "@npmcli/git",
+				"version": "3.0.2"
+			},
+			{
+				"name": "@npmcli/installed-package-contents",
+				"version": "1.0.7"
+			},
+			{
+				"name": "@npmcli/map-workspaces",
+				"version": "2.0.4"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "2.1.8"
+			},
+			{
+				"name": "minimatch",
+				"version": "5.1.9"
+			},
+			{
+				"name": "@npmcli/metavuln-calculator",
+				"version": "3.1.1"
+			},
+			{
+				"name": "@npmcli/move-file",
+				"version": "2.0.1"
+			},
+			{
+				"name": "@npmcli/name-from-folder",
+				"version": "1.0.1"
+			},
+			{
+				"name": "@npmcli/node-gyp",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@npmcli/package-json",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@npmcli/promise-spawn",
+				"version": "3.0.0"
+			},
+			{
+				"name": "@npmcli/run-script",
+				"version": "4.2.1"
+			},
+			{
+				"name": "@nrwl/cli",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/devkit",
+				"version": "15.9.7"
+			},
+			{
+				"name": "lru-cache",
+				"version": "6.0.0"
+			},
+			{
+				"name": "semver",
+				"version": "7.5.4"
+			},
+			{
+				"name": "@nrwl/nx-darwin-arm64",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-darwin-x64",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-linux-arm-gnueabihf",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-linux-arm64-gnu",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-linux-arm64-musl",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-linux-x64-gnu",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-linux-x64-musl",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-win32-arm64-msvc",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/nx-win32-x64-msvc",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@nrwl/tao",
+				"version": "15.9.7"
+			},
+			{
+				"name": "@octokit/auth-token",
+				"version": "3.0.4"
+			},
+			{
+				"name": "@octokit/core",
+				"version": "4.2.4"
+			},
+			{
+				"name": "@octokit/endpoint",
+				"version": "7.0.6"
+			},
+			{
+				"name": "@octokit/graphql",
+				"version": "5.0.6"
+			},
+			{
+				"name": "@octokit/openapi-types",
+				"version": "18.1.1"
+			},
+			{
+				"name": "@octokit/plugin-enterprise-rest",
+				"version": "6.0.1"
+			},
+			{
+				"name": "@octokit/plugin-paginate-rest",
+				"version": "6.1.2"
+			},
+			{
+				"name": "@octokit/plugin-request-log",
+				"version": "1.0.4"
+			},
+			{
+				"name": "@octokit/plugin-rest-endpoint-methods",
+				"version": "7.2.3"
+			},
+			{
+				"name": "@octokit/types",
+				"version": "10.0.0"
+			},
+			{
+				"name": "@octokit/request",
+				"version": "6.2.8"
+			},
+			{
+				"name": "@octokit/request-error",
+				"version": "3.0.3"
+			},
+			{
+				"name": "@octokit/rest",
+				"version": "19.0.13"
+			},
+			{
+				"name": "@octokit/tsconfig",
+				"version": "1.0.2"
+			},
+			{
+				"name": "@octokit/types",
+				"version": "9.3.2"
+			},
+			{
+				"name": "@parcel/watcher",
+				"version": "2.0.4"
+			},
+			{
+				"name": "@protobufjs/aspromise",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@protobufjs/base64",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@protobufjs/codegen",
+				"version": "2.0.5"
+			},
+			{
+				"name": "@protobufjs/eventemitter",
+				"version": "1.1.1"
+			},
+			{
+				"name": "@protobufjs/fetch",
+				"version": "1.1.1"
+			},
+			{
+				"name": "@protobufjs/float",
+				"version": "1.0.2"
+			},
+			{
+				"name": "@protobufjs/inquire",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@protobufjs/path",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@protobufjs/pool",
+				"version": "1.1.0"
+			},
+			{
+				"name": "@protobufjs/utf8",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@tootallnate/once",
+				"version": "2.0.1"
+			},
+			{
+				"name": "@types/long",
+				"version": "4.0.2"
+			},
+			{
+				"name": "@types/minimatch",
+				"version": "3.0.5"
+			},
+			{
+				"name": "@types/minimist",
+				"version": "1.2.5"
+			},
+			{
+				"name": "@types/node",
+				"version": "16.18.126"
+			},
+			{
+				"name": "@types/normalize-package-data",
+				"version": "2.4.4"
+			},
+			{
+				"name": "@types/parse-json",
+				"version": "4.0.2"
+			},
+			{
+				"name": "@yarnpkg/lockfile",
+				"version": "1.1.0"
+			},
+			{
+				"name": "@yarnpkg/parsers",
+				"version": "3.0.0-rc.46"
+			},
+			{
+				"name": "argparse",
+				"version": "1.0.10"
+			},
+			{
+				"name": "js-yaml",
+				"version": "3.15.3"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.0.3"
+			},
+			{
+				"name": "@zkochan/js-yaml",
+				"version": "0.0.6"
+			},
+			{
+				"name": "abbrev",
+				"version": "1.1.1"
+			},
+			{
+				"name": "add-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "agent-base",
+				"version": "6.0.2"
+			},
+			{
+				"name": "agentkeepalive",
+				"version": "4.6.0"
+			},
+			{
+				"name": "aggregate-error",
+				"version": "3.1.0"
+			},
+			{
+				"name": "ansi-colors",
+				"version": "4.1.3"
+			},
+			{
+				"name": "ansi-escapes",
+				"version": "4.3.2"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "5.0.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "aproba",
+				"version": "2.1.0"
+			},
+			{
+				"name": "are-we-there-yet",
+				"version": "3.0.1"
+			},
+			{
+				"name": "argparse",
+				"version": "2.0.1"
+			},
+			{
+				"name": "array-differ",
+				"version": "3.0.0"
+			},
+			{
+				"name": "array-ify",
+				"version": "1.0.0"
+			},
+			{
+				"name": "array-union",
+				"version": "2.1.0"
+			},
+			{
+				"name": "arrify",
+				"version": "1.0.1"
+			},
+			{
+				"name": "asap",
+				"version": "2.0.6"
+			},
+			{
+				"name": "async",
+				"version": "3.2.6"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "at-least-node",
+				"version": "1.0.0"
+			},
+			{
+				"name": "axios",
+				"version": "1.22.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "before-after-hook",
+				"version": "2.2.3"
+			},
+			{
+				"name": "bin-links",
+				"version": "3.0.3"
+			},
+			{
+				"name": "npm-normalize-package-bin",
+				"version": "2.0.0"
+			},
+			{
+				"name": "bl",
+				"version": "4.1.0"
+			},
+			{
+				"name": "buffer",
+				"version": "5.7.1"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.22"
+			},
+			{
+				"name": "braces",
+				"version": "3.0.3"
+			},
+			{
+				"name": "buffer",
+				"version": "6.0.3"
+			},
+			{
+				"name": "buffer-from",
+				"version": "1.1.2"
+			},
+			{
+				"name": "builtins",
+				"version": "5.1.0"
+			},
+			{
+				"name": "byte-size",
+				"version": "7.0.1"
+			},
+			{
+				"name": "cacache",
+				"version": "16.1.3"
+			},
+			{
+				"name": "call-bind-apply-helpers",
+				"version": "1.0.2"
+			},
+			{
+				"name": "callsites",
+				"version": "3.1.0"
+			},
+			{
+				"name": "camelcase",
+				"version": "5.3.1"
+			},
+			{
+				"name": "camelcase-keys",
+				"version": "6.2.2"
+			},
+			{
+				"name": "cborg",
+				"version": "1.10.2"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "chardet",
+				"version": "2.2.0"
+			},
+			{
+				"name": "chownr",
+				"version": "2.0.0"
+			},
+			{
+				"name": "ci-info",
+				"version": "2.0.0"
+			},
+			{
+				"name": "clean-stack",
+				"version": "2.2.0"
+			},
+			{
+				"name": "cli-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "cli-spinners",
+				"version": "2.6.1"
+			},
+			{
+				"name": "cli-width",
+				"version": "3.0.0"
+			},
+			{
+				"name": "cliui",
+				"version": "7.0.4"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "7.0.0"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "clone-deep",
+				"version": "4.0.1"
+			},
+			{
+				"name": "is-plain-object",
+				"version": "2.0.4"
+			},
+			{
+				"name": "isobject",
+				"version": "3.0.1"
+			},
+			{
+				"name": "cmd-shim",
+				"version": "5.0.0"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "color-support",
+				"version": "1.1.3"
+			},
+			{
+				"name": "columnify",
+				"version": "1.6.0"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.8"
+			},
+			{
+				"name": "common-ancestor-path",
+				"version": "1.0.1"
+			},
+			{
+				"name": "compare-func",
+				"version": "2.0.0"
+			},
+			{
+				"name": "dot-prop",
+				"version": "5.3.0"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "concat-stream",
+				"version": "2.0.0"
+			},
+			{
+				"name": "config-chain",
+				"version": "1.1.13"
+			},
+			{
+				"name": "console-control-strings",
+				"version": "1.1.0"
+			},
+			{
+				"name": "conventional-changelog-angular",
+				"version": "5.0.13"
+			},
+			{
+				"name": "conventional-changelog-core",
+				"version": "4.2.4"
+			},
+			{
+				"name": "conventional-changelog-preset-loader",
+				"version": "2.3.4"
+			},
+			{
+				"name": "conventional-changelog-writer",
+				"version": "5.0.1"
+			},
+			{
+				"name": "semver",
+				"version": "6.3.2"
+			},
+			{
+				"name": "conventional-commits-filter",
+				"version": "2.0.7"
+			},
+			{
+				"name": "conventional-commits-parser",
+				"version": "3.2.4"
+			},
+			{
+				"name": "conventional-recommended-bump",
+				"version": "6.1.0"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.3"
+			},
+			{
+				"name": "cosmiconfig",
+				"version": "7.1.0"
+			},
+			{
+				"name": "cross-spawn",
+				"version": "7.1.2"
+			},
+			{
+				"name": "dargs",
+				"version": "7.0.0"
+			},
+			{
+				"name": "dateformat",
+				"version": "3.0.3"
+			},
+			{
+				"name": "debug",
+				"version": "4.4.3"
+			},
+			{
+				"name": "debuglog",
+				"version": "1.0.1"
+			},
+			{
+				"name": "decamelize",
+				"version": "1.2.0"
+			},
+			{
+				"name": "decamelize-keys",
+				"version": "1.1.1"
+			},
+			{
+				"name": "map-obj",
+				"version": "1.0.1"
+			},
+			{
+				"name": "dedent",
+				"version": "0.7.0"
+			},
+			{
+				"name": "defaults",
+				"version": "1.0.4"
+			},
+			{
+				"name": "define-lazy-prop",
+				"version": "2.0.0"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "delegates",
+				"version": "1.0.0"
+			},
+			{
+				"name": "deprecation",
+				"version": "2.3.1"
+			},
+			{
+				"name": "detect-indent",
+				"version": "6.1.0"
+			},
+			{
+				"name": "dezalgo",
+				"version": "1.0.4"
+			},
+			{
+				"name": "dir-glob",
+				"version": "3.0.1"
+			},
+			{
+				"name": "dot-prop",
+				"version": "6.0.1"
+			},
+			{
+				"name": "dotenv",
+				"version": "10.0.0"
+			},
+			{
+				"name": "dunder-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "duplexer",
+				"version": "0.1.2"
+			},
+			{
+				"name": "ejs",
+				"version": "3.1.10"
+			},
+			{
+				"name": "emoji-regex",
+				"version": "8.0.0"
+			},
+			{
+				"name": "encoding",
+				"version": "0.1.14"
+			},
+			{
+				"name": "end-of-stream",
+				"version": "1.4.5"
+			},
+			{
+				"name": "enquirer",
+				"version": "2.3.6"
+			},
+			{
+				"name": "env-paths",
+				"version": "2.2.1"
+			},
+			{
+				"name": "envinfo",
+				"version": "7.21.0"
+			},
+			{
+				"name": "err-code",
+				"version": "3.0.1"
+			},
+			{
+				"name": "error-ex",
+				"version": "1.3.4"
+			},
+			{
+				"name": "es-define-property",
+				"version": "1.0.1"
+			},
+			{
+				"name": "es-errors",
+				"version": "1.3.0"
+			},
+			{
+				"name": "es-object-atoms",
+				"version": "1.1.2"
+			},
+			{
+				"name": "es-set-tostringtag",
+				"version": "2.1.0"
+			},
+			{
+				"name": "escalade",
+				"version": "3.2.0"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "esprima",
+				"version": "4.0.1"
+			},
+			{
+				"name": "eventemitter3",
+				"version": "4.0.7"
+			},
+			{
+				"name": "execa",
+				"version": "5.1.1"
+			},
+			{
+				"name": "exponential-backoff",
+				"version": "3.1.3"
+			},
+			{
+				"name": "fast-glob",
+				"version": "3.3.3"
+			},
+			{
+				"name": "fastq",
+				"version": "1.20.5"
+			},
+			{
+				"name": "figures",
+				"version": "3.2.0"
+			},
+			{
+				"name": "filelist",
+				"version": "1.0.6"
+			},
+			{
+				"name": "fill-range",
+				"version": "7.1.1"
+			},
+			{
+				"name": "flat",
+				"version": "5.0.2"
+			},
+			{
+				"name": "follow-redirects",
+				"version": "1.16.3"
+			},
+			{
+				"name": "form-data",
+				"version": "4.0.7"
+			},
+			{
+				"name": "fs-constants",
+				"version": "1.0.0"
+			},
+			{
+				"name": "fs-extra",
+				"version": "9.1.0"
+			},
+			{
+				"name": "fs-minipass",
+				"version": "2.1.0"
+			},
+			{
+				"name": "fs.realpath",
+				"version": "1.0.0"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.2"
+			},
+			{
+				"name": "gauge",
+				"version": "4.0.4"
+			},
+			{
+				"name": "get-caller-file",
+				"version": "2.0.5"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.3.0"
+			},
+			{
+				"name": "get-pkg-repo",
+				"version": "4.2.1"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.8"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "through2",
+				"version": "2.0.5"
+			},
+			{
+				"name": "get-port",
+				"version": "5.1.1"
+			},
+			{
+				"name": "get-proto",
+				"version": "1.0.1"
+			},
+			{
+				"name": "get-stream",
+				"version": "6.0.1"
+			},
+			{
+				"name": "git-raw-commits",
+				"version": "2.0.11"
+			},
+			{
+				"name": "git-remote-origin-url",
+				"version": "2.0.0"
+			},
+			{
+				"name": "pify",
+				"version": "2.3.0"
+			},
+			{
+				"name": "git-semver-tags",
+				"version": "4.1.1"
+			},
+			{
+				"name": "git-up",
+				"version": "7.0.0"
+			},
+			{
+				"name": "git-url-parse",
+				"version": "13.1.1"
+			},
+			{
+				"name": "gitconfiglocal",
+				"version": "1.0.0"
+			},
+			{
+				"name": "glob",
+				"version": "8.1.0"
+			},
+			{
+				"name": "glob-parent",
+				"version": "5.1.2"
+			},
+			{
+				"name": "globby",
+				"version": "11.1.0"
+			},
+			{
+				"name": "gopd",
+				"version": "1.2.0"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.12"
+			},
+			{
+				"name": "hamt-sharding",
+				"version": "2.0.1"
+			},
+			{
+				"name": "handlebars",
+				"version": "4.7.10"
+			},
+			{
+				"name": "hard-rejection",
+				"version": "2.1.0"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.1.0"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-unicode",
+				"version": "2.0.1"
+			},
+			{
+				"name": "hasown",
+				"version": "2.0.4"
+			},
+			{
+				"name": "hosted-git-info",
+				"version": "4.1.0"
+			},
+			{
+				"name": "http-cache-semantics",
+				"version": "4.3.0"
+			},
+			{
+				"name": "http-proxy-agent",
+				"version": "5.0.0"
+			},
+			{
+				"name": "https-proxy-agent",
+				"version": "5.0.1"
+			},
+			{
+				"name": "human-signals",
+				"version": "2.1.0"
+			},
+			{
+				"name": "humanize-ms",
+				"version": "1.2.1"
+			},
+			{
+				"name": "iconv-lite",
+				"version": "0.7.3"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "ignore",
+				"version": "5.3.2"
+			},
+			{
+				"name": "ignore-walk",
+				"version": "5.0.1"
+			},
+			{
+				"name": "import-fresh",
+				"version": "3.3.1"
+			},
+			{
+				"name": "resolve-from",
+				"version": "4.0.0"
+			},
+			{
+				"name": "import-local",
+				"version": "3.2.0"
+			},
+			{
+				"name": "imurmurhash",
+				"version": "0.1.4"
+			},
+			{
+				"name": "indent-string",
+				"version": "4.0.0"
+			},
+			{
+				"name": "infer-owner",
+				"version": "1.0.4"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "init-package-json",
+				"version": "3.0.2"
+			},
+			{
+				"name": "inquirer",
+				"version": "8.2.7"
+			},
+			{
+				"name": "interface-blockstore",
+				"version": "2.0.3"
+			},
+			{
+				"name": "interface-store",
+				"version": "2.0.2"
+			},
+			{
+				"name": "ip-address",
+				"version": "10.7.7"
+			},
+			{
+				"name": "is-arrayish",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-ci",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-core-module",
+				"version": "2.19.0"
+			},
+			{
+				"name": "is-docker",
+				"version": "2.2.1"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "3.0.0"
+			},
+			{
+				"name": "is-glob",
+				"version": "4.0.3"
+			},
+			{
+				"name": "is-interactive",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-lambda",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-number",
+				"version": "7.0.0"
+			},
+			{
+				"name": "is-obj",
+				"version": "2.0.0"
+			},
+			{
+				"name": "is-plain-obj",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-plain-object",
+				"version": "5.1.0"
+			},
+			{
+				"name": "is-ssh",
+				"version": "1.4.2"
+			},
+			{
+				"name": "is-stream",
+				"version": "2.0.1"
+			},
+			{
+				"name": "is-text-path",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-unicode-supported",
+				"version": "0.1.0"
+			},
+			{
+				"name": "is-wsl",
+				"version": "2.2.0"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isexe",
+				"version": "2.0.0"
+			},
+			{
+				"name": "it-all",
+				"version": "1.0.6"
+			},
+			{
+				"name": "it-batch",
+				"version": "1.0.9"
+			},
+			{
+				"name": "it-first",
+				"version": "1.0.7"
+			},
+			{
+				"name": "it-last",
+				"version": "1.0.6"
+			},
+			{
+				"name": "it-parallel-batch",
+				"version": "1.0.11"
+			},
+			{
+				"name": "jake",
+				"version": "10.9.4"
+			},
+			{
+				"name": "js-tokens",
+				"version": "4.0.0"
+			},
+			{
+				"name": "js-yaml",
+				"version": "4.3.3"
+			},
+			{
+				"name": "json-parse-better-errors",
+				"version": "1.0.2"
+			},
+			{
+				"name": "json-parse-even-better-errors",
+				"version": "2.3.1"
+			},
+			{
+				"name": "json-stringify-nice",
+				"version": "1.1.4"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "json5",
+				"version": "2.2.3"
+			},
+			{
+				"name": "jsonc-parser",
+				"version": "3.2.0"
+			},
+			{
+				"name": "jsonfile",
+				"version": "6.2.1"
+			},
+			{
+				"name": "jsonparse",
+				"version": "1.3.1"
+			},
+			{
+				"name": "JSONStream",
+				"version": "1.3.5"
+			},
+			{
+				"name": "just-diff",
+				"version": "5.2.0"
+			},
+			{
+				"name": "just-diff-apply",
+				"version": "5.5.0"
+			},
+			{
+				"name": "kind-of",
+				"version": "6.0.3"
+			},
+			{
+				"name": "lerna",
+				"version": "5.6.2"
+			},
+			{
+				"name": "libnpmaccess",
+				"version": "6.0.4"
+			},
+			{
+				"name": "libnpmpublish",
+				"version": "6.0.5"
+			},
+			{
+				"name": "normalize-package-data",
+				"version": "4.0.1"
+			},
+			{
+				"name": "lines-and-columns",
+				"version": "2.0.4"
+			},
+			{
+				"name": "load-json-file",
+				"version": "6.2.0"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.6.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.18.1"
+			},
+			{
+				"name": "lodash.ismatch",
+				"version": "4.4.0"
+			},
+			{
+				"name": "log-symbols",
+				"version": "4.1.0"
+			},
+			{
+				"name": "long",
+				"version": "4.0.0"
+			},
+			{
+				"name": "lru-cache",
+				"version": "7.18.3"
+			},
+			{
+				"name": "make-dir",
+				"version": "3.1.0"
+			},
+			{
+				"name": "make-fetch-happen",
+				"version": "10.2.1"
+			},
+			{
+				"name": "map-obj",
+				"version": "4.3.0"
+			},
+			{
+				"name": "math-intrinsics",
+				"version": "1.1.0"
+			},
+			{
+				"name": "meow",
+				"version": "8.1.2"
+			},
+			{
+				"name": "find-up",
+				"version": "4.1.0"
+			},
+			{
+				"name": "hosted-git-info",
+				"version": "2.8.9"
+			},
+			{
+				"name": "locate-path",
+				"version": "5.0.0"
+			},
+			{
+				"name": "p-limit",
+				"version": "2.3.0"
+			},
+			{
+				"name": "p-locate",
+				"version": "4.1.0"
+			},
+			{
+				"name": "read-pkg",
+				"version": "5.2.0"
+			},
+			{
+				"name": "read-pkg-up",
+				"version": "7.0.1"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.8.1"
+			},
+			{
+				"name": "normalize-package-data",
+				"version": "2.5.0"
+			},
+			{
+				"name": "semver",
+				"version": "5.7.3"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.18.1"
+			},
+			{
+				"name": "merge-options",
+				"version": "3.0.4"
+			},
+			{
+				"name": "is-plain-obj",
+				"version": "2.1.0"
+			},
+			{
+				"name": "merge-stream",
+				"version": "2.0.0"
+			},
+			{
+				"name": "merge2",
+				"version": "1.4.1"
+			},
+			{
+				"name": "micromatch",
+				"version": "4.0.8"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.52.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.35"
+			},
+			{
+				"name": "mimic-fn",
+				"version": "2.1.0"
+			},
+			{
+				"name": "min-indent",
+				"version": "1.0.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.1.5"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.8"
+			},
+			{
+				"name": "minimist-options",
+				"version": "4.1.0"
+			},
+			{
+				"name": "minipass",
+				"version": "3.3.6"
+			},
+			{
+				"name": "minipass-collect",
+				"version": "1.0.2"
+			},
+			{
+				"name": "minipass-fetch",
+				"version": "2.1.2"
+			},
+			{
+				"name": "minipass-flush",
+				"version": "1.0.7"
+			},
+			{
+				"name": "minipass-json-stream",
+				"version": "1.0.2"
+			},
+			{
+				"name": "minipass-pipeline",
+				"version": "1.2.4"
+			},
+			{
+				"name": "minipass-sized",
+				"version": "1.0.3"
+			},
+			{
+				"name": "minizlib",
+				"version": "2.1.2"
+			},
+			{
+				"name": "mkdirp",
+				"version": "1.0.4"
+			},
+			{
+				"name": "mkdirp-infer-owner",
+				"version": "2.0.0"
+			},
+			{
+				"name": "modify-values",
+				"version": "1.0.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "multiformats",
+				"version": "9.9.0"
+			},
+			{
+				"name": "multimatch",
+				"version": "5.0.0"
+			},
+			{
+				"name": "arrify",
+				"version": "2.0.1"
+			},
+			{
+				"name": "murmurhash3js-revisited",
+				"version": "3.0.0"
+			},
+			{
+				"name": "mute-stream",
+				"version": "0.0.8"
+			},
+			{
+				"name": "negotiator",
+				"version": "0.6.5"
+			},
+			{
+				"name": "neo-async",
+				"version": "2.6.2"
+			},
+			{
+				"name": "node-addon-api",
+				"version": "3.2.1"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.7.0"
+			},
+			{
+				"name": "node-gyp",
+				"version": "9.4.1"
+			},
+			{
+				"name": "node-gyp-build",
+				"version": "4.8.4"
+			},
+			{
+				"name": "glob",
+				"version": "7.2.3"
+			},
+			{
+				"name": "nopt",
+				"version": "6.0.0"
+			},
+			{
+				"name": "nopt",
+				"version": "5.0.0"
+			},
+			{
+				"name": "normalize-package-data",
+				"version": "3.0.3"
+			},
+			{
+				"name": "npm-bundled",
+				"version": "1.1.2"
+			},
+			{
+				"name": "npm-install-checks",
+				"version": "5.0.0"
+			},
+			{
+				"name": "npm-normalize-package-bin",
+				"version": "1.0.1"
+			},
+			{
+				"name": "npm-package-arg",
+				"version": "8.1.1"
+			},
+			{
+				"name": "builtins",
+				"version": "1.0.3"
+			},
+			{
+				"name": "hosted-git-info",
+				"version": "3.0.8"
+			},
+			{
+				"name": "validate-npm-package-name",
+				"version": "3.0.0"
+			},
+			{
+				"name": "npm-packlist",
+				"version": "5.1.3"
+			},
+			{
+				"name": "npm-bundled",
+				"version": "2.0.1"
+			},
+			{
+				"name": "npm-pick-manifest",
+				"version": "7.0.2"
+			},
+			{
+				"name": "npm-registry-fetch",
+				"version": "13.3.1"
+			},
+			{
+				"name": "npm-run-path",
+				"version": "4.0.1"
+			},
+			{
+				"name": "npmlog",
+				"version": "6.0.2"
+			},
+			{
+				"name": "nx",
+				"version": "15.9.7"
+			},
+			{
+				"name": "fast-glob",
+				"version": "3.2.7"
+			},
+			{
+				"name": "fs-extra",
+				"version": "11.4.1"
+			},
+			{
+				"name": "glob",
+				"version": "7.1.4"
+			},
+			{
+				"name": "js-yaml",
+				"version": "4.1.0"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.0.5"
+			},
+			{
+				"name": "yargs",
+				"version": "17.7.3"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "21.1.1"
+			},
+			{
+				"name": "cliui",
+				"version": "8.0.1"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "onetime",
+				"version": "5.1.2"
+			},
+			{
+				"name": "open",
+				"version": "8.4.2"
+			},
+			{
+				"name": "ora",
+				"version": "5.4.1"
+			},
+			{
+				"name": "p-finally",
+				"version": "1.0.0"
+			},
+			{
+				"name": "p-map",
+				"version": "4.0.0"
+			},
+			{
+				"name": "p-map-series",
+				"version": "2.1.0"
+			},
+			{
+				"name": "p-pipe",
+				"version": "3.1.0"
+			},
+			{
+				"name": "p-queue",
+				"version": "6.6.2"
+			},
+			{
+				"name": "p-reduce",
+				"version": "2.1.0"
+			},
+			{
+				"name": "p-timeout",
+				"version": "3.2.0"
+			},
+			{
+				"name": "p-try",
+				"version": "2.2.0"
+			},
+			{
+				"name": "p-waterfall",
+				"version": "2.1.1"
+			},
+			{
+				"name": "pacote",
+				"version": "13.6.2"
+			},
+			{
+				"name": "parent-module",
+				"version": "1.0.1"
+			},
+			{
+				"name": "parse-conflict-json",
+				"version": "2.0.2"
+			},
+			{
+				"name": "parse-json",
+				"version": "5.2.0"
+			},
+			{
+				"name": "lines-and-columns",
+				"version": "1.2.4"
+			},
+			{
+				"name": "parse-path",
+				"version": "7.1.2"
+			},
+			{
+				"name": "parse-url",
+				"version": "8.1.0"
+			},
+			{
+				"name": "path-exists",
+				"version": "4.0.0"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "path-key",
+				"version": "3.1.1"
+			},
+			{
+				"name": "path-parse",
+				"version": "1.0.7"
+			},
+			{
+				"name": "path-type",
+				"version": "4.0.0"
+			},
+			{
+				"name": "picocolors",
+				"version": "1.1.1"
+			},
+			{
+				"name": "picomatch",
+				"version": "2.3.2"
+			},
+			{
+				"name": "pify",
+				"version": "5.0.0"
+			},
+			{
+				"name": "pkg-dir",
+				"version": "4.2.0"
+			},
+			{
+				"name": "proc-log",
+				"version": "2.0.1"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "promise-all-reject-late",
+				"version": "1.0.1"
+			},
+			{
+				"name": "promise-call-limit",
+				"version": "1.0.2"
+			},
+			{
+				"name": "promise-inflight",
+				"version": "1.0.1"
+			},
+			{
+				"name": "promise-retry",
+				"version": "2.0.1"
+			},
+			{
+				"name": "err-code",
+				"version": "2.0.3"
+			},
+			{
+				"name": "promzard",
+				"version": "0.3.0"
+			},
+			{
+				"name": "proto-list",
+				"version": "1.2.4"
+			},
+			{
+				"name": "protobufjs",
+				"version": "6.11.6"
+			},
+			{
+				"name": "protocols",
+				"version": "2.0.3"
+			},
+			{
+				"name": "q",
+				"version": "1.5.1"
+			},
+			{
+				"name": "queue-microtask",
+				"version": "1.2.3"
+			},
+			{
+				"name": "quick-lru",
+				"version": "4.0.1"
+			},
+			{
+				"name": "rabin-wasm",
+				"version": "0.1.5"
+			},
+			{
+				"name": "bl",
+				"version": "5.1.0"
+			},
+			{
+				"name": "read",
+				"version": "1.0.7"
+			},
+			{
+				"name": "read-cmd-shim",
+				"version": "3.0.1"
+			},
+			{
+				"name": "read-package-json",
+				"version": "5.0.2"
+			},
+			{
+				"name": "read-package-json-fast",
+				"version": "2.0.3"
+			},
+			{
+				"name": "read-pkg",
+				"version": "3.0.0"
+			},
+			{
+				"name": "read-pkg-up",
+				"version": "3.0.0"
+			},
+			{
+				"name": "find-up",
+				"version": "2.1.0"
+			},
+			{
+				"name": "locate-path",
+				"version": "2.0.0"
+			},
+			{
+				"name": "p-limit",
+				"version": "1.3.0"
+			},
+			{
+				"name": "p-locate",
+				"version": "2.0.0"
+			},
+			{
+				"name": "p-try",
+				"version": "1.0.0"
+			},
+			{
+				"name": "path-exists",
+				"version": "3.0.0"
+			},
+			{
+				"name": "load-json-file",
+				"version": "4.0.0"
+			},
+			{
+				"name": "parse-json",
+				"version": "4.0.0"
+			},
+			{
+				"name": "path-type",
+				"version": "3.0.0"
+			},
+			{
+				"name": "pify",
+				"version": "3.0.0"
+			},
+			{
+				"name": "strip-bom",
+				"version": "3.0.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.2"
+			},
+			{
+				"name": "readdir-scoped-modules",
+				"version": "1.1.0"
+			},
+			{
+				"name": "redent",
+				"version": "3.0.0"
+			},
+			{
+				"name": "require-directory",
+				"version": "2.1.1"
+			},
+			{
+				"name": "resolve",
+				"version": "1.22.14"
+			},
+			{
+				"name": "resolve-cwd",
+				"version": "3.0.0"
+			},
+			{
+				"name": "resolve-from",
+				"version": "5.0.0"
+			},
+			{
+				"name": "restore-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "retry",
+				"version": "0.12.0"
+			},
+			{
+				"name": "reusify",
+				"version": "1.1.0"
+			},
+			{
+				"name": "rimraf",
+				"version": "3.0.2"
+			},
+			{
+				"name": "run-async",
+				"version": "2.4.1"
+			},
+			{
+				"name": "run-parallel",
+				"version": "1.2.0"
+			},
+			{
+				"name": "rxjs",
+				"version": "7.8.2"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "semver",
+				"version": "7.8.6"
+			},
+			{
+				"name": "set-blocking",
+				"version": "2.0.0"
+			},
+			{
+				"name": "shallow-clone",
+				"version": "3.0.1"
+			},
+			{
+				"name": "shebang-command",
+				"version": "2.0.0"
+			},
+			{
+				"name": "shebang-regex",
+				"version": "3.0.0"
+			},
+			{
+				"name": "signal-exit",
+				"version": "3.0.7"
+			},
+			{
+				"name": "slash",
+				"version": "3.0.0"
+			},
+			{
+				"name": "smart-buffer",
+				"version": "4.2.0"
+			},
+			{
+				"name": "socks",
+				"version": "2.8.11"
+			},
+			{
+				"name": "socks-proxy-agent",
+				"version": "7.0.0"
+			},
+			{
+				"name": "sort-keys",
+				"version": "4.2.0"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "sparse-array",
+				"version": "1.3.2"
+			},
+			{
+				"name": "spdx-correct",
+				"version": "3.2.0"
+			},
+			{
+				"name": "spdx-exceptions",
+				"version": "2.5.0"
+			},
+			{
+				"name": "spdx-expression-parse",
+				"version": "3.0.1"
+			},
+			{
+				"name": "spdx-license-ids",
+				"version": "3.0.24"
+			},
+			{
+				"name": "split",
+				"version": "1.0.1"
+			},
+			{
+				"name": "split2",
+				"version": "3.2.2"
+			},
+			{
+				"name": "ssri",
+				"version": "9.0.1"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.4.0"
+			},
+			{
+				"name": "string-width",
+				"version": "4.2.3"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "6.0.1"
+			},
+			{
+				"name": "strip-bom",
+				"version": "4.0.0"
+			},
+			{
+				"name": "strip-final-newline",
+				"version": "2.0.0"
+			},
+			{
+				"name": "strip-indent",
+				"version": "3.0.0"
+			},
+			{
+				"name": "strong-log-transformer",
+				"version": "2.1.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			},
+			{
+				"name": "supports-preserve-symlinks-flag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "tar",
+				"version": "6.2.1"
+			},
+			{
+				"name": "tar-stream",
+				"version": "2.2.0"
+			},
+			{
+				"name": "minipass",
+				"version": "5.0.0"
+			},
+			{
+				"name": "temp-dir",
+				"version": "1.0.0"
+			},
+			{
+				"name": "text-extensions",
+				"version": "1.9.0"
+			},
+			{
+				"name": "through",
+				"version": "2.3.8"
+			},
+			{
+				"name": "through2",
+				"version": "4.0.2"
+			},
+			{
+				"name": "tmp",
+				"version": "0.2.7"
+			},
+			{
+				"name": "to-regex-range",
+				"version": "5.0.1"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "treeverse",
+				"version": "2.0.0"
+			},
+			{
+				"name": "trim-newlines",
+				"version": "3.0.1"
+			},
+			{
+				"name": "tsconfig-paths",
+				"version": "4.2.0"
+			},
+			{
+				"name": "tslib",
+				"version": "2.9.1"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.21.3"
+			},
+			{
+				"name": "typedarray",
+				"version": "0.0.6"
+			},
+			{
+				"name": "typedarray-to-buffer",
+				"version": "3.1.5"
+			},
+			{
+				"name": "typescript",
+				"version": "4.9.5"
+			},
+			{
+				"name": "uglify-js",
+				"version": "3.19.3"
+			},
+			{
+				"name": "uint8arrays",
+				"version": "3.1.1"
+			},
+			{
+				"name": "unique-filename",
+				"version": "2.0.1"
+			},
+			{
+				"name": "unique-slug",
+				"version": "3.0.0"
+			},
+			{
+				"name": "universal-user-agent",
+				"version": "6.0.1"
+			},
+			{
+				"name": "universalify",
+				"version": "2.0.1"
+			},
+			{
+				"name": "upath",
+				"version": "2.0.1"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "uuid",
+				"version": "8.3.2"
+			},
+			{
+				"name": "v8-compile-cache",
+				"version": "2.3.0"
+			},
+			{
+				"name": "validate-npm-package-license",
+				"version": "3.0.4"
+			},
+			{
+				"name": "validate-npm-package-name",
+				"version": "4.0.0"
+			},
+			{
+				"name": "walk-up-path",
+				"version": "1.0.0"
+			},
+			{
+				"name": "wcwidth",
+				"version": "1.0.1"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			},
+			{
+				"name": "which",
+				"version": "2.0.2"
+			},
+			{
+				"name": "wide-align",
+				"version": "1.1.5"
+			},
+			{
+				"name": "wordwrap",
+				"version": "1.0.0"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "6.2.0"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "write-file-atomic",
+				"version": "4.0.2"
+			},
+			{
+				"name": "write-json-file",
+				"version": "4.3.0"
+			},
+			{
+				"name": "write-file-atomic",
+				"version": "3.0.3"
+			},
+			{
+				"name": "write-pkg",
+				"version": "4.0.0"
+			},
+			{
+				"name": "detect-indent",
+				"version": "5.0.0"
+			},
+			{
+				"name": "make-dir",
+				"version": "2.1.0"
+			},
+			{
+				"name": "pify",
+				"version": "4.0.1"
+			},
+			{
+				"name": "sort-keys",
+				"version": "2.0.0"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.4.1"
+			},
+			{
+				"name": "write-file-atomic",
+				"version": "2.4.3"
+			},
+			{
+				"name": "write-json-file",
+				"version": "3.2.0"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			},
+			{
+				"name": "y18n",
+				"version": "5.0.8"
+			},
+			{
+				"name": "yallist",
+				"version": "4.0.0"
+			},
+			{
+				"name": "yaml",
+				"version": "1.10.3"
+			},
+			{
+				"name": "yargs",
+				"version": "16.2.2"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "20.2.4"
+			}
+		]
+	}
+]
