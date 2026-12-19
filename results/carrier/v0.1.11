@@ -1,0 +1,81 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-19T21:24:02.468Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "carrier@0.1.11",
+			"name": "carrier",
+			"version": "0.1.11",
+			"location": "https://registry.npmjs.org/carrier/-/carrier-0.1.11.tgz",
+			"integrity": "sha512-8nWboFl/p1KKe7pbxiGbX6DrToUBv+1kGWUMJ5HWpnzHypAA7lU+cRWn/LGEqzLiVicUhtrYPeacVreaIzvJdw==",
+			"publishedAt": "2013-09-17T09:17:26.402Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.2.32"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "http://github.com/pgte/carrier.git",
+			"spec": "github:pgte/carrier#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271",
+					"size": 14,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,4 +1,6 @@\n language: node_js\n node_js:\n   - 0.6\n-  - 0.8\n\\ No newline at end of file\n+  - 0.8\n+  - 0.10\n+  - 0.12\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "c67f7646b0035c279dd353b66dcf4ddb8043cfbfd4cf5d65a10ae4f04bbe79f8",
+					"size": 42,
+					"sourceHash": "cbab54ae26e9e2002fb85cbafd212ff4e857ccd7bd3e8cc809bf37818cb38204",
+					"status": "content"
+				},
+				"lib/carrier.js": {
+					"diff": "--- published/lib/carrier.js\n+++ rebuilt/lib/carrier.js\n@@ -1,61 +1,60 @@\n-var util    = require('util'),\n+var util   = require('util'),\n     events = require('events'),\n-    dgram   = require('dgram');\n+    dgram  = require('dgram');\n \n function Carrier(reader, listener, encoding, separator) {\n   var self = this;\n-  encoding = encoding || 'utf-8';\n-\n-  var event = reader.constructor === dgram.Socket ? 'message' : 'data';\n+  var eventName = (reader.constructor === dgram.Socket) ? 'message' : 'data';\n+  var buffer = '';\n \n   self.reader = reader;\n-\n-  if (!separator) {\n-    separator = /\\r?\\n/;\n-  }\n+  encoding = encoding || 'utf-8';\n+  separator = separator || /\\r?\\n/;\n \n   if (listener) {\n     self.addListener('line', listener);\n   }\n \n-  var buffer = '';\n-\n-  if (typeof reader.setEncoding === 'function')\n-      reader.setEncoding(encoding);\n+  if (typeof reader.setEncoding === 'function') {\n+    reader.setEncoding(encoding);\n+  }\n \n-  reader.on(event, function(data) {\n-    var args = Array.prototype.slice.call(arguments, 1);\n+  var defferredLineEmit = function(line) {\n+    process.nextTick(function() {\n+      self.emit('line', line);\n+    });\n+  };\n \n+  var onData = function carrierOnData(data) {\n     if (data instanceof Buffer) {\n       data = data.toString(encoding);\n     }\n \n-    var lines = data.split(separator);\n-    lines[0] = buffer + lines[0];\n-    buffer = lines.pop();\n+    data = buffer + data;\n \n-    process.nextTick(function() {\n-      lines.forEach(function(line, index) {\n-        var _args = args.slice(0);\n-\n-        _args.unshift(line);\n-        _args.unshift('line');\n-\n-        self.emit.apply(self, _args);\n-      });\n-    });\n+    var lines = data.split(separator);\n+    var length = lines.length - 1;\n \n-  });\n+    buffer = lines[length] || '';\n+   \n+    for (var i = 0; i < length; i++) {\n+      defferredLineEmit(lines[i]);\n+    }\n+  };\n \n-  var ender = function() {\n-    if (buffer.length > 0) {\n-      self.emit('line', buffer);\n+  var onEnd = function onEnd() {\n+    if (buffer) {\n+      defferredLineEmit(buffer);\n       buffer = '';\n     }\n-    self.emit('end');\n-  }\n \n-  reader.on('end', ender);\n+    process.nextTick(function() {\n+      self.emit('end');\n+    });\n+  };\n+\n+  reader.on(eventName, onData);\n+  reader.on('end', onEnd);\n }\n \n util.inherits(Carrier, events.EventEmitter);\n@@ -63,4 +62,3 @@\n exports.carry = function(reader, listener, encoding, separator) {\n",
+					"match": false,
+					"packageHash": "94919a9764f55b22b52b28fc4a197651fa115eb21dfa9ac1cea0a040dea3349c",
+					"size": 1383,
+					"sourceHash": "d1edd9aa323ac95e59127b9b927858656869ac8be379251945d3659c5942409e",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,6 +1,6 @@\n { \"name\" : \"carrier\"\n , \"description\" : \"Evented stream line reader for node.js\"\n-, \"version\" : \"0.1.11\"\n+, \"version\" : \"0.3.0\"\n , \"homepage\" : \"http://github.com/pgte/carrier\"\n , \"author\" :\n       {\n@@ -20,7 +20,11 @@\n     , {\n           \"name\": \"Patrick Georgi\"\n         , \"url\": \"https://github.com/pgeorgi\"\n-    }\n+      }\n+    , {\n+          \"name\": \"Mattijah\"\n+        , \"url\": \"https://github.com/Mattijah\"\n+      }\n   ]\n , \"repository\" :\n   { \"type\" : \"git\"\n",
+					"match": false,
+					"packageHash": "e2bd14180d67691b1492507a5488d2a18c6f5450b9cb2eeacfd31c008aa2d34e",
+					"size": 1067,
+					"sourceHash": "b3a368a8ce16b87eb36b29aa3d7f38515f18684a7f2371a1c82d946308bdd06e",
+					"status": "content"
+				},
+				"test/extra_carriage.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/test_fast_end.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 3,
+				"matchingFiles": 8,
+				"missingInPackage": 2,
+				"missingInSource": 1,
+				"score": 0.5714285714285714,
+				"totalFiles": 14
+			}
+		},
+		"prodDependencies": []
+	}
+]
