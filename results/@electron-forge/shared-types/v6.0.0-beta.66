@@ -1,0 +1,4935 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-20T15:42:17.208Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.5.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@electron-forge/shared-types@6.0.0-beta.66",
+			"name": "@electron-forge/shared-types",
+			"version": "6.0.0-beta.66",
+			"location": "https://registry.npmjs.org/@electron-forge/shared-types/-/shared-types-6.0.0-beta.66.tgz",
+			"integrity": "sha512-KbT6EeMkhXX1xeaXXL7ubo7lzmqgxgaLIGjW4zAzEcJDcPqf8Zt0YrPVQGkLq+MTLWsmI/CPJUzQ9KHUXtT4ng==",
+			"publishedAt": "2022-09-07T22:37:42.920Z",
+			"publishedWith": {
+				"node": "16.14.2",
+				"npm": "8.7.0"
+			},
+			"dependencies": {
+				"ora": "^5.0.0",
+				"electron-rebuild": "^3.2.6",
+				"electron-packager": "^15.4.0",
+				"@electron-forge/async-ora": "6.0.0-beta.66"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/electron-userland/electron-forge.git",
+			"spec": "github:electron-userland/electron-forge#330054e3e16cb1c9e3c3a17084b18b9cacbc7ffb"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"dist/index.d.ts": {
+					"match": false,
+					"packageHash": "9a7798fa899e833a447ca8c45a9c473ced7ac2d4f5cf8b8f5b15a465d8f89f7c",
+					"size": 4355,
+					"status": "missing-in-source"
+				},
+				"dist/index.d.ts.map": {
+					"match": false,
+					"packageHash": "421d5ffc6d2ee0b8208d8b343c11af0362e58951c1f90758a450a4e96c6fe2b6",
+					"size": 3094,
+					"status": "missing-in-source"
+				},
+				"dist/index.js": {
+					"match": false,
+					"packageHash": "67be9a9c8ff1b88222c6f1f34b585c304e1ff768822ceda8893fa1d391a2aa4f",
+					"size": 200,
+					"status": "missing-in-source"
+				},
+				"index.ts": {
+					"match": false,
+					"packageHash": "7739eb47913a508da197fb35989bd31d1892a54541143c7f285739d18e38e107",
+					"size": 227,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,19 +1,177 @@\n {\n-  \"name\": \"@electron-forge/shared-types\",\n+  \"name\": \"electron-forge\",\n   \"version\": \"6.0.0-beta.66\",\n-  \"description\": \"Shared types across Electron Forge\",\n-  \"repository\": \"https://github.com/electron-userland/electron-forge\",\n-  \"author\": \"Samuel Attard\",\n+  \"private\": true,\n   \"license\": \"MIT\",\n-  \"main\": \"dist/index.js\",\n-  \"typings\": \"dist/index.d.ts\",\n+  \"engines\": {\n+    \"node\": \">= 14.17.5\"\n+  },\n+  \"bolt\": {\n+    \"workspaces\": [\n+      \"packages/api/*\",\n+      \"packages/installer/*\",\n+      \"packages/maker/*\",\n+      \"packages/publisher/*\",\n+      \"packages/utils/*\",\n+      \"packages/plugin/*\",\n+      \"packages/template/*\"\n+    ]\n+  },\n+  \"scripts\": {\n+    \"clean\": \"rimraf dist && bolt ws exec -- rimraf dist tsconfig.tsbuildinfo\",\n+    \"build\": \"bolt ws exec -- tsc --emitDeclarationOnly && bolt ws exec -- swc src --out-dir dist --quiet --extensions \\\".ts\\\" --config-file ../../../.swcrc\",\n+    \"build:full\": \"bolt ws exec -- tsc -b\",\n+    \"postbuild\": \"ts-node tools/test-dist\",\n+    \"coverage:fast\": \"xvfb-maybe cross-env INTEGRATION_TESTS=0 TS_NODE_PROJECT='./tsconfig.test.json' TS_NODE_FILES=1 nyc mocha './tools/test-globber.ts' && nyc report --reporter=text-lcov > coverage.lcov\",\n+    \"coverage:slow\": \"xvfb-maybe cross-env TS_NODE_PROJECT='./tsconfig.test.json' TS_NODE_FILES=1 nyc mocha './tools/test-globber.ts' --integration && nyc report --reporter=text-lcov > coverage.lcov\",\n+    \"docs\": \"bolt build:full && bolt docs:generate\",\n+    \"docs:generate\": \"node --max-old-space-size=8192 -r ts-node/register ./tools/gen-docs.ts\",\n+    \"docs:deploy:build\": \"ts-node tools/sync-readmes.ts && bolt docs\",\n+    \"lint\": \"prettier --check . && eslint .\",\n+    \"test\": \"xvfb-maybe cross-env TS_NODE_PROJECT='./tsconfig.test.json' TS_NODE_FILES=1 mocha './tools/test-globber.ts'\",\n+    \"test:fast\": \"xvfb-maybe cross-env TS_NODE_PROJECT='./tsconfig.test.json' TEST_FAST_ONLY=1 TS_NODE_FILES=1 mocha './tools/test-globber.ts'\",\n+    \"postinstall\": \"rimraf node_modules/.bin/*.ps1 && ts-node ./tools/gen-tsconfigs.ts && ts-node ./tools/gen-ts-glue.ts\"\n+  },\n   \"dependencies\": {\n-    \"@electron-forge/async-ora\": \"6.0.0-beta.66\",\n+    \"@aws-sdk/abort-controller\": \"^3.29.0\",\n+    \"@aws-sdk/client-s3\": \"^3.28.0\",\n+    \"@aws-sdk/lib-storage\": \"^3.28.0\",\n+    \"@aws-sdk/types\": \"^3.25.0\",\n+    \"@doyensec/electronegativity\": \"^1.9.1\",\n+    \"@electron/get\": \"^2.0.0\",\n+    \"@malept/cross-spawn-promise\": \"^2.0.0\",\n+    \"@octokit/core\": \"^3.2.4\",\n+    \"@octokit/plugin-retry\": \"^3.0.9\",\n+    \"@octokit/rest\": \"^18.0.11\",\n+    \"@octokit/types\": \"^6.1.2\",\n+    \"chalk\": \"^4.0.0\",\n+    \"commander\": \"^4.1.1\",\n+    \"cross-spawn\": \"^7.0.3\",\n+    \"cross-zip\": \"^4.0.0\",\n+    \"debug\": \"^4.3.1\",\n+    \"electron-osx-sign\": \"^0.5.0\",\n     \"electron-packager\": \"^15.4.0\",\n     \"electron-rebuild\": \"^3.2.6\",\n-    \"ora\": \"^5.0.0\"\n+    \"express\": \"^4.17.1\",\n+    \"express-ws\": \"^5.0.2\",\n+    \"fast-glob\": \"^3.2.7\",\n+    \"filenamify\": \"^4.1.0\",\n+    \"find-up\": \"^5.0.0\",\n+    \"form-data\": \"^4.0.0\",\n+    \"fs-extra\": \"^10.0.0\",\n+    \"global\": \"^4.3.2\",\n+    \"got\": \"^11.8.5\",\n+    \"html-webpack-plugin\": \"^5.3.1\",\n+    \"inquirer\": \"^8.0.0\",\n+    \"lodash\": \"^4.17.20\",\n+    \"log-symbols\": \"^4.0.0\",\n+    \"mime-types\": \"^2.1.25\",\n+    \"node-fetch\": \"^2.6.7\",\n+    \"nugget\": \"^2.0.1\",\n+    \"open\": \"^8.1.0\",\n+    \"ora\": \"^5.0.0\",\n+    \"parse-author\": \"^2.0.0\",\n+    \"pretty-ms\": \"^7.0.0\",\n+    \"progress\": \"^2.0.3\",\n+    \"resolve-package\": \"^1.0.1\",\n+    \"semver\": \"^7.2.1\",\n+    \"source-map-support\": \"^0.5.13\",\n+    \"sudo-prompt\": \"^9.1.1\",\n+    \"username\": \"^5.1.0\",\n+    \"webpack\": \"^5.69.1\",\n+    \"webpack-dev-server\": \"^4.0.0\",\n+    \"webpack-merge\": \"^5.7.3\",\n+    \"which\": \"^2.0.2\",\n+    \"xterm\": \"^4.9.0\",\n+    \"xterm-addon-fit\": \"^0.5.0\",\n+    \"xterm-addon-search\": \"^0.8.0\",\n+    \"yarn-or-npm\": \"^3.0.1\"\n   },\n",
+					"match": false,
+					"packageHash": "e1c05647bba9fa2e867a4ff37b8d0a65b59820db2dc6e8c35b53340567274813",
+					"size": 519,
+					"sourceHash": "f297d196268a92612913e6d8d94874040894d463ce2aa632e3d67e6836569009",
+					"status": "content"
+				},
+				"src/index.ts": {
+					"match": false,
+					"packageHash": "966924d5c7d12e49b4561cda70ac26863f0fd6391e712b8f26911b15c207cdee",
+					"size": 4471,
+					"status": "missing-in-source"
+				},
+				"tsconfig.json": {
+					"match": false,
+					"packageHash": "89101d4a8753e693371b0698799d91ae82d6b7a87aec04f4f70ca7b8f4805d2b",
+					"size": 725,
+					"status": "missing-in-source"
+				},
+				"tsconfig.tsbuildinfo": {
+					"match": false,
+					"packageHash": "e4dd06daf2ceb7ec4539b4aa326747058babe805e9e0981a98024d57e0138e45",
+					"size": 84711,
+					"status": "missing-in-source"
+				},
+				".editorconfig": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/FUNDING.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/bug.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/config.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/ISSUE_TEMPLATE/feature_request.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/pull_request_template.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/ci.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/gh-pages.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".husky/pre-commit": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".mocharc.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".prettierignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".swcrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CNAME": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"LICENSE": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"SUPPORT.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"codecov.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/cli/.eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/cli/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/cli/script/vscode.cmd": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/cli/script/vscode.sh": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/core/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/api/core/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/darwin/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/darwin/typings/ambient.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/deb/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/dmg/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/exe/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/linux/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/linux/typings/ambient.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/rpm/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/installer/zip/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/appx/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/appx/typings/ambient.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/deb/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/dmg/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/flatpak/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/pkg/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/rpm/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/snap/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/squirrel/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/wix/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/wix/typings/ambient.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/maker/zip/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/auto-unpack-natives/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/compile/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/electronegativity/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/local-electron/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/plugin/webpack/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/bitbucket/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/electron-release-server/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/github/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/nucleus/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/s3/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/publisher/snapcraft/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/_appveyor.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/_gitignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/_travis.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/index.css": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/base/tmpl/preload.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/tmpl/.eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/tmpl/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/tmpl/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/tmpl/preload.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript/tmpl/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/.eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/preload.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/renderer.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/webpack.main.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/webpack.plugins.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/webpack.renderer.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/typescript-webpack/tmpl/webpack.rules.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/.eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/preload.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/renderer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/webpack.main.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/webpack.renderer.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/template/webpack/tmpl/webpack.rules.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/async-ora/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/test-utils/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/types/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/web-multi-logger/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/web-multi-logger/static/index.html": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"packages/utils/web-multi-logger/static/main.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/.eslintrc.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/bump.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/fix-deps.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/gen-docs.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/gen-ts-glue.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/gen-tsconfigs.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/position-docs.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/publish.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/sync-readmes.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/test-dist.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/test-globber.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/test-setup.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/update-dependencies.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/update-node-version.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tools/utils.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.test.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/@doyensec/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/cross-spawn/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/electron-windows-store/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/parse-author/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/resolve-package/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/sudo-prompt/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/webpack-dev-server/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"typings/yarn-or-npm/index.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 1,
+				"matchingFiles": 0,
+				"missingInPackage": 127,
+				"missingInSource": 7,
+				"score": 0,
+				"totalFiles": 135
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@aws-crypto/crc32",
+				"version": "2.0.0"
+			},
+			{
+				"name": "tslib",
+				"version": "1.14.1"
+			},
+			{
+				"name": "@aws-crypto/ie11-detection",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@aws-crypto/sha256-browser",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@aws-crypto/sha256-js",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@aws-crypto/supports-web-crypto",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@aws-crypto/util",
+				"version": "2.0.1"
+			},
+			{
+				"name": "@aws-sdk/abort-controller",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/chunked-blob-reader",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/chunked-blob-reader-native",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/client-s3",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/client-sso",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/client-sts",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/config-resolver",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-env",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-imds",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-ini",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-node",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-process",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-sso",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/credential-provider-web-identity",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/eventstream-marshaller",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/eventstream-serde-browser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/eventstream-serde-config-resolver",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/eventstream-serde-node",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/eventstream-serde-universal",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/fetch-http-handler",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/hash-blob-browser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/hash-node",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/hash-stream-node",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/invalid-dependency",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/is-array-buffer",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/lib-storage",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/md5-js",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-apply-body-checksum",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-bucket-endpoint",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-content-length",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-expect-continue",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-header-default",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-host-header",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-location-constraint",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-logger",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-retry",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-sdk-s3",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-sdk-sts",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-serde",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-signing",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-ssec",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-stack",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/middleware-user-agent",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/node-config-provider",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/node-http-handler",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/property-provider",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/protocol-http",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/querystring-builder",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/querystring-parser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/service-error-classification",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/shared-ini-file-loader",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/signature-v4",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/smithy-client",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/types",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/url-parser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/util-arn-parser",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-base64-browser",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-base64-node",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-body-length-browser",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-body-length-node",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-buffer-from",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-config-provider",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-credentials",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/util-defaults-mode-browser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/util-defaults-mode-node",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/util-hex-encoding",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-locate-window",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-uri-escape",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-user-agent-browser",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/util-user-agent-node",
+				"version": "3.51.0"
+			},
+			{
+				"name": "@aws-sdk/util-utf8-browser",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-utf8-node",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@aws-sdk/util-waiter",
+				"version": "3.50.0"
+			},
+			{
+				"name": "@aws-sdk/xml-builder",
+				"version": "3.49.0"
+			},
+			{
+				"name": "@babel/code-frame",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/generator",
+				"version": "7.17.0"
+			},
+			{
+				"name": "@babel/helper-environment-visitor",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/helper-function-name",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/helper-get-function-arity",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/helper-hoist-variables",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/helper-split-export-declaration",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/helper-validator-identifier",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/highlight",
+				"version": "7.16.10"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "3.2.1"
+			},
+			{
+				"name": "chalk",
+				"version": "2.4.2"
+			},
+			{
+				"name": "color-convert",
+				"version": "1.9.3"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.3"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "1.0.5"
+			},
+			{
+				"name": "has-flag",
+				"version": "3.0.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "5.5.0"
+			},
+			{
+				"name": "@babel/parser",
+				"version": "7.17.0"
+			},
+			{
+				"name": "@babel/template",
+				"version": "7.16.7"
+			},
+			{
+				"name": "@babel/traverse",
+				"version": "7.17.0"
+			},
+			{
+				"name": "@babel/types",
+				"version": "7.17.0"
+			},
+			{
+				"name": "@bitdisaster/exe-icon-extractor",
+				"version": "1.0.10"
+			},
+			{
+				"name": "@doyensec/csp-evaluator",
+				"version": "1.0.3"
+			},
+			{
+				"name": "@doyensec/electronegativity",
+				"version": "1.9.1"
+			},
+			{
+				"name": "@babel/code-frame",
+				"version": "7.12.11"
+			},
+			{
+				"name": "@eslint/eslintrc",
+				"version": "0.4.3"
+			},
+			{
+				"name": "@humanwhocodes/config-array",
+				"version": "0.5.0"
+			},
+			{
+				"name": "acorn",
+				"version": "7.4.1"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "3.0.0"
+			},
+			{
+				"name": "argparse",
+				"version": "2.0.1"
+			},
+			{
+				"name": "chokidar",
+				"version": "3.5.1"
+			},
+			{
+				"name": "debug",
+				"version": "4.3.1"
+			},
+			{
+				"name": "eslint",
+				"version": "7.32.0"
+			},
+			{
+				"name": "eslint-utils",
+				"version": "2.1.0"
+			},
+			{
+				"name": "eslint-visitor-keys",
+				"version": "1.3.0"
+			},
+			{
+				"name": "eslint-visitor-keys",
+				"version": "2.1.0"
+			},
+			{
+				"name": "espree",
+				"version": "7.3.1"
+			},
+			{
+				"name": "glob",
+				"version": "7.1.6"
+			},
+			{
+				"name": "glob-parent",
+				"version": "5.1.2"
+			},
+			{
+				"name": "globals",
+				"version": "13.12.1"
+			},
+			{
+				"name": "ignore",
+				"version": "4.0.6"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "2.0.0"
+			},
+			{
+				"name": "log-symbols",
+				"version": "4.0.0"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.0.4"
+			},
+			{
+				"name": "mocha",
+				"version": "8.4.0"
+			},
+			{
+				"name": "js-yaml",
+				"version": "4.0.0"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.3"
+			},
+			{
+				"name": "nanoid",
+				"version": "3.1.20"
+			},
+			{
+				"name": "readdirp",
+				"version": "3.5.0"
+			},
+			{
+				"name": "serialize-javascript",
+				"version": "5.0.1"
+			},
+			{
+				"name": "string-width",
+				"version": "2.1.1"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "4.0.0"
+			},
+			{
+				"name": "supports-color",
+				"version": "8.1.1"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.20.2"
+			},
+			{
+				"name": "typescript",
+				"version": "4.2.4"
+			},
+			{
+				"name": "wide-align",
+				"version": "1.1.3"
+			},
+			{
+				"name": "workerpool",
+				"version": "6.1.0"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "20.2.4"
+			},
+			{
+				"name": "@electron/get",
+				"version": "2.0.0"
+			},
+			{
+				"name": "fs-extra",
+				"version": "8.1.0"
+			},
+			{
+				"name": "jsonfile",
+				"version": "4.0.0"
+			},
+			{
+				"name": "semver",
+				"version": "6.3.0"
+			},
+			{
+				"name": "universalify",
+				"version": "0.1.2"
+			},
+			{
+				"name": "@gar/promisify",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@humanwhocodes/object-schema",
+				"version": "1.2.1"
+			},
+			{
+				"name": "@jridgewell/gen-mapping",
+				"version": "0.3.2"
+			},
+			{
+				"name": "@jridgewell/resolve-uri",
+				"version": "3.1.0"
+			},
+			{
+				"name": "@jridgewell/set-array",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@jridgewell/source-map",
+				"version": "0.3.2"
+			},
+			{
+				"name": "@jridgewell/sourcemap-codec",
+				"version": "1.4.14"
+			},
+			{
+				"name": "@jridgewell/trace-mapping",
+				"version": "0.3.14"
+			},
+			{
+				"name": "@malept/cross-spawn-promise",
+				"version": "2.0.0"
+			},
+			{
+				"name": "@malept/electron-installer-flatpak",
+				"version": "0.11.4"
+			},
+			{
+				"name": "@malept/flatpak-bundler",
+				"version": "0.4.0"
+			},
+			{
+				"name": "fs-extra",
+				"version": "9.1.0"
+			},
+			{
+				"name": "@mapbox/node-pre-gyp",
+				"version": "1.0.8"
+			},
+			{
+				"name": "@nodelib/fs.scandir",
+				"version": "2.1.5"
+			},
+			{
+				"name": "@nodelib/fs.stat",
+				"version": "2.0.5"
+			},
+			{
+				"name": "@nodelib/fs.walk",
+				"version": "1.2.8"
+			},
+			{
+				"name": "@npmcli/fs",
+				"version": "1.1.1"
+			},
+			{
+				"name": "@npmcli/move-file",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@octokit/auth-token",
+				"version": "2.5.0"
+			},
+			{
+				"name": "@octokit/core",
+				"version": "3.5.1"
+			},
+			{
+				"name": "@octokit/endpoint",
+				"version": "6.0.12"
+			},
+			{
+				"name": "@octokit/graphql",
+				"version": "4.8.0"
+			},
+			{
+				"name": "@octokit/openapi-types",
+				"version": "11.2.0"
+			},
+			{
+				"name": "@octokit/plugin-paginate-rest",
+				"version": "2.17.0"
+			},
+			{
+				"name": "@octokit/plugin-request-log",
+				"version": "1.0.4"
+			},
+			{
+				"name": "@octokit/plugin-rest-endpoint-methods",
+				"version": "5.13.0"
+			},
+			{
+				"name": "@octokit/plugin-retry",
+				"version": "3.0.9"
+			},
+			{
+				"name": "@octokit/request",
+				"version": "5.6.3"
+			},
+			{
+				"name": "@octokit/request-error",
+				"version": "2.1.0"
+			},
+			{
+				"name": "@octokit/rest",
+				"version": "18.12.0"
+			},
+			{
+				"name": "@octokit/types",
+				"version": "6.34.0"
+			},
+			{
+				"name": "@sindresorhus/is",
+				"version": "4.4.0"
+			},
+			{
+				"name": "@szmarczak/http-timer",
+				"version": "4.0.6"
+			},
+			{
+				"name": "@tootallnate/once",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@types/body-parser",
+				"version": "1.19.2"
+			},
+			{
+				"name": "@types/bonjour",
+				"version": "3.5.10"
+			},
+			{
+				"name": "@types/cacheable-request",
+				"version": "6.0.2"
+			},
+			{
+				"name": "@types/connect",
+				"version": "3.4.35"
+			},
+			{
+				"name": "@types/connect-history-api-fallback",
+				"version": "1.3.5"
+			},
+			{
+				"name": "@types/eslint",
+				"version": "8.4.1"
+			},
+			{
+				"name": "@types/eslint-scope",
+				"version": "3.7.3"
+			},
+			{
+				"name": "@types/estree",
+				"version": "0.0.51"
+			},
+			{
+				"name": "@types/express",
+				"version": "4.17.13"
+			},
+			{
+				"name": "@types/express-serve-static-core",
+				"version": "4.17.28"
+			},
+			{
+				"name": "@types/fs-extra",
+				"version": "9.0.13"
+			},
+			{
+				"name": "@types/glob",
+				"version": "7.2.0"
+			},
+			{
+				"name": "@types/html-minifier-terser",
+				"version": "6.1.0"
+			},
+			{
+				"name": "@types/http-cache-semantics",
+				"version": "4.0.1"
+			},
+			{
+				"name": "@types/http-proxy",
+				"version": "1.17.8"
+			},
+			{
+				"name": "@types/json-schema",
+				"version": "7.0.9"
+			},
+			{
+				"name": "@types/keyv",
+				"version": "3.1.3"
+			},
+			{
+				"name": "@types/mime",
+				"version": "1.3.2"
+			},
+			{
+				"name": "@types/minimatch",
+				"version": "3.0.5"
+			},
+			{
+				"name": "@types/node",
+				"version": "18.0.3"
+			},
+			{
+				"name": "@types/qs",
+				"version": "6.9.7"
+			},
+			{
+				"name": "@types/range-parser",
+				"version": "1.2.4"
+			},
+			{
+				"name": "@types/responselike",
+				"version": "1.0.0"
+			},
+			{
+				"name": "@types/retry",
+				"version": "0.12.1"
+			},
+			{
+				"name": "@types/serve-index",
+				"version": "1.9.1"
+			},
+			{
+				"name": "@types/serve-static",
+				"version": "1.13.10"
+			},
+			{
+				"name": "@types/sockjs",
+				"version": "0.3.33"
+			},
+			{
+				"name": "@types/ws",
+				"version": "8.2.2"
+			},
+			{
+				"name": "@types/yauzl",
+				"version": "2.9.2"
+			},
+			{
+				"name": "@typescript-eslint/typescript-estree",
+				"version": "4.33.0"
+			},
+			{
+				"name": "@typescript-eslint/types",
+				"version": "4.33.0"
+			},
+			{
+				"name": "@typescript-eslint/visitor-keys",
+				"version": "4.33.0"
+			},
+			{
+				"name": "@ungap/promise-all-settled",
+				"version": "1.1.2"
+			},
+			{
+				"name": "@webassemblyjs/ast",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/floating-point-hex-parser",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/helper-api-error",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/helper-buffer",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/helper-numbers",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/helper-wasm-bytecode",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/helper-wasm-section",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/ieee754",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/leb128",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/utf8",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/wasm-edit",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/wasm-gen",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/wasm-opt",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/wasm-parser",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@webassemblyjs/wast-printer",
+				"version": "1.11.1"
+			},
+			{
+				"name": "@xtuc/ieee754",
+				"version": "1.2.0"
+			},
+			{
+				"name": "@xtuc/long",
+				"version": "4.2.2"
+			},
+			{
+				"name": "@yarnpkg/lockfile",
+				"version": "1.1.0"
+			},
+			{
+				"name": "abbrev",
+				"version": "1.1.1"
+			},
+			{
+				"name": "accepts",
+				"version": "1.3.8"
+			},
+			{
+				"name": "acorn",
+				"version": "8.7.1"
+			},
+			{
+				"name": "acorn-import-assertions",
+				"version": "1.8.0"
+			},
+			{
+				"name": "acorn-jsx",
+				"version": "5.3.2"
+			},
+			{
+				"name": "agent-base",
+				"version": "6.0.2"
+			},
+			{
+				"name": "agentkeepalive",
+				"version": "4.2.0"
+			},
+			{
+				"name": "aggregate-error",
+				"version": "3.1.0"
+			},
+			{
+				"name": "ajv",
+				"version": "6.12.6"
+			},
+			{
+				"name": "ajv-formats",
+				"version": "2.1.1"
+			},
+			{
+				"name": "ajv",
+				"version": "8.10.0"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "1.0.0"
+			},
+			{
+				"name": "ajv-keywords",
+				"version": "3.5.2"
+			},
+			{
+				"name": "ansi-colors",
+				"version": "4.1.1"
+			},
+			{
+				"name": "ansi-escapes",
+				"version": "4.3.2"
+			},
+			{
+				"name": "ansi-html-community",
+				"version": "0.0.8"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "5.0.1"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "anymatch",
+				"version": "3.1.2"
+			},
+			{
+				"name": "appdmg",
+				"version": "0.6.4"
+			},
+			{
+				"name": "aproba",
+				"version": "2.0.0"
+			},
+			{
+				"name": "are-we-there-yet",
+				"version": "2.0.0"
+			},
+			{
+				"name": "argparse",
+				"version": "1.0.10"
+			},
+			{
+				"name": "array-find-index",
+				"version": "1.0.2"
+			},
+			{
+				"name": "array-flatten",
+				"version": "1.1.1"
+			},
+			{
+				"name": "array-union",
+				"version": "2.1.0"
+			},
+			{
+				"name": "asap",
+				"version": "2.0.6"
+			},
+			{
+				"name": "asar",
+				"version": "3.1.0"
+			},
+			{
+				"name": "commander",
+				"version": "5.1.0"
+			},
+			{
+				"name": "asn1",
+				"version": "0.2.6"
+			},
+			{
+				"name": "assert-plus",
+				"version": "1.0.0"
+			},
+			{
+				"name": "astral-regex",
+				"version": "2.0.0"
+			},
+			{
+				"name": "async",
+				"version": "1.5.2"
+			},
+			{
+				"name": "asynckit",
+				"version": "0.4.0"
+			},
+			{
+				"name": "at-least-node",
+				"version": "1.0.0"
+			},
+			{
+				"name": "author-regex",
+				"version": "1.0.0"
+			},
+			{
+				"name": "aws-sign2",
+				"version": "0.7.0"
+			},
+			{
+				"name": "aws4",
+				"version": "1.11.0"
+			},
+			{
+				"name": "balanced-match",
+				"version": "1.0.2"
+			},
+			{
+				"name": "base32-encode",
+				"version": "1.2.0"
+			},
+			{
+				"name": "base64-js",
+				"version": "1.5.1"
+			},
+			{
+				"name": "batch",
+				"version": "0.6.1"
+			},
+			{
+				"name": "bcrypt-pbkdf",
+				"version": "1.0.2"
+			},
+			{
+				"name": "before-after-hook",
+				"version": "2.2.2"
+			},
+			{
+				"name": "binary-extensions",
+				"version": "2.2.0"
+			},
+			{
+				"name": "bl",
+				"version": "4.1.0"
+			},
+			{
+				"name": "bluebird",
+				"version": "3.7.2"
+			},
+			{
+				"name": "body-parser",
+				"version": "1.19.1"
+			},
+			{
+				"name": "debug",
+				"version": "2.6.9"
+			},
+			{
+				"name": "ms",
+				"version": "2.0.0"
+			},
+			{
+				"name": "bonjour",
+				"version": "3.5.0"
+			},
+			{
+				"name": "array-flatten",
+				"version": "2.1.2"
+			},
+			{
+				"name": "boolbase",
+				"version": "1.0.0"
+			},
+			{
+				"name": "boolean",
+				"version": "3.1.4"
+			},
+			{
+				"name": "bottleneck",
+				"version": "2.19.5"
+			},
+			{
+				"name": "bowser",
+				"version": "2.11.0"
+			},
+			{
+				"name": "bplist-creator",
+				"version": "0.0.8"
+			},
+			{
+				"name": "brace-expansion",
+				"version": "1.1.11"
+			},
+			{
+				"name": "braces",
+				"version": "3.0.2"
+			},
+			{
+				"name": "browser-stdout",
+				"version": "1.3.1"
+			},
+			{
+				"name": "browserslist",
+				"version": "4.19.1"
+			},
+			{
+				"name": "buffer",
+				"version": "5.6.0"
+			},
+			{
+				"name": "buffer-alloc",
+				"version": "1.2.0"
+			},
+			{
+				"name": "buffer-alloc-unsafe",
+				"version": "1.1.0"
+			},
+			{
+				"name": "buffer-crc32",
+				"version": "0.2.13"
+			},
+			{
+				"name": "buffer-fill",
+				"version": "1.0.0"
+			},
+			{
+				"name": "buffer-from",
+				"version": "1.1.2"
+			},
+			{
+				"name": "buffer-indexof",
+				"version": "1.1.1"
+			},
+			{
+				"name": "bytes",
+				"version": "3.1.1"
+			},
+			{
+				"name": "cacache",
+				"version": "15.3.0"
+			},
+			{
+				"name": "cacheable-lookup",
+				"version": "5.0.4"
+			},
+			{
+				"name": "cacheable-request",
+				"version": "7.0.2"
+			},
+			{
+				"name": "get-stream",
+				"version": "5.2.0"
+			},
+			{
+				"name": "call-bind",
+				"version": "1.0.2"
+			},
+			{
+				"name": "callsites",
+				"version": "3.1.0"
+			},
+			{
+				"name": "camel-case",
+				"version": "4.1.2"
+			},
+			{
+				"name": "camelcase",
+				"version": "5.3.1"
+			},
+			{
+				"name": "camelcase-keys",
+				"version": "2.1.0"
+			},
+			{
+				"name": "camelcase",
+				"version": "2.1.1"
+			},
+			{
+				"name": "caniuse-lite",
+				"version": "1.0.30001312"
+			},
+			{
+				"name": "caseless",
+				"version": "0.12.0"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "chardet",
+				"version": "0.7.0"
+			},
+			{
+				"name": "cheerio",
+				"version": "1.0.0-rc.10"
+			},
+			{
+				"name": "cheerio-select",
+				"version": "1.5.0"
+			},
+			{
+				"name": "chokidar",
+				"version": "3.5.3"
+			},
+			{
+				"name": "chownr",
+				"version": "2.0.0"
+			},
+			{
+				"name": "chrome-trace-event",
+				"version": "1.0.3"
+			},
+			{
+				"name": "chromium-pickle-js",
+				"version": "0.2.0"
+			},
+			{
+				"name": "clean-css",
+				"version": "5.2.4"
+			},
+			{
+				"name": "source-map",
+				"version": "0.6.1"
+			},
+			{
+				"name": "clean-stack",
+				"version": "2.2.0"
+			},
+			{
+				"name": "cli-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "cli-progress",
+				"version": "3.10.0"
+			},
+			{
+				"name": "cli-spinners",
+				"version": "2.6.1"
+			},
+			{
+				"name": "cli-table3",
+				"version": "0.6.1"
+			},
+			{
+				"name": "cli-width",
+				"version": "3.0.0"
+			},
+			{
+				"name": "cliui",
+				"version": "7.0.4"
+			},
+			{
+				"name": "clone",
+				"version": "1.0.4"
+			},
+			{
+				"name": "clone-deep",
+				"version": "4.0.1"
+			},
+			{
+				"name": "is-plain-object",
+				"version": "2.0.4"
+			},
+			{
+				"name": "clone-response",
+				"version": "1.0.2"
+			},
+			{
+				"name": "code-point-at",
+				"version": "1.1.0"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "color-support",
+				"version": "1.1.3"
+			},
+			{
+				"name": "colorette",
+				"version": "2.0.16"
+			},
+			{
+				"name": "colors",
+				"version": "1.4.0"
+			},
+			{
+				"name": "combined-stream",
+				"version": "1.0.8"
+			},
+			{
+				"name": "commander",
+				"version": "4.1.1"
+			},
+			{
+				"name": "compare-version",
+				"version": "0.1.2"
+			},
+			{
+				"name": "compressible",
+				"version": "2.0.18"
+			},
+			{
+				"name": "compression",
+				"version": "1.7.4"
+			},
+			{
+				"name": "bytes",
+				"version": "3.0.0"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.1.2"
+			},
+			{
+				"name": "concat-map",
+				"version": "0.0.1"
+			},
+			{
+				"name": "config-chain",
+				"version": "1.1.13"
+			},
+			{
+				"name": "connect-history-api-fallback",
+				"version": "1.6.0"
+			},
+			{
+				"name": "console-control-strings",
+				"version": "1.1.0"
+			},
+			{
+				"name": "content-disposition",
+				"version": "0.5.4"
+			},
+			{
+				"name": "content-type",
+				"version": "1.0.4"
+			},
+			{
+				"name": "cookie",
+				"version": "0.4.1"
+			},
+			{
+				"name": "cookie-signature",
+				"version": "1.0.6"
+			},
+			{
+				"name": "core-util-is",
+				"version": "1.0.2"
+			},
+			{
+				"name": "cross-spawn",
+				"version": "7.0.3"
+			},
+			{
+				"name": "cross-spawn-windows-exe",
+				"version": "1.2.0"
+			},
+			{
+				"name": "@malept/cross-spawn-promise",
+				"version": "1.1.1"
+			},
+			{
+				"name": "cross-zip",
+				"version": "4.0.0"
+			},
+			{
+				"name": "css-select",
+				"version": "4.2.1"
+			},
+			{
+				"name": "css-what",
+				"version": "5.1.0"
+			},
+			{
+				"name": "cuint",
+				"version": "0.2.2"
+			},
+			{
+				"name": "currently-unhandled",
+				"version": "0.4.1"
+			},
+			{
+				"name": "cycle",
+				"version": "1.0.3"
+			},
+			{
+				"name": "d",
+				"version": "1.0.1"
+			},
+			{
+				"name": "dashdash",
+				"version": "1.14.1"
+			},
+			{
+				"name": "debug",
+				"version": "4.3.3"
+			},
+			{
+				"name": "debuglog",
+				"version": "1.0.1"
+			},
+			{
+				"name": "decamelize",
+				"version": "1.2.0"
+			},
+			{
+				"name": "decompress-response",
+				"version": "6.0.0"
+			},
+			{
+				"name": "mimic-response",
+				"version": "3.1.0"
+			},
+			{
+				"name": "deep-equal",
+				"version": "1.1.1"
+			},
+			{
+				"name": "deep-is",
+				"version": "0.1.4"
+			},
+			{
+				"name": "default-gateway",
+				"version": "6.0.3"
+			},
+			{
+				"name": "execa",
+				"version": "5.1.1"
+			},
+			{
+				"name": "get-stream",
+				"version": "6.0.1"
+			},
+			{
+				"name": "is-stream",
+				"version": "2.0.1"
+			},
+			{
+				"name": "npm-run-path",
+				"version": "4.0.1"
+			},
+			{
+				"name": "defaults",
+				"version": "1.0.3"
+			},
+			{
+				"name": "defer-to-connect",
+				"version": "2.0.1"
+			},
+			{
+				"name": "define-lazy-prop",
+				"version": "2.0.0"
+			},
+			{
+				"name": "define-properties",
+				"version": "1.1.3"
+			},
+			{
+				"name": "del",
+				"version": "6.0.0"
+			},
+			{
+				"name": "delayed-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "delegates",
+				"version": "1.0.0"
+			},
+			{
+				"name": "depd",
+				"version": "1.1.2"
+			},
+			{
+				"name": "deprecation",
+				"version": "2.3.1"
+			},
+			{
+				"name": "destroy",
+				"version": "1.0.4"
+			},
+			{
+				"name": "detect-libc",
+				"version": "1.0.3"
+			},
+			{
+				"name": "detect-node",
+				"version": "2.1.0"
+			},
+			{
+				"name": "dezalgo",
+				"version": "1.0.3"
+			},
+			{
+				"name": "diff",
+				"version": "5.0.0"
+			},
+			{
+				"name": "dir-glob",
+				"version": "3.0.1"
+			},
+			{
+				"name": "dns-equal",
+				"version": "1.0.0"
+			},
+			{
+				"name": "dns-packet",
+				"version": "1.3.4"
+			},
+			{
+				"name": "dns-txt",
+				"version": "2.0.2"
+			},
+			{
+				"name": "doctrine",
+				"version": "3.0.0"
+			},
+			{
+				"name": "dom-converter",
+				"version": "0.2.0"
+			},
+			{
+				"name": "dom-serializer",
+				"version": "1.3.2"
+			},
+			{
+				"name": "dom-walk",
+				"version": "0.1.2"
+			},
+			{
+				"name": "domelementtype",
+				"version": "2.2.0"
+			},
+			{
+				"name": "domhandler",
+				"version": "4.3.0"
+			},
+			{
+				"name": "domutils",
+				"version": "2.8.0"
+			},
+			{
+				"name": "dot-case",
+				"version": "3.0.4"
+			},
+			{
+				"name": "ds-store",
+				"version": "0.1.6"
+			},
+			{
+				"name": "duplexer3",
+				"version": "0.1.4"
+			},
+			{
+				"name": "ecc-jsbn",
+				"version": "0.1.2"
+			},
+			{
+				"name": "ee-first",
+				"version": "1.1.1"
+			},
+			{
+				"name": "electron-installer-common",
+				"version": "0.10.3"
+			},
+			{
+				"name": "electron-installer-debian",
+				"version": "3.1.0"
+			},
+			{
+				"name": "cliui",
+				"version": "6.0.0"
+			},
+			{
+				"name": "find-up",
+				"version": "4.1.0"
+			},
+			{
+				"name": "locate-path",
+				"version": "5.0.0"
+			},
+			{
+				"name": "p-limit",
+				"version": "2.3.0"
+			},
+			{
+				"name": "p-locate",
+				"version": "4.1.0"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "6.2.0"
+			},
+			{
+				"name": "y18n",
+				"version": "4.0.3"
+			},
+			{
+				"name": "yargs",
+				"version": "15.4.1"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "18.1.3"
+			},
+			{
+				"name": "electron-installer-dmg",
+				"version": "4.0.0"
+			},
+			{
+				"name": "electron-installer-redhat",
+				"version": "3.3.0"
+			},
+			{
+				"name": "electron-installer-snap",
+				"version": "5.1.0"
+			},
+			{
+				"name": "rimraf",
+				"version": "2.7.1"
+			},
+			{
+				"name": "tmp",
+				"version": "0.1.0"
+			},
+			{
+				"name": "tmp-promise",
+				"version": "2.1.1"
+			},
+			{
+				"name": "electron-notarize",
+				"version": "1.1.1"
+			},
+			{
+				"name": "electron-osx-sign",
+				"version": "0.5.0"
+			},
+			{
+				"name": "electron-packager",
+				"version": "15.4.0"
+			},
+			{
+				"name": "@electron/get",
+				"version": "1.13.1"
+			},
+			{
+				"name": "@sindresorhus/is",
+				"version": "0.14.0"
+			},
+			{
+				"name": "@szmarczak/http-timer",
+				"version": "1.1.2"
+			},
+			{
+				"name": "cacheable-request",
+				"version": "6.1.0"
+			},
+			{
+				"name": "decompress-response",
+				"version": "3.3.0"
+			},
+			{
+				"name": "defer-to-connect",
+				"version": "1.1.3"
+			},
+			{
+				"name": "got",
+				"version": "9.6.0"
+			},
+			{
+				"name": "lowercase-keys",
+				"version": "1.0.1"
+			},
+			{
+				"name": "json-buffer",
+				"version": "3.0.0"
+			},
+			{
+				"name": "keyv",
+				"version": "3.1.0"
+			},
+			{
+				"name": "normalize-url",
+				"version": "4.5.1"
+			},
+			{
+				"name": "p-cancelable",
+				"version": "1.1.0"
+			},
+			{
+				"name": "responselike",
+				"version": "1.0.2"
+			},
+			{
+				"name": "electron-rebuild",
+				"version": "3.2.7"
+			},
+			{
+				"name": "yargs",
+				"version": "17.3.1"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "21.0.0"
+			},
+			{
+				"name": "electron-to-chromium",
+				"version": "1.4.71"
+			},
+			{
+				"name": "electron-windows-store",
+				"version": "2.1.0"
+			},
+			{
+				"name": "ansi-escapes",
+				"version": "3.2.0"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "4.1.0"
+			},
+			{
+				"name": "cli-cursor",
+				"version": "2.1.0"
+			},
+			{
+				"name": "cli-width",
+				"version": "2.2.1"
+			},
+			{
+				"name": "commander",
+				"version": "2.20.3"
+			},
+			{
+				"name": "figures",
+				"version": "2.0.0"
+			},
+			{
+				"name": "fs-extra",
+				"version": "7.0.1"
+			},
+			{
+				"name": "inquirer",
+				"version": "6.5.2"
+			},
+			{
+				"name": "mimic-fn",
+				"version": "1.2.0"
+			},
+			{
+				"name": "mute-stream",
+				"version": "0.0.7"
+			},
+			{
+				"name": "onetime",
+				"version": "2.0.1"
+			},
+			{
+				"name": "path-exists",
+				"version": "3.0.0"
+			},
+			{
+				"name": "restore-cursor",
+				"version": "2.0.0"
+			},
+			{
+				"name": "rxjs",
+				"version": "6.6.7"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "5.2.0"
+			},
+			{
+				"name": "electron-winstaller",
+				"version": "5.0.0"
+			},
+			{
+				"name": "asar",
+				"version": "2.1.0"
+			},
+			{
+				"name": "mkdirp",
+				"version": "0.5.5"
+			},
+			{
+				"name": "tmp-promise",
+				"version": "1.1.0"
+			},
+			{
+				"name": "electron-wix-msi",
+				"version": "3.2.0"
+			},
+			{
+				"name": "rcedit",
+				"version": "2.3.0"
+			},
+			{
+				"name": "uuid",
+				"version": "3.4.0"
+			},
+			{
+				"name": "emoji-regex",
+				"version": "8.0.0"
+			},
+			{
+				"name": "encode-utf8",
+				"version": "1.0.3"
+			},
+			{
+				"name": "encodeurl",
+				"version": "1.0.2"
+			},
+			{
+				"name": "encoding",
+				"version": "0.1.13"
+			},
+			{
+				"name": "iconv-lite",
+				"version": "0.6.3"
+			},
+			{
+				"name": "end-of-stream",
+				"version": "1.4.4"
+			},
+			{
+				"name": "enhanced-resolve",
+				"version": "5.9.0"
+			},
+			{
+				"name": "enquirer",
+				"version": "2.3.6"
+			},
+			{
+				"name": "entities",
+				"version": "2.2.0"
+			},
+			{
+				"name": "env-paths",
+				"version": "2.2.1"
+			},
+			{
+				"name": "err-code",
+				"version": "2.0.3"
+			},
+			{
+				"name": "error-ex",
+				"version": "1.3.2"
+			},
+			{
+				"name": "es-abstract",
+				"version": "1.19.1"
+			},
+			{
+				"name": "es-module-lexer",
+				"version": "0.9.3"
+			},
+			{
+				"name": "es-to-primitive",
+				"version": "1.2.1"
+			},
+			{
+				"name": "es5-ext",
+				"version": "0.10.53"
+			},
+			{
+				"name": "es6-error",
+				"version": "4.1.1"
+			},
+			{
+				"name": "es6-iterator",
+				"version": "2.0.3"
+			},
+			{
+				"name": "es6-map",
+				"version": "0.1.5"
+			},
+			{
+				"name": "es6-set",
+				"version": "0.1.5"
+			},
+			{
+				"name": "es6-symbol",
+				"version": "3.1.1"
+			},
+			{
+				"name": "es6-symbol",
+				"version": "3.1.3"
+			},
+			{
+				"name": "es6-weak-map",
+				"version": "2.0.3"
+			},
+			{
+				"name": "escalade",
+				"version": "3.1.1"
+			},
+			{
+				"name": "escape-html",
+				"version": "1.0.3"
+			},
+			{
+				"name": "escape-string-regexp",
+				"version": "4.0.0"
+			},
+			{
+				"name": "escope",
+				"version": "3.6.0"
+			},
+			{
+				"name": "estraverse",
+				"version": "4.3.0"
+			},
+			{
+				"name": "eslint-scope",
+				"version": "5.1.1"
+			},
+			{
+				"name": "esprima",
+				"version": "4.0.1"
+			},
+			{
+				"name": "esquery",
+				"version": "1.4.0"
+			},
+			{
+				"name": "esrecurse",
+				"version": "4.3.0"
+			},
+			{
+				"name": "estraverse",
+				"version": "5.3.0"
+			},
+			{
+				"name": "estraverse-fb",
+				"version": "1.3.2"
+			},
+			{
+				"name": "esutils",
+				"version": "2.0.3"
+			},
+			{
+				"name": "etag",
+				"version": "1.8.1"
+			},
+			{
+				"name": "event-emitter",
+				"version": "0.3.5"
+			},
+			{
+				"name": "eventemitter3",
+				"version": "4.0.7"
+			},
+			{
+				"name": "events",
+				"version": "3.3.0"
+			},
+			{
+				"name": "execa",
+				"version": "1.0.0"
+			},
+			{
+				"name": "cross-spawn",
+				"version": "6.0.5"
+			},
+			{
+				"name": "path-key",
+				"version": "2.0.1"
+			},
+			{
+				"name": "semver",
+				"version": "5.7.1"
+			},
+			{
+				"name": "shebang-command",
+				"version": "1.2.0"
+			},
+			{
+				"name": "shebang-regex",
+				"version": "1.0.0"
+			},
+			{
+				"name": "which",
+				"version": "1.3.1"
+			},
+			{
+				"name": "expand-tilde",
+				"version": "2.0.2"
+			},
+			{
+				"name": "express",
+				"version": "4.17.2"
+			},
+			{
+				"name": "express-ws",
+				"version": "5.0.2"
+			},
+			{
+				"name": "ext",
+				"version": "1.6.0"
+			},
+			{
+				"name": "type",
+				"version": "2.6.0"
+			},
+			{
+				"name": "extend",
+				"version": "3.0.2"
+			},
+			{
+				"name": "external-editor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "extract-zip",
+				"version": "2.0.1"
+			},
+			{
+				"name": "extsprintf",
+				"version": "1.3.0"
+			},
+			{
+				"name": "eyes",
+				"version": "0.1.8"
+			},
+			{
+				"name": "fast-deep-equal",
+				"version": "3.1.3"
+			},
+			{
+				"name": "fast-glob",
+				"version": "3.2.11"
+			},
+			{
+				"name": "fast-json-stable-stringify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "fast-levenshtein",
+				"version": "2.0.6"
+			},
+			{
+				"name": "fast-xml-parser",
+				"version": "3.19.0"
+			},
+			{
+				"name": "fastq",
+				"version": "1.13.0"
+			},
+			{
+				"name": "faye-websocket",
+				"version": "0.11.4"
+			},
+			{
+				"name": "fd-slicer",
+				"version": "1.1.0"
+			},
+			{
+				"name": "figures",
+				"version": "3.2.0"
+			},
+			{
+				"name": "file-entry-cache",
+				"version": "6.0.1"
+			},
+			{
+				"name": "filename-reserved-regex",
+				"version": "2.0.0"
+			},
+			{
+				"name": "filenamify",
+				"version": "4.3.0"
+			},
+			{
+				"name": "fill-range",
+				"version": "7.0.1"
+			},
+			{
+				"name": "finalhandler",
+				"version": "1.1.2"
+			},
+			{
+				"name": "find-up",
+				"version": "5.0.0"
+			},
+			{
+				"name": "flat",
+				"version": "5.0.2"
+			},
+			{
+				"name": "flat-cache",
+				"version": "3.0.4"
+			},
+			{
+				"name": "flatted",
+				"version": "3.2.5"
+			},
+			{
+				"name": "flora-colossus",
+				"version": "1.0.1"
+			},
+			{
+				"name": "fmix",
+				"version": "0.1.0"
+			},
+			{
+				"name": "follow-redirects",
+				"version": "1.14.8"
+			},
+			{
+				"name": "forever-agent",
+				"version": "0.6.1"
+			},
+			{
+				"name": "form-data",
+				"version": "4.0.0"
+			},
+			{
+				"name": "forwarded",
+				"version": "0.2.0"
+			},
+			{
+				"name": "fresh",
+				"version": "0.5.2"
+			},
+			{
+				"name": "fs-extra",
+				"version": "10.0.0"
+			},
+			{
+				"name": "fs-minipass",
+				"version": "2.1.0"
+			},
+			{
+				"name": "fs-monkey",
+				"version": "1.0.3"
+			},
+			{
+				"name": "fs-temp",
+				"version": "1.2.1"
+			},
+			{
+				"name": "fs-xattr",
+				"version": "0.3.1"
+			},
+			{
+				"name": "fs.realpath",
+				"version": "1.0.0"
+			},
+			{
+				"name": "fsevents",
+				"version": "2.3.2"
+			},
+			{
+				"name": "function-bind",
+				"version": "1.1.1"
+			},
+			{
+				"name": "functional-red-black-tree",
+				"version": "1.0.1"
+			},
+			{
+				"name": "galactus",
+				"version": "0.2.1"
+			},
+			{
+				"name": "debug",
+				"version": "3.2.7"
+			},
+			{
+				"name": "fs-extra",
+				"version": "4.0.3"
+			},
+			{
+				"name": "gar",
+				"version": "1.0.4"
+			},
+			{
+				"name": "gauge",
+				"version": "3.0.2"
+			},
+			{
+				"name": "generate-function",
+				"version": "2.3.1"
+			},
+			{
+				"name": "generate-object-property",
+				"version": "1.2.0"
+			},
+			{
+				"name": "get-caller-file",
+				"version": "2.0.5"
+			},
+			{
+				"name": "get-folder-size",
+				"version": "2.0.1"
+			},
+			{
+				"name": "get-installed-path",
+				"version": "2.1.1"
+			},
+			{
+				"name": "get-intrinsic",
+				"version": "1.1.1"
+			},
+			{
+				"name": "get-package-info",
+				"version": "1.0.0"
+			},
+			{
+				"name": "get-stdin",
+				"version": "4.0.1"
+			},
+			{
+				"name": "get-stream",
+				"version": "4.1.0"
+			},
+			{
+				"name": "get-symbol-description",
+				"version": "1.0.0"
+			},
+			{
+				"name": "getpass",
+				"version": "0.1.7"
+			},
+			{
+				"name": "glob",
+				"version": "7.2.0"
+			},
+			{
+				"name": "glob-to-regexp",
+				"version": "0.4.1"
+			},
+			{
+				"name": "global",
+				"version": "4.4.0"
+			},
+			{
+				"name": "global-agent",
+				"version": "3.0.0"
+			},
+			{
+				"name": "global-modules",
+				"version": "1.0.0"
+			},
+			{
+				"name": "global-prefix",
+				"version": "1.0.2"
+			},
+			{
+				"name": "global-tunnel-ng",
+				"version": "2.7.1"
+			},
+			{
+				"name": "globals",
+				"version": "11.12.0"
+			},
+			{
+				"name": "globalthis",
+				"version": "1.0.2"
+			},
+			{
+				"name": "globby",
+				"version": "11.1.0"
+			},
+			{
+				"name": "got",
+				"version": "11.8.5"
+			},
+			{
+				"name": "graceful-fs",
+				"version": "4.2.9"
+			},
+			{
+				"name": "growl",
+				"version": "1.10.5"
+			},
+			{
+				"name": "handle-thing",
+				"version": "2.0.1"
+			},
+			{
+				"name": "har-schema",
+				"version": "2.0.0"
+			},
+			{
+				"name": "har-validator",
+				"version": "5.1.5"
+			},
+			{
+				"name": "has",
+				"version": "1.0.3"
+			},
+			{
+				"name": "has-bigints",
+				"version": "1.0.1"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "has-symbols",
+				"version": "1.0.2"
+			},
+			{
+				"name": "has-tostringtag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "has-unicode",
+				"version": "2.0.1"
+			},
+			{
+				"name": "he",
+				"version": "1.2.0"
+			},
+			{
+				"name": "homedir-polyfill",
+				"version": "1.0.3"
+			},
+			{
+				"name": "hosted-git-info",
+				"version": "2.8.9"
+			},
+			{
+				"name": "hpack.js",
+				"version": "2.1.6"
+			},
+			{
+				"name": "readable-stream",
+				"version": "2.3.7"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.1.1"
+			},
+			{
+				"name": "html-entities",
+				"version": "2.3.2"
+			},
+			{
+				"name": "html-minifier-terser",
+				"version": "6.1.0"
+			},
+			{
+				"name": "commander",
+				"version": "8.3.0"
+			},
+			{
+				"name": "html-webpack-plugin",
+				"version": "5.5.0"
+			},
+			{
+				"name": "htmlparser2",
+				"version": "6.1.0"
+			},
+			{
+				"name": "http-cache-semantics",
+				"version": "4.1.0"
+			},
+			{
+				"name": "http-deceiver",
+				"version": "1.2.7"
+			},
+			{
+				"name": "http-errors",
+				"version": "1.8.1"
+			},
+			{
+				"name": "http-parser-js",
+				"version": "0.5.5"
+			},
+			{
+				"name": "http-proxy",
+				"version": "1.18.1"
+			},
+			{
+				"name": "http-proxy-agent",
+				"version": "4.0.1"
+			},
+			{
+				"name": "http-proxy-middleware",
+				"version": "2.0.3"
+			},
+			{
+				"name": "http-signature",
+				"version": "1.2.0"
+			},
+			{
+				"name": "http2-wrapper",
+				"version": "1.0.3"
+			},
+			{
+				"name": "https-proxy-agent",
+				"version": "5.0.0"
+			},
+			{
+				"name": "human-signals",
+				"version": "2.1.0"
+			},
+			{
+				"name": "humanize-ms",
+				"version": "1.2.1"
+			},
+			{
+				"name": "iconv-lite",
+				"version": "0.4.24"
+			},
+			{
+				"name": "ieee754",
+				"version": "1.2.1"
+			},
+			{
+				"name": "ignore",
+				"version": "5.2.0"
+			},
+			{
+				"name": "image-size",
+				"version": "0.7.5"
+			},
+			{
+				"name": "import-fresh",
+				"version": "3.3.0"
+			},
+			{
+				"name": "imul",
+				"version": "1.0.1"
+			},
+			{
+				"name": "imurmurhash",
+				"version": "0.1.4"
+			},
+			{
+				"name": "indent-string",
+				"version": "4.0.0"
+			},
+			{
+				"name": "infer-owner",
+				"version": "1.0.4"
+			},
+			{
+				"name": "inflight",
+				"version": "1.0.6"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.4"
+			},
+			{
+				"name": "ini",
+				"version": "1.3.8"
+			},
+			{
+				"name": "inquirer",
+				"version": "8.2.0"
+			},
+			{
+				"name": "internal-slot",
+				"version": "1.0.3"
+			},
+			{
+				"name": "ip",
+				"version": "1.1.5"
+			},
+			{
+				"name": "ipaddr.js",
+				"version": "1.9.1"
+			},
+			{
+				"name": "is-arguments",
+				"version": "1.1.1"
+			},
+			{
+				"name": "is-arrayish",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-bigint",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-binary-path",
+				"version": "2.1.0"
+			},
+			{
+				"name": "is-boolean-object",
+				"version": "1.1.2"
+			},
+			{
+				"name": "is-callable",
+				"version": "1.2.4"
+			},
+			{
+				"name": "is-core-module",
+				"version": "2.8.1"
+			},
+			{
+				"name": "is-date-object",
+				"version": "1.0.5"
+			},
+			{
+				"name": "is-docker",
+				"version": "2.2.1"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-finite",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-glob",
+				"version": "4.0.3"
+			},
+			{
+				"name": "is-interactive",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-lambda",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-my-ip-valid",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-my-json-valid",
+				"version": "2.20.6"
+			},
+			{
+				"name": "is-negative-zero",
+				"version": "2.0.2"
+			},
+			{
+				"name": "is-number",
+				"version": "7.0.0"
+			},
+			{
+				"name": "is-number-object",
+				"version": "1.0.6"
+			},
+			{
+				"name": "is-path-cwd",
+				"version": "2.2.0"
+			},
+			{
+				"name": "is-path-inside",
+				"version": "3.0.3"
+			},
+			{
+				"name": "is-plain-obj",
+				"version": "3.0.0"
+			},
+			{
+				"name": "is-plain-object",
+				"version": "5.0.0"
+			},
+			{
+				"name": "is-property",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-regex",
+				"version": "1.1.4"
+			},
+			{
+				"name": "is-shared-array-buffer",
+				"version": "1.0.1"
+			},
+			{
+				"name": "is-stream",
+				"version": "1.1.0"
+			},
+			{
+				"name": "is-string",
+				"version": "1.0.7"
+			},
+			{
+				"name": "is-symbol",
+				"version": "1.0.4"
+			},
+			{
+				"name": "is-typedarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "is-unicode-supported",
+				"version": "0.1.0"
+			},
+			{
+				"name": "is-utf8",
+				"version": "0.2.1"
+			},
+			{
+				"name": "is-weakref",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-windows",
+				"version": "1.0.2"
+			},
+			{
+				"name": "is-wsl",
+				"version": "2.2.0"
+			},
+			{
+				"name": "isarray",
+				"version": "1.0.0"
+			},
+			{
+				"name": "isbinaryfile",
+				"version": "3.0.3"
+			},
+			{
+				"name": "isexe",
+				"version": "2.0.0"
+			},
+			{
+				"name": "isobject",
+				"version": "3.0.1"
+			},
+			{
+				"name": "isstream",
+				"version": "0.1.2"
+			},
+			{
+				"name": "jest-worker",
+				"version": "27.5.1"
+			},
+			{
+				"name": "js-tokens",
+				"version": "4.0.0"
+			},
+			{
+				"name": "js-yaml",
+				"version": "3.14.1"
+			},
+			{
+				"name": "jsbn",
+				"version": "0.1.1"
+			},
+			{
+				"name": "jsesc",
+				"version": "2.5.2"
+			},
+			{
+				"name": "json-buffer",
+				"version": "3.0.1"
+			},
+			{
+				"name": "json-parse-better-errors",
+				"version": "1.0.2"
+			},
+			{
+				"name": "json-parse-even-better-errors",
+				"version": "2.3.1"
+			},
+			{
+				"name": "json-schema",
+				"version": "0.4.0"
+			},
+			{
+				"name": "json-schema-traverse",
+				"version": "0.4.1"
+			},
+			{
+				"name": "json-stable-stringify-without-jsonify",
+				"version": "1.0.1"
+			},
+			{
+				"name": "json-stringify-safe",
+				"version": "5.0.1"
+			},
+			{
+				"name": "jsonfile",
+				"version": "6.1.0"
+			},
+			{
+				"name": "jsonpointer",
+				"version": "5.0.0"
+			},
+			{
+				"name": "jsprim",
+				"version": "1.4.2"
+			},
+			{
+				"name": "junk",
+				"version": "3.1.0"
+			},
+			{
+				"name": "keyv",
+				"version": "4.1.1"
+			},
+			{
+				"name": "kind-of",
+				"version": "6.0.3"
+			},
+			{
+				"name": "klaw",
+				"version": "3.0.0"
+			},
+			{
+				"name": "levn",
+				"version": "0.4.1"
+			},
+			{
+				"name": "linenumber",
+				"version": "1.0.1"
+			},
+			{
+				"name": "load-json-file",
+				"version": "2.0.0"
+			},
+			{
+				"name": "pify",
+				"version": "2.3.0"
+			},
+			{
+				"name": "strip-bom",
+				"version": "3.0.0"
+			},
+			{
+				"name": "loader-runner",
+				"version": "4.2.0"
+			},
+			{
+				"name": "locate-path",
+				"version": "6.0.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.21"
+			},
+			{
+				"name": "lodash._reinterpolate",
+				"version": "3.0.0"
+			},
+			{
+				"name": "lodash.defaults",
+				"version": "4.2.0"
+			},
+			{
+				"name": "lodash.get",
+				"version": "4.4.2"
+			},
+			{
+				"name": "lodash.merge",
+				"version": "4.6.2"
+			},
+			{
+				"name": "lodash.template",
+				"version": "4.5.0"
+			},
+			{
+				"name": "lodash.templatesettings",
+				"version": "4.2.0"
+			},
+			{
+				"name": "lodash.truncate",
+				"version": "4.4.2"
+			},
+			{
+				"name": "log-symbols",
+				"version": "4.1.0"
+			},
+			{
+				"name": "loud-rejection",
+				"version": "1.6.0"
+			},
+			{
+				"name": "lower-case",
+				"version": "2.0.2"
+			},
+			{
+				"name": "lowercase-keys",
+				"version": "2.0.0"
+			},
+			{
+				"name": "lru-cache",
+				"version": "6.0.0"
+			},
+			{
+				"name": "lzma-native",
+				"version": "8.0.6"
+			},
+			{
+				"name": "macos-alias",
+				"version": "0.2.11"
+			},
+			{
+				"name": "make-dir",
+				"version": "3.1.0"
+			},
+			{
+				"name": "make-fetch-happen",
+				"version": "9.1.0"
+			},
+			{
+				"name": "map-age-cleaner",
+				"version": "0.1.3"
+			},
+			{
+				"name": "map-obj",
+				"version": "1.0.1"
+			},
+			{
+				"name": "matcher",
+				"version": "3.0.0"
+			},
+			{
+				"name": "media-typer",
+				"version": "0.3.0"
+			},
+			{
+				"name": "mem",
+				"version": "4.3.0"
+			},
+			{
+				"name": "memfs",
+				"version": "3.4.1"
+			},
+			{
+				"name": "meow",
+				"version": "3.7.0"
+			},
+			{
+				"name": "find-up",
+				"version": "1.1.2"
+			},
+			{
+				"name": "load-json-file",
+				"version": "1.1.0"
+			},
+			{
+				"name": "path-exists",
+				"version": "2.1.0"
+			},
+			{
+				"name": "path-type",
+				"version": "1.1.0"
+			},
+			{
+				"name": "read-pkg",
+				"version": "1.1.0"
+			},
+			{
+				"name": "read-pkg-up",
+				"version": "1.0.1"
+			},
+			{
+				"name": "strip-bom",
+				"version": "2.0.0"
+			},
+			{
+				"name": "merge-descriptors",
+				"version": "1.0.1"
+			},
+			{
+				"name": "merge-stream",
+				"version": "2.0.0"
+			},
+			{
+				"name": "merge2",
+				"version": "1.4.1"
+			},
+			{
+				"name": "methods",
+				"version": "1.1.2"
+			},
+			{
+				"name": "micromatch",
+				"version": "4.0.4"
+			},
+			{
+				"name": "mime",
+				"version": "1.6.0"
+			},
+			{
+				"name": "mime-db",
+				"version": "1.51.0"
+			},
+			{
+				"name": "mime-types",
+				"version": "2.1.34"
+			},
+			{
+				"name": "mimic-fn",
+				"version": "2.1.0"
+			},
+			{
+				"name": "mimic-response",
+				"version": "1.0.1"
+			},
+			{
+				"name": "min-document",
+				"version": "2.19.0"
+			},
+			{
+				"name": "minimalistic-assert",
+				"version": "1.0.1"
+			},
+			{
+				"name": "minimatch",
+				"version": "3.0.5"
+			},
+			{
+				"name": "minimist",
+				"version": "1.2.6"
+			},
+			{
+				"name": "minipass",
+				"version": "3.1.6"
+			},
+			{
+				"name": "minipass-collect",
+				"version": "1.0.2"
+			},
+			{
+				"name": "minipass-fetch",
+				"version": "1.4.1"
+			},
+			{
+				"name": "minipass-flush",
+				"version": "1.0.5"
+			},
+			{
+				"name": "minipass-pipeline",
+				"version": "1.2.4"
+			},
+			{
+				"name": "minipass-sized",
+				"version": "1.0.3"
+			},
+			{
+				"name": "minizlib",
+				"version": "2.1.2"
+			},
+			{
+				"name": "mkdirp",
+				"version": "1.0.4"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.2"
+			},
+			{
+				"name": "multicast-dns",
+				"version": "6.2.3"
+			},
+			{
+				"name": "multicast-dns-service-types",
+				"version": "1.1.0"
+			},
+			{
+				"name": "multiline",
+				"version": "2.0.0"
+			},
+			{
+				"name": "murmur-32",
+				"version": "0.2.0"
+			},
+			{
+				"name": "mute-stream",
+				"version": "0.0.8"
+			},
+			{
+				"name": "nan",
+				"version": "2.15.0"
+			},
+			{
+				"name": "natural-compare",
+				"version": "1.4.0"
+			},
+			{
+				"name": "negotiator",
+				"version": "0.6.3"
+			},
+			{
+				"name": "neo-async",
+				"version": "2.6.2"
+			},
+			{
+				"name": "next-tick",
+				"version": "1.0.0"
+			},
+			{
+				"name": "nice-try",
+				"version": "1.0.5"
+			},
+			{
+				"name": "no-case",
+				"version": "3.0.4"
+			},
+			{
+				"name": "node-abi",
+				"version": "3.8.0"
+			},
+			{
+				"name": "node-addon-api",
+				"version": "3.2.1"
+			},
+			{
+				"name": "node-api-version",
+				"version": "0.1.4"
+			},
+			{
+				"name": "node-dir",
+				"version": "0.1.17"
+			},
+			{
+				"name": "node-fetch",
+				"version": "2.6.7"
+			},
+			{
+				"name": "tr46",
+				"version": "0.0.3"
+			},
+			{
+				"name": "webidl-conversions",
+				"version": "3.0.1"
+			},
+			{
+				"name": "whatwg-url",
+				"version": "5.0.0"
+			},
+			{
+				"name": "node-forge",
+				"version": "1.3.0"
+			},
+			{
+				"name": "node-gyp",
+				"version": "8.4.1"
+			},
+			{
+				"name": "node-gyp-build",
+				"version": "4.3.0"
+			},
+			{
+				"name": "are-we-there-yet",
+				"version": "3.0.0"
+			},
+			{
+				"name": "gauge",
+				"version": "4.0.0"
+			},
+			{
+				"name": "npmlog",
+				"version": "6.0.1"
+			},
+			{
+				"name": "node-releases",
+				"version": "2.0.2"
+			},
+			{
+				"name": "nopt",
+				"version": "5.0.0"
+			},
+			{
+				"name": "normalize-package-data",
+				"version": "2.5.0"
+			},
+			{
+				"name": "normalize-path",
+				"version": "3.0.0"
+			},
+			{
+				"name": "normalize-url",
+				"version": "6.1.0"
+			},
+			{
+				"name": "npm-conf",
+				"version": "1.1.3"
+			},
+			{
+				"name": "npm-normalize-package-bin",
+				"version": "1.0.1"
+			},
+			{
+				"name": "npm-run-path",
+				"version": "2.0.2"
+			},
+			{
+				"name": "npmlog",
+				"version": "5.0.1"
+			},
+			{
+				"name": "nth-check",
+				"version": "2.0.1"
+			},
+			{
+				"name": "nugget",
+				"version": "2.0.1"
+			},
+			{
+				"name": "number-is-nan",
+				"version": "1.0.1"
+			},
+			{
+				"name": "oauth-sign",
+				"version": "0.9.0"
+			},
+			{
+				"name": "object-assign",
+				"version": "4.1.1"
+			},
+			{
+				"name": "object-inspect",
+				"version": "1.12.0"
+			},
+			{
+				"name": "object-is",
+				"version": "1.1.5"
+			},
+			{
+				"name": "object-keys",
+				"version": "1.1.1"
+			},
+			{
+				"name": "object.assign",
+				"version": "4.1.2"
+			},
+			{
+				"name": "object.getownpropertydescriptors",
+				"version": "2.1.3"
+			},
+			{
+				"name": "obuf",
+				"version": "1.1.2"
+			},
+			{
+				"name": "on-finished",
+				"version": "2.3.0"
+			},
+			{
+				"name": "on-headers",
+				"version": "1.0.2"
+			},
+			{
+				"name": "once",
+				"version": "1.4.0"
+			},
+			{
+				"name": "onetime",
+				"version": "5.1.2"
+			},
+			{
+				"name": "open",
+				"version": "8.4.0"
+			},
+			{
+				"name": "optionator",
+				"version": "0.9.1"
+			},
+			{
+				"name": "ora",
+				"version": "5.4.1"
+			},
+			{
+				"name": "os-tmpdir",
+				"version": "1.0.2"
+			},
+			{
+				"name": "p-cancelable",
+				"version": "2.1.1"
+			},
+			{
+				"name": "p-defer",
+				"version": "1.0.0"
+			},
+			{
+				"name": "p-finally",
+				"version": "1.0.0"
+			},
+			{
+				"name": "p-is-promise",
+				"version": "2.1.0"
+			},
+			{
+				"name": "p-limit",
+				"version": "3.1.0"
+			},
+			{
+				"name": "p-locate",
+				"version": "5.0.0"
+			},
+			{
+				"name": "p-map",
+				"version": "4.0.0"
+			},
+			{
+				"name": "p-retry",
+				"version": "4.6.1"
+			},
+			{
+				"name": "retry",
+				"version": "0.13.1"
+			},
+			{
+				"name": "p-try",
+				"version": "2.2.0"
+			},
+			{
+				"name": "param-case",
+				"version": "3.0.4"
+			},
+			{
+				"name": "parent-module",
+				"version": "1.0.1"
+			},
+			{
+				"name": "parse-author",
+				"version": "2.0.0"
+			},
+			{
+				"name": "parse-color",
+				"version": "1.0.0"
+			},
+			{
+				"name": "color-convert",
+				"version": "0.5.3"
+			},
+			{
+				"name": "parse-json",
+				"version": "2.2.0"
+			},
+			{
+				"name": "parse-ms",
+				"version": "2.1.0"
+			},
+			{
+				"name": "parse-passwd",
+				"version": "1.0.0"
+			},
+			{
+				"name": "parse5",
+				"version": "6.0.1"
+			},
+			{
+				"name": "parse5-htmlparser2-tree-adapter",
+				"version": "6.0.1"
+			},
+			{
+				"name": "parseurl",
+				"version": "1.3.3"
+			},
+			{
+				"name": "pascal-case",
+				"version": "3.1.2"
+			},
+			{
+				"name": "path-exists",
+				"version": "4.0.0"
+			},
+			{
+				"name": "path-is-absolute",
+				"version": "1.0.1"
+			},
+			{
+				"name": "path-key",
+				"version": "3.1.1"
+			},
+			{
+				"name": "path-parse",
+				"version": "1.0.7"
+			},
+			{
+				"name": "path-to-regexp",
+				"version": "0.1.7"
+			},
+			{
+				"name": "path-type",
+				"version": "4.0.0"
+			},
+			{
+				"name": "pend",
+				"version": "1.2.0"
+			},
+			{
+				"name": "performance-now",
+				"version": "2.1.0"
+			},
+			{
+				"name": "picocolors",
+				"version": "1.0.0"
+			},
+			{
+				"name": "picomatch",
+				"version": "2.3.1"
+			},
+			{
+				"name": "pify",
+				"version": "3.0.0"
+			},
+			{
+				"name": "pinkie",
+				"version": "2.0.4"
+			},
+			{
+				"name": "pinkie-promise",
+				"version": "2.0.1"
+			},
+			{
+				"name": "pkg-dir",
+				"version": "4.2.0"
+			},
+			{
+				"name": "plist",
+				"version": "3.0.5"
+			},
+			{
+				"name": "portfinder",
+				"version": "1.0.28"
+			},
+			{
+				"name": "async",
+				"version": "2.6.3"
+			},
+			{
+				"name": "prelude-ls",
+				"version": "1.2.1"
+			},
+			{
+				"name": "prepend-http",
+				"version": "2.0.0"
+			},
+			{
+				"name": "pretty-bytes",
+				"version": "1.0.4"
+			},
+			{
+				"name": "pretty-error",
+				"version": "4.0.0"
+			},
+			{
+				"name": "pretty-ms",
+				"version": "7.0.1"
+			},
+			{
+				"name": "process",
+				"version": "0.11.10"
+			},
+			{
+				"name": "process-nextick-args",
+				"version": "2.0.1"
+			},
+			{
+				"name": "progress",
+				"version": "2.0.3"
+			},
+			{
+				"name": "progress-stream",
+				"version": "1.2.0"
+			},
+			{
+				"name": "promise-inflight",
+				"version": "1.0.1"
+			},
+			{
+				"name": "promise-retry",
+				"version": "2.0.1"
+			},
+			{
+				"name": "proto-list",
+				"version": "1.2.4"
+			},
+			{
+				"name": "proxy-addr",
+				"version": "2.0.7"
+			},
+			{
+				"name": "psl",
+				"version": "1.8.0"
+			},
+			{
+				"name": "pump",
+				"version": "3.0.0"
+			},
+			{
+				"name": "punycode",
+				"version": "2.1.1"
+			},
+			{
+				"name": "qs",
+				"version": "6.9.6"
+			},
+			{
+				"name": "queue-microtask",
+				"version": "1.2.3"
+			},
+			{
+				"name": "quick-lru",
+				"version": "5.1.1"
+			},
+			{
+				"name": "random-path",
+				"version": "0.1.2"
+			},
+			{
+				"name": "randombytes",
+				"version": "2.1.0"
+			},
+			{
+				"name": "range-parser",
+				"version": "1.2.1"
+			},
+			{
+				"name": "raw-body",
+				"version": "2.4.2"
+			},
+			{
+				"name": "rcedit",
+				"version": "3.0.1"
+			},
+			{
+				"name": "rcinfo",
+				"version": "0.1.3"
+			},
+			{
+				"name": "read-package-json",
+				"version": "2.1.2"
+			},
+			{
+				"name": "read-package-tree",
+				"version": "5.3.1"
+			},
+			{
+				"name": "read-pkg",
+				"version": "2.0.0"
+			},
+			{
+				"name": "read-pkg-up",
+				"version": "2.0.0"
+			},
+			{
+				"name": "find-up",
+				"version": "2.1.0"
+			},
+			{
+				"name": "locate-path",
+				"version": "2.0.0"
+			},
+			{
+				"name": "p-limit",
+				"version": "1.3.0"
+			},
+			{
+				"name": "p-locate",
+				"version": "2.0.0"
+			},
+			{
+				"name": "p-try",
+				"version": "1.0.0"
+			},
+			{
+				"name": "path-type",
+				"version": "2.0.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "3.6.0"
+			},
+			{
+				"name": "readdir-scoped-modules",
+				"version": "1.1.0"
+			},
+			{
+				"name": "readdirp",
+				"version": "3.6.0"
+			},
+			{
+				"name": "redent",
+				"version": "1.0.0"
+			},
+			{
+				"name": "indent-string",
+				"version": "2.1.0"
+			},
+			{
+				"name": "strip-indent",
+				"version": "1.0.1"
+			},
+			{
+				"name": "regexp.prototype.flags",
+				"version": "1.4.1"
+			},
+			{
+				"name": "regexpp",
+				"version": "3.2.0"
+			},
+			{
+				"name": "relateurl",
+				"version": "0.2.7"
+			},
+			{
+				"name": "renderkid",
+				"version": "3.0.0"
+			},
+			{
+				"name": "repeat-string",
+				"version": "1.6.1"
+			},
+			{
+				"name": "repeating",
+				"version": "2.0.1"
+			},
+			{
+				"name": "request",
+				"version": "2.88.2"
+			},
+			{
+				"name": "form-data",
+				"version": "2.3.3"
+			},
+			{
+				"name": "qs",
+				"version": "6.5.3"
+			},
+			{
+				"name": "require-directory",
+				"version": "2.1.1"
+			},
+			{
+				"name": "require-from-string",
+				"version": "2.0.2"
+			},
+			{
+				"name": "require-main-filename",
+				"version": "2.0.0"
+			},
+			{
+				"name": "requires-port",
+				"version": "1.0.0"
+			},
+			{
+				"name": "resolve",
+				"version": "1.22.0"
+			},
+			{
+				"name": "resolve-alpn",
+				"version": "1.2.1"
+			},
+			{
+				"name": "resolve-dir",
+				"version": "1.0.1"
+			},
+			{
+				"name": "resolve-from",
+				"version": "4.0.0"
+			},
+			{
+				"name": "resolve-package",
+				"version": "1.0.1"
+			},
+			{
+				"name": "responselike",
+				"version": "2.0.0"
+			},
+			{
+				"name": "restore-cursor",
+				"version": "3.1.0"
+			},
+			{
+				"name": "retry",
+				"version": "0.12.0"
+			},
+			{
+				"name": "reusify",
+				"version": "1.0.4"
+			},
+			{
+				"name": "rimraf",
+				"version": "3.0.2"
+			},
+			{
+				"name": "roarr",
+				"version": "2.15.4"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.1.2"
+			},
+			{
+				"name": "run-async",
+				"version": "2.4.1"
+			},
+			{
+				"name": "run-parallel",
+				"version": "1.2.0"
+			},
+			{
+				"name": "rxjs",
+				"version": "7.5.4"
+			},
+			{
+				"name": "safe-buffer",
+				"version": "5.2.1"
+			},
+			{
+				"name": "safer-buffer",
+				"version": "2.1.2"
+			},
+			{
+				"name": "schema-utils",
+				"version": "3.1.1"
+			},
+			{
+				"name": "select-hose",
+				"version": "2.0.0"
+			},
+			{
+				"name": "selfsigned",
+				"version": "2.0.0"
+			},
+			{
+				"name": "semver",
+				"version": "7.3.5"
+			},
+			{
+				"name": "semver-compare",
+				"version": "1.0.0"
+			},
+			{
+				"name": "send",
+				"version": "0.17.2"
+			},
+			{
+				"name": "serialize-error",
+				"version": "7.0.1"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.13.1"
+			},
+			{
+				"name": "serialize-javascript",
+				"version": "6.0.0"
+			},
+			{
+				"name": "serve-index",
+				"version": "1.9.1"
+			},
+			{
+				"name": "http-errors",
+				"version": "1.6.3"
+			},
+			{
+				"name": "inherits",
+				"version": "2.0.3"
+			},
+			{
+				"name": "setprototypeof",
+				"version": "1.1.0"
+			},
+			{
+				"name": "serve-static",
+				"version": "1.14.2"
+			},
+			{
+				"name": "set-blocking",
+				"version": "2.0.0"
+			},
+			{
+				"name": "setprototypeof",
+				"version": "1.2.0"
+			},
+			{
+				"name": "shallow-clone",
+				"version": "3.0.1"
+			},
+			{
+				"name": "shebang-command",
+				"version": "2.0.0"
+			},
+			{
+				"name": "shebang-regex",
+				"version": "3.0.0"
+			},
+			{
+				"name": "side-channel",
+				"version": "1.0.4"
+			},
+			{
+				"name": "signal-exit",
+				"version": "3.0.7"
+			},
+			{
+				"name": "single-line-log",
+				"version": "1.1.2"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "1.0.0"
+			},
+			{
+				"name": "string-width",
+				"version": "1.0.2"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "3.0.1"
+			},
+			{
+				"name": "slash",
+				"version": "3.0.0"
+			},
+			{
+				"name": "smart-buffer",
+				"version": "4.2.0"
+			},
+			{
+				"name": "sockjs",
+				"version": "0.3.24"
+			},
+			{
+				"name": "socks",
+				"version": "2.6.2"
+			},
+			{
+				"name": "socks-proxy-agent",
+				"version": "6.1.1"
+			},
+			{
+				"name": "source-map",
+				"version": "0.5.7"
+			},
+			{
+				"name": "source-map-support",
+				"version": "0.5.21"
+			},
+			{
+				"name": "spdx-correct",
+				"version": "3.1.1"
+			},
+			{
+				"name": "spdx-exceptions",
+				"version": "2.3.0"
+			},
+			{
+				"name": "spdx-expression-parse",
+				"version": "3.0.1"
+			},
+			{
+				"name": "spdx-license-ids",
+				"version": "3.0.11"
+			},
+			{
+				"name": "spdy",
+				"version": "4.0.2"
+			},
+			{
+				"name": "spdy-transport",
+				"version": "3.0.0"
+			},
+			{
+				"name": "speedometer",
+				"version": "0.1.4"
+			},
+			{
+				"name": "sprintf-js",
+				"version": "1.0.3"
+			},
+			{
+				"name": "sshpk",
+				"version": "1.17.0"
+			},
+			{
+				"name": "ssri",
+				"version": "8.0.1"
+			},
+			{
+				"name": "stack-trace",
+				"version": "0.0.10"
+			},
+			{
+				"name": "statuses",
+				"version": "1.5.0"
+			},
+			{
+				"name": "stream-browserify",
+				"version": "3.0.0"
+			},
+			{
+				"name": "stream-buffers",
+				"version": "2.2.0"
+			},
+			{
+				"name": "string_decoder",
+				"version": "1.3.0"
+			},
+			{
+				"name": "string-width",
+				"version": "4.2.3"
+			},
+			{
+				"name": "is-fullwidth-code-point",
+				"version": "3.0.0"
+			},
+			{
+				"name": "string.prototype.trimend",
+				"version": "1.0.4"
+			},
+			{
+				"name": "string.prototype.trimstart",
+				"version": "1.0.4"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "6.0.1"
+			},
+			{
+				"name": "strip-eof",
+				"version": "1.0.0"
+			},
+			{
+				"name": "strip-final-newline",
+				"version": "2.0.0"
+			},
+			{
+				"name": "strip-indent",
+				"version": "2.0.0"
+			},
+			{
+				"name": "strip-json-comments",
+				"version": "3.1.1"
+			},
+			{
+				"name": "strip-outer",
+				"version": "1.0.1"
+			},
+			{
+				"name": "sudo-prompt",
+				"version": "9.2.1"
+			},
+			{
+				"name": "sumchecker",
+				"version": "3.0.1"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			},
+			{
+				"name": "supports-preserve-symlinks-flag",
+				"version": "1.0.0"
+			},
+			{
+				"name": "table",
+				"version": "6.8.0"
+			},
+			{
+				"name": "slice-ansi",
+				"version": "4.0.0"
+			},
+			{
+				"name": "tapable",
+				"version": "2.2.1"
+			},
+			{
+				"name": "tar",
+				"version": "6.1.11"
+			},
+			{
+				"name": "temp",
+				"version": "0.9.4"
+			},
+			{
+				"name": "temp-dir",
+				"version": "2.0.0"
+			},
+			{
+				"name": "rimraf",
+				"version": "2.6.3"
+			},
+			{
+				"name": "terser",
+				"version": "5.14.2"
+			},
+			{
+				"name": "terser-webpack-plugin",
+				"version": "5.3.1"
+			},
+			{
+				"name": "text-table",
+				"version": "0.2.0"
+			},
+			{
+				"name": "throttleit",
+				"version": "0.0.2"
+			},
+			{
+				"name": "through",
+				"version": "2.3.8"
+			},
+			{
+				"name": "through2",
+				"version": "0.2.3"
+			},
+			{
+				"name": "isarray",
+				"version": "0.0.1"
+			},
+			{
+				"name": "object-keys",
+				"version": "0.4.0"
+			},
+			{
+				"name": "readable-stream",
+				"version": "1.1.14"
+			},
+			{
+				"name": "string_decoder",
+				"version": "0.10.31"
+			},
+			{
+				"name": "xtend",
+				"version": "2.1.2"
+			},
+			{
+				"name": "thunky",
+				"version": "1.1.0"
+			},
+			{
+				"name": "tiny-each-async",
+				"version": "2.0.3"
+			},
+			{
+				"name": "tmp",
+				"version": "0.0.33"
+			},
+			{
+				"name": "tmp-promise",
+				"version": "3.0.3"
+			},
+			{
+				"name": "tmp",
+				"version": "0.2.1"
+			},
+			{
+				"name": "tn1150",
+				"version": "0.1.0"
+			},
+			{
+				"name": "to-data-view",
+				"version": "1.1.0"
+			},
+			{
+				"name": "to-fast-properties",
+				"version": "2.0.0"
+			},
+			{
+				"name": "to-readable-stream",
+				"version": "1.0.0"
+			},
+			{
+				"name": "to-regex-range",
+				"version": "5.0.1"
+			},
+			{
+				"name": "toidentifier",
+				"version": "1.0.1"
+			},
+			{
+				"name": "tough-cookie",
+				"version": "2.5.0"
+			},
+			{
+				"name": "trim-newlines",
+				"version": "1.0.0"
+			},
+			{
+				"name": "trim-repeated",
+				"version": "1.0.0"
+			},
+			{
+				"name": "tslib",
+				"version": "2.3.1"
+			},
+			{
+				"name": "tsutils",
+				"version": "3.21.0"
+			},
+			{
+				"name": "tunnel",
+				"version": "0.0.6"
+			},
+			{
+				"name": "tunnel-agent",
+				"version": "0.6.0"
+			},
+			{
+				"name": "tweetnacl",
+				"version": "0.14.5"
+			},
+			{
+				"name": "type",
+				"version": "1.2.0"
+			},
+			{
+				"name": "type-check",
+				"version": "0.4.0"
+			},
+			{
+				"name": "type-fest",
+				"version": "0.21.3"
+			},
+			{
+				"name": "type-is",
+				"version": "1.6.18"
+			},
+			{
+				"name": "unbox-primitive",
+				"version": "1.0.1"
+			},
+			{
+				"name": "unique-filename",
+				"version": "1.1.1"
+			},
+			{
+				"name": "unique-slug",
+				"version": "2.0.2"
+			},
+			{
+				"name": "universal-user-agent",
+				"version": "6.0.0"
+			},
+			{
+				"name": "universalify",
+				"version": "2.0.0"
+			},
+			{
+				"name": "unorm",
+				"version": "1.6.0"
+			},
+			{
+				"name": "unpipe",
+				"version": "1.0.0"
+			},
+			{
+				"name": "uri-js",
+				"version": "4.4.1"
+			},
+			{
+				"name": "url-parse-lax",
+				"version": "3.0.0"
+			},
+			{
+				"name": "username",
+				"version": "5.1.0"
+			},
+			{
+				"name": "util-deprecate",
+				"version": "1.0.2"
+			},
+			{
+				"name": "util-promisify",
+				"version": "2.1.0"
+			},
+			{
+				"name": "utila",
+				"version": "0.4.0"
+			},
+			{
+				"name": "utils-merge",
+				"version": "1.0.1"
+			},
+			{
+				"name": "uuid",
+				"version": "8.3.2"
+			},
+			{
+				"name": "v8-compile-cache",
+				"version": "2.3.0"
+			},
+			{
+				"name": "validate-npm-package-license",
+				"version": "3.0.4"
+			},
+			{
+				"name": "vary",
+				"version": "1.1.2"
+			},
+			{
+				"name": "verror",
+				"version": "1.10.0"
+			},
+			{
+				"name": "watchpack",
+				"version": "2.3.1"
+			},
+			{
+				"name": "wbuf",
+				"version": "1.7.3"
+			},
+			{
+				"name": "wcwidth",
+				"version": "1.0.1"
+			},
+			{
+				"name": "webpack",
+				"version": "5.69.1"
+			},
+			{
+				"name": "webpack-dev-middleware",
+				"version": "5.3.1"
+			},
+			{
+				"name": "ajv-keywords",
+				"version": "5.1.0"
+			},
+			{
+				"name": "schema-utils",
+				"version": "4.0.0"
+			},
+			{
+				"name": "webpack-dev-server",
+				"version": "4.7.4"
+			},
+			{
+				"name": "ansi-regex",
+				"version": "6.0.1"
+			},
+			{
+				"name": "ipaddr.js",
+				"version": "2.0.1"
+			},
+			{
+				"name": "strip-ansi",
+				"version": "7.0.1"
+			},
+			{
+				"name": "ws",
+				"version": "8.5.0"
+			},
+			{
+				"name": "webpack-merge",
+				"version": "5.8.0"
+			},
+			{
+				"name": "webpack-sources",
+				"version": "3.2.3"
+			},
+			{
+				"name": "websocket-driver",
+				"version": "0.7.4"
+			},
+			{
+				"name": "websocket-extensions",
+				"version": "0.1.4"
+			},
+			{
+				"name": "which",
+				"version": "2.0.2"
+			},
+			{
+				"name": "which-boxed-primitive",
+				"version": "1.0.2"
+			},
+			{
+				"name": "which-module",
+				"version": "2.0.0"
+			},
+			{
+				"name": "wide-align",
+				"version": "1.1.5"
+			},
+			{
+				"name": "wildcard",
+				"version": "2.0.0"
+			},
+			{
+				"name": "winston",
+				"version": "2.4.5"
+			},
+			{
+				"name": "async",
+				"version": "1.0.0"
+			},
+			{
+				"name": "colors",
+				"version": "1.0.3"
+			},
+			{
+				"name": "word-wrap",
+				"version": "1.2.3"
+			},
+			{
+				"name": "wrap-ansi",
+				"version": "7.0.0"
+			},
+			{
+				"name": "wrappy",
+				"version": "1.0.2"
+			},
+			{
+				"name": "ws",
+				"version": "7.5.7"
+			},
+			{
+				"name": "xmlbuilder",
+				"version": "9.0.7"
+			},
+			{
+				"name": "xtend",
+				"version": "4.0.2"
+			},
+			{
+				"name": "xterm",
+				"version": "4.17.0"
+			},
+			{
+				"name": "xterm-addon-fit",
+				"version": "0.5.0"
+			},
+			{
+				"name": "xterm-addon-search",
+				"version": "0.8.2"
+			},
+			{
+				"name": "y18n",
+				"version": "5.0.8"
+			},
+			{
+				"name": "yallist",
+				"version": "4.0.0"
+			},
+			{
+				"name": "yargs",
+				"version": "16.2.0"
+			},
+			{
+				"name": "yargs-parser",
+				"version": "20.2.9"
+			},
+			{
+				"name": "yargs-unparser",
+				"version": "2.0.0"
+			},
+			{
+				"name": "camelcase",
+				"version": "6.3.0"
+			},
+			{
+				"name": "decamelize",
+				"version": "4.0.0"
+			},
+			{
+				"name": "is-plain-obj",
+				"version": "2.1.0"
+			},
+			{
+				"name": "yarn-or-npm",
+				"version": "3.0.1"
+			},
+			{
+				"name": "yauzl",
+				"version": "2.10.0"
+			},
+			{
+				"name": "yocto-queue",
+				"version": "0.1.0"
+			}
+		]
+	}
+]
