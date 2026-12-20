@@ -22,7 +22,7 @@ import {
 	gte,
 } from 'semver';
 
-import pkg from '../package.json' with { type: 'json' };
+import REPRODUCE_VERSION from './reproduce-version.mjs';
 
 // npm >= 5.0.0 supports --before flag for time-based dependency resolution
 const NPM_BEFORE_VERSION = '5.0.0';
@@ -522,7 +522,7 @@ export default async function reproduce(spec, opts) {
 
 		/** @type {ReproduceResult} */
 		const result = {
-			reproduceVersion: `${pkg.version}-local`,
+			reproduceVersion: REPRODUCE_VERSION,
 			timestamp: new Date().toISOString(),
 			os: process.platform,
 			arch: process.arch,
