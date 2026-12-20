@@ -1,0 +1,382 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-20T14:57:43.058Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "replay@0.1.0",
+			"name": "replay",
+			"version": "0.1.0",
+			"location": "https://registry.npmjs.org/replay/-/replay-0.1.0.tgz",
+			"integrity": "sha512-FKD2Qphgm5Iobk1w1O4Tbkoea6JOWr/mLeBqyGeO6ooWve8FO1T2d/P67vjtq7V7teV9T2T0FjIPmb1p/59T6A==",
+			"publishedAt": "2011-11-29T17:53:38.276Z",
+			"publishedWith": {
+				"node": "v0.6.3",
+				"npm": "1.0.106"
+			},
+			"dependencies": {
+				"coffee-script": "~1.1.3"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/assaf/node-replay.git",
+			"spec": "github:assaf/node-replay#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".gitignore": {
+					"match": false,
+					"packageHash": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,6 +1,8 @@\n language: node_js\n node_js:\n-  - 0.6\n+  - 6\n+  - 8\n+  - 10\n notifications:\n   email:\n     - assaf@labnotes.org\n",
+					"match": false,
+					"packageHash": "95e561dd2a72363d2492c89aa8a30525065ef0b96e46d10a358b4bc2cf018d5e",
+					"size": 84,
+					"sourceHash": "d5813370c9e34fc0e13b834d58375d990d80af2fc2e5dd408e2a0b3005bcaa2a",
+					"status": "content"
+				},
+				"CHANGELOG.md": {
+					"diff": "--- published/CHANGELOG.md\n+++ rebuilt/CHANGELOG.md\n@@ -1,3 +1,324 @@\n-## Version 0.1.0 2011-11-28\n+## Version 2.4.0 2018-11-30\n+\n+Actually fix Node 10.\n+\n+Minor bump because we changed the way we patch the HTTP/HTTPS modules.\n+\n+\n+## Version 2.3.0 2018-04-29\n+\n+Tested with Node 10.\n+\n+add support for matching body with regular expression #145\n+\n+\n+## Version 2.2.0 2018-04-02\n+\n+Remove Content-Length after unzipping data #143\n+\n+Ignore dot files #140\n+\n+Fix for request library SSL authorization check #135\n+\n+\n+## Version 2.1.4 2017-10-19\n+\n+ADDED control over which responses are recorded #68\n+\n+  Replay.recordResponseControl = {\n+    \"myhostname.com:8080\" : function(request, response) {\n+      return response.statusCode < 400;\n+    }\n+  };\n+\n+ADDED record unzipped reply #72\n+\n+ADDED support for passing-through client cert and key #99\n+\n+ADDED backwards-compatible support for old response status formatting #132\n+\n+\n+## Version 2.1.3 2017-10-17\n+\n+FIXED for request library SSL authorization check\n+\n+Updated dependencies\n+\n+\n+## Version 2.1.2 2016-09-13\n+\n+FIXED localhosts not passed through\n+\n+\n+## Version 2.1.1 2016-09-12\n+\n+FIXED compatibility with Node LTS and Current\n+\n+\n+## Version 2.1.0 2015-05-03\n+\n+CHANGED rewrote in ES6\n+\n+\n+## Version 2.0.6 2015-04-30\n+\n+FIXED pass through when sending request bodies\n+\n+\n+## Version 2.0.5 2015-04-28\n+\n+FIXED SSL requests when not providing an explicit `protocol` option.\n+\n+\n+## Version 2.0.4 2015-03-10\n+\n+FIXED problem with https support on 0.10\n+\n+\n+## Version 2.0.3 2015-03-10\n+\n+ADDED Supports streaming API v2 (0.12/iojs)\n+\n+ADDED Supports new additions to HTTP API (0.12/iojs)\n+\n+CHANGED Replay.allow is now Replay.passThrough, a better name since the behavior\n+is to pass through requests directly to the target server.\n+\n+CHANGED Replay.ignore is now Replay.drop, a better name since the behavior is to\n+drop the connection (you'll get ECONNREFUSED).\n+\n+CHANGED New way for writing HTTP response line:\n+\n+  HTTP/1.1 200 OK\n+  HTTP/1.1 404 Not Found\n+\n+CHANGED To enable debugging, run with environment variable DEBUG=replay\n+\n",
+					"match": false,
+					"packageHash": "2433091e966693cf7ab6f29bf6c05a2f9ebc3f252a4486fa66f004a1d327a1c0",
+					"size": 81,
+					"sourceHash": "c333fedb9834f921d5f17c35723f6f14dae4745fad6cd32c1fcf36c0fe26ee91",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,4 +1,318 @@\n # Node Replay\n-   \n-### When API testing slows you down: mock, record and replay HTTP requests/responses like a boss\n+\n+\n+### When API testing slows you down: record and replay HTTP responses like a boss\n+\n+Things that will ruin your day when tests make HTTP requests to other services:\n+\n+- That other service has the uptime of Twitter's API\n+- Network late ............ ncy\n+- Being-rate limited and having to wait an hour for the next test run\n+- Same request returns different result each time\n+- Everyone else on the network is deep in BitTorrent territory\n+\n+Things **node-replay** can do to make these problems go away:\n+\n+- Record API response once, replay as often as necessary\n+- Stub HTTP requests (TBD)\n+- Replay different responses to same request (great for testing error handling)\n+- Not suck\n+\n+\n+## How to use node-replay\n+\n+Like this:\n+\n+```bash\n+npm install replay\n+```\n+\n+Now write some simple test case:\n+\n+```javascript\n+const assert  = require('assert');\n+const HTTP    = require('http');\n+const Replay  = require('replay');\n+\n+HTTP.get({ hostname: 'www.iheartquotes.com', path: '/api/v1/random' }, function(response) {\n+  var body = '';\n+  response.on('data', function(chunk) {\n+    response.body = response.body + chunk;\n+  });\n+  response.on('end', function() {\n+\n+    // Now check the request we made to the I <3 Quotes API\n+    assert.equal(response.statusCode, 200);\n+    assert.equal(response.body, 'Oxymoron 2. Exact estimate\\n\\n[codehappy] http://iheartquotes.com/fortune/show/38021\\n');\n+    console.log('Woot!');\n+\n+  });\n+});\n+```\n+\n+This, of course, will fail the first time you run it.  You'll see:\n+\n+```\n+Error: Connection to http://www.iheartquotes.com:80/api/v1/random refused: not recording and no network access\n+    at Array.0 (/Users/assaf/projects/node-replay/lib/replay/proxy.coffee:87:21)\n+    at EventEmitter._tickCallback (node.js:192:40)\n+```\n+\n+Unless you tell it otherwise, **node-replay** runs in `replay` mode.  In this\n+mode it will replay any previously captured HTTP response, but it will not allow\n+any outgoing network connection.\n+\n+That's the default mode for running tests.  \"Why?\" you ask.  Good question.\n+Running in `replay` mode forces any test you run to use recorded reponses, and\n+so it will run (and fail or pass) the same way for anyone else, any other day of\n+the week, on whatever hardware they use.  Even if they're on the AT&T network.\n+\n+Running in `replay` mode helps you write repeatable tests.  Repeatable tests are\n+a Good Thing.\n+\n+So the first thing you want to do to get that test to pass, is to run\n+**node-replay** in `record` mode.  In this mode it will replay any recorded\n+response, but if no response was recorded, it will make a request to the server\n+and capture the response.\n+\n+Let's do that:\n+\n+```bash\n+REPLAY=record node test.js\n+```\n+\n+That wasn't too hard, but the test is still failing.  \"How?\"  You must be\n+wondering and scratching your head in total disbelief.  It's actually quite\n+simple.\n+\n+Every request you make to 'I 3> Quotes' returns a different quote, and that test\n+is looking for a very specific quote.  So the test will fail, and each time fail\n+with a different error.\n+\n+So one way we can fix this test is to change the assertion.  Look at the error\n+message, get the actual quote and make the assertion look for that value.\n+\n+Now run the test:\n",
+					"match": false,
+					"packageHash": "6201c5fcdc260b5c8eb78d801214574ebe9d7445c2a2e7b7633db184ec6c3901",
+					"size": 116,
+					"sourceHash": "4ed2538c1982a0545a01909f25a4e22a20225c04dc9a2c2dbebd70af4519277c",
+					"status": "content"
+				},
+				"lib/replay/capture.coffee": {
+					"match": false,
+					"packageHash": "019caa764ee2795b4ea4c7246a3bf456331890dd3fb9758db27cf679e6e9861b",
+					"size": 956,
+					"status": "missing-in-source"
+				},
+				"lib/replay/index.coffee": {
+					"match": false,
+					"packageHash": "cef6fe3b66d35697ef220252f5fd5bed7421105352763f6e20af01493b42e451",
+					"size": 3324,
+					"status": "missing-in-source"
+				},
+				"lib/replay/matcher.coffee": {
+					"match": false,
+					"packageHash": "788e1fcc2f48b72e1610048a4fe25800dc31b1a01e2070b4bbe7c9e35d24d0ff",
+					"size": 3662,
+					"status": "missing-in-source"
+				},
+				"lib/replay/replay.coffee": {
+					"match": false,
+					"packageHash": "9b823505ba9221250a399ec1145260305d9150c4c5b67dbfdc927dcda729f5da",
+					"size": 4459,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,24 +1,57 @@\n-{ \"name\": \"replay\",\n-  \"description\": \"When API testing slows you down: mock, record and replay HTTP requests/responses like a boss\",\n-  \"version\": \"0.1.0\",\n-  \"author\": \"Assaf Arkin <assaf@labnotes.org> (http://labnotes.org/)\",\n-  \"keywords\": [ \"test\", \"mock\", \"stub\", \"http\", \"replay\", \"vcr\", \"api\" ],\n-  \"main\": \"./lib/replay\",\n-  \"directories\": {\n-    \"doc\": \"./doc\",\n-    \"lib\": \"./lib\"\n-  },\n+{\n+  \"name\": \"replay\",\n+  \"description\": \"When API testing slows you down: record and replay HTTP responses like a boss\",\n+  \"version\": \"2.4.0\",\n   \"engines\": {\n-    \"node\": \"~v0.6.0\"\n+    \"node\": \">=6.0.0\"\n   },\n+  \"config\": {\n+    \"tag\": \"next\"\n+  },\n+  \"author\": \"Assaf Arkin <assaf@labnotes.org> (http://labnotes.org/)\",\n+  \"keywords\": [\n+    \"test\",\n+    \"testing\",\n+    \"mock\",\n+    \"stub\",\n+    \"http\",\n+    \"replay\",\n+    \"vcr\",\n+    \"api\"\n+  ],\n+  \"main\": \"./lib\",\n   \"scripts\": {\n-    \"test\":   \"vows --spec\"\n+    \"build\": \"gulp build\",\n+    \"test\": \"mocha\",\n+    \"prepare\": \"gulp build\",\n+    \"postpublish\": \"gulp tag\"\n   },\n   \"dependencies\": {\n-    \"coffee-script\":  \"~1.1.3\"\n+    \"babel-runtime\": \"^6.26.0\",\n+    \"debug\": \"^4.0.1\",\n+    \"js-string-escape\": \"^1.0.1\"\n   },\n   \"devDependencies\": {\n-    \"vows\":           \"~0.6.0\"\n+    \"async\": \"^2.6.1\",\n+    \"babel-cli\": \"^6.26.0\",\n+    \"babel-eslint\": \"^10.0.1\",\n+    \"babel-plugin-transform-runtime\": \"^6.23.0\",\n+    \"babel-preset-env\": \"^1.7.0\",\n+    \"babel-register\": \"^6.26.0\",\n+    \"body-parser\": \"^1.18.3\",\n+    \"compression\": \"^1.7.3\",\n+    \"del\": \"^3.0.0\",\n+    \"eslint\": \"^5.6.1\",\n+    \"express\": \"^4.16.3\",\n+    \"gulp\": \"^4.0.0\",\n+    \"gulp-babel\": \"^7.0.1\",\n+    \"gulp-eslint\": \"^5.0.0\",\n+    \"gulp-exec\": \"^3.0.2\",\n+    \"gulp-notify\": \"^3.2.0\",\n+    \"gulp-sourcemaps\": \"^2.6.4\",\n+    \"gulp-util\": \"^3.0.7\",\n+    \"mocha\": \"^5.2.0\",\n+    \"request\": \"^2.88.0\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n@@ -28,7 +61,8 @@\n     \"url\": \"https://github.com/assaf/node-replay/issues\"\n   },\n   \"licenses\": [\n-    { \"type\": \"MIT\",\n+    {\n+      \"type\": \"MIT\",\n       \"url\": \"https://github.com/assaf/node-replay/blob/master/MIT-LICENSE\"\n     }\n   ]\n",
+					"match": false,
+					"packageHash": "ab20d4e38e91bf8a7810e209b91beedd53fd3e633778db2d9aa19ae00ba079b2",
+					"size": 885,
+					"sourceHash": "c85379267979534f5b8f17bbbbde4f74e5b2c1d8484fdf3849578edaf5a76aab",
+					"status": "content"
+				},
+				"spec/fixtures/example.com.json": {
+					"match": false,
+					"packageHash": "fe3b0a94a7fe10033a52fb805f36d60bf460119090801f95ab44ccb9197dc4dc",
+					"size": 260,
+					"status": "missing-in-source"
+				},
+				"spec/helpers.coffee": {
+					"match": false,
+					"packageHash": "eb80da11216b26054f125d6fa066c826c75f72ae749fa994eead8f8bd36ea1df",
+					"size": 127,
+					"status": "missing-in-source"
+				},
+				"spec/replay_spec.coffee": {
+					"match": false,
+					"packageHash": "2db17ab02a3dbf5a074ceea28b684a1f8490b3f92cc4906fa41f5c46978d597d",
+					"size": 2061,
+					"status": "missing-in-source"
+				},
+				".babelrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"Gulpfile.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"code_of_conduct.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/fixtures/www.iheartquotes.com/exact_estimate": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"example/test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/catalog.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/catalog.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/chain.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/chain.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/debug.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/debug.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/logger.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/logger.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/matcher.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/matcher.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/pass_through.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/pass_through.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_dns_lookup.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_dns_lookup.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_http_request.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_http_request.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/proxy.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/proxy.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/recorder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/recorder.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/.eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/create_post": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/json_weather": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body_multi": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body_regexp": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/query_1": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/query_2": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/regexp": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/regexpi": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/weather_in_94606": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/weather_in_94606_old_status": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3443/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3555/empty_request": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3555/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856885215134": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856886060322": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856886520114": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070857087274463": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070857288371451": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/other-fixtures-dir/example.com-3002/weather_in_94606": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/helpers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/mocha.opts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/pass_through_test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/replay_test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/ssl/certificate.pem": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/ssl/privatekey.pem": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 1,
+				"missingInPackage": 58,
+				"missingInSource": 8,
+				"score": 0.014084507042253521,
+				"totalFiles": 71
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "babel-runtime",
+				"version": "6.26.0"
+			},
+			{
+				"name": "core-js",
+				"version": "2.5.1"
+			},
+			{
+				"name": "debug",
+				"version": "4.0.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.1"
+			},
+			{
+				"name": "js-string-escape",
+				"version": "1.0.1"
+			},
+			{
+				"name": "regenerator-runtime",
+				"version": "0.11.0"
+			}
+		]
+	}
+]

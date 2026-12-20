@@ -1,0 +1,464 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-20T15:00:06.709Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:2.15.11",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "replay@1.5.0",
+			"name": "replay",
+			"version": "1.5.0",
+			"location": "https://registry.npmjs.org/replay/-/replay-1.5.0.tgz",
+			"integrity": "sha512-T8BQp6soweZL+nEg5cgsHlLXOLo9aiK588MA11vvgNkkcHb44RYmdZ4qYu9OwUhElJSa9bohvNKIpiTvrJDhMw==",
+			"publishedAt": "2012-05-08T21:05:40.947Z",
+			"publishedWith": {
+				"node": "v0.6.17",
+				"npm": "1.1.21"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git://github.com/assaf/node-replay.git",
+			"spec": "github:assaf/node-replay#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "82578b6fb46a03f169ab3254aadd1d21f74994dc1151c8969ed73b48713c8054",
+					"size": 68,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,6 +1,8 @@\n language: node_js\n node_js:\n-  - 0.6\n+  - 6\n+  - 8\n+  - 10\n notifications:\n   email:\n     - assaf@labnotes.org\n",
+					"match": false,
+					"packageHash": "95e561dd2a72363d2492c89aa8a30525065ef0b96e46d10a358b4bc2cf018d5e",
+					"size": 84,
+					"sourceHash": "d5813370c9e34fc0e13b834d58375d990d80af2fc2e5dd408e2a0b3005bcaa2a",
+					"status": "content"
+				},
+				"CHANGELOG.md": {
+					"diff": "--- published/CHANGELOG.md\n+++ rebuilt/CHANGELOG.md\n@@ -1,3 +1,224 @@\n+## Version 2.4.0 2018-11-30\n+\n+Actually fix Node 10.\n+\n+Minor bump because we changed the way we patch the HTTP/HTTPS modules.\n+\n+\n+## Version 2.3.0 2018-04-29\n+\n+Tested with Node 10.\n+\n+add support for matching body with regular expression #145\n+\n+\n+## Version 2.2.0 2018-04-02\n+\n+Remove Content-Length after unzipping data #143\n+\n+Ignore dot files #140\n+\n+Fix for request library SSL authorization check #135\n+\n+\n+## Version 2.1.4 2017-10-19\n+\n+ADDED control over which responses are recorded #68\n+\n+  Replay.recordResponseControl = {\n+    \"myhostname.com:8080\" : function(request, response) {\n+      return response.statusCode < 400;\n+    }\n+  };\n+\n+ADDED record unzipped reply #72\n+\n+ADDED support for passing-through client cert and key #99\n+\n+ADDED backwards-compatible support for old response status formatting #132\n+\n+\n+## Version 2.1.3 2017-10-17\n+\n+FIXED for request library SSL authorization check\n+\n+Updated dependencies\n+\n+\n+## Version 2.1.2 2016-09-13\n+\n+FIXED localhosts not passed through\n+\n+\n+## Version 2.1.1 2016-09-12\n+\n+FIXED compatibility with Node LTS and Current\n+\n+\n+## Version 2.1.0 2015-05-03\n+\n+CHANGED rewrote in ES6\n+\n+\n+## Version 2.0.6 2015-04-30\n+\n+FIXED pass through when sending request bodies\n+\n+\n+## Version 2.0.5 2015-04-28\n+\n+FIXED SSL requests when not providing an explicit `protocol` option.\n+\n+\n+## Version 2.0.4 2015-03-10\n+\n+FIXED problem with https support on 0.10\n+\n+\n+## Version 2.0.3 2015-03-10\n+\n+ADDED Supports streaming API v2 (0.12/iojs)\n+\n+ADDED Supports new additions to HTTP API (0.12/iojs)\n+\n+CHANGED Replay.allow is now Replay.passThrough, a better name since the behavior\n+is to pass through requests directly to the target server.\n+\n+CHANGED Replay.ignore is now Replay.drop, a better name since the behavior is to\n+drop the connection (you'll get ECONNREFUSED).\n+\n+CHANGED New way for writing HTTP response line:\n+\n+  HTTP/1.1 200 OK\n+  HTTP/1.1 404 Not Found\n+\n+CHANGED To enable debugging, run with environment variable DEBUG=replay\n+\n+FIXED HTTPS requests looping forvever\n",
+					"match": false,
+					"packageHash": "af51d8c81710677e03af6d78d81a169f36017fe54aa62602faa0d4499f056655",
+					"size": 2304,
+					"sourceHash": "c333fedb9834f921d5f17c35723f6f14dae4745fad6cd32c1fcf36c0fe26ee91",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,5 +1,5 @@\n # Node Replay\n-   \n+\n \n ### When API testing slows you down: record and replay HTTP responses like a boss\n \n@@ -9,7 +9,7 @@\n - Network late ............ ncy\n - Being-rate limited and having to wait an hour for the next test run\n - Same request returns different result each time\n-- Everyone else on the network is deep in BitTorrent terittory\n+- Everyone else on the network is deep in BitTorrent territory\n \n Things **node-replay** can do to make these problems go away:\n \n@@ -23,31 +23,31 @@\n \n Like this:\n \n-```\n-$ npm install replay\n+```bash\n+npm install replay\n ```\n \n Now write some simple test case:\n \n-```\n-assert = require(\"assert\")\n-http = require(\"http\")\n-replay = require(\"replay\")\n-\n-http.get({ hostname: \"www.iheartquotes.com\", path: \"/api/v1/random\" }, function(response) {\n-  response.body = \"\";\n-  response.on(\"data\", function(chunk) {\n+```javascript\n+const assert  = require('assert');\n+const HTTP    = require('http');\n+const Replay  = require('replay');\n+\n+HTTP.get({ hostname: 'www.iheartquotes.com', path: '/api/v1/random' }, function(response) {\n+  var body = '';\n+  response.on('data', function(chunk) {\n     response.body = response.body + chunk;\n-  })\n-  response.on(\"end\", function() {\n+  });\n+  response.on('end', function() {\n \n     // Now check the request we made to the I <3 Quotes API\n     assert.equal(response.statusCode, 200);\n-    assert.equal(response.body, \"Oxymoron 2. Exact estimate\\n\\n[codehappy] http://iheartquotes.com/fortune/show/38021\\n\");\n-    console.log(\"Woot!\");\n+    assert.equal(response.body, 'Oxymoron 2. Exact estimate\\n\\n[codehappy] http://iheartquotes.com/fortune/show/38021\\n');\n+    console.log('Woot!');\n \n-  })\n-})\n+  });\n+});\n ```\n \n This, of course, will fail the first time you run it.  You'll see:\n@@ -77,11 +77,11 @@\n \n Let's do that:\n \n-```\n-$ REPLAY=record node test.js\n+```bash\n+REPLAY=record node test.js\n ```\n \n-That wasn't too hard, but the test is still failing.  \"How?\" you must be\n+That wasn't too hard, but the test is still failing.  \"How?\"  You must be\n wondering and scratching your head in total disbelief.  It's actually quite\n simple.\n \n@@ -94,9 +94,9 @@\n \n Now run the test:\n \n-```\n+```bash\n $ node test.js\n-Woot!\n+=> Woot!\n ```\n \n Did the test pass?  Of course it did.  Run it again.  Still passing?  Why, yes.\n@@ -104,13 +104,13 @@\n So let's have a look at that captured response.  All the respones recorded for\n 'I <3 Quotes>' will be listed here:\n \n-```\n-$ ls fixtures/www.iheartquotes.com/\n+```bash\n",
+					"match": false,
+					"packageHash": "ade990d08c083b50bdb237deb9570d5be7261756ec67e58059603e8bda9208c8",
+					"size": 9338,
+					"sourceHash": "4ed2538c1982a0545a01909f25a4e22a20225c04dc9a2c2dbebd70af4519277c",
+					"status": "content"
+				},
+				"example/fixtures/www.iheartquotes.com/exact_estimate": {
+					"diff": "--- published/example/fixtures/www.iheartquotes.com/exact_estimate\n+++ rebuilt/example/fixtures/www.iheartquotes.com/exact_estimate\n@@ -1,6 +1,6 @@\n /api/v1/random\n \n-200 HTTP/1.1\n+HTTP/1.1 200 OK\n server: nginx/0.7.67\n date: Fri, 02 Dec 2011 02:58:03 GMT\n content-type: text/plain\n",
+					"match": false,
+					"packageHash": "17bc836c0cf896b32072ce06c29b66f165df4e6b3a9b9d6dc810ea7e2982ecb1",
+					"size": 430,
+					"sourceHash": "bdd95a7ad41902b5f5ad1c820ad9d4aeea677366f736c53cf697841062fc234f",
+					"status": "content"
+				},
+				"lib/replay/catalog.js": {
+					"match": false,
+					"packageHash": "5fd30d10447cd335bf5157553c394d146ca1d7991b245e2aa122e1593beb4b93",
+					"size": 7408,
+					"status": "missing-in-source"
+				},
+				"lib/replay/chain.js": {
+					"match": false,
+					"packageHash": "b0d6813959adca778bcb0e0ebdae988c644fa6510ec61b496ecd57a0dbaa0573",
+					"size": 1287,
+					"status": "missing-in-source"
+				},
+				"lib/replay/index.js": {
+					"match": false,
+					"packageHash": "cf3c0fca586578be772e211114d8f6ccd64a7c699d89eaed1d74ecbe60e29f45",
+					"size": 1229,
+					"status": "missing-in-source"
+				},
+				"lib/replay/logger.js": {
+					"match": false,
+					"packageHash": "9842f63111108e95c5a874b5b05abcc206b8601780c97b38034147298fd2f0d3",
+					"size": 327,
+					"status": "missing-in-source"
+				},
+				"lib/replay/matcher.js": {
+					"match": false,
+					"packageHash": "ae81dd40c1e0d78a9f61f22471b4386e76133e77256b3ff89b87bf8e696737e7",
+					"size": 3792,
+					"status": "missing-in-source"
+				},
+				"lib/replay/pass_through.js": {
+					"match": false,
+					"packageHash": "b70858d9d410609d6a1a45ed3f0261e75ccb933178ac5c2802ff1d22e063d282",
+					"size": 2108,
+					"status": "missing-in-source"
+				},
+				"lib/replay/proxy.js": {
+					"match": false,
+					"packageHash": "8cbb1c1b981d9173bb4c9e2662e04673b79c119d2d80738c3fcb9a59d2ce89b1",
+					"size": 5114,
+					"status": "missing-in-source"
+				},
+				"lib/replay/recorder.js": {
+					"match": false,
+					"packageHash": "ad2bcaf17407d25576c4ba94970f90f61bbd6a8829ad0cda9826da728b0fd651",
+					"size": 1204,
+					"status": "missing-in-source"
+				},
+				"lib/replay/replay.js": {
+					"match": false,
+					"packageHash": "92c5e513d009f44248aa6b9a14798c355ef9b2812f7fbe56207e991747bd5fea",
+					"size": 2498,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,27 +1,57 @@\n-{ \"name\": \"replay\",\n+{\n+  \"name\": \"replay\",\n   \"description\": \"When API testing slows you down: record and replay HTTP responses like a boss\",\n-  \"version\": \"1.5.0\",\n-  \"author\": \"Assaf Arkin <assaf@labnotes.org> (http://labnotes.org/)\",\n-  \"keywords\": [ \"test\", \"testing\", \"mock\", \"stub\", \"http\", \"replay\", \"vcr\", \"api\" ],\n-  \"main\": \"./lib/replay\",\n-  \"directories\": {\n-    \"doc\": \"./doc\",\n-    \"lib\": \"./lib\"\n-  },\n+  \"version\": \"2.4.0\",\n   \"engines\": {\n-    \"node\": \"~v0.6.0\"\n+    \"node\": \">=6.0.0\"\n   },\n+  \"config\": {\n+    \"tag\": \"next\"\n+  },\n+  \"author\": \"Assaf Arkin <assaf@labnotes.org> (http://labnotes.org/)\",\n+  \"keywords\": [\n+    \"test\",\n+    \"testing\",\n+    \"mock\",\n+    \"stub\",\n+    \"http\",\n+    \"replay\",\n+    \"vcr\",\n+    \"api\"\n+  ],\n+  \"main\": \"./lib\",\n   \"scripts\": {\n-    \"prepublish\":   \"make build\",\n-    \"test\":         \"./node_modules/.bin/mocha\"\n+    \"build\": \"gulp build\",\n+    \"test\": \"mocha\",\n+    \"prepare\": \"gulp build\",\n+    \"postpublish\": \"gulp tag\"\n   },\n   \"dependencies\": {\n+    \"babel-runtime\": \"^6.26.0\",\n+    \"debug\": \"^4.0.1\",\n+    \"js-string-escape\": \"^1.0.1\"\n   },\n   \"devDependencies\": {\n-    \"coffee-script\":  \"~1.3.1\",\n-    \"express\":        \"~2.5.9\",\n-    \"mocha\":          \"~1.0.2\",\n-    \"async\":          \"~0.1.18\"\n+    \"async\": \"^2.6.1\",\n+    \"babel-cli\": \"^6.26.0\",\n+    \"babel-eslint\": \"^10.0.1\",\n+    \"babel-plugin-transform-runtime\": \"^6.23.0\",\n+    \"babel-preset-env\": \"^1.7.0\",\n+    \"babel-register\": \"^6.26.0\",\n+    \"body-parser\": \"^1.18.3\",\n+    \"compression\": \"^1.7.3\",\n+    \"del\": \"^3.0.0\",\n+    \"eslint\": \"^5.6.1\",\n+    \"express\": \"^4.16.3\",\n+    \"gulp\": \"^4.0.0\",\n+    \"gulp-babel\": \"^7.0.1\",\n+    \"gulp-eslint\": \"^5.0.0\",\n+    \"gulp-exec\": \"^3.0.2\",\n+    \"gulp-notify\": \"^3.2.0\",\n+    \"gulp-sourcemaps\": \"^2.6.4\",\n+    \"gulp-util\": \"^3.0.7\",\n+    \"mocha\": \"^5.2.0\",\n+    \"request\": \"^2.88.0\"\n   },\n   \"repository\": {\n     \"type\": \"git\",\n@@ -31,7 +61,8 @@\n     \"url\": \"https://github.com/assaf/node-replay/issues\"\n   },\n   \"licenses\": [\n-    { \"type\": \"MIT\",\n+    {\n+      \"type\": \"MIT\",\n       \"url\": \"https://github.com/assaf/node-replay/blob/master/MIT-LICENSE\"\n     }\n   ]\n",
+					"match": false,
+					"packageHash": "f0506350ff17c8eef2f9f9aae7c9d198d7d8f9ea8ef8bd1976c954a24f147003",
+					"size": 1001,
+					"sourceHash": "c85379267979534f5b8f17bbbbde4f74e5b2c1d8484fdf3849578edaf5a76aab",
+					"status": "content"
+				},
+				"test/fixtures/example.com:3002/create_post": {
+					"match": false,
+					"packageHash": "8baa0de20ff4dbcbec17ffc7d2deb7cc1f3087b36ac7ca77cd97c26129f7987a",
+					"size": 117,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3002/json_weather": {
+					"match": false,
+					"packageHash": "a6f841436ba896d49280b9eaf3578581bd74169fa14116c572a5f76032a20059",
+					"size": 159,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3002/minimal": {
+					"match": false,
+					"packageHash": "1af07694dcaad3e92a2b9153c432e74810e6d755426be4dbcd73f16e8e8d6ed7",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3002/regexp": {
+					"match": false,
+					"packageHash": "b39136f8d6a7519bf279e099ed2d1104eb765079dc4892e9c72e59f166c2f7a8",
+					"size": 67,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3002/regexpi": {
+					"match": false,
+					"packageHash": "c4a48c90b2b38fcc74c1593227c1f7084223af02cfc8aca3ff08dd9cbe3d5873",
+					"size": 73,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3002/weather_in_94606": {
+					"match": false,
+					"packageHash": "54bf3f0561745afdf9fae1d57bc2557d748a4bd4d4ff441c39fe4ea881e5a7d4",
+					"size": 118,
+					"status": "missing-in-source"
+				},
+				"test/fixtures/example.com:3443/minimal": {
+					"match": false,
+					"packageHash": "1af07694dcaad3e92a2b9153c432e74810e6d755426be4dbcd73f16e8e8d6ed7",
+					"size": 13,
+					"status": "missing-in-source"
+				},
+				"test/helpers.coffee": {
+					"match": false,
+					"packageHash": "01f840cd4f5676b3e4b09bd667a9ca7e8e784432e010339b83c74fc09714d115",
+					"size": 1961,
+					"status": "missing-in-source"
+				},
+				"test/mocha.opts": {
+					"diff": "--- published/test/mocha.opts\n+++ rebuilt/test/mocha.opts\n@@ -1,4 +1,5 @@\n---compilers coffee:coffee-script\n---globals url\n+--require babel-register\n --reporter spec\n---no-colors\n+--growl\n+--check-leaks\n+--exit\n",
+					"match": false,
+					"packageHash": "9de6f446de9732e4410dbba7b688c890d69a568aeeeb46dea1ca23e29efdfce7",
+					"size": 75,
+					"sourceHash": "c7510e4a8f60f7c32a5325e582a4b6eb2fcd5a97c22e6e47f13b404896074a1a",
+					"status": "content"
+				},
+				"test/pass_through_test.coffee": {
+					"match": false,
+					"packageHash": "1bcbbf3c8dfdda9d1bb4983f9b7932056e6d2cbcdd530cb9eb82119cb11a2891",
+					"size": 3491,
+					"status": "missing-in-source"
+				},
+				"test/replay_test.coffee": {
+					"match": false,
+					"packageHash": "49c2ef7e0daa2a872bb4fde38fd1b3cf53be73126e0d5fe591725e7315ac4756",
+					"size": 7408,
+					"status": "missing-in-source"
+				},
+				"test/ssl/certificate.pem": {
+					"diff": "--- published/test/ssl/certificate.pem\n+++ rebuilt/test/ssl/certificate.pem\n@@ -1,13 +1,17 @@\n -----BEGIN CERTIFICATE-----\n-MIICATCCAWoCCQDwtkmH/OpeXzANBgkqhkiG9w0BAQUFADBFMQswCQYDVQQGEwJB\n-VTETMBEGA1UECBMKU29tZS1TdGF0ZTEhMB8GA1UEChMYSW50ZXJuZXQgV2lkZ2l0\n-cyBQdHkgTHRkMB4XDTEyMDUwMjE2MzA0N1oXDTEyMDYwMTE2MzA0N1owRTELMAkG\n-A1UEBhMCQVUxEzARBgNVBAgTClNvbWUtU3RhdGUxITAfBgNVBAoTGEludGVybmV0\n-IFdpZGdpdHMgUHR5IEx0ZDCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAzrQa\n-+3uX+75buOq2zXl8vgOn8DYtZCK1jm6kC17Qak3iHIkzUXSfYRlEWAzJsECjDWaL\n-6KCh5/B5XsdatIfpVb7SoeAK1Cs5ONTWNSvMTnDToJEJ3nY/cdcg3Nlrld2LkAt6\n-W7Jh2NZC29e7+t1ro6w5Ok88dkYZul5Qn9Lc6isCAwEAATANBgkqhkiG9w0BAQUF\n-AAOBgQC5cmtHh6M7rByX3Gm5cMrtM+Gbfg25VP9BOgCCj+DjwY4gStcuhtU4sxZX\n-7IsoLMi22uiqP9/NSOReVB1gOkWMA5mkqACLerQqFmedXCjiCwgZ5F4G2UVpkXn7\n-6QYThFtX1umpWcZwtb2n6NatmCcHMfPVAZFxmI/V5kl7lT6sNw==\n+MIICsDCCAhmgAwIBAgIJAI8VRW/UuylKMA0GCSqGSIb3DQEBBQUAMEUxCzAJBgNV\n+BAYTAkFVMRMwEQYDVQQIEwpTb21lLVN0YXRlMSEwHwYDVQQKExhJbnRlcm5ldCBX\n+aWRnaXRzIFB0eSBMdGQwHhcNMTMwMzIwMDAxMjU3WhcNMTQwMzIwMDAxMjU3WjBF\n+MQswCQYDVQQGEwJBVTETMBEGA1UECBMKU29tZS1TdGF0ZTEhMB8GA1UEChMYSW50\n+ZXJuZXQgV2lkZ2l0cyBQdHkgTHRkMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKB\n+gQCvNDMkLSdswMK0fmwbkgf781t3YUiLGYfqUy39xaYnZnDfgq9HitSgl5W0z9Em\n+8On/D9kMAe9Sc3yoRdt/Cbpl489FKbgnMcs9TVGuYA3RwKSAmhrDt5UnkE7GW0NY\n+LyA0yQnYYt3otuFR6s3ySD9s0s2Ue6kDYbby/LPB5T+EBwIDAQABo4GnMIGkMB0G\n+A1UdDgQWBBQSvI2kpMDPtE9Di8vkXPhrPJBKmjB1BgNVHSMEbjBsgBQSvI2kpMDP\n+tE9Di8vkXPhrPJBKmqFJpEcwRTELMAkGA1UEBhMCQVUxEzARBgNVBAgTClNvbWUt\n+U3RhdGUxITAfBgNVBAoTGEludGVybmV0IFdpZGdpdHMgUHR5IEx0ZIIJAI8VRW/U\n+uylKMAwGA1UdEwQFMAMBAf8wDQYJKoZIhvcNAQEFBQADgYEAbhTj8iWjopxDUe+z\n+mcbnXCGD2Vd9Sl5elU88qg8/gIBAhqiahW9md6hyxSZCLNhhK2VC0ZLmMw7WdKSq\n+ltDZePJgqf4HKIp+t+MXi2LtzXFsBsaI0f3Fu9K8yXxjCfDKpy54SZ67Uu4C4ojG\n+mv1dGwr8tHdH4t55SKBIj8kvTps=\n -----END CERTIFICATE-----\n",
+					"match": false,
+					"packageHash": "b884d6dd99901b848cdb4540d07b8cb88bcef7d5f3c31059ceccb95a672d155a",
+					"size": 757,
+					"sourceHash": "369ffc7675d38035295750c813d53c53548d40bba2f7b5b026fce2a2bf1f1474",
+					"status": "content"
+				},
+				"test/ssl/privatekey.pem": {
+					"diff": "--- published/test/ssl/privatekey.pem\n+++ rebuilt/test/ssl/privatekey.pem\n@@ -1,15 +1,15 @@\n -----BEGIN RSA PRIVATE KEY-----\n-MIICXQIBAAKBgQDOtBr7e5f7vlu46rbNeXy+A6fwNi1kIrWObqQLXtBqTeIciTNR\n-dJ9hGURYDMmwQKMNZovooKHn8Hlex1q0h+lVvtKh4ArUKzk41NY1K8xOcNOgkQne\n-dj9x1yDc2WuV3YuQC3pbsmHY1kLb17v63WujrDk6Tzx2Rhm6XlCf0tzqKwIDAQAB\n-AoGBAKFclkfF9yKOOxpDGMuU0F2hiwOJt6uZMPRsyOEbdkXWYPJ35Ljs+tKZH/JA\n-oV5XRzJZ4FSMuXfQEV987wFJrEtcQH4GaH+ZUGmoeCmYs1Gal3Pumexvbn5ffduu\n-HiFkoGhFUQuVGuBE1W7yOk/EmJQZlOBqQCuSW5rxzJGvwu55AkEA+pUgJsdSDMwk\n-KVNWb2UvDOYwJMa1PP7q32+P8o2S092zGm9HxPhYUhBdx8OqGfKbOUQTPlMOK9f4\n-6ECD1stgLwJBANMsIIpHwah/B5DJaJEOI2iqc1RwntdpsxYTFsptMDkzi576q7y+\n-JQXtc3DkfEMc/9oJSG+Tb+LHWdhhWADy+sUCQBU7Z4MBpokhDvtVbWB48VildHTZ\n-RWgKrXoLKOZDaqp7AX7+6NTeuhUR//A6OwKB1PcwNnU0cmHypcuAE+uyRc8CQCD6\n-pD5URIdHB2xyN/Vnato+vHI0gGoN5N0OsCF++egFB8oVRdrdKzUIx12bIVjt33sy\n-tfBO60tUbNChKzhCui0CQQC+8dx4GlJ/AR/51b5zLIQ+XDcfj0SbHAEn/cdrNJb2\n-x1LSckVayPvaVslesPzicC8cHfFqD3i8GSt6wRs7/fI8\n+MIICXAIBAAKBgQCvNDMkLSdswMK0fmwbkgf781t3YUiLGYfqUy39xaYnZnDfgq9H\n+itSgl5W0z9Em8On/D9kMAe9Sc3yoRdt/Cbpl489FKbgnMcs9TVGuYA3RwKSAmhrD\n+t5UnkE7GW0NYLyA0yQnYYt3otuFR6s3ySD9s0s2Ue6kDYbby/LPB5T+EBwIDAQAB\n+AoGAf9cK6f64obYVXDZTE9r+UG1F9Fnb4QOEFQsUp/MsRduNyMlGtGEsvPFen0x0\n+RIHNe/tIWGahBfyWnQI8IvoqMzFB4d5eSacbjPpeK3Vjj4Y/1mM5UaTcj14FP5C7\n+hk5P+Tuv5bcsZ5/xC6MmhKUOeqA4mveivCJZnVUQm0J1g2ECQQDbTHYQzKZB9lo+\n+yADcJx3iEXvuSyfT3GRm1LE3JQCUH55g80senzCe8SZD2uIoZeBXBZgeAPM/ubkM\n+CDqQGB7VAkEAzIaPoEDWPcVRmuijMjwd4O7mlwqT04rqHvsc1uJpHKvKvksX50bt\n+TfYPv8caFYL/Hh9ALnkgJPTP/hYEVDqdawJAay54ugc77xtXyj14ZiFcMqS2/KWQ\n+5rReAgBMSRZ1rO+zOdFPUr0dR2G3gQyW4oXAWufqDCgMu4WrUp0m+kw/rQJAAOVJ\n+9bqy9XxKujHwnQS0YMrLCbhLI28FTXNuEebV7QE3lxO/HA0sdt3v/bgCfjufoGMk\n+pc9z+5Vy37r689951wJBAM0/8NGArrbLJzcvZtC73Kead694KEHH6XmzWARJY8EN\n+Vfw4rf74YOAHEPH4R7BvKnGnBIKh7IYcU9M9YcxfcDg=\n -----END RSA PRIVATE KEY-----\n",
+					"match": false,
+					"packageHash": "881d00dc9069e88b8b4cc96b8135d8c1186e39f993125c74764a5d4e33f44072",
+					"size": 887,
+					"sourceHash": "48f93d16765723f2c2f41cbd16d4aa6ed915d883066fadd6495016762e82318e",
+					"status": "content"
+				},
+				".babelrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintignore": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"Gulpfile.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"code_of_conduct.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/catalog.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/catalog.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/chain.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/chain.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/debug.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/debug.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/index.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/logger.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/logger.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/matcher.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/matcher.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/pass_through.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/pass_through.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_dns_lookup.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_dns_lookup.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_http_request.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/patch_http_request.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/proxy.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/proxy.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/recorder.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/recorder.js.map": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/.eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/create_post": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/json_weather": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body_multi": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/post_body_regexp": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/query_1": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/query_2": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/regexp": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/regexpi": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/weather_in_94606": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3002/weather_in_94606_old_status": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3443/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3555/empty_request": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/example.com-3555/minimal": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856885215134": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856886060322": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070856886520114": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070857087274463": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/node-replay.143070857288371451": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fixtures/other-fixtures-dir/example.com-3002/weather_in_94606": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/helpers.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/pass_through_test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/replay_test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 8,
+				"matchingFiles": 2,
+				"missingInPackage": 53,
+				"missingInSource": 20,
+				"score": 0.024096385542168676,
+				"totalFiles": 83
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "babel-runtime",
+				"version": "6.26.0"
+			},
+			{
+				"name": "core-js",
+				"version": "2.5.1"
+			},
+			{
+				"name": "debug",
+				"version": "4.0.1"
+			},
+			{
+				"name": "ms",
+				"version": "2.1.1"
+			},
+			{
+				"name": "js-string-escape",
+				"version": "1.0.1"
+			},
+			{
+				"name": "regenerator-runtime",
+				"version": "0.11.0"
+			}
+		]
+	}
+]
