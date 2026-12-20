@@ -1,11 +1,17 @@
 import { execSync } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+	mkdir,
+	mkdtemp,
+	readFile,
+	rename,
+	rm,
+	writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-
-import { compare as semverCompare } from 'semver';
+import { pathToFileURL } from 'node:url';
 
 import { compareDirectories, filterNonMatching } from './compare.mjs';
 
@@ -191,31 +197,31 @@ async function getProdDeps(dir) {
 }
 
 /**
+ * Write JSON to a file through a temporary file, so a process killed partway never leaves a truncated file behind.
+ *
+ * @param {string} file
+ * @param {unknown} value
+ */
+export async function writeJSONAtomically(file, value) {
+	await mkdir(path.dirname(file), { recursive: true });
+	const temp = `${file}.${process.pid}.tmp`;
+	await writeFile(temp, JSON.stringify(value));
+	await rename(temp, file);
+}
+
+/**
  * Save production dependencies to file for queueing.
  *
  * @param {DepInfo[]} deps - Dependencies to save
- * @param {string} ver - Package version (for file naming)
+ * @param {string} depsPath - file to save them to
  */
-async function saveDepsForQueue(deps, ver) {
+async function saveDeps(deps, depsPath) {
 	if (deps.length === 0) {
 		return;
 	}
-	const safeVersion = ver.replace(/\+/g, '__');
-	const depsDir = '/tmp/deps';
-	await mkdir(depsDir, { recursive: true });
-	const depsPath = path.join(depsDir, `${safeVersion}.json`);
-	await writeFile(depsPath, JSON.stringify(deps));
+	await writeJSONAtomically(depsPath, deps);
 	console.log(`  -> Wrote ${deps.length} deps to ${depsPath}`);
 }
-
-const { PACKAGE: pkg, VERSION: version } = process.env;
-
-if (!pkg || !version) {
-	console.error('PACKAGE and VERSION environment variables are required');
-	process.exit(1);
-}
-
-const pkgDir = path.join(process.cwd(), 'data', 'results', /** @type {string} */ (pkg));
 
 /** @typedef {`${number}.${number}.${number}${'' | '-${string}'}`} Version */
 /** @typedef {{ spec: string, name: string, version: string, location: string, integrity: string, publishedAt?: string | null, publishedWith?: { node?: string | null, npm?: string | null }, dependencies?: Record<string, string> }} PackageInfo */
@@ -264,19 +270,18 @@ async function extractTarball(tarballPath, destDir) {
  * Also extracts production dependencies from the generated lockfile.
  *
  * @param {ReproduceResult} result - Reproduce result
- * @param {string} ver - Package version (for deps file naming)
+ * @param {string} depsPath - file to save the production dependencies to, as soon as they are known
  * @returns {Promise<ComparisonWithDeps>} Comparison result with dependencies
  * @throws {Error} If comparison fails
  */
-async function performComparison(result, ver) {
-	const tempDir = path.join(tmpdir(), `reproduce-compare-${Date.now()}`);
+async function performComparison(result, depsPath) {
+	const tempDir = await mkdtemp(path.join(tmpdir(), 'reproduce-compare-'));
 	const publishedDir = path.join(tempDir, 'published');
 	const rebuiltDir = path.join(tempDir, 'rebuilt');
 	const publishedTarball = path.join(tempDir, 'published.tgz');
 	const sourceDir = path.join(tempDir, 'source');
 
 	try {
-		await mkdir(tempDir, { recursive: true });
 
 		// Download published tarball from npm
 		await downloadFile(result.package.location, publishedTarball);
@@ -314,7 +319,7 @@ async function performComparison(result, ver) {
 		const prodDependencies = await getProdDeps(packageDir);
 
 		// Save deps immediately so they're captured even if comparison fails later
-		await saveDepsForQueue(prodDependencies, ver);
+		await saveDeps(prodDependencies, depsPath);
 
 		const packOutput = execSync(
 			`cd "${packageDir}" && npm pack --pack-destination "${tempDir}"`,
@@ -344,92 +349,68 @@ async function performComparison(result, ver) {
 	}
 }
 
-console.log(`Processing ${pkg}@${version}...`);
+/** @typedef {'reproduced' | 'no-source'} Outcome */
 
-await mkdir(pkgDir, { recursive: true });
+/** The exit code of this script, run directly, for a version with no source to reproduce from; above the codes Node uses for its own failures. */
+export const NO_SOURCE_EXIT_CODE = 64;
 
-// Load existing data
-const dataPath = path.join(pkgDir, version.replace(/^v?/, 'v'));
-const existing = /** @type {EnhancedResult[]} */ (
-	JSON.parse(await readFile(dataPath, 'utf8').catch(() => '[]'))
-);
-
-// Run reproduce
-console.log(`Reproducing ${pkg}@${version}...`);
-let result;
-try {
-	result = await reproduce(`${pkg}@${version}`);
+/**
+ * Reproduce one package version, writing what it finds under `outDir`:
+ * the new result to `results/<package>/v<version>.json`, and its production dependencies to `deps/<package>/v<version>.json`.
+ *
+ * @param {string} name - package name
+ * @param {string} version - package version
+ * @param {string} outDir - directory to write to
+ * @returns {Promise<Outcome>}
+ */
+export default async function processVersion(name, version, outDir) {
+	console.log(`Reproducing ${name}@${version}...`);
+	const result = await reproduce(`${name}@${version}`);
 	if (!result) {
 		console.log('  -> No source tracking available');
-		process.exit(0);
+		return 'no-source';
 	}
-} catch (err) {
-	console.error(`  -> Reproduce failed: ${/** @type {Error} */ (err).message}`);
-	process.exit(1);
-}
 
-// Perform comparison
-console.log(`Comparing ${pkg}@${version}...`);
-const reproduceResult = /** @type {ReproduceResult} */ (result);
-/** @type {ComparisonWithDeps | null} */
-let comparisonWithDeps = null;
-try {
-	comparisonWithDeps = await performComparison(reproduceResult, version);
-	console.log(`  -> Score: ${Math.round((comparisonWithDeps.comparison.summary?.score ?? 0) * 100)}%`);
-	if (comparisonWithDeps.prodDependencies.length > 0) {
-		console.log(`  -> Found ${comparisonWithDeps.prodDependencies.length} production dependencies`);
-	}
-} catch (err) {
-	// Comparison failed (e.g., repo unreachable) - save result without diff data
-	console.error(`  -> Comparison failed: ${/** @type {Error} */ (err).message}`);
-	console.log('  -> Saving result without diff data');
-}
-
-/** @type {EnhancedResult} */
-const enhancedResult = {
-	...reproduceResult,
-	comparisonHash: COMPARISON_HASH,
-	...(comparisonWithDeps && {
-		diff: comparisonWithDeps.comparison,
-		prodDependencies: comparisonWithDeps.prodDependencies,
-	}),
-};
-
-existing.push(enhancedResult);
-
-// Dedupe: keep only the latest result per reproduceVersion, preferring those with diff data
-/** @type {Map<string, EnhancedResult>} */
-const byReproduceVersion = new Map();
-for (const r of existing) {
-	const key = r.reproduceVersion;
-	const prev = byReproduceVersion.get(key);
-	if (prev) {
-		// Prefer result with diff data, then latest timestamp
-		const prevHasDiff = prev.diff && prev.diff.summary;
-		const currHasDiff = r.diff && r.diff.summary;
-		if (currHasDiff && !prevHasDiff) {
-			byReproduceVersion.set(key, r);
-		} else if (currHasDiff === prevHasDiff) {
-			// Both have or both lack diff - keep latest
-			if (new Date(r.timestamp) > new Date(prev.timestamp)) {
-				byReproduceVersion.set(key, r);
-			}
+	console.log(`Comparing ${name}@${version}...`);
+	/** @type {ComparisonWithDeps | null} */
+	let comparisonWithDeps = null;
+	try {
+		comparisonWithDeps = await performComparison(result, path.join(outDir, 'deps', name, `v${version}.json`));
+		console.log(`  -> Score: ${Math.round((comparisonWithDeps.comparison.summary?.score ?? 0) * 100)}%`);
+		if (comparisonWithDeps.prodDependencies.length > 0) {
+			console.log(`  -> Found ${comparisonWithDeps.prodDependencies.length} production dependencies`);
 		}
-		// else: prev has diff, curr doesn't - keep prev
-	} else {
-		byReproduceVersion.set(key, r);
+	} catch (err) {
+		// Comparison failed (e.g., repo unreachable) - save result without diff data
+		console.error(`  -> Comparison failed: ${/** @type {Error} */ (err).message}`);
+		console.log('  -> Saving result without diff data');
+	}
+
+	/** @type {EnhancedResult} */
+	const enhancedResult = {
+		...result,
+		comparisonHash: COMPARISON_HASH,
+		...comparisonWithDeps && {
+			diff: comparisonWithDeps.comparison,
+			prodDependencies: comparisonWithDeps.prodDependencies,
+		},
+	};
+
+	const resultPath = path.join(outDir, 'results', name, `v${version}.json`);
+	await writeJSONAtomically(resultPath, enhancedResult);
+	console.log(`  -> Saved to ${resultPath}`);
+	return 'reproduced';
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+	const [
+		name, version, outDir,
+	] = process.argv.slice(2);
+	if (!name || !version || !outDir) {
+		console.error('usage: process-version.mjs <package> <version> <output directory>');
+		process.exitCode = 1;
+	} else if (await processVersion(name, version, outDir) === 'no-source') {
+		process.exitCode = NO_SOURCE_EXIT_CODE;
 	}
 }
 
-const deduped = [...byReproduceVersion.values()];
-deduped.sort((a, b) => {
-	const dA = Number(new Date(a.timestamp));
-	const dB = Number(new Date(b.timestamp));
-	if (dA !== dB) {
-		return dA - dB;
-	}
-	return semverCompare(a.reproduceVersion, b.reproduceVersion);
-});
-
-await writeFile(dataPath, `${JSON.stringify(deduped, null, '\t')}\n`);
-console.log(`  -> Saved to ${dataPath}`);

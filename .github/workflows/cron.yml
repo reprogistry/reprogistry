@@ -213,9 +213,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
-          ref: queue
-          persist-credentials: true
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
 
       - uses: actions/download-artifact@v4
         with:
@@ -223,53 +225,18 @@ jobs:
           path: /tmp/results
           merge-multiple: true
 
-      - name: Append to cache queue
+      - name: Convert to queue entries
         run: |
-          cat /tmp/results/*.txt >> cache-queue.txt 2>/dev/null || true
-          QUEUE_SIZE=$(wc -l < cache-queue.txt)
-          echo "::notice::Cache queue now has ${QUEUE_SIZE} entries"
+          cat /tmp/results/*.txt 2>/dev/null | jq -R -s '
+            split("\n")
+            | map(select(length > 0) | split("||") | { package: .[0], versions: (.[1:] | map(select(length > 0))) })
+            | map(select(.versions | length > 0))
+          ' > "${RUNNER_TEMP}/entries.json"
 
-      - name: Commit and push queue
-        run: |
-          git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-          git config --global user.name "${GITHUB_ACTOR}"
-          git add cache-queue.txt
-          if git diff --cached --quiet; then
-            echo "::notice::No changes to queue"
-            exit 0
-          fi
-
-          git commit -m 'queue: add cache tasks'
-
-          # Retry loop for push conflicts
-          for i in 1 2 3 4 5; do
-            git fetch origin queue
-            if git rebase origin/queue; then
-              if git push; then
-                echo "::notice::Successfully pushed on attempt $i"
-                exit 0
-              fi
-            else
-              git rebase --abort 2>/dev/null || true
-              # Try merge instead
-              git reset --hard HEAD~1
-              git pull --rebase origin queue
-              git cherry-pick ORIG_HEAD 2>/dev/null || {
-                # If cherry-pick fails, manually re-add our changes
-                cat /tmp/results/*.txt >> cache-queue.txt 2>/dev/null || true
-                git add cache-queue.txt
-                git commit -m 'queue: add cache tasks' || true
-              }
-              if git push; then
-                echo "::notice::Successfully pushed on attempt $i (via merge)"
-                exit 0
-              fi
-            fi
-            echo "::warning::Push attempt $i failed, retrying..."
-            sleep $((i * 2))
-          done
-          echo "::error::Failed to push after 5 attempts"
-          exit 1
+      - name: Queue missing versions
+        run: node scripts/queue.mjs add "${RUNNER_TEMP}/entries.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   remove-packages:
     needs: process-package

@@ -68,8 +68,9 @@ const MIN_NODE_VERSION = '0.8.0';
 // NVM_DIR for nvm integration
 const NVM_DIR = process.env.NVM_DIR || pathJoin(homedir(), '.nvm');
 const NVM_SCRIPT = pathJoin(NVM_DIR, 'nvm.sh');
+const NVM_INSTALL_LOCK = pathJoin(NVM_DIR, '.install.lock');
 
-const DEFAULT_CACHE_DIR = (() => {
+const DEFAULT_CACHE_DIR = process.env.REPRODUCE_CACHE_DIR || (() => {
 	switch (platform()) {
 		case 'darwin':
 			return pathJoin(homedir(), 'Library', 'Caches', 'reproduce');
@@ -154,8 +155,9 @@ function tryInstallNode(version) {
 	try {
 		// Try to install directly - nvm will use cached version if already installed
 		console.log(`  -> Installing node ${version} via nvm...`);
+		// several reproductions can run at once; take a lock where `flock` is available, so they don't install into the same directory concurrently
 		execSync(
-			`source "${NVM_SCRIPT}" && nvm install ${version} 2>/dev/null`,
+			`source "${NVM_SCRIPT}" && if command -v flock >/dev/null; then exec 9>"${NVM_INSTALL_LOCK}" && flock 9; fi && nvm install ${version} 2>/dev/null`,
 			{ ...EXEC_OPTIONS, shell: '/bin/bash' },
 		);
 

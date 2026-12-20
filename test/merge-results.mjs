@@ -1,0 +1,60 @@
+import test from 'tape';
+
+import mergeResults from '../scripts/merge-results.mjs';
+
+const diff = { summary: { score: 1 } };
+
+test('mergeResults', (t) => {
+	t.deepEqual(
+		mergeResults([], { reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z' }),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z' }],
+		'adds the first result',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', diff }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', diff },
+		),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', diff }],
+		'a newer result replaces an older one from the same reproduce version',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', diff }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z' },
+		),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', diff }],
+		'a result with comparison data is kept over a newer one without',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '0.0.0-local', timestamp: '2026-03-01T00:00:00Z' }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', diff },
+		),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', diff }],
+		'a result with comparison data replaces a newer one without',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '1.1.4', timestamp: '2026-01-01T00:00:00Z' }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z' },
+		).map((r) => r.reproduceVersion),
+		['1.1.4', '0.0.0-local'],
+		'keeps one result per reproduce version, oldest first',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '1.1.4', timestamp: '2026-01-01T00:00:00Z' }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z' },
+		).map((r) => r.reproduceVersion),
+		['0.0.0-local', '1.1.4'],
+		'ties are broken by reproduce version',
+	);
+
+	t.end();
+});

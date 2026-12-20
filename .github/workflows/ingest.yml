@@ -1,0 +1,214 @@
+name: "ingest: reproduce queued versions"
+
+on:
+  schedule:
+    # a fallback; each run starts the next one while the queue has versions left
+    - cron: '20 * * * *'
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'how many jobs to run in parallel (default: the `INGEST_JOBS` variable, or 48)'
+        required: false
+        type: string
+      versions-per-job:
+        description: 'how many versions each job takes (default: the `INGEST_VERSIONS_PER_JOB` variable, or 400); those it does not start before its deadline go back on the queue'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# runs take versions off the queue, so they must not overlap
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      chunks: ${{ steps.take.outputs.chunks }}
+      count: ${{ steps.take.outputs.count }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - name: take versions off the queue
+        id: take
+        run: node scripts/queue.mjs take
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOBS: ${{ inputs.jobs || vars.INGEST_JOBS || '48' }}
+          VERSIONS_PER_JOB: ${{ inputs.versions-per-job || vars.INGEST_VERSIONS_PER_JOB || '400' }}
+          TASKS_OUT: ${{ runner.temp }}/tasks/tasks.json
+          CHUNKS_OUT: ${{ runner.temp }}/tasks/chunks.json
+
+      # each job's versions, and all of them, so versions that are never attempted can be put back on the queue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tasks
+          path: ${{ runner.temp }}/tasks
+          retention-days: 1
+
+      - name: put the taken versions back on the queue, if they were taken but this job failed
+        if: failure() || cancelled()
+        run: |
+          if [ -s "${RUNNER_TEMP}/tasks/tasks.json" ]; then
+            jq 'group_by(.package) | map({ package: .[0].package, versions: map(.version) })' "${RUNNER_TEMP}/tasks/tasks.json" > "${RUNNER_TEMP}/requeue.json"
+            node scripts/queue.mjs add "${RUNNER_TEMP}/requeue.json"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  reproduce:
+    name: chunk ${{ matrix.chunk }}
+    needs: take
+    if: needs.take.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.take.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tasks
+          path: ${{ runner.temp }}/tasks
+
+      # every job gets more versions than it can likely reproduce, and stops starting them at the same deadline, so all of them finish at about the same time;
+      # each version gets at most the timeout, so the worker finishes within this step's limit
+      - name: reproduce versions
+        run: node scripts/ingest-worker.mjs
+        timeout-minutes: 170
+        env:
+          CHUNKS_FILE: ${{ runner.temp }}/tasks/chunks.json
+          CHUNK: ${{ matrix.chunk }}
+          OUT_DIR: ${{ runner.temp }}/out
+          CONCURRENCY: ${{ vars.INGEST_CONCURRENCY || '3' }}
+          DEADLINE_MINUTES: 150
+          TIMEOUT_MINUTES: 10
+
+      # also after a timeout, so the versions finished before it are kept
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.chunk }}
+          path: ${{ runner.temp }}/out
+          retention-days: 1
+          if-no-files-found: ignore
+
+  commit:
+    needs: [take, reproduce]
+    if: always() && needs.take.result == 'success' && needs.take.outputs.count != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      attempted: ${{ steps.commit.outputs.attempted }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tasks
+          path: ${{ runner.temp }}
+
+      # if every job failed there is nothing to download, and every version goes back on the queue
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: out-*
+          path: ${{ runner.temp }}/out
+          merge-multiple: true
+
+      - name: commit results
+        id: commit
+        run: node scripts/ingest-commit.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IN_DIR: ${{ runner.temp }}/out
+          TASKS_FILE: ${{ runner.temp }}/tasks.json
+          QUEUE_OUT: ${{ runner.temp }}/queue.json
+
+      # for the `requeue` job, if a later step fails
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: queue-entries
+          path: ${{ runner.temp }}/queue.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: queue unattempted versions, and dependencies without results
+        run: node scripts/queue.mjs add "${RUNNER_TEMP}/queue.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # on a fresh runner, so it does not depend on whatever made the commit job fail
+  requeue:
+    needs: [take, commit]
+    if: always() && needs.take.result == 'success' && needs.take.outputs.count != '0' && needs.commit.result != 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tasks
+          path: ${{ runner.temp }}
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: queue-entries
+          path: ${{ runner.temp }}/entries
+
+      - name: put every taken version back on the queue, with any dependencies found
+        run: |
+          jq -s '(.[0] | group_by(.package) | map({ package: .[0].package, versions: map(.version) })) + (.[1] // [])' \
+            "${RUNNER_TEMP}/tasks.json" $(ls "${RUNNER_TEMP}"/entries/queue.json 2>/dev/null) > "${RUNNER_TEMP}/requeue.json"
+          node scripts/queue.mjs add "${RUNNER_TEMP}/requeue.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  next:
+    needs: [take, commit]
+    if: ${{ !cancelled() && needs.commit.result == 'success' && needs.commit.outputs.attempted != '0' && needs.take.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: start the next run
+        run: gh workflow run ingest.yml --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}"
+        env:
+          GH_TOKEN: ${{ github.token }}
