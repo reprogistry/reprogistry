@@ -346,6 +346,7 @@ function npmPack(dir, options = {}) {
  * @property {boolean} attested
  * @property {{ spec: string, name: string, version: string, location: string, integrity: string, publishedAt: string | null, publishedWith: { node: string | null, npm: string | null }, dependencies: Record<string, string> }} package
  * @property {{ integrity: string | null, location: string, spec: string }} source
+ * @property {string} [unsupported] - why the source was not built at all, when that will not change on another attempt
  */
 
 /**
@@ -497,29 +498,35 @@ export default async function reproduce(spec, opts) {
 			throw new Error(`Could not determine publish time for ${spec} - required for --before`);
 		}
 
-		try {
-			if (!existsSync(repoCacheDir)) {
-				exec(`git clone --depth 1 "https://github.com/${location}.git" "${repoCacheDir}" 2>/dev/null`);
+		const unsupported = gte(npmVersion, NPM_BEFORE_VERSION) ? undefined : `npm ${npmVersion} cannot install dependencies as of the publish time (\`--before\` needs npm ${NPM_BEFORE_VERSION} or later)`;
+		if (unsupported) {
+			console.error(`  -> Not building: ${unsupported}`);
+		} else {
+			try {
+				if (!existsSync(repoCacheDir)) {
+					exec(`git clone --depth 1 "https://github.com/${location}.git" "${repoCacheDir}" 2>/dev/null`);
+				}
+
+				exec(`cd "${repoCacheDir}" && git fetch --depth 1 origin "${ref}" 2>/dev/null || git fetch origin 2>/dev/null || true`);
+				exec(`cd "${repoCacheDir}" && git checkout "${ref}" 2>/dev/null || git checkout FETCH_HEAD 2>/dev/null`);
+
+				const packageDir = effectiveDirectory ? pathJoin(repoCacheDir, effectiveDirectory) : repoCacheDir;
+
+				await rewriteWorkspaceDeps(packageDir);
+				npmInstall(packageDir, {
+					before: publishTime,
+					nodeVersion: installedNodeVersion,
+					npmVersion,
+				});
+
+				packed = npmPack(packageDir, {
+					nodeVersion: installedNodeVersion,
+					before: publishTime,
+				});
+			} catch (e) {
+				// the result is still recorded, with no source integrity, so a build that never succeeds shows as not reproduced; `isProcessed` retries it until then
+				console.error(`  -> Reproduce error: ${/** @type {Error} */ (e).message}`);
 			}
-
-			exec(`cd "${repoCacheDir}" && git fetch --depth 1 origin "${ref}" 2>/dev/null || git fetch origin 2>/dev/null || true`);
-			exec(`cd "${repoCacheDir}" && git checkout "${ref}" 2>/dev/null || git checkout FETCH_HEAD 2>/dev/null`);
-
-			const packageDir = effectiveDirectory ? pathJoin(repoCacheDir, effectiveDirectory) : repoCacheDir;
-
-			await rewriteWorkspaceDeps(packageDir);
-			npmInstall(packageDir, {
-				before: publishTime,
-				nodeVersion: installedNodeVersion,
-				npmVersion,
-			});
-
-			packed = npmPack(packageDir, {
-				nodeVersion: installedNodeVersion,
-				before: publishTime,
-			});
-		} catch (e) {
-			console.error(`  -> Reproduce error: ${/** @type {Error} */ (e).message}`);
 		}
 
 		/** @type {ReproduceResult} */
@@ -549,6 +556,7 @@ export default async function reproduce(spec, opts) {
 				location: /** @type {string} */ (repo.url),
 				spec: source,
 			},
+			...unsupported && { unsupported },
 		};
 
 		mergedOpts.cache[spec] = result;
@@ -556,8 +564,8 @@ export default async function reproduce(spec, opts) {
 
 		return result;
 	} catch (e) {
+		// `false` means there is no source to reproduce from; any other failure (eg, a registry outage) may not happen next time
 		console.error(`  -> Failed: ${/** @type {Error} */ (e).message}`);
-		mergedOpts.cache[spec] = false;
-		return false;
+		throw e;
 	}
 }

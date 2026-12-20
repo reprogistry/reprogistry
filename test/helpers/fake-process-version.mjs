@@ -25,5 +25,7 @@ if (name && version && outDir) {
 		fail: 1,
 		ok: 0,
 		nosrc: 64,
+		nobuild: 66,
+		oldnpm: 67,
 	}[name] ?? 0;
 }

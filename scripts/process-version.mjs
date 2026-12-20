@@ -349,10 +349,16 @@ async function performComparison(result, depsPath) {
 	}
 }
 
-/** @typedef {'reproduced' | 'no-source'} Outcome */
+/** @typedef {'reproduced' | 'no-source' | 'comparison failed' | 'build failed' | 'unsupported'} Outcome */
 
 /** The exit code of this script, run directly, for a version with no source to reproduce from; above the codes Node uses for its own failures. */
 export const NO_SOURCE_EXIT_CODE = 64;
+/** The exit code of this script, run directly, for a version whose result was saved without comparison data. */
+export const NO_DIFF_EXIT_CODE = 65;
+/** The exit code of this script, run directly, for a version whose result was saved, but whose source could not be built. */
+export const NO_BUILD_EXIT_CODE = 66;
+/** The exit code of this script, run directly, for a version whose result was saved, but whose source cannot be built, on any attempt. */
+export const NO_NPM_EXIT_CODE = 67;
 
 /**
  * Reproduce one package version, writing what it finds under `outDir`:
@@ -371,10 +377,13 @@ export default async function processVersion(name, version, outDir) {
 		return 'no-source';
 	}
 
-	console.log(`Comparing ${name}@${version}...`);
 	/** @type {ComparisonWithDeps | null} */
 	let comparisonWithDeps = null;
 	try {
+		if (result.unsupported) {
+			throw new Error(result.unsupported);
+		}
+		console.log(`Comparing ${name}@${version}...`);
 		comparisonWithDeps = await performComparison(result, path.join(outDir, 'deps', name, `v${version}.json`));
 		console.log(`  -> Score: ${Math.round((comparisonWithDeps.comparison.summary?.score ?? 0) * 100)}%`);
 		if (comparisonWithDeps.prodDependencies.length > 0) {
@@ -399,7 +408,13 @@ export default async function processVersion(name, version, outDir) {
 	const resultPath = path.join(outDir, 'results', name, `v${version}.json`);
 	await writeJSONAtomically(resultPath, enhancedResult);
 	console.log(`  -> Saved to ${resultPath}`);
-	return 'reproduced';
+	if (result.unsupported) {
+		return 'unsupported';
+	}
+	if (!result.source.integrity) {
+		return 'build failed';
+	}
+	return comparisonWithDeps ? 'reproduced' : 'comparison failed';
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -409,8 +424,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 	if (!name || !version || !outDir) {
 		console.error('usage: process-version.mjs <package> <version> <output directory>');
 		process.exitCode = 1;
-	} else if (await processVersion(name, version, outDir) === 'no-source') {
-		process.exitCode = NO_SOURCE_EXIT_CODE;
+	} else {
+		process.exitCode = {
+			'build failed': NO_BUILD_EXIT_CODE,
+			'comparison failed': NO_DIFF_EXIT_CODE,
+			'no-source': NO_SOURCE_EXIT_CODE,
+			reproduced: 0,
+			unsupported: NO_NPM_EXIT_CODE,
+		}[await processVersion(name, version, outDir)];
 	}
 }
 

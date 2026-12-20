@@ -6,10 +6,20 @@
 
 import { compare as semverCompare } from 'semver';
 
-/** @typedef {{ reproduceVersion: string, timestamp: string, diff?: { summary?: object } }} MergeableResult */
+/** @typedef {{ reproduceVersion: string, timestamp: string, diff?: { summary?: object }, source?: { integrity?: string | null } }} MergeableResult */
 
 /**
- * Keep only the latest result per `reproduceVersion`, preferring results with comparison data, sorted oldest-first.
+ * How complete a result is: whether its source was built (no `source.integrity` of `null`), then whether it has comparison data.
+ *
+ * @param {MergeableResult} result
+ * @returns {[boolean, boolean]}
+ */
+function completeness(result) {
+	return [result.source?.integrity !== null, !!result.diff?.summary];
+}
+
+/**
+ * Keep only one result per `reproduceVersion`, sorted oldest-first: the most complete (see `completeness`), and of those, the latest.
  *
  * @template {MergeableResult} T
  * @param {T[]} existing - the version's recorded results
@@ -22,11 +32,12 @@ export default function mergeResults(existing, incoming) {
 	for (const r of [...existing, incoming]) {
 		const prev = byReproduceVersion.get(r.reproduceVersion);
 		if (prev) {
-			const prevHasDiff = !!prev.diff?.summary;
-			const currHasDiff = !!r.diff?.summary;
+			const [prevBuilt, prevHasDiff] = completeness(prev);
+			const [currBuilt, currHasDiff] = completeness(r);
 			if (
-				(currHasDiff && !prevHasDiff)
-				|| (currHasDiff === prevHasDiff && new Date(r.timestamp) > new Date(prev.timestamp))
+				(currBuilt && !prevBuilt)
+				|| (currBuilt === prevBuilt && currHasDiff && !prevHasDiff)
+				|| (currBuilt === prevBuilt && currHasDiff === prevHasDiff && new Date(r.timestamp) > new Date(prev.timestamp))
 			) {
 				byReproduceVersion.set(r.reproduceVersion, r);
 			}

@@ -352,7 +352,7 @@ export class Queue {
 }
 
 /**
- * List which of some packages' versions already have recorded results on the `data` branch.
+ * List which of some packages' versions already have recorded results, or skip records, on the `data` branch.
  *
  * @param {string} dataClone - a clone of the `data` branch (file contents are not needed)
  * @param {string[]} names - package names
@@ -362,12 +362,12 @@ export function recordedVersions(dataClone, names) {
 	/** @type {Set<string>} */
 	const recorded = new Set();
 	for (let i = 0; i < names.length; i += READ_BATCH) {
-		const dirs = names.slice(i, i + READ_BATCH).map((name) => `results/${name}/`);
+		const dirs = names.slice(i, i + READ_BATCH).flatMap((name) => [`results/${name}/`, `skipped/${name}/`]);
 		const out = git([
 			'ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', ...dirs,
 		], { cwd: dataClone });
 		for (const file of out.split('\0').filter(Boolean)) {
-			const match = file.match(/^results\/(?<name>.+)\/v(?<version>[^/]+)$/);
+			const match = file.match(/^(?:results|skipped)\/(?<name>.+)\/v(?<version>[^/]+)$/);
 			if (match?.groups) {
 				recorded.add(`${match.groups.name}@${match.groups.version}`);
 			}

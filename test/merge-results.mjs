@@ -40,6 +40,24 @@ test('mergeResults', (t) => {
 
 	t.deepEqual(
 		mergeResults(
+			[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', diff, source: { integrity: null } }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', source: { integrity: 'sha512-x' } },
+		),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', source: { integrity: 'sha512-x' } }],
+		'a result whose source was built replaces one whose source was not, even with comparison data',
+	);
+
+	t.deepEqual(
+		mergeResults(
+			[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', source: { integrity: 'sha512-x' } }],
+			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z', diff, source: { integrity: null } },
+		),
+		[{ reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z', source: { integrity: 'sha512-x' } }],
+		'a result whose source was not built does not replace one whose source was',
+	);
+
+	t.deepEqual(
+		mergeResults(
 			[{ reproduceVersion: '1.1.4', timestamp: '2026-01-01T00:00:00Z' }],
 			{ reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z' },
 		).map((r) => r.reproduceVersion),

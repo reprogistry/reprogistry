@@ -33,7 +33,7 @@ function stats([packages, versions], [priorityPackages, priorityVersions] = [0, 
  */
 function setup(queueFiles) {
 	return setupRemote({
-		data: { 'results/a/v1.0.0': '[]\n', 'results/@s/b/v2.0.0': '[]\n' },
+		data: { 'results/a/v1.0.0': '[]\n', 'skipped/@s/b/v2.0.0': '[]\n' },
 		queue: queueFiles,
 	});
 }

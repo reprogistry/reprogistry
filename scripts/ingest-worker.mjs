@@ -11,8 +11,8 @@
  *
  * Each version runs in its own process, with its own empty cache and temporary directories, which are removed when it finishes.
  * Each version's outcome is written to `outcomes/<package>/v<version>.json`; versions not started before the deadline have none,
- * so `scripts/ingest-commit.mjs` puts them back on the queue. A version is recorded as timed out when it starts,
- * so one that is still running when its job stops, or that makes its job die, is not taken again as if it had never been attempted.
+ * so `scripts/ingest-commit.mjs` puts them back on the queue. A version is recorded as timed out, with a skip record, when it starts,
+ * so one that is still running when its job stops, or that makes its job die, counts as an attempt.
  *
  * @module ingest-worker
  */
@@ -24,16 +24,31 @@ import { tmpdir } from 'os';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-import { NO_SOURCE_EXIT_CODE, writeJSONAtomically } from './process-version.mjs';
+import COMPARISON_HASH from './comparison-hash.mjs';
+import {
+	NO_BUILD_EXIT_CODE,
+	NO_DIFF_EXIT_CODE,
+	NO_SOURCE_EXIT_CODE,
+	NO_NPM_EXIT_CODE,
+	writeJSONAtomically,
+} from './process-version.mjs';
+import REPRODUCE_VERSION from './reproduce-version.mjs';
 
 /** @typedef {import('./queue.mjs').Task} Task */
-/** @typedef {'reproduced' | 'no-source' | 'failed' | 'timed out'} Outcome */
+/** @typedef {import('./result-status.mjs').SkipRecord} SkipRecord */
+/** @typedef {'reproduced' | import('./result-status.mjs').SkipReason} Outcome */
 /** @typedef {{ outDir: string, concurrency: number, timeout: number, deadline?: number, script?: string }} RunOptions */
 
 const PROCESS_VERSION = fileURLToPath(new URL('process-version.mjs', import.meta.url));
 const MINUTE = 6e4;
 /** @type {Map<number | null, Outcome>} */
-const EXIT_CODE_OUTCOMES = new Map([[0, 'reproduced'], [NO_SOURCE_EXIT_CODE, 'no-source']]);
+const EXIT_CODE_OUTCOMES = new Map([
+	[0, 'reproduced'],
+	[NO_SOURCE_EXIT_CODE, 'no-source'],
+	[NO_DIFF_EXIT_CODE, 'comparison failed'],
+	[NO_BUILD_EXIT_CODE, 'build failed'],
+	[NO_NPM_EXIT_CODE, 'unsupported'],
+]);
 
 /** @type {Set<import('child_process').ChildProcess>} */
 const running = new Set();
@@ -121,7 +136,38 @@ function runVersion(task, {
 }
 
 /**
- * Reproduce one task in a fresh work directory, and record its outcome.
+ * Where a version's skip record is written.
+ *
+ * @param {string} outDir
+ * @param {Task} task
+ * @returns {string}
+ */
+function skipFile(outDir, { package: name, version }) {
+	return path.join(outDir, 'skipped', name, `v${version}.json`);
+}
+
+/**
+ * Record that a version could not be fully reproduced, to `skipped/<package>/v<version>.json`.
+ * `scripts/ingest-commit.mjs` counts its attempts; see `isProcessed` for when it stops being queued again.
+ *
+ * @param {string} outDir
+ * @param {Task} task
+ * @param {Exclude<Outcome, 'reproduced'>} reason
+ */
+export async function recordSkip(outDir, task, reason) {
+	/** @type {SkipRecord} */
+	const record = {
+		attempts: 1,
+		comparisonHash: COMPARISON_HASH,
+		reason,
+		reproduceVersion: REPRODUCE_VERSION,
+		timestamp: new Date().toISOString(),
+	};
+	await writeJSONAtomically(skipFile(outDir, task), record);
+}
+
+/**
+ * Reproduce one task in a fresh work directory, and record its outcome, and a skip record unless it was reproduced.
  *
  * @param {Task} task
  * @param {Required<Omit<RunOptions, 'concurrency' | 'deadline'>>} options
@@ -130,6 +176,7 @@ function runVersion(task, {
 async function runTask(task, {
 	outDir, script, timeout,
 }) {
+	await recordSkip(outDir, task, 'timed out');
 	await recordOutcome(outDir, task, 'timed out');
 	const workDir = await mkdtemp(path.join(tmpdir(), 'reprogistry-task-'));
 	try {
@@ -138,6 +185,7 @@ async function runTask(task, {
 		const outcome = await runVersion(task, {
 			cacheDir: path.join(workDir, 'cache'), outDir, script, tempDir, timeout,
 		});
+		await (outcome === 'reproduced' ? rm(skipFile(outDir, task), { force: true }) : recordSkip(outDir, task, outcome));
 		await recordOutcome(outDir, task, outcome);
 		return outcome;
 	} finally {

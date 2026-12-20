@@ -6,14 +6,13 @@ const { packument } = pacote;
 
 import { setOutput } from '@actions/core';
 
-import { hasCurrentResult } from './result-status.mjs';
+import { isProcessed } from './result-status.mjs';
 
 const { PACKAGE: pkg } = process.env;
 
-const pkgDir = path.join(process.cwd(), 'data', 'results', /** @type {string} */ (pkg));
+const dataDir = path.join(process.cwd(), 'data');
 
 /** @typedef {`${number}.${number}.${number}${'' | '-${string}'}`} Version */
-/** @typedef {import('./reproduce.mjs').ReproduceResult & { diff?: object, comparisonHash?: string }} EnhancedResult */
 
 let packumentResult;
 try {
@@ -47,14 +46,14 @@ if (!packumentResult || !packumentResult.versions || Object.keys(packumentResult
 
 const versions = /** @type {Version[]} */ (Object.keys(packumentResult.versions));
 
-const existingEntries = await Promise.all(versions.map(async (v) => /** @type {const} */ ([
-	v,
-	/** @type {EnhancedResult[]} */ (JSON.parse(await readFile(path.join(pkgDir, v.replace(/^v?/, 'v')), 'utf8').catch(() => '[]'))),
-])));
-const existingData = /** @type {{ [k in typeof versions[number]]: EnhancedResult[] }} */ (
-	Object.fromEntries(existingEntries)
-);
+/** @type {<T>(dir: string, v: string) => Promise<T[]>} */
+const readRecords = async (dir, v) => JSON.parse(await readFile(path.join(dataDir, dir, /** @type {string} */ (pkg), v.replace(/^v?/, 'v')), 'utf8').catch(() => '[]'));
 
-const missingRepros = versions.filter((v) => !hasCurrentResult(existingData[v] ?? []));
+const processed = await Promise.all(versions.map(async (v) => isProcessed(
+	await readRecords('results', v),
+	await readRecords('skipped', v),
+)));
+
+const missingRepros = versions.filter((_, i) => !processed[i]);
 
 setOutput('missingRepros', missingRepros.join('||'));
