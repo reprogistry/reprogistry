@@ -31,7 +31,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - run: git submodule init && git submodule update --recursive
+      - name: clone the `data` submodule, with retries
+        run: |
+          for attempt in 1 2 3 4 5; do
+            git submodule update --init --recursive && exit 0
+            echo "attempt ${attempt} failed; retrying in $((attempt * 15))s"
+            sleep $((attempt * 15))
+          done
+          exit 1
       - run: cd data && git merge origin/data && cd ..
 
       - uses: ljharb/actions/node/install@main
