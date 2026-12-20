@@ -1,0 +1,69 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-20T12:57:07.496Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.3.12",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "redux-immutablejs@0.0.8",
+			"name": "redux-immutablejs",
+			"version": "0.0.8",
+			"location": "https://registry.npmjs.org/redux-immutablejs/-/redux-immutablejs-0.0.8.tgz",
+			"integrity": "sha512-u8imkZuEMBYY77t+E8v/RMB6rrnTQ2wmOZksL++GUTePMfQoas5AJwZumRG3eOH7VYWkt/uqOifr4GA8I5vJgA==",
+			"publishedAt": "2015-12-17T10:30:17.215Z",
+			"publishedWith": {
+				"node": "5.1.0",
+				"npm": "3.3.12"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/indexiatech/redux-immutable.git",
+			"spec": "github:indexiatech/redux-immutable#494c68cabc09814cd5049426911a3ce80bdc6eed"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"lib/index.js": {
+					"match": false,
+					"packageHash": "fb9dfd65d24c17ff98335e7f2a2c5686b22c67770eae6f18c46f8c0888b41cf3",
+					"size": 535,
+					"status": "missing-in-source"
+				},
+				"lib/utils/combineReducers.js": {
+					"match": false,
+					"packageHash": "a4007575200ae0834a7df3a738d9d02d636dc7ff0a3c8b5dfa694cbf31b83934",
+					"size": 5257,
+					"status": "missing-in-source"
+				},
+				"lib/utils/createReducer.js": {
+					"match": false,
+					"packageHash": "0269a7d93fc8dda4c0b1b165c646e59b45ede0305725cb6e27ecddbff1f8bf92",
+					"size": 1988,
+					"status": "missing-in-source"
+				},
+				"src/utils/combineReducers.js": {
+					"diff": "--- published/src/utils/combineReducers.js\n+++ rebuilt/src/utils/combineReducers.js\n@@ -1,4 +1,5 @@\n import Immutable from 'immutable';\n+\n // TODO need to find a way to reference Redux's init for compatability\n const ActionTypes = { INIT: 'INIT' };\n const isImmutable = (obj) => {\n@@ -7,7 +8,7 @@\n \n /* eslint-disable no-console */\n \n-function getUndefinedStateErrorMessage(key, action) {\n+function getErrorMessage(key, action) {\n   var actionType = action && action.type;\n   var actionName = actionType && `\"${actionType.toString()}\"` || 'an action';\n \n@@ -17,48 +18,63 @@\n   );\n }\n \n-function getUnexpectedStateKeyWarningMessage(inputState, outputState, action) {\n-  var reducerKeys = Object.keys(outputState);\n-  var argumentName = action && action.type === ActionTypes.INIT ?\n-    'initialState argument passed to createStore' :\n-    'previous state received by the reducer';\n+function verifyStateShape(initialState, currentState) {\n+  var reducerKeys = currentState.keySeq();\n \n-  if (reducerKeys.length === 0) {\n-    return (\n+  if (reducerKeys.size === 0) {\n+    console.error(\n       'Store does not have a valid reducer. Make sure the argument passed ' +\n       'to combineReducers is an object whose values are reducers.'\n     );\n+    return;\n   }\n \n-  if (!isImmutable(inputState)) {\n-    return (\n-      `The ${argumentName} has unexpected type of \"` +\n-      ({}).toString.call(inputState).match(/\\s([a-z|A-Z]+)/)[1] +\n-      `\". Expected argument to be an object with the following ` +\n+  if (!isImmutable(initialState)) {\n+    console.error(\n+      'initialState has unexpected type of \"' +\n+      ({}).toString.call(initialState).match(/\\s([a-z|A-Z]+)/)[1] +\n+      '\". Expected initialState to be an instance of Immutable.Iterable with the following ' +\n       `keys: \"${reducerKeys.join('\", \"')}\"`\n     );\n+    return;\n   }\n \n-  var unexpectedKeys = inputState.keySeq().filter(\n-    key => reducerKeys.indexOf(key) < 0\n+  const unexpectedKeys = initialState.keySeq().filter(\n+   key => reducerKeys.indexOf(key) < 0\n   );\n \n   if (unexpectedKeys.size > 0) {\n-    return (\n+    console.error(\n       `Unexpected ${unexpectedKeys.length > 1 ? 'keys' : 'key'} ` +\n-      `\"${unexpectedKeys.join('\", \"')}\" found in ${argumentName}. ` +\n-      `Expected to find one of the known reducer keys instead: ` +\n-      `\"${reducerKeys.join('\", \"')}\". Unexpected keys will be ignored.`\n+      `\"${unexpectedKeys.join('\", \"')}\" in initialState will be ignored. ` +\n+      `Expected to find one of the known reducer keys instead: \"${reducerKeys.join('\", \"')}\"`\n     );\n   }\n }\n \n-function assertReducerSanity(reducers) {\n-  reducers.keySeq().forEach(key => {\n-    var reducer = reducers.get(key);\n-    var initialState = reducer(undefined, { type: ActionTypes.INIT });\n+/**\n+ * Turns an object whose values are different reducer functions, into a single\n+ * reducer function. It will call every child reducer, and gather their results\n+ * into a single state object, whose keys correspond to the keys of the passed\n+ * reducer functions.\n+ *\n+ * @param {Object} reducers An object whose values correspond to different\n+ * reducer functions that need to be combined into one. One handy way to obtain\n+ * it is to use ES6 `import * as reducers` syntax. The reducers may never return\n+ * undefined for any action. Instead, they should return their initial state\n+ * if the state passed to them was undefined, and the current state for any\n+ * unrecognized action.\n+ *\n+ * @returns {Function} A reducer function that invokes every reducer inside the\n+ * passed object, and builds a state object with the same shape.\n+ */\n+\n+export default function combineReducers(reducers) {\n+  reducers = isImmutable(reducers) ? reducers : Immutable.fromJS(reducers);\n+  const finalReducers = reducers.filter(v => typeof v === 'function');\n \n-    if (typeof initialState === 'undefined') {\n+  finalReducers.forEach((reducer, key) => {\n",
+					"match": false,
+					"packageHash": "2465c58f2e8a8a119f6b17797705a1a2289aea21ab180172b7f647d47b1dd497",
+					"size": 4963,
+					"sourceHash": "ec150c8c1674dc8aaa3598bb45306e46307034a20ec0ace452b63b06b9bf513d",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 1,
+				"matchingFiles": 5,
+				"missingInPackage": 0,
+				"missingInSource": 3,
+				"score": 0.5555555555555556,
+				"totalFiles": 9
+			}
+		},
+		"prodDependencies": []
+	}
+]
