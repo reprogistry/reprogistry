@@ -2,60 +2,30 @@ name: "cron: process packages"
 
 on:
   schedule:
-    # Run every 6 hours (reduced from 2 to let queue clear)
-    - cron: '0 */6 * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
     inputs:
       batch_size:
         description: 'Number of packages to process in this run'
         required: false
-        default: '75'
+        default: '2000'
         type: string
 
 permissions:
   contents: read
 
+# runs take packages off the rotating list, so they must not overlap
+concurrency:
+  group: process-packages
+  cancel-in-progress: false
+
 jobs:
   get-package:
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.get-package.outputs.packages }}
+      chunks: ${{ steps.get-package.outputs.chunks }}
 
     steps:
-      - name: Wait for other runs to complete
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          WORKFLOW_NAME="cron: process packages"
-          MAX_WAIT=1800  # 30 minutes max wait
-          POLL_INTERVAL=30
-          WAITED=0
-
-          while [ $WAITED -lt $MAX_WAIT ]; do
-            # Find runs that started before this one and are still in progress
-            OLDER_RUNS=$(gh run list --repo "${{ github.repository }}" --workflow "${WORKFLOW_NAME}" --json databaseId,status,createdAt \
-              | jq --arg current "${{ github.run_id }}" --arg created "${{ github.event.repository.pushed_at || github.event.head_commit.timestamp || '' }}" \
-              '[.[] | select(.status == "in_progress" or .status == "queued") | select(.databaseId != ($current | tonumber))] | length')
-
-            if [ "$OLDER_RUNS" = "0" ]; then
-              echo "::notice::No other runs in progress, proceeding"
-              break
-            fi
-
-            echo "::notice::Waiting for $OLDER_RUNS other run(s) to complete... (waited ${WAITED}s)"
-            sleep $POLL_INTERVAL
-            WAITED=$((WAITED + POLL_INTERVAL))
-          done
-
-          if [ $WAITED -ge $MAX_WAIT ]; then
-            echo "::warning::Timed out waiting for other runs, proceeding anyway"
-          fi
-
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          ref: data
-
       - name: Create cache directory
         run: mkdir -p .cache
 
@@ -72,18 +42,30 @@ jobs:
         run: |
           if [ ! -f .cache/packages-queue.txt ] || [ ! -s .cache/packages-queue.txt ]; then
             echo "::notice::Queue is empty or doesn't exist, copying from packages.txt"
-            cp packages.txt .cache/packages-queue.txt
+            gh api -H 'Accept: application/vnd.github.raw' "repos/${GITHUB_REPOSITORY}/contents/packages.txt?ref=data" > .cache/packages-queue.txt
             REMAINING=$(wc -l < .cache/packages-queue.txt)
             echo "::notice::Initialized queue with $REMAINING packages"
           else
             REMAINING=$(wc -l < .cache/packages-queue.txt)
             echo "::notice::Queue has $REMAINING packages remaining"
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Get next packages from queue
         id: get-package
         run: |
-          BATCH_SIZE="${{ inputs.batch_size || '75' }}"
+          CHUNK_SIZE=100
+          # a matrix can have at most 256 jobs
+          MAX_BATCH_SIZE=$((256 * CHUNK_SIZE))
+          BATCH_SIZE="${INPUT_BATCH_SIZE:-2000}"
+          case "${BATCH_SIZE}" in
+            ''|*[!0-9]*) echo "::error::batch_size must be a number"; exit 1 ;;
+          esac
+          if [ "${BATCH_SIZE}" -gt "${MAX_BATCH_SIZE}" ]; then
+            echo "::warning::batch_size ${BATCH_SIZE} is more than ${MAX_BATCH_SIZE}; using ${MAX_BATCH_SIZE}"
+            BATCH_SIZE="${MAX_BATCH_SIZE}"
+          fi
 
           # Get the first N packages from the queue
           PACKAGES=$(head -n "${BATCH_SIZE}" .cache/packages-queue.txt)
@@ -93,12 +75,15 @@ jobs:
             exit 1
           fi
 
-          # Convert to JSON array
-          PACKAGES_JSON=$(echo "${PACKAGES}" | jq -R -s -c 'split("\n") | map(select(length > 0))')
-          echo "packages=${PACKAGES_JSON}" >> $GITHUB_OUTPUT
+          CHUNKS_JSON=$(echo "${PACKAGES}" | jq -R -s -c --argjson size "${CHUNK_SIZE}" '
+            split("\n") | map(select(length > 0))
+            | [range(0; length; $size) as $i | .[$i:$i + $size]]
+            | to_entries | map({ id: .key, packages: .value })
+          ')
+          echo "chunks=${CHUNKS_JSON}" >> $GITHUB_OUTPUT
 
-          PACKAGE_COUNT=$(echo "${PACKAGES_JSON}" | jq 'length')
-          echo "::notice::Processing ${PACKAGE_COUNT} packages: ${PACKAGES_JSON}"
+          PACKAGE_COUNT=$(echo "${PACKAGES}" | grep -c .)
+          echo "::notice::Processing ${PACKAGE_COUNT} packages in chunks of ${CHUNK_SIZE}"
 
           # Remove the first N lines from the queue
           tail -n +$((BATCH_SIZE + 1)) .cache/packages-queue.txt > .cache/packages-queue.txt.tmp
@@ -106,6 +91,8 @@ jobs:
 
           REMAINING=$(wc -l < .cache/packages-queue.txt)
           echo "::notice::Packages remaining in queue: ${REMAINING}"
+        env:
+          INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
 
       - name: Save queue cache
         uses: actions/cache/save@v4
@@ -115,97 +102,42 @@ jobs:
           key: packages-queue-${{ github.run_id }}
 
   process-package:
+    name: chunk ${{ matrix.chunk.id }}
     needs: get-package
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # with ingest's 48 jobs, within the 60 a GitHub Team plan runs at once
+      max-parallel: 6
       matrix:
-        package: ${{ fromJson(needs.get-package.outputs.packages) }}
-    outputs:
-      results: ${{ steps.collect.outputs.results }}
-    permissions:
-      contents: write
+        chunk: ${{ fromJson(needs.get-package.outputs.chunks) }}
 
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
-
-      - name: clone the `data` submodule, with retries
-        run: |
-          for attempt in 1 2 3 4 5; do
-            git submodule update --init --recursive && exit 0
-            echo "attempt ${attempt} failed; retrying in $((attempt * 15))s"
-            sleep $((attempt * 15))
-          done
-          exit 1
-      - run: cd data && git fetch origin data && git reset --hard origin/data && cd ..
 
       - uses: ljharb/actions/node/install@main
         with:
           node-version: "node"
 
-      - name: validate package name
-        id: validate
-        run: |
-          SAFE_NAME=$(echo "${PACKAGE}" | sed 's/\//__/g')
-          mkdir -p /tmp/removals
-          if npx validate-npm-package-name-cli "${PACKAGE}"; then
-            echo "valid=true" >> $GITHUB_OUTPUT
-          else
-            echo "::warning::Skipping invalid package name: ${PACKAGE}"
-            echo "valid=false" >> $GITHUB_OUTPUT
-            echo "safe_name=${SAFE_NAME}" >> $GITHUB_OUTPUT
-            echo "${PACKAGE}||invalid package name" > "/tmp/removals/${SAFE_NAME}.txt"
-          fi
+      - name: find missing versions
+        run: node scripts/scan.mjs
         env:
-          PACKAGE: ${{ matrix.package }}
+          OUT_DIR: ${{ runner.temp }}/scan/${{ matrix.chunk.id }}
+          PACKAGES: ${{ toJson(matrix.chunk.packages) }}
 
       - uses: actions/upload-artifact@v4
-        if: steps.validate.outputs.valid == 'false'
+        if: always()
         with:
-          name: removal-${{ steps.validate.outputs.safe_name }}
-          path: /tmp/removals/${{ steps.validate.outputs.safe_name }}.txt
+          name: scan-${{ matrix.chunk.id }}
+          path: ${{ runner.temp }}/scan
           retention-days: 1
-
-      - run: node scripts/versions.mjs
-        if: steps.validate.outputs.valid == 'true'
-        id: versions
-        env:
-          PACKAGE: ${{ matrix.package }}
-
-      - name: Save result
-        if: steps.validate.outputs.valid == 'true'
-        id: save
-        run: |
-          # Sanitize package name for filename (replace / with --)
-          SAFE_NAME=$(echo "${{ matrix.package }}" | sed 's/\//__/g')
-          mkdir -p /tmp/results /tmp/removals
-          echo "${{ matrix.package }}||${{ steps.versions.outputs.missingRepros }}" > "/tmp/results/${SAFE_NAME}.txt"
-          echo "safe_name=${SAFE_NAME}" >> $GITHUB_OUTPUT
-
-          # If package was marked for removal, save removal info
-          if [ "${{ steps.versions.outputs.removed }}" = "true" ]; then
-            echo "${{ matrix.package }}||${{ steps.versions.outputs.removedReason }}" > "/tmp/removals/${SAFE_NAME}.txt"
-          fi
-
-      - uses: actions/upload-artifact@v4
-        if: steps.validate.outputs.valid == 'true'
-        with:
-          name: result-${{ steps.save.outputs.safe_name }}
-          path: /tmp/results/${{ steps.save.outputs.safe_name }}.txt
-          retention-days: 1
-
-      - uses: actions/upload-artifact@v4
-        if: steps.validate.outputs.valid == 'true' && steps.versions.outputs.removed == 'true'
-        with:
-          name: removal-${{ steps.save.outputs.safe_name }}
-          path: /tmp/removals/${{ steps.save.outputs.safe_name }}.txt
-          retention-days: 1
+          if-no-files-found: ignore
 
   write-to-queue:
-    needs: process-package
+    needs: [get-package, process-package]
+    if: always() && needs.get-package.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -221,17 +153,12 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: result-*
-          path: /tmp/results
+          pattern: scan-*
+          path: ${{ runner.temp }}/scan
           merge-multiple: true
 
-      - name: Convert to queue entries
-        run: |
-          cat /tmp/results/*.txt 2>/dev/null | jq -R -s '
-            split("\n")
-            | map(select(length > 0) | split("||") | { package: .[0], versions: (.[1:] | map(select(length > 0))) })
-            | map(select(.versions | length > 0))
-          ' > "${RUNNER_TEMP}/entries.json"
+      - name: Combine queue entries
+        run: cat "${RUNNER_TEMP}"/scan/*/entries.json 2>/dev/null | jq -s 'add // []' > "${RUNNER_TEMP}/entries.json"
 
       - name: Queue missing versions
         run: node scripts/queue.mjs add "${RUNNER_TEMP}/entries.json"
@@ -239,7 +166,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
   remove-packages:
-    needs: process-package
+    needs: [get-package, process-package]
+    if: always() && needs.get-package.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -247,15 +175,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: removal-*
-          path: /tmp/removals
+          pattern: scan-*
+          path: /tmp/scan
           merge-multiple: true
         continue-on-error: true
 
       - name: Check for removals
         id: check
         run: |
-          if [ -d /tmp/removals ] && [ "$(ls -A /tmp/removals 2>/dev/null)" ]; then
+          cat /tmp/scan/*/removals.txt 2>/dev/null | grep . > /tmp/removals.txt || true
+          if [ -s /tmp/removals.txt ]; then
             echo "has_removals=true" >> $GITHUB_OUTPUT
           else
             echo "has_removals=false" >> $GITHUB_OUTPUT
@@ -268,6 +197,9 @@ jobs:
           fetch-depth: 0
           ref: data
           persist-credentials: true
+          sparse-checkout: packages.txt
+          sparse-checkout-cone-mode: false
+          filter: blob:none
 
       - name: Remove packages from list
         if: steps.check.outputs.has_removals == 'true'
@@ -275,21 +207,13 @@ jobs:
           git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
           git config --global user.name "${GITHUB_ACTOR}"
 
-          for file in /tmp/removals/*.txt; do
-            [ -f "$file" ] || continue
-            CONTENT=$(cat "$file")
-            PACKAGE=$(echo "$CONTENT" | cut -d'|' -f1)
-            REASON=$(echo "$CONTENT" | cut -d'|' -f3)
+          while IFS= read -r LINE; do
+            PACKAGE="${LINE%%||*}"
+            REASON="${LINE#*||}"
 
-            if grep -q "^${PACKAGE}$" packages.txt; then
-              grep -v "^${PACKAGE}$" packages.txt > packages.txt.tmp
+            if grep -qxF "${PACKAGE}" packages.txt; then
+              grep -vxF "${PACKAGE}" packages.txt > packages.txt.tmp || true
               mv packages.txt.tmp packages.txt
-
-              # Verify the package was actually removed
-              if grep -q "^${PACKAGE}$" packages.txt; then
-                echo "::error::Failed to remove ${PACKAGE} from packages.txt"
-                exit 1
-              fi
 
               git add packages.txt
               git commit -m "[Remove] \`${PACKAGE}\`: ${REASON}"
@@ -297,7 +221,7 @@ jobs:
             else
               echo "::notice::Package ${PACKAGE} not found in packages.txt"
             fi
-          done
+          done < /tmp/removals.txt
 
       - name: Push changes
         if: steps.check.outputs.has_removals == 'true'
