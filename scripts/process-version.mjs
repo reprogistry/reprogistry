@@ -151,6 +151,24 @@ async function saveDeps(deps, depsPath) {
 /** @typedef {import('./reproduce.mjs').BuiltSource} BuiltSource */
 
 /**
+ * A comparison as it is stored: each differing file's status, hashes, and size, without the text of its diff,
+ * which was most of each result's size, and with millions of results would not fit in the `data` branch.
+ *
+ * @param {ComparisonResult} comparison
+ * @returns {ComparisonResult}
+ */
+export function withoutDiffText({ files, summary }) {
+	return {
+		files: Object.fromEntries(Object.entries(files).map(([file, fileComparison]) => {
+			const stored = { ...fileComparison };
+			delete stored.diff;
+			return [file, stored];
+		})),
+		summary,
+	};
+}
+
+/**
  * Download a file from a URL to a local path.
  *
  * @param {string} url - URL to download
@@ -277,7 +295,7 @@ export default async function processVersion(name, version, outDir) {
 		...result,
 		comparisonHash: COMPARISON_HASH,
 		...comparisonWithDeps && {
-			diff: comparisonWithDeps.comparison,
+			diff: withoutDiffText(comparisonWithDeps.comparison),
 			prodDependencies: comparisonWithDeps.prodDependencies,
 		},
 	};
