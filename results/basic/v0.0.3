@@ -1,0 +1,151 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-21T08:50:35.577Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "basic@0.0.3",
+			"name": "basic",
+			"version": "0.0.3",
+			"location": "https://registry.npmjs.org/basic/-/basic-0.0.3.tgz",
+			"integrity": "sha512-DOZLehhehnsFkdjEdtHy/iX0Kpi5aXf5rb8QrvJDV2vH5DddEETUvGbHDZ6qizGR9Xq+YjntFmbUd//kSHnqIQ==",
+			"publishedAt": "2014-05-03T04:42:34.327Z",
+			"publishedWith": {
+				"node": null,
+				"npm": "1.4.9"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/thisandagain/basic.git",
+			"spec": "github:thisandagain/basic#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "1e1db75ca7e304ff5b71e2d82a834c88fafbf7fdbabe16193ef735d1c757d973",
+					"size": 75,
+					"status": "missing-in-source"
+				},
+				".travis.yml": {
+					"diff": "--- published/.travis.yml\n+++ rebuilt/.travis.yml\n@@ -1,4 +1,7 @@\n language: node_js\n node_js:\n-  - \"0.8\"\n-  - \"0.10\"\n\\ No newline at end of file\n+  - \"4.0\"\n+  - \"stable\"\n+cache:\n+  directories:\n+  - node_modules\n",
+					"match": false,
+					"packageHash": "c8a9fb399349d493211ddce0fbff643886c062a9d0370e5a3c7b0ca7f18790fd",
+					"size": 47,
+					"sourceHash": "e22ca148144ec42f82c0c3d7b7d0e4fab75bfb3170d7a43ee597472089823602",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,6 +1,9 @@\n ## basic\n #### [HTTP Basic Auth](http://www.ietf.org/rfc/rfc2617.txt) for Node.js\n \n+[![Build Status](https://travis-ci.org/thisandagain/basic.svg?branch=master)](https://travis-ci.org/thisandagain/basic)\n+[![Greenkeeper badge](https://badges.greenkeeper.io/thisandagain/basic.svg)](https://greenkeeper.io/)\n+\n ### Installation\n ```bash\n npm install basic\n@@ -8,10 +11,10 @@\n \n ### Basic Use\n ```javascript\n-var basic   = require('basic'),\n-    http    = require('http');\n+var http = require('http');\n+var basic = require('../../lib/index');\n \n-var auth    = basic(function (user, pass, callback) {\n+var auth = basic(function (user, pass, callback) {\n     if (user === 'let' && pass === 'me in') return callback(null);\n     callback(401);\n });\n",
+					"match": false,
+					"packageHash": "5dfc91c112dd3de4323a8f9b2153a2b8cf1b84c325c7a88c2665803289b11eda",
+					"size": 734,
+					"sourceHash": "0de25f2347592087055c2cae89f77ee61fd2a3fd14d94e817a97a53c0aab21d0",
+					"status": "content"
+				},
+				"lib/basic.js": {
+					"match": false,
+					"packageHash": "2884943210db407bc44627d99efe7dfa06c688c996a80766c6ef79f5452476d0",
+					"size": 413,
+					"status": "missing-in-source"
+				},
+				"lib/index.js": {
+					"diff": "--- published/lib/index.js\n+++ rebuilt/lib/index.js\n@@ -1,17 +1,11 @@\n-/**\n- * HTTP Basic Auth for Node.js\n- *\n- * @package basic\n- * @author Andrew Sliwinski <andrew@diy.org>\n- */\n-\n-/**\n- * Dependencies\n- */\n-var basic   = require('./basic');\n+var parser = require('./parser');\n \n /**\n- * Export\n+ * HTTP Basic Auth middleware provider.\n+ *\n+ * @param   {function}  handler  Function used to evaluate username & password\n+ *\n+ * @return  {function}\n  */\n module.exports = function (handler) {\n     // Default handler method\n@@ -25,12 +19,12 @@\n     return function (req, res, callback) {\n         var header = req.headers.Authorization || req.headers.authorization;\n         if (!header) {\n-            var denied = new Error('access denied')\n-            denied.status = denied.statusCode = 401\n+            var denied = new Error('access denied');\n+            denied.status = denied.statusCode = 401;\n             return callback(denied);\n         }\n         \n-        var auth = basic(header);\n+        var auth = parser(header);\n         handler(auth.username, auth.password, callback);\n     };\n };\n",
+					"match": false,
+					"packageHash": "7720cc479677065da73939b481493fcdf9350da2288a2a408934c83a586c6a68",
+					"size": 819,
+					"sourceHash": "c305990284aeb43f5223b61b6028ac57db0afc06bcbf354af3ff9701b1872c2b",
+					"status": "content"
+				},
+				"makefile": {
+					"diff": "--- published/makefile\n+++ rebuilt/makefile\n@@ -1,5 +1,24 @@\n+ESLINT=./node_modules/.bin/eslint\n+TAP=./node_modules/.bin/tap\n+\n+# ------------------------------------------------------------------------------\n+\n+lint:\n+\t$(ESLINT) ./*.js\n+\t$(ESLINT) ./lib/*.js\n+\t$(ESLINT) ./test/**/*.js\n+\n+unit:\n+\t$(TAP) ./test/unit/*.js\n+\n+functional:\n+\t$(TAP) ./test/functional/*.js\n+\n test:\n-\ttap test/governance/*.js\n-\ttap test/functional/*.js\n+\t@make lint\n+\t@make unit\n+\t@make functional\n+\n+# ------------------------------------------------------------------------------\n \n-.PHONY: test\n\\ No newline at end of file\n+.PHONY: lint unit functional test\n",
+					"match": false,
+					"packageHash": "754fa85c885660124608a1772e54a9dfc665b7e78ba6915cdd15215bbd669e4c",
+					"size": 71,
+					"sourceHash": "2ade9cb855b78d744063329c654831b7f87ac2680fef3f2a824294f4c62c2cc5",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,8 +1,8 @@\n {\n-  \"author\": \"Andrew Sliwinski <andrew@diy.org> (https://diy.org)\",\n+  \"author\": \"Andrew Sliwinski <andrewsliwinski@acm.org>\",\n   \"name\": \"basic\",\n   \"description\": \"HTTP Basic Auth for Node.js\",\n-  \"version\": \"0.0.3\",\n+  \"version\": \"2.0.3\",\n   \"homepage\": \"https://github.com/thisandagain/basic\",\n   \"license\": \"MIT\",\n   \"repository\": {\n@@ -15,12 +15,11 @@\n   },\n   \"dependencies\": {},\n   \"devDependencies\": {\n-    \"codebux\": \"~0.1.2\",\n-    \"jshint-tap-simple\": \"~1.0.2\",\n-    \"tap\": \"~0.3.1\"\n+    \"eslint\": \"^4.19.1\",\n+    \"tap\": \"^11.1.4\"\n   },\n   \"optionalDependencies\": {},\n   \"engines\": {\n-    \"node\": \">=0.8\"\n+    \"node\": \">=4.0\"\n   }\n }\n",
+					"match": false,
+					"packageHash": "fc99c28c98868e313dda919f70bb4eda74f649b4296d6e7e49308868f227ec95",
+					"size": 603,
+					"sourceHash": "91cad05ab654c399085c8260d72dbed1842389b5e1f9a4b3426a0d192ac0d00d",
+					"status": "content"
+				},
+				"test/fixtures/example.js": {
+					"diff": "--- published/test/fixtures/example.js\n+++ rebuilt/test/fixtures/example.js\n@@ -1,15 +1,17 @@\n-var basic   = require('../../lib/index'),\n-    http    = require('http');\n+var http = require('http');\n+var basic = require('../../lib/index');\n \n-\n-var auth    = basic(function (user, pass, callback) {\n+var auth = basic(function (user, pass, callback) {\n     if (user === 'let' && pass === 'me in') return callback(null);\n     callback(401);\n });\n \n http.createServer(function (req, res) {\n     auth(req, res, function (err) {\n-        res.writeHead(err || 200);\n+        var head = {};\n+        if (err) head = {'WWW-Authenticate': 'Basic realm=\"Secure Area\"'};\n+        \n+        res.writeHead(err || 200, head);\n         res.end();\n     });\n-}).listen(8000);\n\\ No newline at end of file\n+}).listen(8000);\n",
+					"match": false,
+					"packageHash": "3c6a9c46eba8226f74fa911b96095af0ee721c9f237fdd64e659270e78e34c8c",
+					"size": 374,
+					"sourceHash": "7db65adec2fb241868dba805a4c6f00d227705fbacabaf4239e55feff094f097",
+					"status": "content"
+				},
+				"test/functional/basic_err.js": {
+					"match": false,
+					"packageHash": "0a2bca70936fe75c9897ecb5cec3d61c2155539cb57593ee047769dac81697fa",
+					"size": 512,
+					"status": "missing-in-source"
+				},
+				"test/functional/basic_ok.js": {
+					"match": false,
+					"packageHash": "f96d41bf4d69f82b37aecc39b8c96f568485327dbf7e6665b2928aca4cd20b60",
+					"size": 507,
+					"status": "missing-in-source"
+				},
+				"test/governance/debt.js": {
+					"match": false,
+					"packageHash": "2f006023209899c22ea999627e26bcc24bb0714a354431234fc273c123967891",
+					"size": 379,
+					"status": "missing-in-source"
+				},
+				"test/governance/lint.js": {
+					"match": false,
+					"packageHash": "7fa687c7644df5b5342fee3039f3daca626aadf47496d654324f373c3d163361",
+					"size": 64,
+					"status": "missing-in-source"
+				},
+				".eslintrc": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/parser.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/functional/err.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/functional/ok.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/basic.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/unit/parser.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 1,
+				"missingInPackage": 6,
+				"missingInSource": 6,
+				"score": 0.05263157894736842,
+				"totalFiles": 19
+			}
+		},
+		"prodDependencies": []
+	}
+]
