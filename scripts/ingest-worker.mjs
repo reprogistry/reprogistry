@@ -9,7 +9,7 @@
  * - `TIMEOUT_MINUTES`: how long one version may take before it is abandoned (default 10)
  * - `DEADLINE_MINUTES`: how long after starting to stop starting new versions (default 150)
  *
- * Each version runs in its own process, with its own empty cache and temporary directories, which are removed when it finishes.
+ * Each version runs in its own process, with its own empty cache, npm cache, and temporary directories, which are removed when it finishes.
  * Each version's outcome is written to `outcomes/<package>/v<version>.json`; versions not started before the deadline have none,
  * so `scripts/ingest-commit.mjs` puts them back on the queue. A version is recorded as timed out, with a skip record, when it starts,
  * so one that is still running when its job stops, or that makes its job die, counts as an attempt.
@@ -98,6 +98,8 @@ function runVersion(task, {
 			detached: true,
 			env: {
 				...process.env,
+				// npm 5 fails ("cb() never called") on a cache newer npms have written to
+				npm_config_cache: path.join(tempDir, 'npm-cache'), // eslint-disable-line camelcase
 				REPRODUCE_CACHE_DIR: cacheDir,
 				TEMP: tempDir,
 				TMP: tempDir,

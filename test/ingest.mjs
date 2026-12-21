@@ -99,12 +99,13 @@ test('runTasks', async (t) => {
 	t.equal(JSON.parse(readFileSync(path.join(outDir, 'skipped/fail/v1.0.0.json'), 'utf8')).reason, 'failed', 'versions not reproduced get skip records');
 	t.notOk(['v1.0.0.json', 'v2.0.0.json'].some((file) => existsSync(path.join(outDir, 'skipped/ok', file))), 'reproduced versions do not');
 
-	/** @type {{ cache: string, outcome: string, tmp: string }[]} */
+	/** @type {{ cache: string, npmCache: string, outcome: string, tmp: string }[]} */
 	const dirs = ['ok@1.0.0', 'ok@2.0.0'].map((spec) => JSON.parse(readFileSync(path.join(outDir, `${spec}.env`), 'utf8')));
 	t.equal(dirs[0].outcome, 'timed out', 'a running version is recorded as timed out, in case its job dies');
 	t.deepEqual(JSON.parse(readFileSync(path.join(outDir, 'outcomes/ok/v1.0.0.json'), 'utf8')), { outcome: 'reproduced' }, 'until it finishes');
 	t.notEqual(dirs[0].cache, dirs[1].cache, 'each version gets its own cache directory, even within a package');
 	t.notEqual(dirs[0].tmp, tmpdir(), 'each version gets its own temporary directory');
+	t.equal(path.dirname(dirs[0].npmCache), dirs[0].tmp, 'and its own npm cache, in it');
 	t.notOk(dirs.some(({ cache, tmp }) => existsSync(path.dirname(cache)) || existsSync(tmp)), 'and both are removed afterwards');
 
 	const late = await runTasks(tasks, {

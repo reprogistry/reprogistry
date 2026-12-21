@@ -11,6 +11,7 @@ const [
 if (name && version && outDir) {
 	writeFileSync(path.join(outDir, `${name}@${version}.env`), JSON.stringify({
 		cache: process.env.REPRODUCE_CACHE_DIR,
+		npmCache: process.env.npm_config_cache,
 		outcome: JSON.parse(readFileSync(path.join(outDir, 'outcomes', name, `v${version}.json`), 'utf8')).outcome,
 		tmp: tmpdir(),
 	}));

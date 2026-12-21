@@ -6,7 +6,8 @@
  */
 
 import { execSync } from 'child_process';
-import { existsSync } from 'fs';
+import { createHash } from 'crypto';
+import { existsSync, readFileSync } from 'fs';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 import {
 	homedir,
@@ -105,6 +106,7 @@ function isNvmAvailable() {
 
 /**
  * Execute a command with a specific Node version using nvm-exec.
+ * `nvm exec` runs one program, not a shell command line, so `command` must be a single command: pass `cwd` in `options` rather than starting with `cd`.
  *
  * @param {string} nodeVersion
  * @param {string} command
@@ -113,8 +115,8 @@ function isNvmAvailable() {
  */
 function execWithNodeVersion(nodeVersion, command, options) {
 	const version = nodeVersion.replace(/^v/, '');
-	// Use nvm exec which handles version switching more reliably
-	const nvmCmd = `source "${NVM_SCRIPT}" && nvm exec ${version} ${command}`;
+	// `--silent`, so the output is only the command's: otherwise nvm prints which node and npm it is running first
+	const nvmCmd = `source "${NVM_SCRIPT}" && nvm exec --silent ${version} ${command}`;
 
 	return String(execSync(nvmCmd, {
 		...EXEC_OPTIONS,
@@ -278,27 +280,42 @@ function npmInstall(dir, options = {}) {
 	// Set NPM_CONFIG_BEFORE env var for transitive npm calls (e.g., prepack scripts)
 	const envWithBefore = { ...process.env, NPM_CONFIG_BEFORE: options.before };
 
-	const fullCmd = `cd "${dir}" && ${cmd}`;
-
 	if (options.nodeVersion && isNvmAvailable()) {
 		try {
-			execWithNodeVersion(options.nodeVersion, fullCmd, { env: envWithBefore });
+			execWithNodeVersion(options.nodeVersion, cmd, { cwd: dir, env: envWithBefore });
 			return;
 		} catch (e) {
 			console.error(`  -> Failed with node ${options.nodeVersion}, falling back to current: ${/** @type {Error} */ (e).message}`);
 		}
 	}
 
-	exec(fullCmd, { env: envWithBefore });
+	exec(cmd, { cwd: dir, env: envWithBefore });
 }
 
 /**
+ * The tarball's file name, from `npm pack`'s output: its last line, after anything the package's `prepack` and `prepare` scripts (and, before npm 7, npm's banners for them) printed.
+ * `--json` would be simpler, but npm 5 ignores it.
+ *
+ * @param {string} output
+ * @returns {string}
+ */
+export function packedFilename(output) {
+	const filename = output.trim().split('\n').pop()?.trim();
+	if (!filename?.endsWith('.tgz')) {
+		throw new Error(`\`npm pack\` printed no tarball name: ${output.slice(-200)}`);
+	}
+	return filename;
+}
+
+/**
+ * Pack the package, writing its tarball into `dir`, and compute the tarball's integrity as npm does.
+ *
  * @param {string} dir
  * @param {{ before?: string, nodeVersion?: string | null }} [options]
- * @returns {{ integrity?: string }}
+ * @returns {{ integrity: string, filename: string }}
  */
 function npmPack(dir, options = {}) {
-	const cmd = `cd "${dir}" && npm pack --dry-run --json`;
+	const cmd = 'npm pack';
 
 	// Set NPM_CONFIG_BEFORE env var for prepack scripts
 	const packEnv = options.before
@@ -309,7 +326,7 @@ function npmPack(dir, options = {}) {
 		console.log(`  -> npm pack using NPM_CONFIG_BEFORE="${options.before}"`);
 	}
 
-	const execOpts = packEnv ? { env: packEnv } : {};
+	const execOpts = { cwd: dir, ...packEnv && { env: packEnv } };
 	let output;
 
 	if (options.nodeVersion && isNvmAvailable()) {
@@ -323,7 +340,11 @@ function npmPack(dir, options = {}) {
 		output = exec(cmd, execOpts);
 	}
 
-	return JSON.parse(output)[0];
+	const filename = packedFilename(output);
+	return {
+		filename,
+		integrity: `sha512-${createHash('sha512').update(readFileSync(pathJoin(dir, filename))).digest('base64')}`,
+	};
 }
 
 /**
