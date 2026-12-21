@@ -1,0 +1,481 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-21T14:56:35.154Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "@digitak/esrun@1.2.11",
+			"name": "@digitak/esrun",
+			"version": "1.2.11",
+			"location": "https://registry.npmjs.org/@digitak/esrun/-/esrun-1.2.11.tgz",
+			"integrity": "sha512-oSP/w6c0F6Pz3YtF3X96gh/vdICJaz1430sKjjnNUBNI/K6q0vDMrO5ZgpuOqG5Np162Vk+jA7Q2YvwZ85C6DQ==",
+			"publishedAt": "2021-11-25T16:54:51.538Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {
+				"@digitak/grubber": "^1.0.2",
+				"anymatch": "^3.1.2",
+				"chokidar": "^3.5.1",
+				"esbuild": "^0.12.4"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/digital-loukoum/esrun.git",
+			"spec": "github:digital-loukoum/esrun#HEAD"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,11 +1,18 @@\n # esrun\n+\n+> **⚠️ DEPRECATION NOTICE**\n+>\n+> This package is being deprecated. We recommend using modern alternatives:\n+>\n+> - **For new projects:** Use [Bun](https://bun.sh/) instead of Node.js when possible. Bun offers exceptional performance, built-in TypeScript support without any configuration, and can run TypeScript files natively. It's a modern JavaScript runtime that eliminates the need for additional build tools or transpilers.\n+>\n+> - **For Node.js backends:** When you specifically need Node.js compatibility, use the official and well-maintained [tsx](https://github.com/esbuild-kit/tsx) package, which provides similar functionality with better maintenance and ecosystem support.\n+\n **esrun** is a \"work out of the box\" library to execute Typescript (as well as modern Javascript with decorators and stuff) without having to use a bundler. This is useful for quick demonstrations or when launching your tests written in Typescript.\n \n This library is a thin wrapper around [esbuild](https://github.com/evanw/esbuild) which compiles Typescript almost instantly.\n \n-The harder work to run typescript is to deal with dependencies. For example, you may need to import other Typescript files, but also libraries written in Javascript and using either the CJS or the ESM format. All these use cases should be considered.\n-\n-**esrun** is able to handle all the annoying stuff and make things work as you would expect.\n+**esrun** properly handles dependencies, handling importing both Typescript and Javascript libraries, and using either the CJS or the ESM format. Things just work as you would expect.\n \n ## Usage\n \n@@ -15,7 +22,7 @@\n \n \n ```shell\n-npm i -g @digitak/esrun\n+npm i -g esrun\n ```\n \n Then you can execute any Typescript file in the same way Node would execute a Javascript file:\n@@ -40,7 +47,7 @@\n Install the library locally with your favorite package manager.\n \n ```shell\n-npm i -D @digitak/esrun\n+npm i -D esrun\n ```\n \n Then you can use it in your `package.json` scripts:\n@@ -65,6 +72,46 @@\n - `/test/main.js`\n \n \n+### CLI parameters syntax\n+\n+There are two kinds of parameters that you can pass to the esrun cli:\n+\n+1. **esrun parameters**, that will impact how to execute your Typescript file,\n+2. and **program parameters**, that will be passed into **process.argv** to the file you want to execute.\n+\n+**esrun parameters** follow the same syntax convention as node, ie:\n+\n+- it must start with a double hyphen \"--\"\n+- then be followed by the name of the parameter\n+- then, if a value is necessary, use an equal symbol \"=\" followed by the value, without space.\n+\n+Example:\n+\n+```\n+esrun --tsconfig=/path/to/tsconfig.json myFileToExecute.ts\n+```\n+\n+All parameters that come **after** the file to execute are **program parameters** and will be sent via `process.argv`.\n+\n+In this example, `\"foo\"` and `\"bar\"` will be sent to `myFileToExecute`:\n+\n+```\n+esrun myFileToExecute.ts foo bar\n+```\n+### Custom tsconfig.json\n+\n+You can pass a custom path to your `tsconfig.json` file from the CLI:\n+\n+```\n+esrun --tsconfig=/custom/path/to/tsconfig.json foo.ts\n+```\n+\n+### Top-level await\n+\n+**Esrun** is compatible with top-level await.\n+\n+To enable top-level await, you need to set the option `\"module\": \"esnext\"` in your tsconfig.json.\n+\n ### Watch mode\n \n You can also execute **esrun** in watch mode.\n@@ -83,7 +130,7 @@\n You may want to watch other files than your code files. For example, if you load data from a configuration file. In this case you can specify a glob (or a list of globs) that have to be watched:\n \n ```shell\n-esrun --watch:src/*.json foo.ts\n+esrun --watch=src/*.json foo.ts\n ```\n \n Then any `json` file in the `src/`folder will re-trigger the run.\n@@ -91,7 +138,15 @@\n You can use several globs separated by a comma (but no space):\n",
+					"match": false,
+					"packageHash": "3e64fbaf30e48645fe54d568042d39acc5124b62a81fa7ea290375455180726f",
+					"size": 5066,
+					"sourceHash": "87f2c63b303d5a7d151f8297a6a6207f90458b7528131573ec58dd8a24200b8e",
+					"status": "content"
+				},
+				"library/bin.d.ts": {
+					"match": false,
+					"packageHash": "43e818adf60173644896298637f47b01d5819b17eda46eaa32d0c7d64724d012",
+					"size": 31,
+					"status": "missing-in-source"
+				},
+				"library/bin.js": {
+					"match": false,
+					"packageHash": "36525156a2697bd0ac6c3f621534df6156c668594eb9231f29bd2bea79b899b2",
+					"size": 736,
+					"status": "missing-in-source"
+				},
+				"library/main.d.ts": {
+					"match": false,
+					"packageHash": "8723fa0ea1cdde8d8863a9838971daa9e3d2c468198c28be1ad4935165dff2f8",
+					"size": 285,
+					"status": "missing-in-source"
+				},
+				"library/main.js": {
+					"match": false,
+					"packageHash": "1fe2fb60a377047fbc79d509a02b2a926cd04f277fd4023eb408a9f71ca45dfc",
+					"size": 495,
+					"status": "missing-in-source"
+				},
+				"library/runners/Runner.d.ts": {
+					"match": false,
+					"packageHash": "96dbac8827956e79cee9d5913cb2a8f2b18f4aa65609ec06d65b015d1a80e5de",
+					"size": 790,
+					"status": "missing-in-source"
+				},
+				"library/runners/Runner.js": {
+					"match": false,
+					"packageHash": "5da434e1c5c009e5faa56ac8ffcda119502d481fbd8b98dd4b93b55ce46b77b3",
+					"size": 3586,
+					"status": "missing-in-source"
+				},
+				"library/runners/Watcher.d.ts": {
+					"match": false,
+					"packageHash": "4f3d2664846e51e600c160aa7392ea3275ebfcc96db28c18f31db9cfa40c9d72",
+					"size": 428,
+					"status": "missing-in-source"
+				},
+				"library/runners/Watcher.js": {
+					"match": false,
+					"packageHash": "48244242c5dc1873b879423febec15577236e34b350ac63a680d201bc510c6bd",
+					"size": 2721,
+					"status": "missing-in-source"
+				},
+				"library/tools/findInputFile.d.ts": {
+					"match": false,
+					"packageHash": "c31684dfac5eacf339ec242c0d86e5f4b7fa19c5d6474fbfe06b497103834cd8",
+					"size": 61,
+					"status": "missing-in-source"
+				},
+				"library/tools/findInputFile.js": {
+					"match": false,
+					"packageHash": "7575566d9be83d57afdd3bba586dc534f5b4687543a4a6039219e2652a1a9a74",
+					"size": 1531,
+					"status": "missing-in-source"
+				},
+				"library/tools/onExit.d.ts": {
+					"match": false,
+					"packageHash": "a90286c529312585c1f973ae5035d0f571badd7d3f32daec1fa71fd4b4db0353",
+					"size": 57,
+					"status": "missing-in-source"
+				},
+				"library/tools/onExit.js": {
+					"match": false,
+					"packageHash": "fbf42d51b8b6475b38256155d940f9b72d7a362715b9a6f346ff49aa25a4a696",
+					"size": 349,
+					"status": "missing-in-source"
+				},
+				"library/tools/resolveDependency.d.ts": {
+					"match": false,
+					"packageHash": "9e3f3bc95466313f258d221b3d450e573a9b0fe9e01f5414b103113d7ae8607b",
+					"size": 81,
+					"status": "missing-in-source"
+				},
+				"library/tools/resolveDependency.js": {
+					"match": false,
+					"packageHash": "cbc94c0d9d5369ef063da34ac7971392351b1157db56d92ab05b9826950e3b20",
+					"size": 174,
+					"status": "missing-in-source"
+				},
+				"library/types/Option.d.ts": {
+					"match": false,
+					"packageHash": "7b39d700c7ae33ea643a00430a63e3b35e5eee206c7f10adb591a71e4db81bf6",
+					"size": 50,
+					"status": "missing-in-source"
+				},
+				"library/types/Option.js": {
+					"match": false,
+					"packageHash": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+					"size": 11,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,24 +1,30 @@\n {\n-\t\"name\": \"@digitak/esrun\",\n-\t\"version\": \"1.2.11\",\n+\t\"name\": \"esrun\",\n+\t\"version\": \"3.2.31\",\n \t\"type\": \"module\",\n \t\"description\": \"Execute directly your Typescript files using Esbuild\",\n-\t\"files\": [\n-\t\t\"library/**/*\"\n-\t],\n-\t\"main\": \"library/main.js\",\n+\t\"main\": \"./index.js\",\n+\t\"exports\": {\n+\t\t\".\": \"./index.js\",\n+\t\t\"./*\": \"./*.js\"\n+\t},\n \t\"bin\": {\n-\t\t\"esrun\": \"library/bin.js\"\n+\t\t\"esrun\": \"./bin.js\"\n \t},\n \t\"scripts\": {\n \t\t\"lint\": \"tsc --noEmit\",\n \t\t\"build\": \"node scripts/build.js\",\n-\t\t\"test\": \"./library/bin.js test --watch coco\",\n-\t\t\"test:run\": \"./library/bin.js test --watch coco\",\n-\t\t\"test:watch\": \"./library/bin.js --watch:test/*.json test --watch coco\",\n-\t\t\"test:inspect\": \"./library/bin.js --inspect test --watch coco\",\n-\t\t\"test:watch:inspect\": \"./library/bin.js --watch --inspect test --watch coco\",\n-\t\t\"test:server\": \"./library/bin.js --watch test/server\"\n+\t\t\"deploy\": \"node scripts/deploy.js\",\n+\t\t\"dev\": \"./package/bin.js --watch test --watch coco\",\n+\t\t\"test\": \"./package/bin.js test --watch coco\",\n+\t\t\"test:tsconfig\": \"./package/bin.js --tsconfig test/tsconfig.json test --watch coco\",\n+\t\t\"test:node-cli\": \"./package/bin.js --node-max-old-space-size=4096 test --watch coco\",\n+\t\t\"test:readline\": \"./package/bin.js test/readline\",\n+\t\t\"test:watch\": \"./package/bin.js --watch=test/*.json test --watch coco\",\n+\t\t\"test:watch:preserve\": \"./package/bin.js --preserveConsole --watch=test/*.json test --watch coco\",\n+\t\t\"test:inspect\": \"./package/bin.js --inspect test --watch coco\",\n+\t\t\"test:watch:inspect\": \"./package/bin.js --watch --inspect test --watch coco\",\n+\t\t\"test:server\": \"./package/bin.js --watch test/server\"\n \t},\n \t\"engines\": {\n \t\t\"node\": \">=14.0\"\n@@ -40,18 +46,17 @@\n \t},\n \t\"homepage\": \"https://github.com/digital-loukoum/esrun#readme\",\n \t\"dependencies\": {\n-\t\t\"@digitak/grubber\": \"^1.0.2\",\n-\t\t\"anymatch\": \"^3.1.2\",\n+\t\t\"@digitak/grubber\": \"^3.1.4\",\n \t\t\"chokidar\": \"^3.5.1\",\n-\t\t\"esbuild\": \"^0.12.4\"\n+\t\t\"esbuild\": \"^0.24.2\"\n \t},\n \t\"devDependencies\": {\n-\t\t\"@digitak/bunker\": \"^3.0.5\",\n+\t\t\"@digitak/bunker\": \"^3.2.1\",\n \t\t\"@types/node\": \"^14.14.20\",\n \t\t\"cute-print\": \"^1.0.4\",\n \t\t\"fartest\": \"^2.1.6\",\n \t\t\"fsevents\": \"^2.3.2\",\n \t\t\"polka\": \"^0.5.2\",\n-\t\t\"typescript\": \"^4.3.2\"\n+\t\t\"typescript\": \"^4.7.0-dev.20220421\"\n \t}\n-}\n+}\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "669d87ceef6024c04dc9d6c228516da73974e55b36c132f13bb69fc256dd73ac",
+					"size": 1419,
+					"sourceHash": "5916d67517eb5ac67faac7ab68ba07915df081f6cad258140b658c621f89967d",
+					"status": "content"
+				},
+				".claude/settings.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/claude.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/npm-publish.yaml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".vscode/settings.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CHANGELOG.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/build.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/deploy.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"scripts/utilities/bumpVersion.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/bin.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/plugins/fileConstants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/runners/Runner.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/runners/Watcher.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/tools/findInputFile.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/tools/importRequire.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/tools/onExit.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/tools/resolveDependency.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/types/CliOption.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/types/Options.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/types/Parameter.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"source/types/SendCodeMode.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/readline.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/readline.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/resolvedAlias/foo.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/Zabu.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/backticksInComments.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/coco.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/dotImport/dotImport.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/dotImport/doubleDotImport/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/dotImport/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/fileConstants.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/ipc/child.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/samples/shebang.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/server/index.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/server/message.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"tsconfig.json": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 2,
+				"matchingFiles": 1,
+				"missingInPackage": 38,
+				"missingInSource": 16,
+				"score": 0.017543859649122806,
+				"totalFiles": 57
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@digitak/grubber",
+				"version": "3.1.4"
+			},
+			{
+				"name": "@esbuild/aix-ppc64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/android-arm",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/android-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/android-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/darwin-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/darwin-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/freebsd-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/freebsd-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-arm",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-ia32",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-loong64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-mips64el",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-ppc64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-riscv64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-s390x",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/linux-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/netbsd-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/netbsd-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/openbsd-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/openbsd-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/sunos-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/win32-arm64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/win32-ia32",
+				"version": "0.24.2"
+			},
+			{
+				"name": "@esbuild/win32-x64",
+				"version": "0.24.2"
+			},
+			{
+				"name": "anymatch",
+				"version": "3.1.3"
+			},
+			{
+				"name": "binary-extensions",
+				"version": "2.3.0"
+			},
+			{
+				"name": "braces",
+				"version": "3.0.3"
+			},
+			{
+				"name": "chokidar",
+				"version": "3.6.0"
+			},
+			{
+				"name": "esbuild",
+				"version": "0.24.2"
+			},
+			{
+				"name": "fill-range",
+				"version": "7.1.1"
+			},
+			{
+				"name": "fsevents",
+				"version": "2.3.3"
+			},
+			{
+				"name": "glob-parent",
+				"version": "5.1.2"
+			},
+			{
+				"name": "is-binary-path",
+				"version": "2.1.0"
+			},
+			{
+				"name": "is-extglob",
+				"version": "2.1.1"
+			},
+			{
+				"name": "is-glob",
+				"version": "4.0.3"
+			},
+			{
+				"name": "is-number",
+				"version": "7.0.0"
+			},
+			{
+				"name": "normalize-path",
+				"version": "3.0.0"
+			},
+			{
+				"name": "picomatch",
+				"version": "2.3.2"
+			},
+			{
+				"name": "readdirp",
+				"version": "3.6.0"
+			},
+			{
+				"name": "to-regex-range",
+				"version": "5.0.1"
+			}
+		]
+	}
+]
