@@ -23,6 +23,7 @@ import {
 	gte,
 } from 'semver';
 
+import { cloneWithFallback } from './repo-fallback.mjs';
 import REPRODUCE_VERSION from './reproduce-version.mjs';
 
 // npm >= 5.0.0 supports --before flag for time-based dependency resolution
@@ -62,6 +63,30 @@ async function rewriteWorkspaceDeps(packageDir) {
 		await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
 	}
 }
+
+/**
+ * Remove a dependency from package.json, of every type.
+ *
+ * @param {string} packageDir - Directory containing package.json
+ * @param {string} depName - Name of the dependency to remove
+ */
+async function removeDep(packageDir, depName) {
+	const pkgPath = pathJoin(packageDir, 'package.json');
+	const pkgJson = JSON.parse(await readFile(pkgPath, 'utf8'));
+
+	for (const depType of depTypes) {
+		if (pkgJson[depType]) {
+			delete pkgJson[depType][depName];
+		}
+	}
+
+	await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
+}
+
+/** npm's error for a dependency with no published version matching its range; captures the dependency's name, scoped or not. */
+const NO_MATCHING_VERSION = /No matching version found for (?<depName>@?[^@\s]+)@/;
+/** How many such dependencies to remove before giving up on an install. */
+const MAX_REMOVED_DEPS = 5;
 
 // Minimum Node.js version that can be installed via nvm in GitHub Actions
 const MIN_NODE_VERSION = '0.8.0';
@@ -259,7 +284,7 @@ function getNpmVersion(nodeVersion) {
  * @param {string} dir
  * @param {{ before?: string, nodeVersion?: string | null, npmVersion?: string }} [options]
  */
-function npmInstall(dir, options = {}) {
+async function npmInstall(dir, options = {}) {
 	let cmd = 'npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps --force';
 
 	if (!options.before) {
@@ -280,16 +305,32 @@ function npmInstall(dir, options = {}) {
 	// Set NPM_CONFIG_BEFORE env var for transitive npm calls (e.g., prepack scripts)
 	const envWithBefore = { ...process.env, NPM_CONFIG_BEFORE: options.before };
 
-	if (options.nodeVersion && isNvmAvailable()) {
+	const install = () => {
+		if (options.nodeVersion && isNvmAvailable()) {
+			try {
+				execWithNodeVersion(options.nodeVersion, cmd, { cwd: dir, env: envWithBefore });
+				return;
+			} catch (e) {
+				console.error(`  -> Failed with node ${options.nodeVersion}, falling back to current: ${/** @type {Error} */ (e).message}`);
+			}
+		}
+		exec(cmd, { cwd: dir, env: envWithBefore });
+	};
+
+	for (let removed = 0; ; removed += 1) { // eslint-disable-line no-restricted-syntax
 		try {
-			execWithNodeVersion(options.nodeVersion, cmd, { cwd: dir, env: envWithBefore });
+			install();
 			return;
 		} catch (e) {
-			console.error(`  -> Failed with node ${options.nodeVersion}, falling back to current: ${/** @type {Error} */ (e).message}`);
+			const { stderr, stdout } = /** @type {Error & { stderr?: Buffer, stdout?: Buffer }} */ (e);
+			const depName = removed < MAX_REMOVED_DEPS ? `${stderr ?? ''}${stdout ?? ''}`.match(NO_MATCHING_VERSION)?.groups?.depName : undefined;
+			if (!depName) {
+				throw e;
+			}
+			console.log(`  -> Removing dependency with no matching published version: ${depName}`);
+			await removeDep(dir, depName); // eslint-disable-line no-await-in-loop
 		}
 	}
-
-	exec(cmd, { cwd: dir, env: envWithBefore });
 }
 
 /**
@@ -348,12 +389,19 @@ function npmPack(dir, options = {}) {
 }
 
 /**
+ * @typedef {Object} BuiltSource
+ * @property {string} packageDir - the package's directory in the cloned source, with its dependencies installed as of its publish time
+ * @property {string} tarball - the tarball packed from it
+ */
+
+/**
  * @typedef {Object} ReproduceOptions
  * @property {Record<string, unknown>} [cache]
  * @property {string} [cacheDir]
  * @property {string} [cacheFile]
  * @property {string} [strategy]
  * @property {boolean} [force]
+ * @property {(built: BuiltSource) => void} [onBuilt] - called once the source is built, so the build can be compared without building it again; it is left in `cacheDir`
  */
 
 /**
@@ -480,7 +528,7 @@ export default async function reproduce(spec, opts) {
 
 		const source = `github:${location}#${ref}${repoPath}`;
 
-		/** @type {{ integrity?: string }} */
+		/** @type {{ integrity?: string, filename?: string }} */
 		let packed = {};
 		const repoCacheDir = pathJoin(mergedOpts.cacheDir, mani.name.replace('/', '__'));
 
@@ -525,7 +573,7 @@ export default async function reproduce(spec, opts) {
 		} else {
 			try {
 				if (!existsSync(repoCacheDir)) {
-					exec(`git clone --depth 1 "https://github.com/${location}.git" "${repoCacheDir}" 2>/dev/null`);
+					await cloneWithFallback(`https://github.com/${location}.git`, repoCacheDir, mani.name);
 				}
 
 				exec(`cd "${repoCacheDir}" && git fetch --depth 1 origin "${ref}" 2>/dev/null || git fetch origin 2>/dev/null || true`);
@@ -534,7 +582,7 @@ export default async function reproduce(spec, opts) {
 				const packageDir = effectiveDirectory ? pathJoin(repoCacheDir, effectiveDirectory) : repoCacheDir;
 
 				await rewriteWorkspaceDeps(packageDir);
-				npmInstall(packageDir, {
+				await npmInstall(packageDir, {
 					before: publishTime,
 					nodeVersion: installedNodeVersion,
 					npmVersion,
@@ -544,6 +592,9 @@ export default async function reproduce(spec, opts) {
 					nodeVersion: installedNodeVersion,
 					before: publishTime,
 				});
+				if (packed?.integrity && packed.filename) {
+					mergedOpts.onBuilt?.({ packageDir, tarball: pathJoin(packageDir, packed.filename) });
+				}
 			} catch (e) {
 				// the result is still recorded, with no source integrity, so a build that never succeeds shows as not reproduced; `isProcessed` retries it until then
 				console.error(`  -> Reproduce error: ${/** @type {Error} */ (e).message}`);

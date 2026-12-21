@@ -14,97 +14,8 @@ import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 
 import { compareDirectories, filterNonMatching } from './compare.mjs';
-
-const depTypes = [
-	'dependencies',
-	'devDependencies',
-	'peerDependencies',
-	'optionalDependencies',
-];
-
-/**
- * Rewrite workspace: protocol dependencies to use * instead.
- * This allows npm to install monorepo packages that use yarn/pnpm workspaces.
- *
- * @param {string} packageDir - Directory containing package.json
- */
-async function rewriteWorkspaceDeps(packageDir) {
-	const pkgPath = path.join(packageDir, 'package.json');
-	const pkgJson = JSON.parse(await readFile(pkgPath, 'utf8'));
-	let modified = false;
-
-	for (const depType of depTypes) {
-		const deps = pkgJson[depType];
-		if (deps) {
-			for (const [name, version] of Object.entries(deps)) {
-				if (typeof version === 'string' && version.startsWith('workspace:')) {
-					deps[name] = '*';
-					modified = true;
-				}
-			}
-		}
-	}
-
-	if (modified) {
-		await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
-	}
-}
-
-/**
- * Remove a dependency from package.json (checks all dep types).
- *
- * @param {string} packageDir - Directory containing package.json
- * @param {string} depName - Name of the dependency to remove
- */
-async function removeDep(packageDir, depName) {
-	const pkgPath = path.join(packageDir, 'package.json');
-	const pkgJson = JSON.parse(await readFile(pkgPath, 'utf8'));
-
-	for (const depType of depTypes) {
-		if (pkgJson[depType] && pkgJson[depType][depName]) {
-			delete pkgJson[depType][depName];
-		}
-	}
-
-	await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
-}
-
-/**
- * Install dependencies with retry logic for missing packages.
- * If a dep fails with ETARGET (unpublished), remove it and retry.
- *
- * @param {string} packageDir - Directory containing package.json
- * @param {number} maxRetries - Maximum number of retries
- */
-async function installWithRetry(packageDir, maxRetries = 5) {
-	const installCmd = `cd "${packageDir}" && npm install --ignore-scripts --legacy-peer-deps --force`;
-
-	for (let attempt = 0; attempt <= maxRetries; attempt++) {
-		try {
-			execSync(installCmd, { stdio: 'pipe' });
-			return; // Success
-		} catch (err) {
-			const stderr = /** @type {Error & { stderr?: Buffer }} */ (err).stderr?.toString() || '';
-			const stdout = /** @type {Error & { stdout?: Buffer }} */ (err).stdout?.toString() || '';
-			const output = stderr + stdout;
-
-			// Check for ETARGET/notarget error with a specific package
-			const match = output.match(/No matching version found for (?<pkgSpec>[^\s@]+@[^\s]+)/);
-			if (match?.groups && attempt < maxRetries) {
-				const failedDep = match.groups.pkgSpec.split('@')[0];
-				console.log(`  -> Removing unpublished dep: ${failedDep}`);
-				await removeDep(packageDir, failedDep); // eslint-disable-line no-await-in-loop
-				continue; // eslint-disable-line no-continue, no-restricted-syntax
-			}
-
-			throw err; // Re-throw if not ETARGET or max retries reached
-		}
-	}
-}
-
 import COMPARISON_HASH from './comparison-hash.mjs';
 import reproduce from './reproduce.mjs';
-import { cloneWithFallback, parseSourceLocation } from './repo-fallback.mjs';
 
 /**
  * @typedef {{ name: string, version: string }} DepInfo
@@ -237,6 +148,8 @@ async function saveDeps(deps, depsPath) {
  * @typedef {{ comparison: ComparisonResult, prodDependencies: DepInfo[] }} ComparisonWithDeps
  */
 
+/** @typedef {import('./reproduce.mjs').BuiltSource} BuiltSource */
+
 /**
  * Download a file from a URL to a local path.
  *
@@ -266,74 +179,31 @@ async function extractTarball(tarballPath, destDir) {
 }
 
 /**
- * Perform file-level comparison between published and rebuilt packages.
- * Also extracts production dependencies from the generated lockfile.
+ * Compare the published package's files with those of the tarball `reproduce` built, file by file,
+ * and list the production dependencies its install resolved, as of the version's publish time.
  *
  * @param {ReproduceResult} result - Reproduce result
+ * @param {BuiltSource} built - the source `reproduce` built
  * @param {string} depsPath - file to save the production dependencies to, as soon as they are known
  * @returns {Promise<ComparisonWithDeps>} Comparison result with dependencies
  * @throws {Error} If comparison fails
  */
-async function performComparison(result, depsPath) {
+async function performComparison(result, built, depsPath) {
 	const tempDir = await mkdtemp(path.join(tmpdir(), 'reproduce-compare-'));
 	const publishedDir = path.join(tempDir, 'published');
 	const rebuiltDir = path.join(tempDir, 'rebuilt');
 	const publishedTarball = path.join(tempDir, 'published.tgz');
-	const sourceDir = path.join(tempDir, 'source');
 
 	try {
-
-		// Download published tarball from npm
-		await downloadFile(result.package.location, publishedTarball);
-
-		// Extract the git ref and repo URL from the source spec (e.g., "github:ljharb/qs#abc123")
-		const sourceSpec = result.source.spec;
-		const refMatch = sourceSpec.match(/#(?<ref>[^:]+)(?::path:.*)?$/);
-		const gitRef = refMatch?.groups?.ref ?? 'HEAD';
-
-		// Parse source location to get clone URL and subdirectory
-		const { cloneUrl, subdir } = parseSourceLocation(result.source.location);
-		const packageDir = subdir ? path.join(sourceDir, subdir) : sourceDir;
-
-		// Clone the repo with fallback to alternative URLs if primary fails
-		await cloneWithFallback(cloneUrl, sourceDir, result.package.name);
-
-		/*
-		 * Fetch and checkout the specific commit or tag
-		 * For tags, we need to fetch them explicitly since shallow clones don't include tags
-		 */
-		execSync(`cd "${sourceDir}" && git fetch --depth 1 origin tag "${gitRef}" 2>/dev/null || git fetch --depth 1 origin "${gitRef}" 2>/dev/null || git fetch origin "${gitRef}" 2>/dev/null || git fetch --tags --unshallow origin 2>/dev/null || true`, { stdio: 'pipe' });
-		execSync(`cd "${sourceDir}" && git checkout "${gitRef}" 2>/dev/null || git checkout "tags/${gitRef}" 2>/dev/null || git checkout FETCH_HEAD`, { stdio: 'pipe' });
-
-		/*
-		 * Install dependencies and run npm pack with node_modules/.bin in PATH
-		 * This is needed because prepack scripts may use local binaries
-		 * For monorepos, run in the package subdirectory
-		 * Use --ignore-scripts to avoid postinstall failures from old native deps
-		 * Use --force to ignore platform checks (e.g., darwin-only packages on linux)
-		 */
-		await rewriteWorkspaceDeps(packageDir);
-		await installWithRetry(packageDir);
-
-		// Extract production dependencies from the generated lockfile
-		const prodDependencies = await getProdDeps(packageDir);
+		const prodDependencies = await getProdDeps(built.packageDir);
 
 		// Save deps immediately so they're captured even if comparison fails later
 		await saveDeps(prodDependencies, depsPath);
 
-		const packOutput = execSync(
-			`cd "${packageDir}" && npm pack --pack-destination "${tempDir}"`,
-			{ env: { ...process.env, PATH: `${packageDir}/node_modules/.bin:${process.env.PATH}` }, stdio: 'pipe' },
-		);
-		const tarballName = packOutput.toString().trim().split('\n').pop();
-		if (!tarballName) {
-			throw new Error('npm pack produced no output');
-		}
-		const rebuiltTarballPath = path.join(tempDir, tarballName);
+		await downloadFile(result.package.location, publishedTarball);
 
-		// Extract both tarballs
 		await extractTarball(publishedTarball, publishedDir);
-		await extractTarball(rebuiltTarballPath, rebuiltDir);
+		await extractTarball(built.tarball, rebuiltDir);
 
 		// Compare directories
 		const comparison = await compareDirectories(publishedDir, rebuiltDir);
@@ -371,7 +241,14 @@ export const NO_NPM_EXIT_CODE = 67;
  */
 export default async function processVersion(name, version, outDir) {
 	console.log(`Reproducing ${name}@${version}...`);
-	const result = await reproduce(`${name}@${version}`);
+	/** @type {BuiltSource | undefined} */
+	let built;
+	const result = await reproduce(`${name}@${version}`, {
+		force: true,
+		onBuilt(b) {
+			built = b;
+		},
+	});
 	if (!result) {
 		console.log('  -> No source tracking available');
 		return 'no-source';
@@ -380,11 +257,11 @@ export default async function processVersion(name, version, outDir) {
 	/** @type {ComparisonWithDeps | null} */
 	let comparisonWithDeps = null;
 	try {
-		if (result.unsupported) {
-			throw new Error(result.unsupported);
+		if (!built) {
+			throw new Error(result.unsupported ?? 'the source was not built');
 		}
 		console.log(`Comparing ${name}@${version}...`);
-		comparisonWithDeps = await performComparison(result, path.join(outDir, 'deps', name, `v${version}.json`));
+		comparisonWithDeps = await performComparison(result, built, path.join(outDir, 'deps', name, `v${version}.json`));
 		console.log(`  -> Score: ${Math.round((comparisonWithDeps.comparison.summary?.score ?? 0) * 100)}%`);
 		if (comparisonWithDeps.prodDependencies.length > 0) {
 			console.log(`  -> Found ${comparisonWithDeps.prodDependencies.length} production dependencies`);

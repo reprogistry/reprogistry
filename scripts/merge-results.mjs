@@ -9,13 +9,15 @@ import { compare as semverCompare } from 'semver';
 /** @typedef {{ reproduceVersion: string, timestamp: string, diff?: { summary?: object }, source?: { integrity?: string | null } }} MergeableResult */
 
 /**
- * How complete a result is: whether its source was built (no `source.integrity` of `null`), then whether it has comparison data.
+ * How complete a result is: whether its source was built (no `source.integrity` of `null`), then whether it has comparison data of that build.
+ * Older results could have comparison data from a separate build even when this one failed, so that only counts for a built source.
  *
  * @param {MergeableResult} result
  * @returns {[boolean, boolean]}
  */
 function completeness(result) {
-	return [result.source?.integrity !== null, !!result.diff?.summary];
+	const built = result.source?.integrity !== null;
+	return [built, built && !!result.diff?.summary];
 }
 
 /**
