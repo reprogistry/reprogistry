@@ -1,0 +1,1254 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-21T16:09:51.175Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:8.1.0",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "mercurius@8.11.2",
+			"name": "mercurius",
+			"version": "8.11.2",
+			"location": "https://registry.npmjs.org/mercurius/-/mercurius-8.11.2.tgz",
+			"integrity": "sha512-n8xSfEDcuQBFiVdL1ScXUxM1iKTxN3eVkVvK8+nF4eGguEnJPAXq/+dJrFalrhoLQ7xAZJ7qKwWeQlDzdVHDhQ==",
+			"publishedAt": "2021-12-01T18:36:25.431Z",
+			"publishedWith": {
+				"node": "16.12.0",
+				"npm": "8.1.0"
+			},
+			"dependencies": {
+				"ws": "^8.2.2",
+				"p-map": "^4.0.0",
+				"undici": "^4.8.0",
+				"graphql": "^15.5.1",
+				"tiny-lru": "^7.0.6",
+				"events.on": "^1.0.1",
+				"mqemitter": "^4.4.1",
+				"graphql-jit": "^0.7.0",
+				"fastify-error": "^0.3.1",
+				"fastify-plugin": "^3.0.0",
+				"fastify-static": "^4.2.2",
+				"readable-stream": "^3.6.0",
+				"fastify-websocket": "^4.0.0",
+				"secure-json-parse": "^2.4.0",
+				"single-user-cache": "^0.6.0",
+				"promise.allsettled": "^1.0.4",
+				"safe-stable-stringify": "^2.3.0",
+				"@types/isomorphic-form-data": "^2.0.0"
+			}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/mercurius-js/mercurius.git",
+			"spec": "github:mercurius-js/mercurius#c754bbdf4527a3020f1fecc8a9a73a8021737f19"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".github/dependabot.yml": {
+					"diff": "--- published/.github/dependabot.yml\n+++ rebuilt/.github/dependabot.yml\n@@ -1,16 +1,15 @@\n version: 2\n updates:\n-- package-ecosystem: github-actions\n-  directory: \"/\"\n-  ignore:\n-    - dependency-name: \"actions/*\"\n-      update-types:\n-        [\"version-update:semver-minor\", \"version-update:semver-patch\"]\n-  schedule:\n-    interval: daily\n-  open-pull-requests-limit: 10\n-- package-ecosystem: npm\n-  directory: \"/\"\n-  schedule:\n-    interval: daily\n-  open-pull-requests-limit: 10\n+  - package-ecosystem: \"github-actions\"\n+    directory: \"/\"\n+    schedule:\n+      interval: \"monthly\"\n+    open-pull-requests-limit: 10\n+\n+  - package-ecosystem: \"npm\"\n+    directory: \"/\"\n+    schedule:\n+      interval: \"weekly\"\n+    open-pull-requests-limit: 10\n+    ignore:\n+      - dependency-name: \"undici\"\n",
+					"match": false,
+					"packageHash": "7f84200004bfa6d29c3a222b1f7d5ffc92181fa391bc89893c50c821f9bf1d3f",
+					"size": 377,
+					"sourceHash": "b29cc042de2162b78adb2a38635ba8c8dc2d22d0f15e915ef7fd230e7a1cd630",
+					"status": "content"
+				},
+				".github/tests_checker.yml": {
+					"match": false,
+					"packageHash": "c3918ccd91632080254a4e435ce47ec0be8815102f6e44dd3ed91544e3918a89",
+					"size": 175,
+					"status": "missing-in-source"
+				},
+				".github/workflows/ci.yml": {
+					"diff": "--- published/.github/workflows/ci.yml\n+++ rebuilt/.github/workflows/ci.yml\n@@ -1,26 +1,44 @@\n name: CI workflow\n-on: [push, pull_request]\n+on:\n+  pull_request:\n+  push:\n+    branches: [master]\n+concurrency:\n+  group: ci-${{ github.ref }}\n+  cancel-in-progress: true\n jobs:\n   test:\n+    name: test (node ${{ matrix.node-version }}, ${{ matrix.os }}, graphql ${{ matrix.graphql-version }})\n     runs-on: ${{ matrix.os }}\n     strategy:\n+      fail-fast: false\n       matrix:\n-        node-version: [12.x, 14.x, 16.x]\n+        node-version: [20, 22, 24, 26]\n         os: [ubuntu-latest, windows-latest, macOS-latest]\n+        graphql-version: [16, 17]\n+        exclude:\n+          # GraphQL 17 does not support Node.js 20\n+          - node-version: 20\n+            graphql-version: 17\n     steps:\n-      - uses: actions/checkout@v2\n+      - uses: actions/checkout@v7\n       - name: Use Node.js ${{ matrix.node-version }}\n-        uses: actions/setup-node@v2\n+        uses: actions/setup-node@v7.1.0\n         with:\n           node-version: ${{ matrix.node-version }}\n       - name: Install Dependencies\n         run: npm install --ignore-scripts\n+      - name: Install graphql@${{ matrix.graphql-version }}\n+        run: npm install graphql@${{ matrix.graphql-version }} --ignore-scripts --no-save\n       - name: Test\n-        run: npm test\n+        run: npm run test\n   automerge:\n     needs: test\n     runs-on: ubuntu-latest\n+    permissions:\n+      pull-requests: write\n+      contents: write\n     steps:\n-      - uses: fastify/github-action-merge-dependabot@v2.7.0\n+      - uses: fastify/github-action-merge-dependabot@v3\n         with:\n           github-token: ${{secrets.GITHUB_TOKEN}}\n",
+					"match": false,
+					"packageHash": "2d87af734f9712597bd4d12054584b627e2e3c700a32964226466019a9b991ca",
+					"size": 722,
+					"sourceHash": "1f5f5ffd2f250fd5f473321b13f97a925922f9165ff68ef7515b9b2a85f4978c",
+					"status": "content"
+				},
+				".taprc": {
+					"match": false,
+					"packageHash": "fbfd0fba9052cae648ba5eb32f5a0e57e74ea66e856869b12fc9fbd0cd2eb3bd",
+					"size": 60,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,6 +1,6 @@\n MIT License\n \n-Copyright (c) 2018-2020 Matteo Collina and contributors\n+Copyright (c) 2018-present Matteo Collina and contributors\n \n Permission is hereby granted, free of charge, to any person obtaining a copy\n of this software and associated documentation files (the \"Software\"), to deal\n",
+					"match": false,
+					"packageHash": "bf0c9bed499610d22eab8eccf13c93462f0452d0798c6b42962eb12ce9ab99c3",
+					"size": 1093,
+					"sourceHash": "885421df051ffc7e03e01393ec835716014e1c3c5733e4b01ac5c5f07c089644",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,9 +1,11 @@\n-\n-![Mercurius Logo](https://github.com/mercurius-js/graphics/blob/main/mercurius-horizontal.svg)\n+![Mercurius Logo](https://raw.githubusercontent.com/mercurius-js/graphics/main/mercurius-horizontal.svg)\n \n # mercurius\n \n-![CI workflow](https://github.com/mercurius-js/mercurius/workflows/CI%20workflow/badge.svg)\n+[![CI workflow](https://github.com/mercurius-js/mercurius/actions/workflows/ci.yml/badge.svg)](https://github.com/mercurius-js/mercurius/actions/workflows/ci.yml)\n+[![NPM version](https://img.shields.io/npm/v/mercurius.svg?style=flat)](https://www.npmjs.com/package/mercurius)\n+[![NPM downloads](https://img.shields.io/npm/dm/mercurius.svg?style=flat)](https://www.npmjs.com/package/mercurius)\n+[![neostandard javascript style](https://img.shields.io/badge/code_style-neostandard-brightgreen?style=flat)](https://github.com/neostandard/neostandard)\n \n Mercurius is a [**GraphQL**](https://graphql.org/) adapter for [**Fastify**](https://www.fastify.io)\n \n@@ -13,9 +15,8 @@\n - Automatic loader integration to avoid 1 + N queries.\n - Just-In-Time compiler via [graphql-jit](http://npm.im/graphql-jit).\n - Subscriptions.\n-- Federation support.\n-- Federated subscriptions support.\n-- Gateway implementation, including Subscriptions.\n+- Federation support via [@mercuriusjs/federation](https://github.com/mercurius-js/mercurius-federation), including Subscriptions.\n+- Gateway implementation via [@mercuriusjs/gateway](https://github.com/mercurius-js/mercurius-gateway), including Subscriptions.\n - Batched query support.\n - Customisable persisted queries.\n \n@@ -34,10 +35,13 @@\n - [Batched Queries](docs/batched-queries.md)\n - [Persisted Queries](docs/persisted-queries.md)\n - [TypeScript Usage](/docs/typescript.md)\n+- [HTTP](/docs/http.md)\n+- [GraphQL over WebSocket](/docs/graphql-over-websocket.md)\n - [Integrations](docs/integrations/)\n - [Related Plugins](docs/plugins.md)\n-- [Protocol Extensions](/docs/protocol-extension.md)\n+- [Security - CSRF Prevention](docs/security/csrf-prevention.md)\n - [Faq](/docs/faq.md)\n+- [Contributing](#contributing)\n - [Acknowledgements](#acknowledgements)\n - [License](#license)\n \n@@ -83,18 +87,27 @@\n   return reply.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n ```\n \n ## Examples\n \n Check [GitHub repo](https://github.com/mercurius-js/mercurius/tree/master/examples) for more examples.\n \n+## Contributing\n+\n+Mercurius is an **OPEN Open Source Project**. This means that:\n+\n+> Individuals making significant and valuable contributions are given commit-access to the project to contribute as they see fit. This project is more like an open wiki than a standard guarded open source project.\n+\n+See the [CONTRIBUTING.md](https://github.com/mercurius-js/mercurius/blob/master/CONTRIBUTING.md) file for more details.\n+\n ## Acknowledgements\n \n The project is kindly sponsored by:\n \n-- [NearForm](https://www.nearform.com) for [Matteo](https://github.com/mcollina)'s time in maintaining this module.\n+- [NearForm](https://www.nearform.com)\n+- [Platformatic](https://platformatic.dev)\n \n The Mercurius name was gracefully donated by [Marco Castelluccio](https://github.com/marco-c).\n The usage of that library was described in https://hacks.mozilla.org/2015/12/web-push-notifications-from-irssi/, and\n",
+					"match": false,
+					"packageHash": "dfdf87b73dce9c5becc00a0c1809a69c981e81817dd5173a2bb10c0809bf99a1",
+					"size": 2566,
+					"sourceHash": "10e1ac55fc618cff6e15cc8a83a81b01dd9d8cb1ee6abb55c1aca929ce1f80ef",
+					"status": "content"
+				},
+				"bench/gateway-service-1.js": {
+					"diff": "--- published/bench/gateway-service-1.js\n+++ rebuilt/bench/gateway-service-1.js\n@@ -58,4 +58,4 @@\n   jit: 1\n })\n \n-app.listen(3001)\n+app.listen({ port: 3001 })\n",
+					"match": false,
+					"packageHash": "247acc8d6204ef5c18cb7f4c127193c73281be36cf4e86a2db80d5efb89a52da",
+					"size": 813,
+					"sourceHash": "f4d65dc5b73dc02fbaa58e015e4f1e84c17aceef1f2d9e546885107ab748262c",
+					"status": "content"
+				},
+				"bench/gateway-service-2.js": {
+					"diff": "--- published/bench/gateway-service-2.js\n+++ rebuilt/bench/gateway-service-2.js\n@@ -88,4 +88,4 @@\n   jit: 1\n })\n \n-app.listen(3002)\n+app.listen({ port: 3002 })\n",
+					"match": false,
+					"packageHash": "3c0bb2ebd7c9f1c9d624c18fe159d1450f2bec5e8fd395fda79a247d0567b004",
+					"size": 1534,
+					"sourceHash": "677a06ea03db7fa9297088c4c20e1bd0e6c90911c88cd659fb8954d77d4819be",
+					"status": "content"
+				},
+				"bench/gateway.js": {
+					"diff": "--- published/bench/gateway.js\n+++ rebuilt/bench/gateway.js\n@@ -19,4 +19,4 @@\n   jit: 1\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "6174253a324dbc6236558b771e6a66434d5ff268df5bd285e364370020c6d105",
+					"size": 357,
+					"sourceHash": "74ee27c201ef761842bef82c2b7f0257b8fb9fd2a5b81d7d8d47ba62f0f4ed9f",
+					"status": "content"
+				},
+				"bench/standalone.js": {
+					"diff": "--- published/bench/standalone.js\n+++ rebuilt/bench/standalone.js\n@@ -13,4 +13,4 @@\n   jit: 1\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "c3be1bef28a049d73a880d2208f2a9f1e60fff9e3934a14d167939204661c0c9",
+					"size": 263,
+					"sourceHash": "ade830f4ee562a4a4db8c382ff50eee568b7b7ada1901d82a60e0e874f93ffd2",
+					"status": "content"
+				},
+				"docs/api/options.md": {
+					"diff": "--- published/docs/api/options.md\n+++ rebuilt/docs/api/options.md\n@@ -34,14 +34,44 @@\n - `loaders`: Object. See [defineLoaders](#appgraphqlextendschemaschema-appgraphqldefineresolversresolvers-and-appgraphqldefineloadersloaders) for more\n   details.\n - `schemaTransforms`: Array of schema-transformation functions. Accept a schema as an argument and return a schema.\n-- `graphiql`: boolean | string. Serve\n+- `graphql`: Object. Override options for graphql function that Mercurius utilizes.\n+  - `parseOptions`: Object. [GraphQL's parse function options](https://github.com/graphql/graphql-js/blob/main/src/language/parser.ts)\n+  - `validateOptions`: Object. [GraphQL's validate function options](https://github.com/graphql/graphql-js/blob/main/src/validation/validate.ts)\n+- `graphiql`: boolean | string | Object. Serve\n   [GraphiQL](https://www.npmjs.com/package/graphiql) on `/graphiql` if `true` or `'graphiql'`. Leave empty or `false` to disable.\n   _only applies if `onlyPersisted` option is not `true`_\n+  \n+  An object can be passed in the config to allow the injection of external graphiql plugins exported in `umd` format.\n+  - enabled: boolean, default `true`. Enable disable the graphiql extension\n+  - plugins: Array\n+    - `name`: string. The name of the plugin, it should be the same exported in the `umd`\n+    - `props`: Object | undefined. The props to be passed to the plugin\n+    - `umdUrl`: string. The urls of the plugin, it's downloaded at runtime. (eg. https://unpkg.com/myplugin/....)\n+    - `fetcherWrapper`: string. A function name exported by the plugin to read/enrich the fetch response\n+\n+  Check the [`example folder`](https://github.com/mercurius-js/mercurius/tree/master/examples) for detailed usage or this [document](/examples/graphiql-plugin/README.md) for a detailed explanation on how to build a plugin.\n \n   **Note**: If `routes` is false, this option does not have effects.\n \n-- `jit`: Integer. The minimum number of execution a query needs to be\n-  executed before being jit'ed.\n+- `jit`: Integer | Object. Configure GraphQL JIT compilation.\n+  - `number`: The minimum number of executions a query needs before being jit'ed synchronously on the triggering request.\n+  - `object`: Enable adaptive background compilation. Supported keys:\n+    - `minCount`: Minimum hit count before a cached query is queued for background compilation. Default: `3`.\n+    - `eluThreshold`: Compile only when Node.js event loop utilization is below this threshold (`0`-`1`). Default: `0.8`.\n+    - `maxCompilePerTick`: Maximum number of queued queries to compile in one tick. Default: `1`.\n+    - `maxQueueSize`: Maximum queued compilation candidates. Least-popular entries are dropped first when full. Default: `100`.\n+  - Default: `0`, jit is disabled.\n+  - Executions are counted per query document. Once a document reaches the threshold, each operation in it is compiled separately, the first time a request selects it.\n+  - An operation whose variables use a built-in scalar (`ID`, `String`, `Int`, `Float`, `Boolean`) or an enum whose `parseValue` was replaced, for example through `resolvers`, is never compiled, as graphql-jit would ignore the replacement. It always runs through graphql-js.\n+  - _jit can't be used together with `defer: true`_\n+- `defer`: boolean. Enable support for the `@defer` directive (incremental delivery). Default: `false`.\n+  - Requires `graphql@17`. The `@defer` directive is added to the schema automatically.\n+  - Clients must send the `Accept: multipart/mixed; deferSpec=20220824` header to receive a deferred response as a `multipart/mixed` stream, otherwise a `406` error is returned. Operations that do not use `@defer` are answered with regular JSON.\n+  - Not supported for batched queries nor over WebSocket.\n+  - _defer can't be used together with `jit`_\n+- `astInput`: boolean. Accept a GraphQL document sent by clients as a JSON-encoded AST, where the `query` field carries a serialized AST instead of GraphQL source text. This bypasses the GraphQL grammar, which is what normally guarantees that every literal carries a value of the right JS type, so it is **disabled by default**. Opt-in users are responsible for the documents their clients send; Mercurius still validates that literal values have the expected JS type before execution. Documents passed to `app.graphql()` as a `DocumentNode` by server code are accepted regardless of this option. Default: `false`.\n+- `cache`: boolean | number. Cache the parsed and validated documents of incoming queries, keyed by query string. Queries that fail validation are cached separately with their errors. A number sets the maximum number of queries in each cache, `false` disables caching. Default: `1024`.\n+- `cacheMaxSize`: number. Maximum total length, in characters, of the query strings held by each query cache. The least recently used queries are evicted when the limit is reached, and queries longer than the limit are never cached. A parsed document can be several hundred times larger than its source, so raise this with care. Default: `1048576` (1 MiB).\n - `routes`: boolean. Serves the Default: `true`. A graphql endpoint is\n   exposed at `/graphql`.\n - `path`: string. Change default graphql `/graphql` route to another one.\n@@ -49,7 +79,7 @@\n - `prefix`: String. Change the route prefix of the graphql endpoint if enabled.\n - `defineMutation`: Boolean. Add the empty Mutation definition if schema is not defined (Default: `false`).\n - `errorHandler`: `Function`  or `boolean`. Change the default error handler (Default: `true`). _Note: If a custom error handler is defined, it should return the standardized response format according to [GraphQL spec](https://graphql.org/learn/serving-over-http/#response)._\n-- `errorFormatter`: `Function`. Change the default error formatter. Allows the status code of the response to be set, and a GraphQL response for the error to be defined. This can be used to format errors for batched queries, which return a successful response overall but individual errors, or to obfuscate or format internal errors. The first argument is the error object, while the second one is the context object.\n+- `errorFormatter`: `Function`. Change the default error formatter. Allows the status code of the response to be set, and a GraphQL response for the error to be defined. This can be used to format errors for batched queries, which return a successful response overall but individual errors, or to obfuscate or format internal errors. The first argument is the `ExecutionResult` object, while the second one is the context object.\n - `queryDepth`: `Integer`. The maximum depth allowed for a single query. _Note: GraphiQL IDE sends an introspection query when it starts up. This query has a depth of 7 so when the `queryDepth` value is smaller than 7 this query will fail with a `Bad Request` error_\n - `validationRules`: `Function` or `Function[]`. Optional additional validation rules that the queries must satisfy in addition to those defined by the GraphQL specification. When using `Function`, arguments include additional data from graphql request and the return value must be validation rules `Function[]`.\n - `subscription`: Boolean | Object. Enable subscriptions. It uses [mqemitter](https://github.com/mcollina/mqemitter) when it is true and exposes the pubsub interface to `app.graphql.pubsub`. To use a custom emitter set the value to an object containing the emitter.\n@@ -59,44 +89,29 @@\n   - `subscription.context`: `Function` Result of function is passed to subscription resolvers as a custom GraphQL context. The function receives the `connection` and `request` as parameters.\n   - `subscription.onConnect`: `Function` A function which can be used to validate the `connection_init` payload. If defined it should return a truthy value to authorize the connection. If it returns an object the subscription context will be extended with the returned object.\n   - `subscription.onDisconnect`: `Function` A function which is called with the subscription context of the connection after the connection gets disconnected.\n-- `federationMetadata`: Boolean. Enable federation metadata support so the service can be deployed behind an Apollo Gateway\n-- `gateway`: Object. Run the GraphQL server in gateway mode.\n-\n-  - `gateway.services`: Service[] An array of GraphQL services that are part of the gateway\n-    - `service.name`: A unique name for the service. Required.\n-    - `service.url`: The URL of the service endpoint. It can also be an `Array` of URLs and in which case all the requests will be load balanced throughout the URLs. Required.\n-    - `service.mandatory`: `Boolean` Marks service as mandatory. If any of the mandatory services are unavailable, gateway will exit with an error. (Default: `false`)\n-    - `service.useSecureParse`: `Boolean` Marks if the service response needs to be parsed securely using [secure-json-parse](https://github.com/fastify/secure-json-parse). (Default: `false`)\n-    - `service.rewriteHeaders`: `Function` A function that gets the original headers as a parameter and returns an object containing values that should be added to the headers\n-    - `service.initHeaders`: `Function` or `Object` An object or a function that returns the headers sent to the service for the initial \\_service SDL query.\n-    - `service.connections`: The number of clients to create. (Default: `10`)\n-    - `service.bodyTimeout`: The timeout after which a request will time out, in milliseconds. (Default: `30e3` - 30 seconds)\n-    - `service.headersTimeout`: The amount of time the parser will wait to receive the complete HTTP headers, in milliseconds. (Default: `30e3` - 30 seconds)\n-    - `service.keepAliveMaxTimeout`: The maximum allowed keepAliveTimeout. (Default: `5e3` - 5 seconds)\n-    - `service.maxHeaderSize`: The maximum length of request headers in bytes. (Default: `16384` - 16KiB)\n-    - `service.keepAlive`: The amount of time pass between the keep-alive messages sent from the gateway to the service, if `undefined`, no keep-alive messages will be sent. (Default: `undefined`)\n-    - `service.wsUrl`: The url of the websocket endpoint\n-    - `service.wsConnectionParams`: `Function` or `Object`\n-      - `wsConnectionParams.connectionInitPayload`: `Function` or `Object` An object or a function that returns the `connection_init` payload sent to the service.\n-      - `wsConnectionParams.reconnect`: `Boolean` Enable reconnect on connection close (Default: `false`)\n-      - `wsConnectionParams.maxReconnectAttempts`: `Number` Defines the maximum reconnect attempts if reconnect is enabled (Default: `Infinity`)\n-      - `wsConnectionParams.connectionCallback`: `Function` A function called after a `connection_ack` message is received.\n-      - `wsConnectionParams.failedConnectionCallback`: `Function` A function called after a `connection_error` message is received, the first argument contains the message payload.\n-      - `wsConnectionParams.failedReconnectCallback`: `Function` A function called if reconnect is enabled and maxReconnectAttempts is reached.\n-      - `wsConnectionParams.rewriteConnectionInitPayload`: `Function` A function that gets the original `connection_init` payload along with the context as a parameter and returns an object that replaces the original `connection_init` payload before forwarding it to the federated service\n+  - `subscription.keepAlive`: `Integer` Optional interval in ms to send the `GQL_CONNECTION_KEEP_ALIVE` message.\n+  - `subscription.fullWsTransport`: `Boolean` Enable sending every operation via WS.\n+  - `subscription.wsDefaultSubprotocol`: `String` Set the default subprotocol in case the client does not specify one. See [Supported subprotocols](../graphql-over-websocket.md#websocket-subprotocol)\n+  - `subscription.queueHighWaterMark`: `Number` Set the high water mark for the internal readable stream queue used by each subscription. At this threshold, `queue.push()` returns `false`; the event is still accepted. Custom pubsubs can then await `queue.waitForCapacity()` before pushing more events. The built-in pubsub does not wait, so this is not a hard buffering limit. Defaults to 16 events. See [Waiting for queue capacity](../subscriptions.md#waiting-for-queue-capacity).\n+  - `subscription.maxPayload`: `Number` Maximum size in bytes of one incoming WebSocket message. Defaults to 1 MiB (1048576 bytes). Must be an integer from 1 to 2147483647. If `@fastify/websocket` was registered before Mercurius, configure its `options.maxPayload` instead; setting both options raises an error.\n \n - `persistedQueries`: A hash/query map to resolve the full query text using it's unique hash. Overrides `persistedQueryProvider`.\n - `onlyPersisted`: Boolean. Flag to control whether to allow graphql queries other than persisted. When `true`, it'll make the server reject any queries that are not present in the `persistedQueries` option above. It will also disable any ide available (graphiql). Requires `persistedQueries` to be set, and overrides `persistedQueryProvider`.\n - `persistedQueryProvider`\n   - `isPersistedQuery: (request: object) => boolean`: Return true if a given request matches the desired persisted query format.\n+  - `isPersistedQueryRetry: (request: object) => boolean`: Return true if a given request matches the desired persisted query retry format.\n   - `getHash: (request: object) => string`: Return the hash from a given request, or falsy if this request format is not supported.\n",
+					"match": false,
+					"packageHash": "4867430fcc872bfefcdb5367d8771dde0eb20b1fea574612ad459a34d98d7d6f",
+					"size": 19435,
+					"sourceHash": "1387eb8a44dbe1310018cff59e4432020fe40703bc42f27b2d87c32889b72daa",
+					"status": "content"
+				},
+				"docs/faq.md": {
+					"diff": "--- published/docs/faq.md\n+++ rebuilt/docs/faq.md\n@@ -1,19 +1,153 @@\n # FAQ\n \n-This page answers common asked questions about Mercurius.\n+This page answers commonly asked questions about Mercurius.\n \n-## Disable Graphql instrospection\n-To disable Graphql instrospection you can use `NoSchemaIntrospectionCustomRule` from graphql, we have an example on \"example/disable-instrospection.js\", using this approach:\n+## Disable Graphql introspection\n+To disable Graphql introspection you can use `NoSchemaIntrospectionCustomRule` from graphql. We have an example on \"example/disable-instrospection.js\", using this approach:\n \n ```js\n import { NoSchemaIntrospectionCustomRule } from 'graphql';\n \n+const schema = `\n+  type Query {\n+    add(x: Int, y: Int): Int\n+  }\n+`\n+const resolvers = {\n+  Query: {\n+    add: async (_, obj) => {\n+      const { x, y } = obj\n+      return x + y\n+    }\n+  }\n+}\n+\n app.register(mercurius, {\n   context: buildContext,\n-  gateway: {\n-    services: [....],\n-    pollingInterval: 30000,\n-  },\n+  schema,\n+  resolvers,\n   validationRules: process.env.NODE_ENV === 'production' && [NoSchemaIntrospectionCustomRule],\n });\n-```\n\\ No newline at end of file\n+```\n+\n+## Execute against different schemas based on request headers\n+\n+Sometimes we may face the need to present a scheme that varies depending on specific situations.\n+To accomplish this need we can use one powerful fastify/find-my-way feature called **Custom Constraints**.\n+\n+https://www.fastify.io/docs/latest/Reference/Routes/#asynchronous-custom-constraints\n+\n+> Fastify supports constraining routes to match only certain requests based on some property of the request, like the Host header, or any other value via find-my-way constraints.\n+\n+We can then create two mercurius instances that expose the two different schemas and use the constraint on the header to drive the request to one or other mercurius instance.\n+\n+### 1. Create the constraint and initialize the fastify instance\n+```js\n+const Fastify = require('fastify')\n+const mercurius = require('..')\n+\n+// Define the constraint custom strategy\n+const schemaStrategy = {\n+  name: 'schema',\n+  storage: function () {\n+    const handlers = {}\n+    return {\n+      get: (type) => { return handlers[type] || null },\n+      set: (type, store) => { handlers[type] = store }\n+    }\n+  },\n+  deriveConstraint: (req, ctx) => {\n+    return req.headers.schema\n+  },\n+  validate: () => true,\n+  mustMatchWhenDerived: true\n+}\n+\n+// Initialize fastify\n+const app = Fastify({ constraints: { schema: schemaStrategy } })\n+```\n+### 2. Initialize the first mercurius instance and bind it to the `/` route only if the `schema` header value is equal to `A`\n+\n+```js\n+const schema = `\n+  type Query {\n+    add(x: Int, y: Int): Int\n+  }\n+`\n+\n+const resolvers = {\n+  Query: {\n+    add: async (_, obj) => {\n+      const { x, y } = obj\n+      return x + y\n+    }\n+  }\n+}\n+\n+// Schema A registration with A constraint\n+app.register(async childServer => {\n",
+					"match": false,
+					"packageHash": "c67e2fe2eb1d339faecdf72e9ec0afc4071c856d4694d58af9eff945f5f15cb2",
+					"size": 562,
+					"sourceHash": "b74923de089131181fdfcc15b0afaeccf9ecba5056ba4256cbfa560ba8f9bfbc",
+					"status": "content"
+				},
+				"docs/federation.md": {
+					"diff": "--- published/docs/federation.md\n+++ rebuilt/docs/federation.md\n@@ -15,6 +15,8 @@\n \n ## Federation\n \n+Federation support is managed by the plugin [`@mercuriusjs/federation`](https://github.com/mercurius-js/mercurius-federation) and the plugin [`@mercuriusjs/gateway`](https://github.com/mercurius-js/mercurius-gateway)\n+\n ### Federation metadata support\n \n The signature of the method is the same as a standard resolver: `__resolveReference(source, args, context, info)` where the `source` will contain the reference object that needs to be resolved.\n@@ -23,7 +25,7 @@\n 'use strict'\n \n const Fastify = require('fastify')\n-const mercurius = require('mercurius')\n+const mercuriusWithFederation = require('@mercuriusjs/federation')\n \n const users = {\n   1: {\n@@ -64,10 +66,9 @@\n   }\n }\n \n-app.register(mercurius, {\n+app.register(mercuriusWithFederation, {\n   schema,\n   resolvers,\n-  federationMetadata: true\n })\n \n app.get('/', async function (req, reply) {\n@@ -75,7 +76,7 @@\n   return app.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n ```\n \n ### Federation with \\_\\_resolveReference caching\n@@ -86,7 +87,7 @@\n 'use strict'\n \n const Fastify = require('fastify')\n-const mercurius = require('mercurius')\n+const mercuriusWithFederation = require('@mercuriusjs/federation')\n \n const users = {\n   1: {\n@@ -131,11 +132,10 @@\n   }\n }\n \n-app.register(mercurius, {\n+app.register(mercuriusWithFederation, {\n   schema,\n   resolvers,\n   loaders,\n-  federationMetadata: true\n })\n \n app.get('/', async function (req, reply) {\n@@ -143,12 +143,12 @@\n   return app.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n ```\n \n ### Use GraphQL server as a Gateway for federated schemas\n \n-A GraphQL server can act as a Gateway that composes the schemas of the underlying services into one federated schema and executes queries across the services. Every underlying service must be a GraphQL server that supports the federation.\n+A GraphQL server can act as a Gateway that composes the schemas of the underlying services into one federated schema and executes queries across the services. Every underlying service must be a GraphQL server that [supports the federation](https://www.apollographql.com/docs/federation/supported-subgraphs/).\n \n In Gateway mode the following options are not allowed (the plugin will throw an error if any of them are defined):\n \n@@ -164,9 +164,9 @@\n \n ```js\n const gateway = Fastify()\n-const mercurius = require('mercurius')\n+const mercuriusWithGateway = require('@mercuriusjs/gateway')\n \n-gateway.register(mercurius, {\n+gateway.register(mercuriusWithGateway, {\n   gateway: {\n     services: [\n       {\n@@ -182,6 +182,9 @@\n           return {\n             'x-api-key': 'secret-api-key'\n           }\n+        },\n+        setResponseHeaders: (reply) => {\n+          reply.header('set-cookie', 'sessionId=12345')\n         }\n       },\n       {\n",
+					"match": false,
+					"packageHash": "9b3ef3a5ee76ba81300f41b17c7922f11bef7c5aa5aceea284d612c0c82cb298",
+					"size": 11384,
+					"sourceHash": "45ca91e67d820bef44a62b1f0f95e8a719ddc0ff719d7f3bc762e4599b810991",
+					"status": "content"
+				},
+				"docs/hooks.md": {
+					"diff": "--- published/docs/hooks.md\n+++ rebuilt/docs/hooks.md\n@@ -8,16 +8,16 @@\n   - [preParsing](#preparsing)\n   - [preValidation](#prevalidation)\n   - [preExecution](#preexecution)\n-  - [preGatewayExecution](#pregatewayexecution)\n   - [onResolution](#onresolution)\n   - [Manage Errors from a request hook](#manage-errors-from-a-request-hook)\n   - [Add errors to the GraphQL response from a hook](#add-errors-to-the-graphql-response-from-a-hook)\n - [GraphQL Subscription Hooks](#graphql-subscription-hooks)\n   - [preSubscriptionParsing](#presubscriptionparsing)\n   - [preSubscriptionExecution](#presubscriptionexecution)\n-  - [preGatewaySubscriptionExecution](#pregatewaysubscriptionexecution)\n   - [onSubscriptionResolution](#onsubscriptionresolution)\n   - [onSubscriptionEnd](#onsubscriptionend)\n+  - [onSubscriptionConnectionClose](#onsubscriptionconnectionclose)\n+  - [onSubscriptionConnectionError](#onsubscriptionconnectionerror)\n   - [Manage Errors from a subscription hook](#manage-errors-from-a-subscription-hook)\n \n \n@@ -49,7 +49,7 @@\n \n ### preValidation\n \n-By the time the `preValidation` hook triggers, the query string has been parsed into a GraphQL Document AST.\n+By the time the `preValidation` hook triggers, the query string has been parsed into a GraphQL Document AST. The hook will not be triggered for cached queries, as they are not validated.\n \n ```js\n fastify.graphql.addHook('preValidation', async (schema, document, context) => {\n@@ -62,39 +62,24 @@\n In the `preExecution` hook, you can modify the following items by returning them in the hook definition:\n   - `document`\n   - `schema`\n+  - `variables`\n   - `errors`\n \n Note that if you modify the `schema` or the `document` object, the [jit](./api/options.md#plugin-options) compilation will be disabled for the request.\n \n ```js\n-fastify.graphql.addHook('preExecution', async (schema, document, context) => {\n-  const { modifiedSchema, modifiedDocument, errors } = await asyncMethod(document)\n-\n-  return {\n-    schema: modifiedSchema, // ⚠️ changing the schema may break the query execution. Use it carefully.\n-    document: modifiedDocument,\n+fastify.graphql.addHook('preExecution', async (schema, document, context, variables) => {\n+  const {\n+    modifiedSchema,\n+    modifiedDocument,\n+    modifiedVariables,\n     errors\n-  }\n-})\n-```\n-\n-### preGatewayExecution\n-\n-In the `preGatewayExecution` hook, you can modify the following items by returning them in the hook definition:\n-  - `document`\n-  - `errors`\n-\n-This hook will only be triggered in gateway mode. When in gateway mode, each hook definition will trigger multiple times in a single request just before executing remote GraphQL queries on the federated services.\n-\n-Note, this hook contains service metadata in the `service` parameter:\n-- `name`: service name\n-\n-```js\n-fastify.graphql.addHook('preGatewayExecution', async (schema, document, context, service) => {\n-  const { modifiedDocument, errors } = await asyncMethod(document)\n+  } = await asyncMethod(document)\n \n   return {\n+    schema: modifiedSchema, // ⚠️ changing the schema may break the query execution. Use it carefully.\n     document: modifiedDocument,\n+    variables: modifiedVariables,\n     errors\n   }\n })\n@@ -113,8 +98,6 @@\n ### Manage Errors from a request hook\n If you get an error during the execution of your hook, you can just throw an error and Mercurius will automatically close the GraphQL request and send the appropriate errors to the user.`\n \n-**Notice:** there is one exception to this with the `preGatewayExecution` hook, which will continue execution of the rest of the query and append the error to the errors array in the response.\n-\n ```js\n fastify.graphql.addHook('preParsing', async (schema, source, context) => {\n   throw new Error('Some error')\n@@ -126,7 +109,6 @@\n The following hooks support adding errors to the GraphQL response. These are:\n \n  - `preExecution`\n- - `preGatewayExecution`\n \n ```js\n fastify.graphql.addHook('preExecution', async (schema, document, context) => {\n@@ -134,12 +116,6 @@\n     errors: [new Error('foo')]\n   }\n })\n",
+					"match": false,
+					"packageHash": "8942984f5fbbe1618b16383938b3c498dfca58add8252c1b0f8b96163e1e1cc6",
+					"size": 8583,
+					"sourceHash": "8fcd068d8a1e9b1f08f35d861d2879bd4f446ca1a5e23cad3cb3f12ccf68c40b",
+					"status": "content"
+				},
+				"docs/integrations/README.md": {
+					"diff": "--- published/docs/integrations/README.md\n+++ rebuilt/docs/integrations/README.md\n@@ -4,6 +4,8 @@\n \n - [nexus](/docs/integrations/nexus.md) - Declarative, code-first and strongly typed GraphQL schema construction for TypeScript & JavaScript\n - [TypeGraphQL](/docs/integrations/type-graphql.md) - Modern framework for creating GraphQL API in Node.js, using only classes and decorators\n+- [GQLoom](/docs/integrations/gqloom.md) - Ergonomic code-first GraphQL Schema Loom that weaves runtime types from TypeScript/JavaScript ecosystem into GraphQL Schema\n - [Prisma](/docs/integrations/prisma.md) - Prisma is an open-source ORM for Node.js and TypeScript.\n - [mercurius-integration-testing](/docs/integrations/mercurius-integration-testing.md) - Utility library for writing mercurius integration tests.\n - [@opentelemetry](/docs/integrations/open-telemetry.md) - A framework for collecting traces and metrics from applications.\n+- [NestJS](/docs/integrations/nestjs.md) - Use Typescript classes and decorators, along with a powerful modularization system and a lot of other great tools for a very good developer experience in terms of GraphQL API automation. \n",
+					"match": false,
+					"packageHash": "7ace0de0d5fe24f63fd8b9d6dfd28ecf875091e6171b2d849be758953755b9c3",
+					"size": 682,
+					"sourceHash": "9f457d93bfaea9820dc523d39a1298e0fdf89fe81f1e630f5378d2655ad791ed",
+					"status": "content"
+				},
+				"docs/integrations/nexus.md": {
+					"diff": "--- published/docs/integrations/nexus.md\n+++ rebuilt/docs/integrations/nexus.md\n@@ -70,7 +70,7 @@\n   return reply.graphql(query);\n });\n \n-app.listen(3000);\n+app.listen({ port: 3000 });\n ```\n \n If you run this, you will get type definitions and a generated GraphQL based on your code:\n",
+					"match": false,
+					"packageHash": "e63daab27fbb25e7e2e9590e413b7f4c5f87274e5190213f275c5b5af5762331",
+					"size": 1480,
+					"sourceHash": "d0dd8bb2c9c9cfe8c66863cfa61e28f0a2c7c4e2db120ac51bc2db3aeec46b7e",
+					"status": "content"
+				},
+				"docs/integrations/open-telemetry.md": {
+					"diff": "--- published/docs/integrations/open-telemetry.md\n+++ rebuilt/docs/integrations/open-telemetry.md\n@@ -4,7 +4,7 @@\n \n Mercurius is compatible with open-telemetry (Note that, for now, jitted requests are not able to trace the graphql execution). Also make sure that registration of opentelemetry instrumentation happens before requiring `mercurius`.\n \n-Here is a simple exemple on how to enable tracing on Mercurius with OpenTelemetry:\n+Here is a simple example on how to enable tracing on Mercurius with OpenTelemetry:\n \n tracer.js\n ```js\n@@ -15,7 +15,7 @@\n const { SimpleSpanProcessor } = require('@opentelemetry/tracing')\n const { JaegerExporter } = require('@opentelemetry/exporter-jaeger')\n const { GraphQLInstrumentation } = require('@opentelemetry/instrumentation-graphql')\n-const { HttpTraceContext } = require('@opentelemetry/core')\n+const { W3CTraceContextPropagator } = require('@opentelemetry/core')\n const { ZipkinExporter } = require('@opentelemetry/exporter-zipkin')\n // or\n // const { JaegerExporter } = require('@opentelemetry/exporter-jaeger')\n@@ -26,7 +26,7 @@\n   graphQLInstrumentation.setTracerProvider(provider)\n   graphQLInstrumentation.enable()\n \n-  api.propagation.setGlobalPropagator(new HttpTraceContext())\n+  api.propagation.setGlobalPropagator(new W3CTraceContextPropagator())\n   api.trace.setGlobalTracerProvider(provider)\n \n   provider.addSpanProcessor(\n@@ -80,10 +80,9 @@\n       }\n     }\n   },\n-  federationMetadata: true\n })\n \n-service.listen(4001, 'localhost', err => {\n+service.listen({ port: 4001, host: 'localhost' }, err => {\n   if (err) {\n     console.error(err)\n     process.exit(1)\n@@ -116,7 +115,7 @@\n   }\n })\n \n-gateway.listen(3000, 'localhost', err => {\n+gateway.listen({ port: 3000, host: 'localhost' }, err => {\n   if (err) {\n     process.exit(1)\n   }\n",
+					"match": false,
+					"packageHash": "10d7f82e2ac51d5c0e5894a6854ad9f577549807065c2156867bfa8bc4d8d3b3",
+					"size": 3471,
+					"sourceHash": "7520b0765e8470ee0c86a189fd8baa9aa4a41035af82f4adba3e3917d701c26c",
+					"status": "content"
+				},
+				"docs/integrations/prisma.md": {
+					"diff": "--- published/docs/integrations/prisma.md\n+++ rebuilt/docs/integrations/prisma.md\n@@ -2,9 +2,9 @@\n \n [Prisma](https://prisma.io) is an [open-source](https://github.com/prisma/prisma) ORM for Node.js and TypeScript. \n It can be used as an _alternative_ to writing plain SQL, or using another database access tool such as SQL query builders (e.g. [knex.js](https://knexjs.org/)) or ORMs (like [TypeORM](https://typeorm.io/) and [Sequelize](https://sequelize.org/)).\n-Prisma currently supports PostgreSQL, MySQL, SQL Server and SQLite.\n+Prisma currently supports PostgreSQL, MySQL, SQL Server, MongoDB, CockroachDB, and SQLite.\n \n-You can easily combine Prisma and Mercurius to build your GraphQL server that connects to a database. Prisma is agnostic to the GraphQL tools you use when building your GraphQL server. \n+You can easily combine Prisma and Mercurius to build your GraphQL server that connects to a database. Prisma is agnostic to the GraphQL tools you use when building your GraphQL server. Check out this [GitHub repo](https://github.com/2color/fastify-graphql-nexus-prisma) for a ready-to-run example project with a PosgreSQL database.\n \n Prisma can be used with plain JavaScript and it embraces TypeScript and provides a level to type-safety that goes beyond the guarantees other ORMs in the TypeScript ecosystem. You can find an in-depth comparison of Prisma against other ORMs [here](https://www.prisma.io/docs/concepts/more/comparisons)\n \n@@ -13,14 +13,12 @@\n Install [Prisma CLI](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-cli) as a development dependency in your project:\n \n ```bash\n-npm install prisma@2.20.1 --save-dev\n-npm install @prisma/client@2.20.1\n+npm install prisma --save-dev\n+npm install @prisma/client\n ```\n \n [Prisma Client](https://www.prisma.io/docs/reference/api-reference/prisma-client-reference) is an auto-generated database client that allows you to interact with your database in a type-safe way.\n \n-> **Note**: Prisma releases typically happen every two weeks with a minor version update.\n-\n Initialize Prisma in your project:  \n ```bash\n npx prisma init\n@@ -32,12 +30,13 @@\n \n ## Connect to your database\n \n-To connect to your database, set the `url` field of the `datasource` block in your Prisma schema to your database connection URL. By default, it's set to `postgresql` but this guide will use SQLite database. Adjust your `datasource` block to `sqlite` and `url` to `file:./dev.db`:\n+To connect to your database, set the `url` field of the `datasource` block in your Prisma schema to your database connection URL. By default, it's set to `postgresql` but this guide will use SQLite database. Adjust your `datasource` block to `sqlite`:\n \n ```prisma\n+/// prisma/schema.prisma\n datasource db {\n   provider = \"sqlite\"\n-  url      = \"file:./dev.db\"\n+  url      = env(\"DATABASE_URL\")\n }\n \n generator client {\n@@ -45,7 +44,15 @@\n }\n ```\n \n+Update the `DATABASE_URL` environment variable in the `.env` file:\n+\n+```\n+# .env\n+DATABASE_URL=\"file:./dev.db\"\n+```\n+\n If you wish to use a different database, you can jump to [switching database providers](#switching-database-providers).\n+\n ## Create database tables with Prisma Migrate\n \n Add the following model to your `prisma.schema` file:\n@@ -67,6 +74,7 @@\n \n The above command does three things:\n 1. Creates a new SQL migration file for this migration\n+1. Creates the database if it does not exist\n 1. Runs the SQL migration against the database\n 1. Generates Prisma Client\n \n@@ -145,7 +153,7 @@\n   graphiql: true\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n   .then(() => console.log(`🚀 Server ready at http://localhost:3000/graphiql`))\n \n ```\n@@ -162,16 +170,8 @@\n Learn more about the different connection configurations in the [docs](https://www.prisma.io/docs/reference/database-reference/connection-urls).\n \n Here's an overview of an example configuration with different databases:\n-### PostgreSQL\n-\n-For PostgreSQL, the connection URL has the following structure:\n \n-```prisma\n-datasource db {\n-  provider = \"postgresql\"\n-  url      = env(\"DATABASE_URL\")\n-}\n-```\n+### PostgreSQL\n \n Here is an example connection string with a local PostgreSQL database:\n \n@@ -184,7 +184,7 @@\n \n",
+					"match": false,
+					"packageHash": "9a5773b78f9d75f1ada135f10d7e29e1208ae2ab9f4c56b66a1b06f676ca1b30",
+					"size": 6047,
+					"sourceHash": "c44c875504bed623088d504501a0422431adff0c79e2d577599340d80646c93d",
+					"status": "content"
+				},
+				"docs/integrations/type-graphql.md": {
+					"diff": "--- published/docs/integrations/type-graphql.md\n+++ rebuilt/docs/integrations/type-graphql.md\n@@ -47,7 +47,7 @@\n   async recipe(@Arg(\"title\") title: string): Promise<Omit<Recipe, 'specification'> | undefined> {\n     return {\n       description: \"Desc 1\",\n-      title: \"Recipe 1\",\n+      title: title,\n       ratings: [0, 3, 1],\n       creationDate: new Date(\"2018-04-11\"),\n     };\n@@ -60,8 +60,8 @@\n ```ts\n // index.ts\n import \"reflect-metadata\";\n-import fastify from \"fastify\";\n-import mercurius from \"mercurius\";\n+import fastify, {FastifyRegisterOptions} from \"fastify\";\n+import mercurius, {MercuriusOptions} from \"mercurius\";\n import { buildSchema } from 'type-graphql'\n \n import { RecipeResolver } from \"./recipe\";\n@@ -74,17 +74,25 @@\n \n   const app = fastify();\n \n-  app.register(mercurius, {\n+  const opts: FastifyRegisterOptions<MercuriusOptions> = {\n     schema,\n-    graphiql: true,\n-  });\n+    graphiql: true\n+  }\n+  app.register(mercurius, opts);\n \n   app.get(\"/\", async (req, reply) => {\n-    const query = \"{ add(x: 2, y: 2) }\";\n+    const query = `{ \n+      recipe(title: \"Recipe 1\") {\n+        title\n+        description\n+        ratings\n+        creationDate\n+      }\n+    }`;\n     return reply.graphql(query);\n   });\n \n-  app.listen(3000);\n+  app.listen({ port: 3000 });\n }\n \n main().catch(console.error);\n@@ -95,3 +103,69 @@\n ```bash\n ts-node index.ts\n ```\n+\n+## Class validators\n+\n+One of the features of `type-graphql` is ability to add validation rules using decorators. Let's say we want to add\n+a mutation with some simple validation rules for its input. First we need to define the class for the input:\n+\n+```ts\n+@InputType()\n+export class RecipeInput {\n+    @Field()\n+    @MaxLength(30)\n+    title: string;\n+\n+    @Field({ nullable: true })\n+    @Length(30, 255)\n+    description?: string;\n+}\n+```\n+\n+Then add a method in the `RecipeResolver` that would serve as a mutation implementation:\n+\n+```ts\n+@Mutation(returns => Recipe)\n+async addRecipe(@Arg(\"input\") recipeInput: RecipeInput): Promise<Recipe> {\n+    const recipe = new Recipe();\n+    recipe.description = recipeInput.description;\n+    recipe.title = recipeInput.title;\n+    recipe.creationDate = new Date();\n+    return recipe;\n+}\n+```\n+\n+Now, here we can run into a problem. Getting the details of validation errors can get confusing. Normally, the default \n+error formatter of `mercurius` will handle the error, log them and carry over the details to the response of API call.\n+The problem is that validation errors coming from `type-graphql` are stored in `originalError` field (in contrast to\n+the `extensions` field, which was designed to be carrying such data) of `GraphQLError` object, which is a non-enumerable\n+property (meaning it won't get serialized/logged). \n+\n+An easy workaround would be to copy the validation details from `originalError` to `extensions` field using custom error\n+formatter. The problem is that in GraphQLError's constructor method, if the extensions are empty initially, then this\n+field is being marked as a non-enumerable as well. To work this problem around you could do something like this:\n+\n+```ts\n",
+					"match": false,
+					"packageHash": "0e82fa11c8244aa981901453fec0c951cea09a30d8f5e56190eced60b31cc4b2",
+					"size": 2089,
+					"sourceHash": "b1d72211b7e3612f79da7c469487cafd22f6c8c2c52ac1ff9c3b3be58d049115",
+					"status": "content"
+				},
+				"docs/lifecycle.md": {
+					"diff": "--- published/docs/lifecycle.md\n+++ rebuilt/docs/lifecycle.md\n@@ -28,33 +28,6 @@\n                                                         └─▶ onResolution Hook\n ```\n \n-## Gateway lifecycle\n-\n-```\n-Incoming GraphQL Request\n-  │\n-  └─▶ Routing\n-           │\n-  errors ◀─┴─▶ preParsing Hook\n-                  │\n-         errors ◀─┴─▶ Parsing\n-                        │\n-               errors ◀─┴─▶ preValidation Hook\n-                               │\n-                      errors ◀─┴─▶ Validation\n-                                     │\n-                            errors ◀─┴─▶ preExecution Hook\n-                                            │\n-                                   errors ◀─┴─▶ Execution\n-                                                  │\n-                                                  └─▶ preGatewayExecution Hook(s) (appends errors only)\n-                                                         │\n-                                                errors ◀─┴─▶ GatewayExecution(s)\n-                                                               │\n-                                                      errors ◀─┴─▶ Resolution (once all GatewayExecutions have finished)\n-                                                                     │\n-                                                                     └─▶ onResolution Hook\n-```\n \n ## Subscription lifecycle\n \n@@ -70,21 +43,25 @@\n                errors ◀─┴─▶ preSubscriptionExecution Hook\n                               │\n                      errors ◀─┴─▶ Subscription Execution\n-                                    │\n-                                    │\n-                                    └─▶ preGatewaySubscriptionExecution Hook(s)\n-                                            │\n-                                   errors ◀─┴─▶ Gateway Subscription Execution(s)\n-                                                  │\n-                                      wait for subscription data\n-                                                  │\n-                   subscription closed on error ◀─┴─▶ Subscription Resolution (when subscription data is received)\n-                                                        │\n-                                                        └─▶ onSubscriptionResolution Hook\n-                                                              │\n-                                              keeping processing until subscription ended\n-                                                              │\n-                               subscription closed on error ◀─┴─▶ Subscription End (when subscription stop is received)\n-                                                                    │\n-                                                                    └─▶ onSubscriptionEnd Hook\n-```\n\\ No newline at end of file\n+                                              │\n+                                  wait for subscription data\n+                                              │\n+               subscription closed on error ◀─┴─▶ Subscription Resolution (when subscription data is received)\n+                                                      │\n+                                                      └─▶ onSubscriptionResolution Hook\n+                                                            │\n+                                            keeping processing until subscription ended\n+                                                            │\n+                             subscription closed on error ◀─┴─▶ Subscription End (when subscription stop is received)\n+                                                                  │\n+                                                                  └─▶ onSubscriptionEnd Hook\n+  │\n+  └─▶ Connection Close\n+      │\n+      └─▶ onSubscriptionConnectionClose Hook\n+  │\n+  └─▶ Connection Error\n+      │\n+      └─▶ onSubscriptionConnectionError Hook\n+\n+```\n",
+					"match": false,
+					"packageHash": "6ae27c6f2d5cfa11edb69f1f9743b6b65b72d24b07e9cf22cd8b1d3248b051a5",
+					"size": 4224,
+					"sourceHash": "e243dd25257db101a4cad409da2ea06af4113f422191705cb63a453b12082db8",
+					"status": "content"
+				},
+				"docs/plugins.md": {
+					"diff": "--- published/docs/plugins.md\n+++ rebuilt/docs/plugins.md\n@@ -10,6 +10,9 @@\n - [mercurius-apollo-registry](#mercurius-apollo-registry)\n - [mercurius-apollo-tracing](#mercurius-apollo-tracing)\n - [mercurius-postgraphile](#mercurius-postgraphile)\n+- [mercurius-logging](#mercurius-logging)\n+- [mercurius-fetch](#mercurius-fetch)\n+- [mercurius-hit-map](#mercurius-hit-map)\n \n ## mercurius-auth\n \n@@ -37,7 +40,7 @@\n \n ## altair-fastify-plugin\n \n-[**Altair**](https://altair.sirmuel.design/) plugin. Fully featured GraphQL Client IDE, good alternative of `graphiql`.\n+[**Altair**](https://altairgraphql.dev/) plugin. Fully featured GraphQL Client IDE, good alternative of `graphiql`.\n \n ```bash\n npm install altair-fastify-plugin\n@@ -62,7 +65,7 @@\n   endpointURL: '/graphql'\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n ```\n \n And it will be available at `http://localhost:3000/altair` 🎉\n@@ -100,7 +103,7 @@\n   apiKey: 'REPLACE-THIS-VALUE-WITH-APOLLO-API-KEY'\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n ```\n \n ## mercurius-apollo-tracing\n@@ -124,3 +127,48 @@\n A Mercurius plugin for integrating PostGraphile schemas with Mercurius\n \n Check [https://github.com/autotelic/mercurius-postgraphile](https://github.com/autotelic/mercurius-postgraphile) for usage and readme.\n+\n+## mercurius-logging\n+A Mercurius plugin to enhance the GQL request logging adding useful insights:\n+\n+```json\n+{\n+  \"level\": 30,\n+  \"time\": 1660395516406,\n+  \"hostname\": \"eomm\",\n+  \"reqId\": \"req-1\",\n+  \"graphql\": {\n+    \"queries\": [\n+      \"firstQuery:myTeam\",\n+      \"secondQuery:myTeam\"\n+    ]\n+  }\n+}\n+```\n+\n+Check the [`mercurius-logging`](https://github.com/Eomm/mercurius-logging) documentation for usage and settings.\n+\n+## mercurius-fetch\n+Mercurius Fetch is a plugin for [Mercurius](https://mercurius.dev) that adds fetch to a rest api directly on query or properties of query.\n+\n+Check the [`mercurius-fetch` documentation](https://github.com/rbonillajr/mercurius-fetch) for detailed usage.\n+\n+## mercurius-hit-map\n+A Mercurius plugin to count how many times the application's resolvers are executed by the clients.\n+\n+```js\n+const app = Fastify()\n+app.register(mercurius, {\n+  schema,\n+  resolvers\n+})\n+\n+app.register(require('mercurius-hit-map'))\n+\n+app.get('/hit', async () => {\n+  const hitMap = await app.getHitMap()\n+  return hitMap\n+})\n+```\n+\n+Check the [`mercurius-hit-map`](https://github.com/Eomm/mercurius-hit-map) documentation for usage and settings.\n",
+					"match": false,
+					"packageHash": "691a4a33ef3796afb4b6bf9d7fe655b56e0a1d492e2cdd7617c95275c953f95a",
+					"size": 3564,
+					"sourceHash": "a5e569f83d65f815263003bb012c9ea05eb9e1b97031ee3c3fd16deeb11fc1fe",
+					"status": "content"
+				},
+				"docs/protocol-extension.md": {
+					"match": false,
+					"packageHash": "12338b8ebc3f5055bb48fbc5fdd69f0e946141c8e45a49933764d8308d112eb2",
+					"size": 1143,
+					"status": "missing-in-source"
+				},
+				"docs/subscriptions.md": {
+					"diff": "--- published/docs/subscriptions.md\n+++ rebuilt/docs/subscriptions.md\n@@ -5,10 +5,11 @@\n - [Subscriptions](#subscriptions)\n   - [Subscription support (simple)](#subscription-support-simple)\n   - [Subscription filters](#subscription-filters)\n+  - [Subscription Context](#subscription-context)\n   - [Build a custom GraphQL context object for subscriptions](#build-a-custom-graphql-context-object-for-subscriptions)\n   - [Subscription support (with redis)](#subscription-support-with-redis)\n   - [Subscriptions with custom PubSub](#subscriptions-with-custom-pubsub)\n-  - [Subscriptions with fastify-websocket](#subscriptions-with-fastify-websocket)\n+  - [Subscriptions with @fastify/websocket](#subscriptions-with-fastify-websocket)\n \n ### Subscription support (simple)\n \n@@ -153,6 +154,18 @@\n })\n ```\n \n+### Subscription Context\n+\n+The context for the `Subscription` includes:\n+\n+* `app`, the Fastify application\n+* `reply`, an object that pretend to be a `Reply` object from Fastify without its decorators.\n+* `reply.request`, the real request object from Fastify\n+\n+During the connection initialization phase, all content of proerty `payload` of the `connection_init` packet\n+is automatically copied inside `request.headers`. In case an `headers` property is specified within `payload`,\n+that's used instead.\n+\n ### Build a custom GraphQL context object for subscriptions\n \n ```js\n@@ -285,13 +298,78 @@\n ### Subscriptions with custom PubSub\n > Note that when passing both `pubsub` and `emitter` options, `emitter` will be ignored.\n \n+The CustomPubSub interface allows you to implement a custom publish-subscribe mechanism for GraphQL subscriptions. This gives you complete control over how subscription data is published and delivered.\n+\n+#### CustomPubSub Interface\n+\n+To create a custom PubSub implementation, you need to implement a class with at least the following methods:\n+\n+- **subscribe(topic, queue, ...customArgs)**: \n+  - `topic`: String identifier for the subscription topic\n+  - `queue`: A Readable stream where subscription data will be pushed\n+  - `...customArgs`: Optional additional parameters that can be passed from the subscription resolver\n+  - Returns: A Promise that resolves when the subscription is set up\n+\n+- **publish(event, callback)**:\n+  - `event`: Object containing `topic` and `payload` properties\n+  - `callback`: Function to be called when the publish operation completes\n+  - Expected behavior: Emit the payload to subscribers of the topic\n+\n+#### Waiting for queue capacity\n+\n+The queue is a `Readable` from `node:stream`. Custom pubsubs can opt into backpressure\n+using `queue.waitForCapacity({ signal })` after `queue.push(event)` returns `false`.\n+On an open queue, that event was accepted: do not retry it.\n+\n+`waitForCapacity()` returns a promise that resolves:\n+\n+- `true` when `readableLength` is below `readableHighWaterMark`;\n+- `false` when the queue has received `push(null)` or has been destroyed, even\n+  if buffered events have not been read yet.\n+\n+The optional `AbortSignal` cancels only that wait. The promise rejects with\n+`signal.reason`, and its waiter is removed without closing the queue. An already\n+aborted signal rejects immediately. All waiters are notified when capacity\n+returns; this is a notification, not a reservation, so multiple producers must\n+coordinate their pushes.\n+\n+For example, an independent producer loop for one subscription can use:\n+\n+```js\n+async function deliver (source, queue, signal) {\n+  for await (const event of source) {\n+    if (signal.aborted || queue.destroyed) return\n+    if (!queue.push(event) && !await queue.waitForCapacity({ signal })) return\n+  }\n+}\n+```\n+\n+Start the producer independently and handle its rejection; do not await its\n+completion inside `subscribe()`. Subscription setup must finish before GraphQL\n+can read the queue. Use the subscription's unsubscribe cleanup to stop the\n+source and abort pending work.\n+\n+The built-in pubsub still calls back publishers without waiting for queue\n+capacity. Neither `publish()` nor its return value changes, and pushes past the\n+high water mark still buffer events. A custom pubsub must honor the pressure\n+signal to limit buffering. Waiting in a shared dispatcher can block healthy\n+subscribers behind a slow one; per-subscription replay or another application\n+policy may be more appropriate. This API does not bound serialized WebSocket\n+bytes or work already executing in a resolver.\n+\n+#### Custom Arguments in subscribe method\n+\n+The `subscribe` method supports passing custom arguments from your GraphQL resolvers. This allows for additional filtering or configuration at the subscription level. For example, you might pass an `offset` parameter to control where a subscription starts reading from, or pass filter criteria to perform server-side filtering.\n",
+					"match": false,
+					"packageHash": "e2e562d9680fabd855bd6a5569575c40168ccbcffed6800660e1e93c55dabb0a",
+					"size": 7092,
+					"sourceHash": "3176ad2e897b9f9f2fceb340f39809a2b80aad47e166c6e600447228632b4e34",
+					"status": "content"
+				},
+				"docsify/sidebar.md": {
+					"diff": "--- published/docsify/sidebar.md\n+++ rebuilt/docsify/sidebar.md\n@@ -1,33 +1,44 @@\n-\n-* [**Home**](/)\n-  * [Install](/#install)\n-  * [Quick Start](/#quick-start)\n-  * [Examples](/#examples)\n-  * [Acknowledgements](/#acknowledgements)\n-  * [License](/#license)\n-* [API](/docs/api/options)\n-  * [Plugin Options](/docs/api/options#plugin-options)\n-  * [HTTP Endpoints](/docs/api/options#http-endpoints)\n-  * [Decorators](/docs/api/options#decorators)\n-  * [Error Extensions](/docs/api/options#use-errors-extension-to-provide-additional-information-to-query-errors)\n-* [Context](/docs/context)\n-* [Loaders](/docs/loaders)\n-* [Hooks](/docs/hooks)\n-* [Lifecycle](/docs/lifecycle)\n-* [Federation](/docs/federation)\n-* [Subscriptions](/docs/subscriptions)\n-* [Batched Queries](/docs/batched-queries)\n-* [Persisted Queries](/docs/persisted-queries)\n-* [TypeScript Usage](/docs/typescript)\n-* [Integrations](/docs/integrations/)\n-  * [nexus](/docs/integrations/nexus)\n-  * [TypeGraphQL](/docs/integrations/type-graphql)\n-  * [Prisma](/docs/integrations/prisma)\n-  * [Testing](/docs/integrations/mercurius-integration-testing)\n-  * [Tracing - OpenTelemetry](/docs/integrations/open-telemetry)\n-* [Related Plugins](/docs/plugins)\n-  * [mercurius-auth](/docs/plugins#mercurius-auth)\n-  * [mercurius-upload](/docs/plugins#mercurius-upload)\n-  * [altair-fastify-plugin](/docs/plugins#altair-fastify-plugin)\n-* [Protocol Extensions](/docs/protocol-extension)\n-* [Faq](/docs/faq)\n+- [**Home**](/)\n+  - [Install](/#install)\n+  - [Quick Start](/#quick-start)\n+  - [Examples](/#examples)\n+  - [Acknowledgements](/#acknowledgements)\n+  - [License](/#license)\n+- [API](/docs/api/options)\n+  - [Plugin Options](/docs/api/options#plugin-options)\n+  - [HTTP Endpoints](/docs/api/options#http-endpoints)\n+  - [Decorators](/docs/api/options#decorators)\n+  - [Error Extensions](/docs/api/options#errors)\n+- [Context](/docs/context)\n+- [Loaders](/docs/loaders)\n+- [Hooks](/docs/hooks)\n+- [Lifecycle](/docs/lifecycle)\n+- [Federation](/docs/federation)\n+- [Subscriptions](/docs/subscriptions)\n+- [Custom directives](/docs/custom-directive.md)\n+- [Batched Queries](/docs/batched-queries)\n+- [Persisted Queries](/docs/persisted-queries)\n+- [TypeScript Usage](/docs/typescript)\n+- [HTTP](/docs/http)\n+- [GraphQL over WebSocket](/docs/graphql-over-websocket.md)\n+- [Security](/docs/security)\n+  - [CSRF Prevention](/docs/security/csrf-prevention.md)\n+- [Integrations](/docs/integrations/)\n+  - [nexus](/docs/integrations/nexus)\n+  - [TypeGraphQL](/docs/integrations/type-graphql)\n+  - [GQLoom](/docs/integrations/gqloom)\n+  - [Prisma](/docs/integrations/prisma)\n+  - [Testing](/docs/integrations/mercurius-integration-testing)\n+  - [Tracing - OpenTelemetry](/docs/integrations/open-telemetry)\n+  - [NestJS](/docs/integrations/nestjs.md)\n+- [Related Plugins](/docs/plugins)\n+  - [mercurius-auth](/docs/plugins#mercurius-auth)\n+  - [mercurius-cache](/docs/plugins#mercurius-cache)\n+  - [mercurius-validation](/docs/plugins#mercurius-validation)\n+  - [mercurius-upload](/docs/plugins#mercurius-upload)\n+  - [altair-fastify-plugin](/docs/plugins#altair-fastify-plugin)\n+  - [mercurius-apollo-registry](/docs/plugins#mercurius-apollo-registry)\n+  - [mercurius-apollo-tracing](/docs/plugins#mercurius-apollo-tracing)\n+- [Development](/docs/development)\n+- [Faq](/docs/faq)\n+- [Contribute](/docs/contribute)\n",
+					"match": false,
+					"packageHash": "48dfe37649df5ef4799a70b771ac7c75fb39c34cac70635f29858b06df4afdfb",
+					"size": 1347,
+					"sourceHash": "2bc72edc91997b94482452210779744d1fbddec1d462d45dec23fde0edc05733",
+					"status": "content"
+				},
+				"examples/basic.js": {
+					"diff": "--- published/examples/basic.js\n+++ rebuilt/examples/basic.js\n@@ -31,4 +31,4 @@\n   return reply.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "2b73c69a04ac0516a3387bc834d0087cda8c99e52d17949e5ca6051ad6ea932f",
+					"size": 494,
+					"sourceHash": "ae87ee10c8c4cc32d2726d3fa18ab0cb29e2fe1167e8a64a82612cbd5ce4c4a0",
+					"status": "content"
+				},
+				"examples/disable-introspection.js": {
+					"diff": "--- published/examples/disable-introspection.js\n+++ rebuilt/examples/disable-introspection.js\n@@ -33,4 +33,4 @@\n   return reply.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "38130d9ca2831dced532766201d1d9a282b578c4fedcc00fa0ed1d655f81b09e",
+					"size": 591,
+					"sourceHash": "568e9c8914d122facd1cac7dac051f525d55a90ec31292ee33421547223fb5e6",
+					"status": "content"
+				},
+				"examples/executable-schema.js": {
+					"diff": "--- published/examples/executable-schema.js\n+++ rebuilt/examples/executable-schema.js\n@@ -27,4 +27,4 @@\n   return reply.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "40d9e59cff5128485a2839d12b94172337d0c798ae0a6a2ed99a49aad6a24c20",
+					"size": 542,
+					"sourceHash": "f1d163652482c99febf6afbef697dcccd46e9db1cce2f225363a1627720aeee7",
+					"status": "content"
+				},
+				"examples/gateway-subscription.js": {
+					"diff": "--- published/examples/gateway-subscription.js\n+++ rebuilt/examples/gateway-subscription.js\n@@ -1,14 +1,14 @@\n 'use strict'\n const Fastify = require('fastify')\n-const mercurius = require('..')\n+const mercuriusWithFederation = require('@mercuriusjs/federation')\n+const mercuriusWithGateway = require('@mercuriusjs/gateway')\n \n async function createService (port, schema, resolvers = {}) {\n   const service = Fastify()\n \n-  service.register(mercurius, {\n+  service.register(mercuriusWithFederation, {\n     schema,\n     resolvers,\n-    federationMetadata: true,\n     ide: true,\n     routes: true,\n     jit: 1,\n@@ -252,7 +252,7 @@\n   })\n \n   const gateway = Fastify()\n-  gateway.register(mercurius, {\n+  gateway.register(mercuriusWithGateway, {\n     routes: true,\n     ide: true,\n     subscription: true,\n@@ -269,14 +269,15 @@\n         url: 'http://localhost:4003/graphql',\n         wsUrl: 'ws://localhost:4003/graphql',\n         wsConnectionParams: {\n-          protocols: ['graphql-transport-ws'] // optional, if not set, will use the default protocol (graphql-ws)\n+          // OPTIONAL: uncomment this line if you are using the `subscriptions-transport-ws` library\n+          // protocols: ['graphql-ws']\n         },\n         keepAlive: 3000\n       }]\n     }\n   })\n \n-  await gateway.listen(4000)\n+  await gateway.listen({ port: 4000 })\n }\n \n start()\n",
+					"match": false,
+					"packageHash": "afc4e6383bf73b3e062ed74ba91ea9c35f91ebda45dd3a223fb434e10b80310f",
+					"size": 5714,
+					"sourceHash": "f640c329f5e9496b198e2f2541ac9d29eac94aa1be0ba1abe39a3518202416f1",
+					"status": "content"
+				},
+				"examples/gateway.js": {
+					"diff": "--- published/examples/gateway.js\n+++ rebuilt/examples/gateway.js\n@@ -1,15 +1,16 @@\n 'use strict'\n const Fastify = require('fastify')\n+const mercuriusWithFederation = require('@mercuriusjs/federation')\n+const mercuriusWithGateway = require('@mercuriusjs/gateway')\n const mercurius = require('..')\n const { ErrorWithProps } = mercurius\n \n async function createService (port, schema, resolvers = {}) {\n   const service = Fastify()\n \n-  service.register(mercurius, {\n+  service.register(mercuriusWithFederation, {\n     schema,\n     resolvers,\n-    federationMetadata: true,\n     graphiql: true,\n     jit: 1\n   })\n@@ -168,13 +169,16 @@\n   })\n \n   const gateway = Fastify()\n-  gateway.register(mercurius, {\n+  gateway.register(mercuriusWithGateway, {\n     graphiql: true,\n     jit: 1,\n     gateway: {\n       services: [{\n         name: 'user',\n-        url: 'http://localhost:4001/graphql'\n+        url: 'http://localhost:4001/graphql',\n+        setResponseHeaders: (reply) => {\n+          reply.header('abc', 'abc')\n+        }\n       }, {\n         name: 'post',\n         url: 'http://localhost:4002/graphql'\n@@ -182,7 +186,7 @@\n     }\n   })\n \n-  await gateway.listen(4000)\n+  await gateway.listen({ port: 4000 })\n }\n \n start()\n",
+					"match": false,
+					"packageHash": "fd218397c859481c4639e08519cacc7dae1e2e4f31eae7554fa83beb9dd63146",
+					"size": 3719,
+					"sourceHash": "251360256f25c33195be0166310664a6f7d05417dfedf8aa9f9500d988725b99",
+					"status": "content"
+				},
+				"examples/graphql-shield-authorization.js": {
+					"match": false,
+					"packageHash": "1629d291ea3e8b08a4d14454b84bc3a88a9b104464a254d16ab765af4fba2bee",
+					"size": 2515,
+					"status": "missing-in-source"
+				},
+				"examples/hooks-gateway.js": {
+					"diff": "--- published/examples/hooks-gateway.js\n+++ rebuilt/examples/hooks-gateway.js\n@@ -1,15 +1,16 @@\n 'use strict'\n const Fastify = require('fastify')\n+const mercuriusWithFederation = require('@mercuriusjs/federation')\n+const mercuriusWithGateway = require('@mercuriusjs/gateway')\n const mercurius = require('..')\n const { ErrorWithProps } = mercurius\n \n async function createService (port, schema, resolvers = {}) {\n   const service = Fastify()\n \n-  service.register(mercurius, {\n+  service.register(mercuriusWithFederation, {\n     schema,\n     resolvers,\n-    federationMetadata: true,\n     graphiql: true,\n     jit: 1\n   })\n@@ -168,7 +169,7 @@\n   })\n \n   const gateway = Fastify()\n-  gateway.register(mercurius, {\n+  gateway.register(mercuriusWithGateway, {\n     graphiql: true,\n     jit: 1,\n     gateway: {\n@@ -220,7 +221,7 @@\n     console.log('onGatewayReplaceSchema called')\n   })\n \n-  await gateway.listen(4000)\n+  await gateway.listen({ port: 4000 })\n }\n \n start()\n",
+					"match": false,
+					"packageHash": "53e6193239fd18b58450a73cd0923fc4da5de5e412173bd943de35a0731d41c5",
+					"size": 4735,
+					"sourceHash": "09a36792d2c057e36c4af80ab82db55f0033d3bbb44d9603c48b63ff41c0f5de",
+					"status": "content"
+				},
+				"examples/hooks-subscription.js": {
+					"diff": "--- published/examples/hooks-subscription.js\n+++ rebuilt/examples/hooks-subscription.js\n@@ -58,23 +58,31 @@\n \n   await app.ready()\n \n-  app.graphql.addHook('preSubscriptionParsing', async function (schema, source, context) {\n+  app.graphql.addHook('preSubscriptionParsing', async function (schema, source, context, id) {\n     console.log('preSubscriptionParsing called')\n   })\n \n-  app.graphql.addHook('preSubscriptionExecution', async function (schema, document, context) {\n+  app.graphql.addHook('preSubscriptionExecution', async function (schema, document, context, id) {\n     console.log('preSubscriptionExecution called')\n   })\n \n-  app.graphql.addHook('onSubscriptionResolution', async function (execution, context) {\n+  app.graphql.addHook('onSubscriptionResolution', async function (execution, context, id) {\n     console.log('onSubscriptionResolution called')\n   })\n \n-  app.graphql.addHook('onSubscriptionEnd', async function (context) {\n+  app.graphql.addHook('onSubscriptionEnd', async function (context, id) {\n     console.log('onSubscriptionEnd called')\n   })\n \n-  await app.listen(3000)\n+  app.graphql.addHook('onSubscriptionConnectionClose', async function (context, code, reason) {\n+    console.log('onSubscriptionConnectionClose called')\n+  })\n+\n+  app.graphql.addHook('onSubscriptionConnectionError', async function (context, error) {\n+    console.log('onSubscriptionConnectionError called')\n+  })\n+\n+  await app.listen({ port: 3000 })\n }\n \n start()\n",
+					"match": false,
+					"packageHash": "38377e3a677057d73d8a703d1eb5e937ba3691aa994026f948adf39911a8a63f",
+					"size": 1666,
+					"sourceHash": "55318a78f77c9c2f9c55f2d7246bfd70f4230ec6028845cc9e85ecdf39fc24fa",
+					"status": "content"
+				},
+				"examples/hooks.js": {
+					"diff": "--- published/examples/hooks.js\n+++ rebuilt/examples/hooks.js\n@@ -57,7 +57,7 @@\n     return reply.graphql(query)\n   })\n \n-  app.listen(3000)\n+  app.listen({ port: 3000 })\n }\n \n start()\n",
+					"match": false,
+					"packageHash": "b915b45702e43be7986a4e29c3af9286b4347c63978a76146ac463742b497741",
+					"size": 1186,
+					"sourceHash": "1f9929084dc3b4bc8e9c490ca53f836383f8d7100ec1f12c9625ee94e4b2d0da",
+					"status": "content"
+				},
+				"examples/loaders.js": {
+					"diff": "--- published/examples/loaders.js\n+++ rebuilt/examples/loaders.js\n@@ -65,4 +65,4 @@\n   graphiql: true\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "cc3c51311197f270cf3ed0ebdd0188f35c1e095db0e45c438793739d4eb8a12a",
+					"size": 801,
+					"sourceHash": "e4a6b3cf219a463bff5e94fef51a95e30f67064406897890a798537681723168",
+					"status": "content"
+				},
+				"examples/persisted-queries/index.js": {
+					"diff": "--- published/examples/persisted-queries/index.js\n+++ rebuilt/examples/persisted-queries/index.js\n@@ -29,4 +29,4 @@\n   graphiql: true\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "91ebe22df838f26f3e8a6a79961c16840061d4ed330db76a8e2a2e409abcc987",
+					"size": 534,
+					"sourceHash": "66b7ac0484e82f31344a49738dcce799e03e544b11cf69b1268fb719064e9407",
+					"status": "content"
+				},
+				"examples/playground.js": {
+					"diff": "--- published/examples/playground.js\n+++ rebuilt/examples/playground.js\n@@ -31,4 +31,4 @@\n   return reply.graphql(query)\n })\n \n-app.listen(3000)\n+app.listen({ port: 3000 })\n",
+					"match": false,
+					"packageHash": "2b73c69a04ac0516a3387bc834d0087cda8c99e52d17949e5ca6051ad6ea932f",
+					"size": 494,
+					"sourceHash": "ae87ee10c8c4cc32d2726d3fa18ab0cb29e2fe1167e8a64a82612cbd5ce4c4a0",
+					"status": "content"
+				},
+				"examples/subscription/mqemitter-mongodb-subscription.js": {
+					"diff": "--- published/examples/subscription/mqemitter-mongodb-subscription.js\n+++ rebuilt/examples/subscription/mqemitter-mongodb-subscription.js\n@@ -81,7 +81,7 @@\n     })\n \n     // start server\n-    await app.listen(3000)\n+    await app.listen({ port: 3000 })\n   } catch (error) {\n     app.log.error(error)\n   }\n",
+					"match": false,
+					"packageHash": "8c188b190e2ada643015bc1071fec31fb13533ea7af4ce1ecda5290f5665a2b2",
+					"size": 1525,
+					"sourceHash": "f414cdb966d8a6a782c4431040f55f8d645c2d33997c595264e0f56a7eb46560",
+					"status": "content"
+				},
+				"index.d.ts": {
+					"diff": "--- published/index.d.ts\n+++ rebuilt/index.d.ts\n@@ -3,7 +3,8 @@\n   FastifyReply,\n   FastifyRequest,\n   FastifyInstance,\n-} from \"fastify\";\n+  RouteOptions\n+} from 'fastify'\n import {\n   DocumentNode,\n   ExecutionResult,\n@@ -12,492 +13,613 @@\n   GraphQLResolveInfo,\n   GraphQLScalarType,\n   ValidationRule,\n-} from \"graphql\";\n-import { SocketStream } from \"fastify-websocket\"\n-import { IncomingMessage, IncomingHttpHeaders, OutgoingHttpHeaders } from \"http\";\n-import { Readable } from \"stream\";\n-\n-export interface PubSub {\n-  subscribe<TResult = any>(topics: string | string[]): Promise<Readable & AsyncIterableIterator<TResult>>;\n-  publish<TResult = any>(event: { topic: string; payload: TResult }, callback?: () => void): void;\n-}\n-\n-export interface MercuriusContext {\n-  app: FastifyInstance;\n-  reply: FastifyReply;\n-  /**\n-   * __Caution__: Only available if `subscriptions` are enabled\n-   */\n-  pubsub: PubSub;\n-}\n-\n-export interface MercuriusError<TError extends Error = Error> extends FastifyError {\n-  errors?: TError[]\n-}\n-\n-export interface Loader<\n-  TObj extends Record<string, any> = any,\n-  TParams extends Record<string, any> = any,\n-  TContext extends Record<string, any> = MercuriusContext\n-> {\n-  (\n-    queries: Array<{\n-      obj: TObj;\n-      params: TParams;\n-    }>,\n-    context: TContext & {\n-      reply: FastifyReply;\n-    }\n-  ): any;\n-}\n-\n-export interface MercuriusLoaders<TContext extends Record<string, any> = MercuriusContext> {\n-  [root: string]: {\n-    [field: string]:\n-      | Loader\n-      | {\n-          loader: Loader<any, any, TContext>;\n-          opts?: {\n-            cache?: boolean;\n-          };\n-        };\n-  };\n-}\n-\n-/**\n- * Federated GraphQL Service metadata\n- */\n-export interface MercuriusServiceMetadata {\n-  name: string;\n-}\n-\n-// ------------------------\n-// Request Lifecycle hooks\n-// ------------------------\n-\n-/**\n- * `preParsing` is the first hook to be executed in the GraphQL request lifecycle. The next hook will be `preValidation`.\n- */\n-export interface preParsingHookHandler<TContext = MercuriusContext> {\n-  (\n-    schema: GraphQLSchema,\n-    source: string,\n-    context: TContext,\n-  ): Promise<void>;\n-}\n-\n-/**\n- * `preValidation` is the second hook to be executed in the GraphQL request lifecycle. The previous hook was `preParsing`, the next hook will be `preExecution`.\n- */\n-export interface preValidationHookHandler<TContext = MercuriusContext> {\n-  (\n-    schema: GraphQLSchema,\n-    source: DocumentNode,\n-    context: TContext,\n-  ): Promise<void>;\n-}\n",
+					"match": false,
+					"packageHash": "08679b0c739b948c08cae3b49c0d41ad11708930b51d9fd7ee92293fd1d36432",
+					"size": 26321,
+					"sourceHash": "d8e3bb60a2d969d83be116281398ae8f238d9caa39e44bcaf5281e52bbb5fa16",
+					"status": "content"
+				},
+				"index.html": {
+					"diff": "--- published/index.html\n+++ rebuilt/index.html\n@@ -3,8 +3,19 @@\n   <head>\n     <meta charset=\"UTF-8\" />\n     <title>Mercurius</title>\n+    <meta name=\"title\" content=\"Mercurius\" />\n+    <meta name=\"description\" content=\"Mercurius is a GraphQL adapter for Fastify\" />\n+    <meta property=\"og:type\" content=\"website\" />\n+    <meta property=\"og:url\" content=\"https://mercurius.dev/\" />\n+    <meta property=\"og:title\" content=\"Mercurius\" />\n+    <meta property=\"og:description\" content=\"Mercurius is a GraphQL adapter for Fastify\" />\n+    <meta property=\"og:image\" content=\"https://raw.githubusercontent.com/mercurius-js/graphics/main/mercurius-horizontal.png\" />\n+    <meta property=\"twitter:card\" content=\"summary_large_image\" />\n+    <meta property=\"twitter:url\" content=\"https://mercurius.dev/\" />\n+    <meta property=\"twitter:title\" content=\"Mercurius\" />\n+    <meta property=\"twitter:description\" content=\"Mercurius is a GraphQL adapter for Fastify\" />\n+    <meta property=\"twitter:image\" content=\"https://raw.githubusercontent.com/mercurius-js/graphics/main/mercurius-horizontal.png\" />\n     <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge,chrome=1\" />\n-    <meta name=\"description\" content=\"Description\" />\n     <meta\n       name=\"viewport\"\n       content=\"width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0\"\n@@ -18,7 +29,7 @@\n       href=\"https://cdn.jsdelivr.net/npm/docsify-themeable@0/dist/css/theme-simple-dark.css\"\n       media=\"(prefers-color-scheme: dark)\"\n     />\n-\n+    <link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"/static/img/favicon.ico\">\n     <style>\n       :root {\n         --base-font-size: 16px;\n@@ -29,11 +40,11 @@\n         --sidebar-name-padding: 0;\n         --code-font-size: 0.9em;\n       }\n-      .sidebar > h1 {\n+    .sidebar > h1 {\n         margin-bottom: -0.75em;\n         margin-top: 0.75em;\n       }\n-      .sidebar > h1 img {\n+    .sidebar > h1 img {\n         height: 4em;\n       }\n       .markdown-section a code {\n@@ -42,6 +53,89 @@\n       .markdown-section code:not([class*='lang-']):not([class*='language-']) {\n         white-space: unset;\n       }\n+\n+      #issues {\n+        display: flex;\n+        flex-direction: column;\n+      }\n+\n+\n+      .good-issue {\n+        margin: 0 0 1em 0;\n+      }\n+\n+      .good-issue .card {\n+        border-radius: 5px;\n+        -webkit-box-shadow: 3px 3px 10px 4px rgba(40, 40, 40, 0.99);\n+        -moz-box-shadow: 3px 3px 10px 4px rgba(40, 40, 40, 0.99);\n+        -o-box-shadow: 3px 3px 10px 4px rgba(40, 40, 40, 0.99);\n+        box-shadow: 3px 3px 10px 4px rgba(40, 40, 40, 0.99);\n+      }\n+\n+      .good-issue .card .card-content {\n+        display: flex;\n+        flex-direction: column;\n+        padding: 0 1em .5em 1em;\n+      }\n+\n+      .good-issue .card .card-content .title{\n+        font-size: 24px;\n+        margin-bottom: 0.5em;\n+      }\n+\n+      .good-issue .card .card-content .issue-labels {\n+        display: flex;\n+        flex-direction: row;\n+      }\n+\n+      .good-issue .card .card-content .issue-label{\n+        display: flex;\n+        flex-direction: column;\n+        justify-content: center;\n+        font-size: 15px;\n+        background-color: #111111;\n+        padding: .1em 1em;\n+        margin-right: .3em;\n+        margin-bottom: .3em;\n+        border-radius: 15px;\n+      }\n+\n+      .good-issue .card .card-content .issue-comments{\n+        margin-left: .3em;\n+        font-size: 15px;\n",
+					"match": false,
+					"packageHash": "6616d992e0f7f349329a90a755b1f5f6a61759a00cef5534e711d159b9454f99",
+					"size": 2028,
+					"sourceHash": "36d6917caf3176d0b2a09a9f9964c9021d126489d4b1dae8176401516c91bda5",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1,9 +1,8 @@\n 'use strict'\n \n const fp = require('fastify-plugin')\n-const LRU = require('tiny-lru')\n const routes = require('./lib/routes')\n-const { compileQuery } = require('graphql-jit')\n+const { compileQuery, isCompiledQuery } = require('graphql-jit')\n const { Factory } = require('single-user-cache')\n const {\n   parse,\n@@ -19,32 +18,89 @@\n   validate,\n   validateSchema,\n   specifiedRules,\n-  execute\n+  execute,\n+  versionInfo,\n+  GraphQLError\n } = require('graphql')\n-const { buildExecutionContext } = require('graphql/execution/execute')\n+// `validateExecutionArgs` (graphql@17) replaces `buildExecutionContext`\n+// (graphql@16, removed in @17). Same params, same return shape (an array of\n+// `GraphQLError` on invalid variables), so this is a safe drop-in swap to\n+// support both major versions at once.\n+const {\n+  validateExecutionArgs,\n+  buildExecutionContext\n+} = require('graphql/execution/execute')\n+const validateArgs = validateExecutionArgs || buildExecutionContext\n+\n+// Coerces variables as graphql-js does, returning its errors if any\n+function getVariableErrors (schema, document, rootValue, contextValue, variableValues, operationName) {\n+  const result = validateArgs({ schema, document, rootValue, contextValue, variableValues, operationName })\n+  return Array.isArray(result) ? result : undefined\n+}\n+\n const queryDepth = require('./lib/queryDepth')\n-const buildFederationSchema = require('./lib/federation')\n-const buildGateway = require('./lib/gateway')\n const mq = require('mqemitter')\n const { PubSub, withFilter } = require('./lib/subscriber')\n const persistedQueryDefaults = require('./lib/persistedQueryDefaults')\n+const createAdaptiveJit = require('./lib/adaptive-jit')\n+const { jitCoercesVariablesAlike } = require('./lib/jit-coercion')\n+const QueryCache = require('./lib/query-cache')\n const stringify = require('safe-stable-stringify')\n const {\n   ErrorWithProps,\n   defaultErrorFormatter,\n   addErrorsToExecutionResult,\n   MER_ERR_GQL_INVALID_SCHEMA,\n-  MER_ERR_GQL_GATEWAY,\n   MER_ERR_GQL_VALIDATION,\n   MER_ERR_INVALID_OPTS,\n   MER_ERR_METHOD_NOT_ALLOWED,\n-  MER_ERR_INVALID_METHOD\n+  MER_ERR_INVALID_MULTIPART_ACCEPT_HEADER,\n+  MER_ERR_DEFER_NOT_SUPPORTED\n } = require('./lib/errors')\n-const { Hooks, assignLifeCycleHooksToContext, assignApplicationLifecycleHooksToContext } = require('./lib/hooks')\n+const { Hooks, assignLifeCycleHooksToContext, assignApplicationHooksToContext } = require('./lib/hooks')\n+const { assertClientAst } = require('./lib/assert-client-ast')\n const { kLoaders, kFactory, kSubscriptionFactory, kHooks } = require('./lib/symbols')\n-const { preParsingHandler, preValidationHandler, preExecutionHandler, onResolutionHandler, onGatewayReplaceSchemaHandler } = require('./lib/handlers')\n+const {\n+  preParsingHandler,\n+  preValidationHandler,\n+  preExecutionHandler,\n+  onResolutionHandler,\n+  onExtendSchemaHandler\n+} = require('./lib/handlers')\n+const { normalizeCSRFConfig } = require('./lib/csrf')\n+const { isValidServerProtocol } = require('./lib/subscription-protocol')\n+const {\n+  MULTIPART_CONTENT_TYPE,\n+  isDeferSupported,\n+  addDeferDirective,\n+  acceptsDeferMultipart,\n+  createMultipartStream,\n+  executeIncrementally\n+} = require('./lib/defer')\n+\n+// Clones a GraphQL AST while keeping the read-only `loc` by reference\n+function cloneDocument (node) {\n+  if (typeof node !== 'object' || node === null) {\n+    return node\n+  }\n+  if (Array.isArray(node)) {\n+    return node.map(cloneDocument)\n+  }\n+  const copy = {}\n+  for (const key of Object.keys(node)) {\n+    copy[key] = key === 'loc' ? node.loc : cloneDocument(node[key])\n+  }\n+  return copy\n+}\n+\n",
+					"match": false,
+					"packageHash": "c5604bad26c5cd3e1a9704cb8ba8303653e6528ccd16599d38fc19c68c572c20",
+					"size": 19018,
+					"sourceHash": "a6357774d6dcb56a399081898b3f903e369e63f1b311ec57a4044846a1e817e3",
+					"status": "content"
+				},
+				"lib/errors.js": {
+					"diff": "--- published/lib/errors.js\n+++ rebuilt/lib/errors.js\n@@ -1,24 +1,13 @@\n 'use strict'\n \n-const { formatError, GraphQLError } = require('graphql')\n-const createError = require('fastify-error')\n+const { GraphQLError, versionInfo } = require('graphql')\n+const createError = require('@fastify/error')\n \n class ErrorWithProps extends Error {\n   constructor (message, extensions, statusCode) {\n     super(message)\n     this.extensions = extensions\n-    this.statusCode = statusCode || 500\n-  }\n-}\n-\n-const FEDERATED_ERROR = Symbol('FEDERATED_ERROR')\n-\n-// a specialized `Error` which extends the `Error` built-in\n-// to satisfy the `graphql` error handler\n-class FederatedError extends Error {\n-  constructor (errors) {\n-    super(FEDERATED_ERROR.toString())\n-    this.extensions = { errors }\n+    this.statusCode = statusCode || 200\n   }\n }\n \n@@ -26,66 +15,74 @@\n // allows to copy the `path` & `locations` properties\n // from the already serialized error\n function toGraphQLError (err) {\n-  return Object.create(GraphQLError, {\n-    name: {\n-      value: err.name\n-    },\n-    message: {\n-      value: err.message,\n-      enumerable: true,\n-      writable: true\n-    },\n-    locations: {\n-      value: err.locations || undefined,\n-      enumerable: true\n-    },\n-    path: {\n-      value: err.path || undefined,\n-      enumerable: true\n-    },\n-    nodes: {\n-      value: err.nodes || undefined\n-    },\n-    source: {\n-      value: err.source || undefined\n-    },\n-    positions: {\n-      value: err.positions || undefined\n-    },\n-    originalError: {\n-      value: err.originalError || undefined\n-    },\n-    extensions: {\n-      value: err.extensions || undefined\n-    }\n-  })\n+  if (err instanceof GraphQLError) {\n+    return err\n+  }\n+\n+  // GraphQL 17 removed the positional constructor signature, while\n+  // GraphQL 16 before 16.3.0 does not support the options object\n+  const gqlError = versionInfo.major >= 17\n+    ? new GraphQLError(err.message, {\n+      nodes: err.nodes,\n+      source: err.source,\n+      positions: err.positions,\n+      path: err.path,\n+      originalError: err,\n+      extensions: err.extensions\n+    })\n+    : new GraphQLError(\n+      err.message,\n+      err.nodes,\n+      err.source,\n+      err.positions,\n+      err.path,\n+      err,\n+      err.extensions\n+    )\n+\n+  gqlError.locations = err.locations\n+\n+  return gqlError\n }\n \n-function defaultErrorFormatter (err, ctx) {\n-  let errors = [{ message: err.message }]\n+function defaultErrorFormatter (execution, ctx) {\n",
+					"match": false,
+					"packageHash": "7a80eb873449401c61dfacf9cad8f4d96cebddb4bfaaef88a45f92862b728ceb",
+					"size": 6351,
+					"sourceHash": "32b52a6b574c81bc6eed5bbf27d6fd29e20dc5726e99d777c775be693ee3dc73",
+					"status": "content"
+				},
+				"lib/federation/compositionRules.js": {
+					"match": false,
+					"packageHash": "ef81874a4458bb2d2f16c31458a2a0bbc4b129a02b1e3a51090960475c2d6d88",
+					"size": 530,
+					"status": "missing-in-source"
+				},
+				"lib/federation.js": {
+					"match": false,
+					"packageHash": "9a2b3c7e4d5368dbf7abc2d7dfa08d5f1cf34905a2c081d543bb1d82911d8bc6",
+					"size": 11722,
+					"status": "missing-in-source"
+				},
+				"lib/gateway/find-value-types.js": {
+					"match": false,
+					"packageHash": "3b757cfc86224b409866eca0b37e4881973b1d13e217fcb56452ef5047a1dc8d",
+					"size": 1325,
+					"status": "missing-in-source"
+				},
+				"lib/gateway/get-query-result.js": {
+					"match": false,
+					"packageHash": "6d8d7dddb967ccc6d47615e056329043b516d0f938969f6daa3a85d88446361b",
+					"size": 5203,
+					"status": "missing-in-source"
+				},
+				"lib/gateway/make-resolver.js": {
+					"match": false,
+					"packageHash": "d241bce2a7ceada0828127ae99a2b6a955b17e410e23fe8acc5625cb6c7b9b79",
+					"size": 16643,
+					"status": "missing-in-source"
+				},
+				"lib/gateway/request.js": {
+					"match": false,
+					"packageHash": "3622b4645a51a59a3b515d0af8b44d2d7d90829f52ce426f7c72ff943e677e12",
+					"size": 2608,
+					"status": "missing-in-source"
+				},
+				"lib/gateway/service-map.js": {
+					"match": false,
+					"packageHash": "b0caac493e935d130f70c1c61e9d9212876f87638718fbc307eda9cefd063973",
+					"size": 7046,
+					"status": "missing-in-source"
+				},
+				"lib/gateway.js": {
+					"match": false,
+					"packageHash": "61effb3c636aea7ce60591a3e6f371dc6445b1266c671376798c8350a6e7a985",
+					"size": 15396,
+					"status": "missing-in-source"
+				},
+				"lib/handlers.js": {
+					"diff": "--- published/lib/handlers.js\n+++ rebuilt/lib/handlers.js\n@@ -1,16 +1,10 @@\n 'use strict'\n \n-const { hooksRunner, preExecutionHooksRunner, preGatewayExecutionHooksRunner, gatewayHookRunner, hookRunner, preParsingHookRunner, onResolutionHookRunner, onEndHookRunner, onGatewayReplaceSchemaHookRunner } = require('./hooks')\n+const {\n+  hooksRunner, preExecutionHooksRunner, hookRunner, preParsingHookRunner, onResolutionHookRunner,\n+  preSubscriptionParsingHookRunner, preSubscriptionExecutionHookRunner, onSubscriptionResolutionHookRunner, onSubscriptionEndHookRunner, onConnectionCloseHookRunner, onConnectionErrorHookRunner\n+} = require('./hooks')\n const { addErrorsToContext } = require('./errors')\n-const { print } = require('graphql')\n-\n-async function onGatewayReplaceSchemaHandler (context, data) {\n-  await hooksRunner(\n-    context.onGatewayReplaceSchema,\n-    onGatewayReplaceSchemaHookRunner,\n-    data\n-  )\n-}\n \n async function preParsingHandler (request) {\n   await hooksRunner(\n@@ -29,37 +23,31 @@\n }\n \n async function preExecutionHandler (request) {\n-  const { errors, modifiedDocument, modifiedSchema } = await preExecutionHooksRunner(\n+  const {\n+    errors,\n+    modifiedDocument,\n+    modifiedSchema,\n+    modifiedVariables\n+  } = await preExecutionHooksRunner(\n     request.context.preExecution,\n     request\n   )\n-  if (errors.length > 0) {\n-    addErrorsToContext(request.context, errors)\n-  }\n-  if (typeof modifiedDocument !== 'undefined' || typeof modifiedSchema !== 'undefined') {\n-    return Object.create(null, {\n-      modifiedDocument: { value: modifiedDocument },\n-      modifiedSchema: { value: modifiedSchema }\n-    })\n-  }\n \n-  return {}\n-}\n-\n-async function preGatewayExecutionHandler (request) {\n-  const { errors, modifiedDocument } = await preGatewayExecutionHooksRunner(\n-    request.context.preGatewayExecution,\n-    request\n-  )\n   if (errors.length > 0) {\n     addErrorsToContext(request.context, errors)\n   }\n-  if (typeof modifiedDocument !== 'undefined') {\n+  if (\n+    typeof modifiedDocument !== 'undefined' ||\n+    typeof modifiedSchema !== 'undefined' ||\n+    typeof modifiedVariables !== 'undefined'\n+  ) {\n     return Object.create(null, {\n       modifiedDocument: { value: modifiedDocument },\n-      modifiedQuery: { get: () => print(modifiedDocument) }\n+      modifiedSchema: { value: modifiedSchema },\n+      modifiedVariables: { value: modifiedVariables }\n     })\n   }\n+\n   return {}\n }\n \n@@ -74,7 +62,7 @@\n async function preSubscriptionParsingHandler (request) {\n   await hooksRunner(\n     request.context.preSubscriptionParsing,\n-    preParsingHookRunner,\n+    preSubscriptionParsingHookRunner,\n     request\n   )\n }\n@@ -82,31 +70,48 @@\n async function preSubscriptionExecutionHandler (request) {\n   await hooksRunner(\n     request.context.preSubscriptionExecution,\n-    hookRunner,\n+    preSubscriptionExecutionHookRunner,\n     request\n   )\n }\n \n-async function preGatewaySubscriptionExecutionHandler (request) {\n+async function onSubscriptionResolutionHandler (request) {\n   await hooksRunner(\n-    request.context.preGatewaySubscriptionExecution,\n-    gatewayHookRunner,\n+    request.context.onSubscriptionResolution,\n",
+					"match": false,
+					"packageHash": "7357bf7c7c1da693ce2adce917b209dfa4433c8c8cd150db29e6b952440354a0",
+					"size": 3119,
+					"sourceHash": "44bbaa853a09bab9b80e83e61368a91d1b6abf9718d86172875e50ba9d70bf22",
+					"status": "content"
+				},
+				"lib/hooks.js": {
+					"diff": "--- published/lib/hooks.js\n+++ rebuilt/lib/hooks.js\n@@ -1,19 +1,20 @@\n 'use strict'\n \n const applicationHooks = [\n-  'onGatewayReplaceSchema'\n+  'onExtendSchema'\n ]\n+\n const lifecycleHooks = [\n   'preParsing',\n   'preValidation',\n   'preExecution',\n-  'preGatewayExecution',\n   'onResolution',\n   'preSubscriptionParsing',\n   'preSubscriptionExecution',\n-  'preGatewaySubscriptionExecution',\n   'onSubscriptionResolution',\n-  'onSubscriptionEnd'\n+  'onSubscriptionEnd',\n+  'onSubscriptionConnectionClose',\n+  'onSubscriptionConnectionError'\n ]\n const supportedHooks = lifecycleHooks.concat(applicationHooks)\n const { MER_ERR_HOOK_INVALID_TYPE, MER_ERR_HOOK_INVALID_HANDLER, MER_ERR_HOOK_UNSUPPORTED_HOOK } = require('./errors')\n@@ -22,14 +23,14 @@\n   this.preParsing = []\n   this.preValidation = []\n   this.preExecution = []\n-  this.preGatewayExecution = []\n   this.onResolution = []\n   this.preSubscriptionParsing = []\n   this.preSubscriptionExecution = []\n-  this.preGatewaySubscriptionExecution = []\n   this.onSubscriptionResolution = []\n   this.onSubscriptionEnd = []\n-  this.onGatewayReplaceSchema = []\n+  this.onSubscriptionConnectionClose = []\n+  this.onSubscriptionConnectionError = []\n+  this.onExtendSchema = []\n }\n \n Hooks.prototype.validate = function (hook, fn) {\n@@ -45,37 +46,35 @@\n   this[hook].push(fn)\n }\n \n-function assignApplicationLifecycleHooksToContext (context, hooks) {\n-  const contextHooks = {\n-    onGatewayReplaceSchema: null\n-  }\n-  if (hooks.onGatewayReplaceSchema.length > 0) contextHooks.onGatewayReplaceSchema = hooks.onGatewayReplaceSchema.slice()\n-  return Object.assign(context, contextHooks)\n-}\n-\n function assignLifeCycleHooksToContext (context, hooks) {\n   const contextHooks = {\n     preParsing: null,\n     preValidation: null,\n     preExecution: null,\n-    preGatewayExecution: null,\n     onResolution: null,\n     preSubscriptionParsing: null,\n     preSubscriptionExecution: null,\n-    preGatewaySubscriptionExecution: null,\n     onSubscriptionResolution: null,\n     onSubscriptionEnd: null\n   }\n   if (hooks.preParsing.length > 0) contextHooks.preParsing = hooks.preParsing.slice()\n   if (hooks.preValidation.length > 0) contextHooks.preValidation = hooks.preValidation.slice()\n   if (hooks.preExecution.length > 0) contextHooks.preExecution = hooks.preExecution.slice()\n-  if (hooks.preGatewayExecution.length > 0) contextHooks.preGatewayExecution = hooks.preGatewayExecution.slice()\n   if (hooks.onResolution.length > 0) contextHooks.onResolution = hooks.onResolution.slice()\n   if (hooks.preSubscriptionParsing.length > 0) contextHooks.preSubscriptionParsing = hooks.preSubscriptionParsing.slice()\n   if (hooks.preSubscriptionExecution.length > 0) contextHooks.preSubscriptionExecution = hooks.preSubscriptionExecution.slice()\n-  if (hooks.preGatewaySubscriptionExecution.length > 0) contextHooks.preGatewaySubscriptionExecution = hooks.preGatewaySubscriptionExecution.slice()\n   if (hooks.onSubscriptionResolution.length > 0) contextHooks.onSubscriptionResolution = hooks.onSubscriptionResolution.slice()\n   if (hooks.onSubscriptionEnd.length > 0) contextHooks.onSubscriptionEnd = hooks.onSubscriptionEnd.slice()\n+  if (hooks.onSubscriptionConnectionClose.length > 0) contextHooks.onSubscriptionConnectionClose = hooks.onSubscriptionConnectionClose.slice()\n+  if (hooks.onSubscriptionConnectionError.length > 0) contextHooks.onSubscriptionConnectionError = hooks.onSubscriptionConnectionError.slice()\n+  return Object.assign(context, contextHooks)\n+}\n+\n+function assignApplicationHooksToContext (context, hooks) {\n+  const contextHooks = {\n+    onExtendSchema: null\n+  }\n+  if (hooks.onExtendSchema.length > 0) contextHooks.onExtendSchema = hooks.onExtendSchema.slice()\n   return Object.assign(context, contextHooks)\n }\n \n@@ -89,11 +88,14 @@\n   let errors = []\n   let modifiedSchema\n   let modifiedDocument\n+  let modifiedVariables\n \n   for (const fn of functions) {\n",
+					"match": false,
+					"packageHash": "c870d86c582b492c910a3ed65fd62b6928b93b6ade4a251e23a8581302b0a766",
+					"size": 5413,
+					"sourceHash": "965557985e5cecb34aaea6d894212083442c7af9fb261c57f6adaffd834469c8",
+					"status": "content"
+				},
+				"lib/persistedQueryDefaults.js": {
+					"diff": "--- published/lib/persistedQueryDefaults.js\n+++ rebuilt/lib/persistedQueryDefaults.js\n@@ -1,7 +1,7 @@\n 'use strict'\n \n const crypto = require('crypto')\n-const LRU = require('tiny-lru')\n+const LRU = require('tiny-lru').lru\n \n const persistedQueryDefaults = {\n   prepared: (persistedQueries) => ({\n@@ -20,6 +20,7 @@\n     const cache = LRU(maxSize || 1024)\n     return ({\n       isPersistedQuery: (request) => !request.query && (request.extensions || {}).persistedQuery,\n+      isPersistedQueryRetry: (request) => request.query && (request.extensions || {}).persistedQuery,\n       getHash: (request) => {\n         const { version, sha256Hash } = request.extensions.persistedQuery\n         return version === 1 ? sha256Hash : false\n@@ -28,7 +29,8 @@\n       getHashForQuery: (query) => crypto.createHash('sha256').update(query, 'utf8').digest('hex'),\n       saveQuery: async (hash, query) => cache.set(hash, query),\n       notFoundError: 'PersistedQueryNotFound',\n-      notSupportedError: 'PersistedQueryNotSupported'\n+      notSupportedError: 'PersistedQueryNotSupported',\n+      mismatchError: 'provided sha does not match query'\n     })\n   }\n }\n",
+					"match": false,
+					"packageHash": "7463b50e7ab22093676ca2b17befbb2a8ff95c45cc90a27bb7d7275c03df0398",
+					"size": 1374,
+					"sourceHash": "c885f47377c4c20cc707362ba5b644b3665842de36b9dbff942a8035aee22f5c",
+					"status": "content"
+				},
+				"lib/queryDepth.js": {
+					"diff": "--- published/lib/queryDepth.js\n+++ rebuilt/lib/queryDepth.js\n@@ -5,7 +5,7 @@\n \n /**\n  * Returns the depth of nodes in a graphql query\n- * Based on the the GraphQL Depth Limit package from Stem (https://stem.is)\n+ * Based on the GraphQL Depth Limit package from Stem (https://stem.is)\n  * Project: graphql-depth-limit https://github.com/stems/graphql-depth-limit\n  * Copyright (c) 2017 Stem\n  * License (MIT License) https://github.com/stems/graphql-depth-limit/blob/master/LICENSE\n@@ -13,39 +13,107 @@\n  * @returns {Array} {Errors} An array of errors\n  */\n function queryDepth (definitions, queryDepthLimit) {\n-  const queries = getQueriesAndMutations(definitions)\n-  const queryDepth = {}\n-\n-  for (const name in queries) {\n-    queryDepth[name] = determineDepth(queries[name])\n-  }\n-\n+  const { operations, fragments } = getOperationsAndFragments(definitions)\n+  const fragmentDepths = new Map()\n   const errors = []\n-  if (typeof queryDepthLimit === 'number') {\n-    for (const query of Object.keys(queryDepth)) {\n-      const totalDepth = queryDepth[query]\n-      if (totalDepth > queryDepthLimit) {\n-        const queryDepthError = new MER_ERR_GQL_QUERY_DEPTH(query, totalDepth, queryDepthLimit)\n-        errors.push(queryDepthError)\n-      }\n+\n+  for (const [name, operation] of operations) {\n+    const totalDepth = determineDepth(operation, fragments, fragmentDepths)\n+    if (typeof queryDepthLimit === 'number' && totalDepth > queryDepthLimit) {\n+      const queryDepthError = new MER_ERR_GQL_QUERY_DEPTH(name, totalDepth, queryDepthLimit)\n+      errors.push(queryDepthError)\n     }\n   }\n \n   return errors\n }\n-function determineDepth (node, current = 0) {\n-  if (node.selectionSet) {\n-    return Math.max(...node.selectionSet.selections.map((selection) => determineDepth(selection, current + 1)))\n+\n+function determineDepth (node, fragments, fragmentDepths) {\n+  const visitingFragments = new Set()\n+  const actions = [{ type: 'node', node, current: 0 }]\n+  const depths = []\n+\n+  while (actions.length > 0) {\n+    const action = actions.pop()\n+\n+    if (action.type === 'selections') {\n+      let depth = action.current\n+      for (let i = 0; i < action.count; i++) {\n+        depth = Math.max(depth, depths.pop())\n+      }\n+      depths.push(depth)\n+      continue\n+    }\n+\n+    if (action.type === 'fragment') {\n+      const fragmentDepth = depths.pop()\n+      visitingFragments.delete(action.name)\n+      fragmentDepths.set(action.name, fragmentDepth)\n+      depths.push(action.current + fragmentDepth)\n+      continue\n+    }\n+\n+    const currentNode = action.node\n+    const current = action.current\n+\n+    if (currentNode.kind === Kind.FRAGMENT_SPREAD) {\n+      const name = currentNode.name.value\n+      if (fragmentDepths.has(name)) {\n+        depths.push(current + fragmentDepths.get(name))\n+        continue\n+      }\n+\n+      const fragment = fragments.get(name)\n+      if (!fragment) {\n+        depths.push(current)\n+        continue\n+      }\n+\n+      // Cyclic fragments are invalid, but the subscription path can call this\n+      // function before validation. Reject them without looping indefinitely.\n+      if (visitingFragments.has(name)) {\n+        depths.push(Infinity)\n+        continue\n+      }\n+\n+      visitingFragments.add(name)\n+      actions.push({ type: 'fragment', name, current })\n+      actions.push({ type: 'node', node: fragment, current: 0 })\n+      continue\n+    }\n",
+					"match": false,
+					"packageHash": "24425d85d925fa43595529025686f57f9830e39aec0ea4686db84f496ca57f45",
+					"size": 1652,
+					"sourceHash": "572e49ffb5aa21e456be80b4f70e4a7565f01cf7b2236e15bf36fb089d182879",
+					"status": "content"
+				},
+				"lib/routes.js": {
+					"diff": "--- published/lib/routes.js\n+++ rebuilt/lib/routes.js\n@@ -1,7 +1,8 @@\n 'use strict'\n \n const { join } = require('path')\n-const Static = require('fastify-static')\n+const { parse, getOperationAST } = require('graphql')\n+const Static = require('@fastify/static')\n const subscription = require('./subscription')\n const { kRequestContext } = require('./symbols')\n const sJSON = require('secure-json-parse')\n@@ -9,8 +10,11 @@\n   defaultErrorFormatter,\n   MER_ERR_GQL_PERSISTED_QUERY_NOT_FOUND,\n   MER_ERR_GQL_PERSISTED_QUERY_NOT_SUPPORTED,\n-  MER_ERR_GQL_VALIDATION\n+  MER_ERR_GQL_PERSISTED_QUERY_MISMATCH,\n+  MER_ERR_GQL_VALIDATION,\n+  toGraphQLError\n } = require('./errors')\n+const { checkCSRFPrevention, normalizeCSRFConfig } = require('./csrf')\n \n const responseProperties = {\n   data: {\n@@ -36,7 +40,7 @@\n         },\n         path: {\n           type: 'array',\n-          items: { type: 'string' }\n+          items: { type: ['string', 'integer'] }\n         },\n         extensions: {\n           type: 'object',\n@@ -88,9 +92,9 @@\n   }\n }\n \n-const postSchema = (allowBatchedQueries) => ({\n-  body: {\n-    type: allowBatchedQueries ? ['object', 'array'] : 'object',\n+const postSchema = (allowBatchedQueries) => {\n+  let body = {\n+    type: 'object',\n     properties: {\n       ...requestProperties,\n       variables: {\n@@ -100,17 +104,33 @@\n         type: 'object'\n       }\n     }\n-  },\n-  // JSON schema isn't allowing ['object', 'array'] on response.\n-  response: allowBatchedQueries\n-    ? {}\n-    : {\n-        '2xx': {\n-          type: 'object',\n-          properties: responseProperties\n+  }\n+\n+  if (allowBatchedQueries) {\n+    body = {\n+      anyOf: [{\n+        ...body\n+      }, {\n+        type: 'array',\n+        items: {\n+          ...body\n         }\n-      }\n-})\n+      }]\n+    }\n+  }\n+  return {\n+    body,\n+    // JSON schema isn't allowing ['object', 'array'] on response.\n+    response: allowBatchedQueries\n+      ? {}\n+      : {\n+          '2xx': {\n+            type: 'object',\n+            properties: responseProperties\n+          }\n+        }\n+  }\n+}\n \n function validationHandler (validationError) {\n   if (validationError) {\n@@ -133,32 +153,42 @@\n \n module.exports = async function (app, opts) {\n   const errorFormatter = typeof opts.errorFormatter === 'function' ? opts.errorFormatter : defaultErrorFormatter\n+  const contextFn = opts.context\n \n   if (typeof opts.errorHandler === 'function') {\n-    app.setErrorHandler((error, request, reply) => {\n+    app.setErrorHandler(async (error, request, reply) => {\n",
+					"match": false,
+					"packageHash": "4dbccecf1167dc94674aadc80d5b76a045f4c9e1fe3f6040e4d7ec5fd2cc9f1c",
+					"size": 9380,
+					"sourceHash": "b4cbed93879bb99450d1ce16c7e226166f7b273ad4611ec464e1625669598d59",
+					"status": "content"
+				},
+				"lib/subscriber.js": {
+					"diff": "--- published/lib/subscriber.js\n+++ rebuilt/lib/subscriber.js\n@@ -1,6 +1,7 @@\n 'use strict'\n \n-const { Readable } = require('readable-stream')\n+const { MER_ERR_GQL_SUBSCRIPTION_CLOSED } = require('./errors')\n+const SubscriptionQueue = require('./subscription-queue')\n \n class PubSub {\n   constructor (emitter) {\n@@ -9,12 +10,25 @@\n \n   subscribe (topic, queue) {\n     return new Promise((resolve, reject) => {\n+      // A message can be delivered after the subscription has closed:\n+      // emitters with asynchronous delivery (e.g. mqemitter-redis) may have\n+      // a message in flight when close() runs, and deliver it after\n+      // SubscriptionContext.close() has ended the queue with push(null).\n+      // Pushing after EOF emits an unhandled 'error' on the Readable and\n+      // crashes the process. The subscriber is gone — drop the message.\n+      // (`readableEnded` alone cannot guard this: it only becomes true once\n+      // 'end' has been emitted, which may be after the late delivery.)\n+      let unsubscribed = false\n       function listener (value, cb) {\n+        if (unsubscribed || queue.destroyed || queue.readableEnded) {\n+          return cb()\n+        }\n         queue.push(value.payload)\n         cb()\n       }\n \n       const close = () => {\n+        unsubscribed = true\n         this.emitter.removeListener(topic, listener)\n       }\n \n@@ -25,7 +39,8 @@\n \n         resolve()\n       })\n-      queue.close = close\n+      if (!queue.close) queue.close = []\n+      queue.close.push(close)\n     })\n   }\n \n@@ -36,20 +51,34 @@\n \n // One context - and queue for each subscription\n class SubscriptionContext {\n-  constructor ({ pubsub, fastify }) {\n+  constructor ({ pubsub, fastify, queueHighWaterMark }) {\n     this.fastify = fastify\n     this.pubsub = pubsub\n-    this.queue = new Readable({\n-      objectMode: true,\n-      read: () => {}\n+    this.queue = new SubscriptionQueue(queueHighWaterMark)\n+    // Defence in depth: an unhandled 'error' event on the queue kills the\n+    // whole process. Log it and move on — the subscription is dead anyway.\n+    this.queue.on('error', (err) => {\n+      this.fastify?.log?.error({ err }, 'subscription queue error (suppressed)')\n     })\n+    this.closed = false\n   }\n \n-  subscribe (topics) {\n-    if (typeof topics === 'string') {\n-      return this.pubsub.subscribe(topics, this.queue).then(() => this.queue)\n+  // `topics` param can be:\n+  // - string: subscribe to a single topic\n+  // - array: subscribe to multiple topics\n+  subscribe (topics, ...customArgs) {\n+    if (this.closed) return Promise.reject(new MER_ERR_GQL_SUBSCRIPTION_CLOSED())\n+    const register = async (topic) => {\n+      try {\n+        await this.pubsub.subscribe(topic, this.queue, ...customArgs)\n+      } finally {\n+        // A custom pubsub can install its cleanup after close(), even when\n+        // several topics settle independently or one of them rejects.\n+        if (this.closed) this._unsubscribe()\n+      }\n     }\n-    return Promise.all(topics.map((topic) => this.pubsub.subscribe(topic, this.queue))).then(() => this.queue)\n+    const registered = typeof topics === 'string' ? register(topics) : Promise.all(topics.map(register))\n+    return registered.then(() => this.queue)\n   }\n \n   publish (event) {\n@@ -66,28 +95,59 @@\n   }\n \n   close () {\n-    // In rare cases when `subscribe()` not called (e.g. some network error)\n-    // `close` will be `undefined`.\n-    if (typeof this.queue.close === 'function') {\n-      this.queue.close()\n+    if (this.closed) {\n+      return false\n",
+					"match": false,
+					"packageHash": "e3fbc5334af69869e4b2d7a1b0f2b377359477c679e7ccc819ea63dbbd372eff",
+					"size": 2152,
+					"sourceHash": "0019e176ad26cb0b872ba3f5d3645d2dca32b9e4a699f81f75218ebe41e4257e",
+					"status": "content"
+				},
+				"lib/subscription-client.js": {
+					"match": false,
+					"packageHash": "29501412328deb79c2725aa0d22eee31208d7a382b7d0f592466e92a26646372",
+					"size": 8681,
+					"status": "missing-in-source"
+				},
+				"lib/subscription-connection.js": {
+					"diff": "--- published/lib/subscription-connection.js\n+++ rebuilt/lib/subscription-connection.js\n@@ -1,53 +1,102 @@\n 'use strict'\n \n-const on = require('events.on')\n-const { subscribe, parse, print } = require('graphql')\n+const WebSocket = require('ws')\n+const { on } = require('events')\n+const { subscribe, parse, print, getOperationAST } = require('graphql')\n const { SubscriptionContext } = require('./subscriber')\n-const { kEntityResolvers } = require('./gateway/make-resolver')\n const sJSON = require('secure-json-parse')\n-const { MER_ERR_GQL_SUBSCRIPTION_FORBIDDEN, MER_ERR_GQL_SUBSCRIPTION_UNKNOWN_EXTENSION } = require('./errors')\n-const { preSubscriptionParsingHandler, onSubscriptionResolutionHandler, preSubscriptionExecutionHandler, onSubscriptionEndHandler } = require('./handlers')\n+const {\n+  MER_ERR_GQL_VALIDATION,\n+  MER_ERR_GQL_SUBSCRIPTION_DUPLICATE_ID,\n+  MER_ERR_GQL_SUBSCRIPTION_FORBIDDEN,\n+  MER_ERR_GQL_SUBSCRIPTION_UNKNOWN_EXTENSION,\n+  MER_ERR_GQL_SUBSCRIPTION_INVALID_OPERATION\n+} = require('./errors')\n+const { preSubscriptionParsingHandler, onSubscriptionResolutionHandler, preSubscriptionExecutionHandler, onSubscriptionEndHandler, onSubscriptionConnectionCloseHandler, onSubscriptionConnectionErrorHandler } = require('./handlers')\n const { kSubscriptionFactory, kLoaders } = require('./symbols')\n-const { getProtocolByName } = require('./subscription-protocol')\n+const { getProtocolByName, GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS } = require('./subscription-protocol')\n+const { toGraphQLError } = require('./errors')\n+const queryDepth = require('./queryDepth')\n+\n+// Bound both the pending WebSocket writes and the messages waiting for the\n+// connection's read loop. An incoming frame is limited to 1 MiB by default.\n+const MAX_BUFFERED_BYTES = 16 * 1024 * 1024\n+const MESSAGE_HIGH_WATER_MARK = 16\n+const MESSAGE_LOW_WATER_MARK = 8\n \n module.exports = class SubscriptionConnection {\n   constructor (socket, {\n     subscriber,\n     fastify,\n-    lruGatewayResolvers,\n     entityResolversFactory,\n     context = {},\n     onConnect,\n     onDisconnect,\n-    resolveContext\n+    resolveContext,\n+    keepAlive,\n+    fullWsTransport,\n+    wsDefaultSubprotocol,\n+    queueHighWaterMark,\n+    queryDepthLimit,\n+    errorFormatter,\n+    validateDocument,\n+    resolveQuery\n   }) {\n     this.fastify = fastify\n     this.socket = socket\n-    this.lruGatewayResolvers = lruGatewayResolvers\n     this.entityResolversFactory = entityResolversFactory\n     this.subscriber = subscriber\n     this.onConnect = onConnect\n     this.onDisconnect = onDisconnect\n     this.subscriptionContexts = new Map()\n     this.subscriptionIters = new Map()\n+    // operation ids in use on this connection, reserved when the start\n+    // message arrives (before any await)\n+    this.activeOperations = new Map()\n     this.context = context\n     this.isReady = false\n     this.resolveContext = resolveContext\n+    this.keepAlive = keepAlive\n+    this.keepAliveTimer = null\n+    this.fullWsTransport = fullWsTransport\n+    this.wsDefaultSubprotocol = wsDefaultSubprotocol\n+    this.queueHighWaterMark = queueHighWaterMark\n+    this.queryDepthLimit = queryDepthLimit\n+    this.errorFormatter = errorFormatter\n+    this.validateDocument = validateDocument\n+    this.resolveQuery = resolveQuery\n     this.headers = {}\n+    this.resolverContext = null\n \n-    this.protocolMessageTypes = getProtocolByName(socket.protocol)\n-    this.socket.on('error', this.handleConnectionClose.bind(this))\n-    this.handleConnection()\n+    this.protocolMessageTypes = getProtocolByName(socket.protocol, this.wsDefaultSubprotocol)\n+    // graphql-transport-ws closes the socket with a 4xxx code on a protocol violation\n+    this.isTransportWs = this.protocolMessageTypes === GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS\n+    this.connectionInitReceived = false\n+    this.socket.on('error', this.handleSocketConnectionError.bind(this))\n+    this.socket.on('close', this.handleSocketConnectionClose.bind(this))\n+\n+    // We need a catch here because the socket might be closed before the connection is established\n+    // and we don't want to crash the server. Note that the errors are already\n+    // logged elsewhere @fastify/websocket so there is no need to log them again.\n+    this.handleConnection().catch(noop)\n   }\n \n   async handleConnection () {\n-    for await (const [message, isBinary] of on(this.socket, 'message')) {\n",
+					"match": false,
+					"packageHash": "4eab3d9035b34a7dc1350f86a65c628f94c714b5823aa35e3e242c9f0c460fca",
+					"size": 8975,
+					"sourceHash": "72e12cbe0c86640d5be8f7127160b00d550005f759cbd7dbf28b6b2304dbbae5",
+					"status": "content"
+				},
+				"lib/subscription-protocol.js": {
+					"diff": "--- published/lib/subscription-protocol.js\n+++ rebuilt/lib/subscription-protocol.js\n@@ -3,38 +3,58 @@\n const GRAPHQL_WS = 'graphql-ws'\n const GRAPHQL_TRANSPORT_WS = 'graphql-transport-ws'\n \n-module.exports.GRAPHQL_WS = GRAPHQL_WS\n-module.exports.GRAPHQL_TRANSPORT_WS = GRAPHQL_TRANSPORT_WS\n+const GRAPHQL_WS_PROTOCOL_SIGNALS = {\n+  GQL_CONNECTION_INIT: 'connection_init', // Client -> Server\n+  GQL_CONNECTION_ACK: 'connection_ack', // Server -> Client\n+  GQL_CONNECTION_ERROR: 'connection_error', // Server -> Client\n+  GQL_CONNECTION_KEEP_ALIVE: 'ka', // Server -> Client\n+  GQL_CONNECTION_TERMINATE: 'connection_terminate', // Client -> Server\n+  GQL_START: 'start', // Client -> Server\n+  GQL_DATA: 'data', // Server -> Client\n+  GQL_ERROR: 'error', // Server -> Client\n+  GQL_COMPLETE: 'complete', // Server -> Client\n+  GQL_STOP: 'stop' // Client -> Server\n+}\n+\n+const GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS = {\n+  GQL_CONNECTION_INIT: 'connection_init', // Client -> Server\n+  GQL_CONNECTION_ACK: 'connection_ack', // Server -> Client\n+  GQL_CONNECTION_ERROR: 'connection_error', // Server -> Client\n+  GQL_CONNECTION_KEEP_ALIVE: 'ping', // Bidirectional\n+  GQL_CONNECTION_KEEP_ALIVE_ACK: 'pong', // Bidirectional\n+  GQL_CONNECTION_TERMINATE: 'connection_terminate', // Client -> Server\n+  GQL_START: 'subscribe', // Client -> Server\n+  GQL_DATA: 'next', // Server -> Client\n+  GQL_ERROR: 'error', // Server -> Client\n+  GQL_COMPLETE: 'complete', // Server -> Client\n+  GQL_STOP: 'complete' // Client -> Server\n+}\n+\n+const PROTOCOLS = {\n+  [GRAPHQL_WS]: GRAPHQL_WS_PROTOCOL_SIGNALS,\n+  [GRAPHQL_TRANSPORT_WS]: GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS\n+}\n+\n+module.exports.isValidClientProtocol = function (name, defaultProtocol) {\n+  return name === GRAPHQL_WS || name === GRAPHQL_TRANSPORT_WS || (defaultProtocol && !name)\n+}\n+\n+module.exports.isValidServerProtocol = function (name) {\n+  return name === GRAPHQL_WS || name === GRAPHQL_TRANSPORT_WS\n+}\n+\n+module.exports.getProtocolByName = function (name, defaultProtocol) {\n+  const signals = PROTOCOLS[name]\n+  if (signals) {\n+    return signals\n+  }\n \n-module.exports.getProtocolByName = function (name) {\n-  switch (true) {\n-    case (name.indexOf(GRAPHQL_TRANSPORT_WS) !== -1):\n-      return {\n-        GQL_CONNECTION_INIT: 'connection_init', // Client -> Server\n-        GQL_CONNECTION_ACK: 'connection_ack', // Server -> Client\n-        GQL_CONNECTION_ERROR: 'connection_error', // Server -> Client\n-        GQL_CONNECTION_KEEP_ALIVE: 'ka', // Server -> Client\n-        GQL_CONNECTION_TERMINATE: 'connection_terminate', // Client -> Server\n-        GQL_START: 'subscribe', // Client -> Server\n-        GQL_DATA: 'next', // Server -> Client\n-        GQL_ERROR: 'error', // Server -> Client\n-        GQL_COMPLETE: 'complete', // Server -> Client\n-        GQL_STOP: 'complete' // Client -> Server\n-      }\n-    case (name.indexOf(GRAPHQL_WS) !== -1):\n-      return {\n-        GQL_CONNECTION_INIT: 'connection_init', // Client -> Server\n-        GQL_CONNECTION_ACK: 'connection_ack', // Server -> Client\n-        GQL_CONNECTION_ERROR: 'connection_error', // Server -> Client\n-        GQL_CONNECTION_KEEP_ALIVE: 'ka', // Server -> Client\n-        GQL_CONNECTION_TERMINATE: 'connection_terminate', // Client -> Server\n-        GQL_START: 'start', // Client -> Server\n-        GQL_DATA: 'data', // Server -> Client\n-        GQL_ERROR: 'error', // Server -> Client\n-        GQL_COMPLETE: 'complete', // Server -> Client\n-        GQL_STOP: 'stop' // Client -> Server\n-      }\n-    default:\n-      return null\n+  if (defaultProtocol) {\n+    return PROTOCOLS[defaultProtocol]\n   }\n }\n+\n+module.exports.GRAPHQL_WS = GRAPHQL_WS\n+module.exports.GRAPHQL_TRANSPORT_WS = GRAPHQL_TRANSPORT_WS\n+module.exports.GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS = GRAPHQL_TRANSPORT_WS_PROTOCOL_SIGNALS\n+module.exports.GRAPHQL_WS_PROTOCOL_SIGNALS = GRAPHQL_WS_PROTOCOL_SIGNALS\n",
+					"match": false,
+					"packageHash": "1c8dd08e370dfb3ecad53870885609f57d7521f4720dfdbbe2587a84d49d9f21",
+					"size": 1626,
+					"sourceHash": "118fdb2778af10b0bd224a9eaefeaf9bf3a1e311755f297bce1113def84e9d68",
+					"status": "content"
+				},
+				"lib/subscription.js": {
+					"diff": "--- published/lib/subscription.js\n+++ rebuilt/lib/subscription.js\n@@ -1,16 +1,21 @@\n 'use strict'\n \n-const fastifyWebsocket = require('fastify-websocket')\n+const fastifyWebsocket = require('@fastify/websocket')\n const { assignLifeCycleHooksToContext, Hooks } = require('./hooks')\n const { kHooks } = require('./symbols')\n const SubscriptionConnection = require('./subscription-connection')\n-const { getProtocolByName } = require('./subscription-protocol')\n+const { isValidClientProtocol } = require('./subscription-protocol')\n+const { MER_ERR_INVALID_OPTS } = require('./errors')\n \n-function createConnectionHandler ({ subscriber, fastify, onConnect, onDisconnect, lruGatewayResolvers, entityResolversFactory, subscriptionContextFn }) {\n-  return async (connection, request) => {\n-    const { socket } = connection\n-\n-    if (socket.protocol === undefined || getProtocolByName(socket.protocol) === null) {\n+function createConnectionHandler ({\n+  subscriber, fastify, onConnect, onDisconnect, entityResolversFactory, subscriptionContextFn, keepAlive,\n+  fullWsTransport, wsDefaultSubprotocol, queueHighWaterMark, queryDepthLimit, errorFormatter,\n+  validateDocument, resolveQuery\n+}) {\n+  return async (socket, request) => {\n+    if (!isValidClientProtocol(socket.protocol, wsDefaultSubprotocol)) {\n+      console.log('wrong websocket protocol: ' + socket.protocol)\n+      request.log.warn('wrong websocket protocol: ' + socket.protocol)\n       // Close the connection with an error code, ws v2 ensures that the\n       // connection is cleaned up even when the closing handshake fails.\n       // 1002: protocol error\n@@ -21,7 +26,8 @@\n \n     let context = {\n       app: fastify,\n-      pubsub: subscriber\n+      pubsub: subscriber,\n+      request\n     }\n \n     if (context.app.graphql && context.app.graphql[kHooks]) {\n@@ -33,42 +39,44 @@\n     let resolveContext\n \n     if (subscriptionContextFn) {\n-      resolveContext = () => subscriptionContextFn(connection, request)\n+      resolveContext = () => subscriptionContextFn(socket, request)\n     }\n \n-    const subscriptionConnection = new SubscriptionConnection(socket, {\n+    // eslint-disable-next-line no-new\n+    new SubscriptionConnection(socket, {\n       subscriber,\n       fastify,\n       onConnect,\n       onDisconnect,\n-      lruGatewayResolvers,\n       entityResolversFactory,\n       context,\n-      resolveContext\n-    })\n-\n-    /* istanbul ignore next */\n-    connection.socket.on('error', () => {\n-      subscriptionConnection.close()\n-    })\n-    connection.socket.on('close', () => {\n-      subscriptionConnection.close()\n+      resolveContext,\n+      keepAlive,\n+      fullWsTransport,\n+      wsDefaultSubprotocol,\n+      queueHighWaterMark,\n+      queryDepthLimit,\n+      errorFormatter,\n+      validateDocument,\n+      resolveQuery\n     })\n   }\n }\n \n-module.exports = function (fastify, opts, next) {\n-  const { getOptions, subscriber, verifyClient, onConnect, onDisconnect, lruGatewayResolvers, entityResolversFactory, subscriptionContextFn } = opts\n+module.exports = async function (fastify, opts) {\n+  const { getOptions, subscriber, verifyClient, onConnect, onDisconnect, entityResolversFactory, subscriptionContextFn, keepAlive, fullWsTransport, wsDefaultSubprotocol, queueHighWaterMark, maxPayload, queryDepthLimit, errorFormatter, validateDocument, resolveQuery } = opts\n \n-  // If `fastify.websocketServer` exists, it means `fastify-websocket` already registered.\n-  // Without this check, fastify-websocket will be registered multiple times and raises FST_ERR_DEC_ALREADY_PRESENT.\n+  // If `fastify.websocketServer` exists, it means `@fastify/websocket` already registered.\n+  // Without this check, @fastify/websocket will be registered multiple times and raises FST_ERR_DEC_ALREADY_PRESENT.\n   if (fastify.websocketServer === undefined) {\n-    fastify.register(fastifyWebsocket, {\n+    await fastify.register(fastifyWebsocket, {\n       options: {\n-        maxPayload: 1048576,\n+        maxPayload: maxPayload ?? 1048576,\n         verifyClient\n       }\n     })\n+  } else if (maxPayload !== undefined) {\n",
+					"match": false,
+					"packageHash": "3aaa1c92e00ebbe6db1769ef492fdb8471d62dce7f3a98ecb9768636bc3a9b74",
+					"size": 2586,
+					"sourceHash": "a18199b18edd89d8717df6ebaf776260811f4e960e02e4ffad1d1da54926fa75",
+					"status": "content"
+				},
+				"lib/util.js": {
+					"match": false,
+					"packageHash": "fc5841be543d9b6717695eded2e1459d2a13095d17d11a6d78c3de42439a11b6",
+					"size": 657,
+					"status": "missing-in-source"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,18 +1,16 @@\n {\n   \"name\": \"mercurius\",\n-  \"version\": \"8.11.2\",\n-  \"description\": \"Fastify GraphQL adapter with gateway and subscription support\",\n+  \"version\": \"16.14.3\",\n+  \"description\": \"Fastify GraphQL adapter with subscription support\",\n   \"main\": \"index.js\",\n   \"types\": \"index.d.ts\",\n   \"scripts\": {\n     \"docs\": \"docsify serve\",\n-    \"unit\": \"tap test/*.js test/gateway/*.js test/internals/*.js\",\n-    \"cov\": \"tap  --coverage-report=html -J test/*.js test/gateway/*.js\",\n-    \"lint\": \"npm run lint:standard && npm run lint:typescript\",\n-    \"lint:fix\": \"standard --fix\",\n-    \"lint:standard\": \"standard | snazzy\",\n-    \"lint:typescript\": \"standard --parser @typescript-eslint/parser --plugin @typescript-eslint/eslint-plugin test/types/*.ts\",\n-    \"typescript\": \"tsd\",\n+    \"unit\": \"borp --timeout 300000 --reporter spec 'test/**/*.test.js'\",\n+    \"cov\": \"borp --coverage --check-coverage --lines 100 --functions 100 --statements 100 --branches 100 --timeout 300000 --reporter spec 'test/**/*.test.js'\",\n+    \"lint\": \"eslint\",\n+    \"lint:fix\": \"eslint --fix\",\n+    \"typescript\": \"tstyche\",\n     \"test\": \"npm run lint && npm run unit && npm run typescript\"\n   },\n   \"repository\": {\n@@ -26,55 +24,51 @@\n   },\n   \"homepage\": \"https://mercurius.dev\",\n   \"peerDependencies\": {\n-    \"graphql\": \"^15.5.1\"\n+    \"graphql\": \"^16.0.0 || ^17.0.0\"\n   },\n   \"devDependencies\": {\n-    \"@graphql-tools/merge\": \"^8.0.0\",\n-    \"@graphql-tools/schema\": \"^8.0.0\",\n-    \"@graphql-tools/utils\": \"^8.0.0\",\n-    \"@sinonjs/fake-timers\": \"^8.0.1\",\n-    \"@types/node\": \"^16.0.0\",\n+    \"@graphql-tools/merge\": \"^10.0.6\",\n+    \"@graphql-tools/schema\": \"^11.0.6\",\n+    \"@graphql-tools/utils\": \"^12.0.0\",\n+    \"@matteo.collina/snap\": \"^1.0.0\",\n+    \"@sinonjs/fake-timers\": \"^15.0.0\",\n+    \"@types/isomorphic-form-data\": \"^2.0.0\",\n+    \"@types/node\": \"^26.0.0\",\n     \"@types/ws\": \"^8.2.0\",\n-    \"@typescript-eslint/eslint-plugin\": \"^4.28.2\",\n-    \"@typescript-eslint/parser\": \"^4.28.2\",\n-    \"autocannon\": \"^7.3.0\",\n-    \"concurrently\": \"^6.2.0\",\n-    \"docsify-cli\": \"^4.4.3\",\n-    \"fastify\": \"^3.18.1\",\n-    \"graphql-middleware\": \"^6.0.10\",\n-    \"graphql-shield\": \"^7.5.0\",\n-    \"graphql-tools\": \"^8.0.0\",\n-    \"pre-commit\": \"^1.2.2\",\n+    \"autocannon\": \"^8.0.0\",\n+    \"borp\": \"^1.0.0\",\n+    \"concurrently\": \"^10.0.4\",\n+    \"docsify-cli\": \"^5.0.0\",\n+    \"eslint\": \"^9.9.1\",\n+    \"fastify\": \"^5.12.1\",\n+    \"graphql\": \"^17.1.0\",\n+    \"graphql-tag\": \"^2.12.6\",\n+    \"graphql-ws\": \"^6.0.1\",\n+    \"neostandard\": \"^0.12.0\",\n+    \"pre-commit\": \"^2.0.0\",\n     \"proxyquire\": \"^2.1.3\",\n-    \"snazzy\": \"^9.0.0\",\n+    \"semver\": \"^7.5.0\",\n+    \"sinon\": \"^22.0.0\",\n     \"split2\": \"^4.0.0\",\n-    \"standard\": \"^16.0.3\",\n-    \"tap\": \"^15.0.9\",\n-    \"tsd\": \"^0.19.0\",\n-    \"typescript\": \"^4.3.5\",\n-    \"wait-on\": \"^6.0.0\"\n+    \"tstyche\": \"^7.0.0\",\n+    \"typescript\": \"~6.0.2\",\n+    \"undici\": \"^7.0.0\",\n+    \"wait-on\": \"^9.0.1\"\n   },\n   \"dependencies\": {\n-    \"@types/isomorphic-form-data\": \"^2.0.0\",\n-    \"events.on\": \"^1.0.1\",\n-    \"fastify-error\": \"^0.3.1\",\n-    \"fastify-plugin\": \"^3.0.0\",\n-    \"fastify-static\": \"^4.2.2\",\n-    \"fastify-websocket\": \"^4.0.0\",\n-    \"graphql\": \"^15.5.1\",\n-    \"graphql-jit\": \"^0.7.0\",\n-    \"mqemitter\": \"^4.4.1\",\n-    \"p-map\": \"^4.0.0\",\n-    \"promise.allsettled\": \"^1.0.4\",\n-    \"readable-stream\": \"^3.6.0\",\n-    \"safe-stable-stringify\": \"^2.3.0\",\n-    \"secure-json-parse\": \"^2.4.0\",\n",
+					"match": false,
+					"packageHash": "bc3760608ec74212d8fedaf06a87f1931f2ee2e75c17ecf13c0489ef49190e59",
+					"size": 2476,
+					"sourceHash": "48d7c7a8b65735bda506b4f00033153081baf477c73bd45deb0a3f1d37808f40",
+					"status": "content"
+				},
+				"static/graphiql.html": {
+					"diff": "--- published/static/graphiql.html\n+++ rebuilt/static/graphiql.html\n@@ -2,7 +2,7 @@\n <html>\n <head>\n   <meta charset=\"utf-8\"/>\n-  <title>GraphiQL via Mercurius</title>\n+  <title>GraphiQL</title>\n   <meta name=\"robots\" content=\"noindex\"/>\n   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n   <style>\n",
+					"match": false,
+					"packageHash": "646710f7186f855b5881ebc547f9ff53f55c9539af60c6b0f081753523030481",
+					"size": 475,
+					"sourceHash": "fdabaa269dbddbf7d0245b11ba38718bf58e3c3ce9bb8ccfcf2217d38e2cddba",
+					"status": "content"
+				},
+				"static/main.js": {
+					"diff": "--- published/static/main.js\n+++ rebuilt/static/main.js\n@@ -6,6 +6,7 @@\n       const script = document.createElement('script')\n       script.type = 'text/javascript'\n       script.src = url\n+      script.crossOrigin = 'anonymous'\n       script.addEventListener('load', () => resolve(script), false)\n       script.addEventListener('error', (err) => reject(err), false)\n       document.body.appendChild(script)\n@@ -16,24 +17,86 @@\n   }\n }\n \n+function isAsyncIterable (value) {\n+  return typeof value === 'object' && value !== null && Symbol.asyncIterator in value\n+}\n+\n+async function * mapAsyncIterable (iterable, map) {\n+  for await (const value of iterable) {\n+    yield map(value)\n+  }\n+}\n+\n+// Passes every result, each event of a subscription too, through the\n+// fetcherWrapper functions of the GraphiQL plugins.\n+function fetcherWrapper (fetcher, wrappers = []) {\n+  if (wrappers.length === 0) {\n+    return fetcher\n+  }\n+\n+  const wrap = result => wrappers.reduce((acc, wrapper) => wrapper(acc), result)\n+\n+  return async (params, options) => {\n+    const result = await fetcher(params, options)\n+    return isAsyncIterable(result) ? mapAsyncIterable(result, wrap) : wrap(result)\n+  }\n+}\n+\n+/**\n+ * Verify if the baseUrl is already present in the first part of GRAPHQL_ENDPOINT url\n+ * to avoid unexpected duplication of paths\n+ * @param {string} baseUrl [comes from {@link render} function]\n+ * @returns boolean\n+ */\n+function isDuplicatedUrlArg (baseUrl) {\n+  const checker = window.GRAPHQL_ENDPOINT.split('/')\n+  return (checker[1] === baseUrl)\n+}\n+\n function render () {\n   const host = window.location.host\n-\n   const websocketProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'\n+  let url = ''\n+  let subscriptionUrl = ''\n+  let pathName = window.location.pathname\n+  if (pathName.startsWith('/')) {\n+    pathName = pathName.substring(1)\n+  }\n+  pathName = pathName.split('/')\n+  const baseUrl = pathName[0]\n+  if (baseUrl !== 'graphiql') {\n+    url = `${window.location.protocol}//${host}/${baseUrl}${window.GRAPHQL_ENDPOINT}`\n+    subscriptionUrl = `${websocketProtocol}//${host}/${baseUrl}${window.GRAPHQL_ENDPOINT}`\n+    if (isDuplicatedUrlArg(baseUrl)) {\n+      url = `${window.location.protocol}//${host}${window.GRAPHQL_ENDPOINT}`\n+      subscriptionUrl = `${websocketProtocol}//${host}${window.GRAPHQL_ENDPOINT}`\n+    }\n+  } else {\n+    url = `${window.location.protocol}//${host}${window.GRAPHQL_ENDPOINT}`\n+    subscriptionUrl = `${websocketProtocol}//${host}${window.GRAPHQL_ENDPOINT}`\n+  }\n \n-  const url = `${window.location.protocol}//${host}${window.GRAPHQL_ENDPOINT}`\n-  const subscriptionUrl = `${websocketProtocol}//${host}${window.GRAPHQL_ENDPOINT}`\n+  const availablePlugins = window.GRAPHIQL_PLUGIN_LIST\n+    .map(plugin => window[`GRAPHIQL_PLUGIN_${plugin.toUpperCase()}`])\n+    .filter(pluginData => pluginData && pluginData.umdUrl)\n+\n+  const fetcherWrapperPlugins = availablePlugins\n+    .filter(plugin => plugin.fetcherWrapper)\n+    .map(pluginData => window[pluginData.name][window[`GRAPHIQL_PLUGIN_${pluginData.name.toUpperCase()}`].fetcherWrapper])\n \n-  const fetcher = GraphiQL.createFetcher({\n+  const fetcher = fetcherWrapper(GraphiQL.createFetcher({\n     url,\n     subscriptionUrl\n-  })\n+  }), fetcherWrapperPlugins)\n+\n+  const plugins = availablePlugins.map(pluginData => window[pluginData.name].umdPlugin(window[`GRAPHIQL_PLUGIN_${pluginData.name.toUpperCase()}`].props))\n \n   ReactDOM.render(\n     React.createElement(GraphiQL, {\n       fetcher,\n       headerEditorEnabled: true,\n-      shouldPersistHeaders: true\n+      shouldPersistHeaders: true,\n+      plugins\n",
+					"match": false,
+					"packageHash": "a0090090df50ce974ba84d2b700c739f31992ab84e3249689e741232b47371df",
+					"size": 1872,
+					"sourceHash": "239b1a3f3723a1f565db3589cb0e96eb491d54f0ae7448cbd0e0c4ab529ea4d1",
+					"status": "content"
+				},
+				"static/sw.js": {
+					"diff": "--- published/static/sw.js\n+++ rebuilt/static/sw.js\n@@ -2,14 +2,13 @@\n \n self.addEventListener('install', function (e) {\n   e.waitUntil(\n-    caches.open('graphiql-v1.4.0').then(function (cache) {\n+    caches.open('graphiql-v3.8.3').then(function (cache) {\n       return cache.addAll([\n         './main.js',\n-        'https://unpkg.com/graphiql@1.4.2/graphiql.css',\n-        'https://unpkg.com/react@16.8.0/umd/react.production.min.js',\n-        'https://unpkg.com/react-dom@16.8.0/umd/react-dom.production.min.js',\n-        'https://unpkg.com/graphiql@1.4.2/graphiql.min.js',\n-        'https://unpkg.com/subscriptions-transport-ws@0.9.19/browser/client.js'\n+        'https://unpkg.com/graphiql@3.8.3/graphiql.css',\n+        'https://unpkg.com/react@18.3.1/umd/react.production.min.js',\n+        'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',\n+        'https://unpkg.com/graphiql@3.8.3/graphiql.min.js'\n       ])\n     })\n   )\n",
+					"match": false,
+					"packageHash": "dbc7d287bf18f25b228552b3b069a120a3cbbaafdf7e150d71fc7e5dee846b3a",
+					"size": 838,
+					"sourceHash": "619d79e689d6b8d9c8f3e02662fab6e978039badddd5d8efeb50ff5d410ce6fa",
+					"status": "content"
+				},
+				"tap-snapshots/test/errors.js.test.cjs": {
+					"match": false,
+					"packageHash": "064f04d790cc4d7a00261bd278a8ddc66233a9c1fad44e196dae34222c518062",
+					"size": 1500,
+					"status": "missing-in-source"
+				},
+				"tap-snapshots/test/federation.js.test.cjs": {
+					"match": false,
+					"packageHash": "df0b0953777dd6c28c9a7f6dec33afb582f2cf195bf67554d87dba2d2914717b",
+					"size": 992,
+					"status": "missing-in-source"
+				},
+				"tap-snapshots/test/gateway/remote-services.js.test.cjs": {
+					"match": false,
+					"packageHash": "26bc57e21364ee8031cdedf5eb490f96c0920ec419411eaf292c83a67f1a9f0e",
+					"size": 501,
+					"status": "missing-in-source"
+				},
+				"tap-snapshots/test/reply-decorator.js.test.cjs": {
+					"match": false,
+					"packageHash": "70a789d14f911fd47d6fc2f3aafa768a3426dca78b59d42b36354ea2be30a659",
+					"size": 694,
+					"status": "missing-in-source"
+				},
+				"tap-snapshots/test/routes.js.test.cjs": {
+					"match": false,
+					"packageHash": "a7ecf5a377e0d83e8d6a310217e9d60c369c235b6f01f4c46befd6f77a3fdf06",
+					"size": 2324,
+					"status": "missing-in-source"
+				},
+				"test/aliases.js": {
+					"match": false,
+					"packageHash": "0efeeb15c0d20563256878422e9245115a64569dc3fa3bb9f15db655020f3603",
+					"size": 2085,
+					"status": "missing-in-source"
+				},
+				"test/app-decorator.js": {
+					"match": false,
+					"packageHash": "79080a96654e04f7c5c49dd0bf0df09b2a64bf09fe0082cae5fdeac0b1d78f86",
+					"size": 22068,
+					"status": "missing-in-source"
+				},
+				"test/batched.js": {
+					"match": false,
+					"packageHash": "b86ce472f69cec3c6d69e242c12026c931b41a5c392227d7ceadaff3f2a3d834",
+					"size": 7177,
+					"status": "missing-in-source"
+				},
+				"test/cache.js": {
+					"match": false,
+					"packageHash": "858a968344d931a946d19719c12f7a1e176648a0b6519da8cf07af62a0feff34",
+					"size": 2082,
+					"status": "missing-in-source"
+				},
+				"test/directives.js": {
+					"match": false,
+					"packageHash": "239b0282c1b5a0584edb55a9d45204ccd640cd24cfa96b8eb91b1a3bb872a3a6",
+					"size": 21733,
+					"status": "missing-in-source"
+				},
+				"test/disable-instrospection.js": {
+					"match": false,
+					"packageHash": "dac70af98e144b4136ecd4e7e6714205c4c590200e6a867fae29a8ec7e38ad61",
+					"size": 1639,
+					"status": "missing-in-source"
+				},
+				"test/errors.js": {
+					"match": false,
+					"packageHash": "d5926f6f86e8e14dbbdc4a63d20e439d771174d559fdc2592eeb856b0482fe0b",
+					"size": 15893,
+					"status": "missing-in-source"
+				},
+				"test/federation.js": {
+					"match": false,
+					"packageHash": "268c35f20023ab71587b12e06cd1cce4a0325e1063e074822e0e669917a6d834",
+					"size": 19814,
+					"status": "missing-in-source"
+				},
+				"test/gateway/aliases-with-batching.js": {
+					"match": false,
+					"packageHash": "2bc11231e60d06c2aef86ba22ce6e2f5f5b82c64a633ccfa296ae8dbac5ca265",
+					"size": 4325,
+					"status": "missing-in-source"
+				},
+				"test/gateway/aliases.js": {
+					"match": false,
+					"packageHash": "75d39e3d3e90e43eee102b6fb11f7a5849ab05244ce3887d2d14a0041d4d1775",
+					"size": 4210,
+					"status": "missing-in-source"
+				},
+				"test/gateway/application-hooks.js": {
+					"match": false,
+					"packageHash": "00ec23627cc5331ed30d2fb18d99f0b59a03e0fa1399545d40303dbaf88c422b",
+					"size": 4301,
+					"status": "missing-in-source"
+				},
+				"test/gateway/batching-on-both-gateway-and-services.js": {
+					"match": false,
+					"packageHash": "46ce2888fbe69a8db35a924d21b32cb5d7260395a8e13726ab3059baeee623e8",
+					"size": 4407,
+					"status": "missing-in-source"
+				},
+				"test/gateway/config.js": {
+					"match": false,
+					"packageHash": "42b98252a1de8babfe509b0b5be8b89f35f08c6a79b417653384b39f7a5abd0c",
+					"size": 1364,
+					"status": "missing-in-source"
+				},
+				"test/gateway/connectionInit-extension.js": {
+					"match": false,
+					"packageHash": "683653badbe4f8b629be03f4bdae5e081b0c7ed47995f7fa7bc54612aaa5b264",
+					"size": 8742,
+					"status": "missing-in-source"
+				},
+				"test/gateway/custom-directives-with-batching.js": {
+					"match": false,
+					"packageHash": "0412d0c270d2607bc37f333e022791c59d8ae72d9bda97785996e31655718af4",
+					"size": 6506,
+					"status": "missing-in-source"
+				},
+				"test/gateway/custom-directives.js": {
+					"match": false,
+					"packageHash": "7aaecfd3eef9174a6f6b484956a131d7748d4fe7cd46de18f68f865e05025fd9",
+					"size": 6425,
+					"status": "missing-in-source"
+				},
+				"test/gateway/errors-with-batching.js": {
+					"match": false,
+					"packageHash": "e9a45c09940b7c149e02c96eef8821a2c38e538d7f950e5fcd2f73cef09b5a2c",
+					"size": 3608,
+					"status": "missing-in-source"
+				},
+				"test/gateway/extends-directive.js": {
+					"match": false,
+					"packageHash": "250cedba0fec202f12a1551b8b8b727535b9e18a2c0397401fdeb26f36e6231e",
+					"size": 11641,
+					"status": "missing-in-source"
+				},
+				"test/gateway/get-query-result.js": {
+					"match": false,
+					"packageHash": "08c360011d731912b20a8f7e234a94213e4487471b2b20d43b3dc054b1d1ae84",
+					"size": 2826,
+					"status": "missing-in-source"
+				},
+				"test/gateway/hooks-with-batching.js": {
+					"match": false,
+					"packageHash": "8a0abe4a124a955b890563720e8d26c5d071e265a34dce67838e771f793ae1bf",
+					"size": 28332,
+					"status": "missing-in-source"
+				},
+				"test/gateway/hooks.js": {
+					"match": false,
+					"packageHash": "6d8c2473b686b94851fcad9ff5efa86f79a6eddb95cc57c815936c1cffb461cf",
+					"size": 28231,
+					"status": "missing-in-source"
+				},
+				"test/gateway/include-directive-with-batching.js": {
+					"match": false,
+					"packageHash": "9c964c0fec15ffc44679315ab59576cfeca3420a21ce7f381ce2c86d6c82ed93",
+					"size": 4296,
+					"status": "missing-in-source"
+				},
+				"test/gateway/include-directive.js": {
+					"match": false,
+					"packageHash": "013f08a55aa39f60c3d1ff116a701f68d36acf1994033b8ce842ade01fae7062",
+					"size": 4195,
+					"status": "missing-in-source"
+				},
+				"test/gateway/load-balancing-with-batching.js": {
+					"match": false,
+					"packageHash": "a605d627da91905b1e0007172470a7cdce9e56123a2e1ad9eec6bf46fb9fcedc",
+					"size": 4123,
+					"status": "missing-in-source"
+				},
+				"test/gateway/load-balancing.js": {
+					"match": false,
+					"packageHash": "6a24d00856ed88441b4a9c309465d8d24d4329007dc983932e7c75b97e9fd5c0",
+					"size": 4022,
+					"status": "missing-in-source"
+				},
+				"test/gateway/methods.js": {
+					"match": false,
+					"packageHash": "3c90c80d50ff2e0ba7af6af99acedf007f2fb6cdef1d42bbef8c460ebd25bc27",
+					"size": 2721,
+					"status": "missing-in-source"
+				},
+				"test/gateway/pollingInterval.js": {
+					"match": false,
+					"packageHash": "4a15b5ae0d12234295372cc142a40ea0108357b7a04a8508659ba4ff732e4b14",
+					"size": 22552,
+					"status": "missing-in-source"
+				},
+				"test/gateway/remote-services.js": {
+					"match": false,
+					"packageHash": "a51d207f37a2a91142e2b4d1e3f73a6f34515bf3924fd8b744f7050b6689bc64",
+					"size": 2661,
+					"status": "missing-in-source"
+				},
+				"test/gateway/request.js": {
+					"match": false,
+					"packageHash": "99940a1053273d072847bb9afb9db8ab29bd7c61e94eed07a37101402059675f",
+					"size": 3551,
+					"status": "missing-in-source"
+				},
+				"test/gateway/requires-directive.js": {
+					"match": false,
+					"packageHash": "6cc27e36454e023e2083030ec911632d6336a5ecb272acfd782187a53e633e51",
+					"size": 8539,
+					"status": "missing-in-source"
+				},
+				"test/gateway/rewrite-headers.js": {
+					"match": false,
+					"packageHash": "147676bc7f15deb0e63cb98d8564017972570f9cfaa9a9f30a16d485274f6404",
+					"size": 3028,
+					"status": "missing-in-source"
+				},
+				"test/gateway/schema.js": {
+					"match": false,
+					"packageHash": "5dd4b68683f1138ddf6180d47adb4f289036e36276b5a94fa1503d2f4ca48c48",
+					"size": 51632,
+					"status": "missing-in-source"
+				},
+				"test/gateway/skip-directive.js": {
+					"match": false,
+					"packageHash": "d308bd47907cf65fc4aed505a0e92761771b9541c118f6f5429444bf9283243c",
+					"size": 4153,
+					"status": "missing-in-source"
+				},
+				"test/gateway/subscription-hooks.js": {
+					"match": false,
+					"packageHash": "855eed391157b61366d200677dbd04f1802b782fc4029d5c9ef0c028a00bfb77",
+					"size": 15568,
+					"status": "missing-in-source"
+				},
+				"test/gateway/subscription.js": {
+					"match": false,
+					"packageHash": "b204190016c30d2d747a89194948b07bc62b5853286b0df5b68ebce098ecce29",
+					"size": 25933,
+					"status": "missing-in-source"
+				},
+				"test/gateway/value-types.js": {
+					"match": false,
+					"packageHash": "dec20addb1658c3a075d8a891988fd42564923b02aacabe8482b9779cdfc577c",
+					"size": 17978,
+					"status": "missing-in-source"
+				},
+				"test/gateway/with-batching.js": {
+					"match": false,
+					"packageHash": "edbf1407c02755a69daf0f8e6065358ecd68bd74d81c04db88a0fb4131416018",
+					"size": 4068,
+					"status": "missing-in-source"
+				},
+				"test/hooks.js": {
+					"match": false,
+					"packageHash": "c0fd5022cf37c214725ddef8ba1a07ac3a33ba22de20f69149b54ed665e2315e",
+					"size": 21553,
+					"status": "missing-in-source"
+				},
+				"test/internals/hooksRunner.js": {
+					"match": false,
+					"packageHash": "dc9d1e7b9bdc43230e5a6f8feabb6f8028acda0829f8195e211d0150dcd26dda",
+					"size": 7750,
+					"status": "missing-in-source"
+				},
+				"test/loaders.js": {
+					"match": false,
+					"packageHash": "b4a531fe4492adc3126a7def72c412bb504a7389d615b6599eab66c405b99b2f",
+					"size": 18369,
+					"status": "missing-in-source"
+				},
+				"test/persisted.js": {
+					"match": false,
+					"packageHash": "0d4b0e94933f697a38c069adeeca68f00ba0182a8bb58db60a64f4b563fb37a9",
+					"size": 20658,
+					"status": "missing-in-source"
+				},
+				"test/plugin-definition.js": {
+					"match": false,
+					"packageHash": "0a2bde17c83a8603af7c3d6c8242d91656a6ad5b313f1cd26a4456a63d89017c",
+					"size": 431,
+					"status": "missing-in-source"
+				},
+				"test/query-depth.js": {
+					"match": false,
+					"packageHash": "98d9b2a51236e592e8b6956cb68291daa789f70aec1041ef7c5d41c3ead1ddd2",
+					"size": 7523,
+					"status": "missing-in-source"
+				},
+				"test/reply-decorator.js": {
+					"match": false,
+					"packageHash": "86aeb93f237f8d372428386329eb5895904021c3c2d0ca2a02c318340ec1ff90",
+					"size": 3118,
+					"status": "missing-in-source"
+				},
+				"test/routes.js": {
+					"match": false,
+					"packageHash": "84ed6c15d03be768542cdbb7821e1626ab4f46df6656d7356d95b9528ddc2ad1",
+					"size": 38433,
+					"status": "missing-in-source"
+				},
+				"test/subscriber.js": {
+					"match": false,
+					"packageHash": "96cc1e2ecfef0d9731cfa0dbc33a1d6cd7de25906bf109e12fcd2c572d9c0bad",
+					"size": 2056,
+					"status": "missing-in-source"
+				},
+				"test/subscription-client.js": {
+					"match": false,
+					"packageHash": "703ce3cd8c14878bd73ff2530244528b7f749872344bd6fdbd2857fea6b67646",
+					"size": 16074,
+					"status": "missing-in-source"
+				},
+				"test/subscription-connection.js": {
+					"match": false,
+					"packageHash": "bdbf13e4d0dd7662be6355e88161cbf88f874642018f3da4921cad3630299b07",
+					"size": 11303,
+					"status": "missing-in-source"
+				},
+				"test/subscription-hooks.js": {
+					"match": false,
+					"packageHash": "fefa1f9a8efef972c67357fce43c065f66b7162c953d917125acec166a4bb0a6",
+					"size": 9077,
+					"status": "missing-in-source"
+				},
+				"test/subscription-protocol.js": {
+					"match": false,
+					"packageHash": "1deb2151d3abfb31058b290674a3e11ce2614c229955da4fc4d3b94d7f65f885",
+					"size": 1066,
+					"status": "missing-in-source"
+				},
+				"test/subscription.js": {
+					"match": false,
+					"packageHash": "561fd778537d251f36990f7bbef7c30e7186b1fae744b3932211628293a1f65d",
+					"size": 42479,
+					"status": "missing-in-source"
+				},
+				"test/types/index.ts": {
+					"match": false,
+					"packageHash": "4d09a58f0adfb309ee43ff753188bd9728009a33e4cba39c93feda42478eb5f4",
+					"size": 14271,
+					"status": "missing-in-source"
+				},
+				"test/validation-rules.js": {
+					"match": false,
+					"packageHash": "3381266530a9a666cd08e2a1476de58a318116469de760cf535e24f94d2c6700",
+					"size": 4941,
+					"status": "missing-in-source"
+				},
+				"tsconfig.json": {
+					"diff": "--- published/tsconfig.json\n+++ rebuilt/tsconfig.json\n@@ -7,7 +7,5 @@\n     \"esModuleInterop\": true\n   },\n   \"exclude\": [\"node_modules\"],\n-  \"files\": [\n-    \"./test/types/index.ts\"\n-  ]\n+  \"files\": [\"test/types/index.tst.ts\"]\n }\n",
+					"match": false,
+					"packageHash": "1012135f733a33c0add782d926fb3cdeb55ceaba00512e0611128b311b2c8340",
+					"size": 226,
+					"sourceHash": "511cca9f3d0f486f777e9da06e4f8129c4d9c220a69c5aab8d45b23c80b0e6ff",
+					"status": "content"
+				},
+				".github/workflows/backport.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".github/workflows/release.yml": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/0151da0d2cea3f89ecc602d082b249e6/0.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/0151da0d2cea3f89ecc602d082b249e6/1.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/0151da0d2cea3f89ecc602d082b249e6/2.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/0151da0d2cea3f89ecc602d082b249e6/3.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/0.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/1.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/2.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/3.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/4.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/5.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				".snapshots/7080ab01f2741cc67112115ad4d1585a/6.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"CONTRIBUTING.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"SECURITY.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/contribute.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/custom-directive.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/development.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/graphql-over-websocket.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/http.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/integrations/gqloom.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/integrations/nestjs.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"docs/security/csrf-prevention.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"eslint.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/custom-directive.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/custom-http-behaviour.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/full-ws-transport.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/README.md": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin/samplePlugin.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/package.json": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/rollup.config.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/src/index.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/src/plugin.jsx": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/src/sampleDataManager.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/src/useSampleData.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/graphiql-plugin/plugin-sources/src/utils.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/schema-by-http-header.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"examples/subscription/memory.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/adaptive-jit.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/assert-client-ast.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/csrf.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/defer.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/jit-coercion.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/query-cache.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"lib/subscription-queue.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"static/img/favicon.ico": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/adaptive-jit.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/aliases.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/app-decorator.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/batched.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/cache.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/csrf.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/custom-root-types.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/defer.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/directives.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/disable-instrospection.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/errors.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/fix-790.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/graphiql-fetcher.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/graphql-option-override.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/hooks-with-batching.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/hooks.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/internals/common.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/internals/hooks-runner.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/jit-coercion.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/jit-operations.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/json-ast-input.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/loaders.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/options.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/persisted.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/plugin-definition.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/query-cache.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/query-depth.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/query-method.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/reply-decorator.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/routes.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscriber.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-connection.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-duplicate-id.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-hooks.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-ownership.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-protocol.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription-queue-capacity.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/subscription.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/types/index.tst.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/validation-rules.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"test/ws-validation.test.js": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 51,
+				"matchingFiles": 15,
+				"missingInPackage": 88,
+				"missingInSource": 72,
+				"score": 0.06637168141592921,
+				"totalFiles": 226
+			}
+		},
+		"prodDependencies": []
+	}
+]
