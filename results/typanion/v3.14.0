@@ -1,0 +1,91 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-22T15:07:54.734Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:12.2.3",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "typanion@3.14.0",
+			"name": "typanion",
+			"version": "3.14.0",
+			"location": "https://registry.npmjs.org/typanion/-/typanion-3.14.0.tgz",
+			"integrity": "sha512-ZW/lVMRabETuYCd9O9ZvMhAh8GslSqaUjxmK/JLPCh6l73CvLBiuXswj/+7LdnWOgYsQ130FqLzFz5aGT4I3Ug==",
+			"publishedAt": "2023-08-06T09:36:58.797Z",
+			"publishedWith": {
+				"node": null,
+				"npm": null
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "https://github.com/arcanis/typanion",
+			"spec": "github:arcanis/typanion#ab9f045afc697c998aff66992ad48cb8ba3478a4"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				"lib/index.js": {
+					"diff": "--- published/lib/index.js\n+++ rebuilt/lib/index.js\n@@ -1206,6 +1206,7 @@\n         },\n     });\n }\n+exports.KeyRelationship = void 0;\n (function (KeyRelationship) {\n     KeyRelationship[\"Forbids\"] = \"Forbids\";\n     KeyRelationship[\"Requires\"] = \"Requires\";\n",
+					"match": false,
+					"packageHash": "33866c55a5b038683ef937447782bfdbaab7d16f936207464c3d9db912d8981c",
+					"size": 52797,
+					"sourceHash": "591b2593eaeeb602e156342155dbd71cd5e5424427422125dcd7a42fbf3ab7b1",
+					"status": "content"
+				},
+				"lib/predicates/helperPredicates.d.ts": {
+					"diff": "--- published/lib/predicates/helperPredicates.d.ts\n+++ rebuilt/lib/predicates/helperPredicates.d.ts\n@@ -25,7 +25,7 @@\n  * Wraps the given spec to also allow `null`.\n  */\n export declare function isNullable<T extends AnyStrictValidator>(spec: T): StrictValidator<unknown, InferType<T> | null>;\n-export declare type MissingType = 'missing' | 'undefined' | 'nil' | 'falsy';\n+export type MissingType = 'missing' | 'undefined' | 'nil' | 'falsy';\n /**\n  * Create a validator that checks that the tested object contains the specified\n  * keys.\n",
+					"match": false,
+					"packageHash": "471117e5a4f7fc1a539b98a7c5107ce5ed44ca71583cec36418bda91e75e0a60",
+					"size": 3618,
+					"sourceHash": "d6d17287d38bf0db85f582f2a6bb00f6f8464ea2b918a914449f8d0021e8feeb",
+					"status": "content"
+				},
+				"lib/predicates/typePredicates.d.ts": {
+					"diff": "--- published/lib/predicates/typePredicates.d.ts\n+++ rebuilt/lib/predicates/typePredicates.d.ts\n@@ -103,8 +103,8 @@\n  * an array of tuples).\n  */\n export declare function isMap<TKey extends AnyStrictValidator, TValue extends AnyStrictValidator>(keySpec: TKey, valueSpec: TValue): StrictValidator<unknown, Map<InferType<TKey>, InferType<TValue>>>;\n-declare type AnyStrictValidatorTuple = AnyStrictValidator[] | [];\n-declare type InferTypeFromTuple<T extends AnyStrictValidatorTuple> = {\n+type AnyStrictValidatorTuple = AnyStrictValidator[] | [];\n+type InferTypeFromTuple<T extends AnyStrictValidatorTuple> = {\n     [K in keyof T]: InferType<T[K]>;\n };\n /**\n@@ -137,17 +137,17 @@\n export declare function isDict<T extends AnyStrictValidator>(spec: T, opts?: {\n     keys?: StrictValidator<unknown, string> | null;\n }): StrictValidator<unknown, Record<string, InferType<T>>>;\n-declare type ExtractIndex<T> = {\n+type ExtractIndex<T> = {\n     [K in keyof T as {} extends Record<K, 1> ? K : never]: T[K];\n };\n-declare type RemoveIndex<T> = {\n+type RemoveIndex<T> = {\n     [K in keyof T as {} extends Record<K, 1> ? never : K]: T[K];\n };\n-declare type UndefinedProperties<T> = {\n+type UndefinedProperties<T> = {\n     [P in keyof T]-?: undefined extends T[P] ? P : never;\n }[keyof T];\n-declare type UndefinedToOptional<T> = Partial<Pick<T, UndefinedProperties<T>>> & Pick<T, Exclude<keyof T, UndefinedProperties<T>>>;\n-declare type ObjectType<T> = UndefinedToOptional<RemoveIndex<T>> & ExtractIndex<T>;\n+type UndefinedToOptional<T> = Partial<Pick<T, UndefinedProperties<T>>> & Pick<T, Exclude<keyof T, UndefinedProperties<T>>>;\n+type ObjectType<T> = UndefinedToOptional<RemoveIndex<T>> & ExtractIndex<T>;\n /**\n  * Create a validator that only returns true when the tested value is an\n  * object whose all properties match their corresponding subspec. Refines\n",
+					"match": false,
+					"packageHash": "d06898a1601eb860aae768ffd0c288ff715bd4e1ed098bd29745308f4338b6d4",
+					"size": 9968,
+					"sourceHash": "36647148ae67a196e2bf9630bd0b14e9e59e6e73bbf6506c549debc94b5caafd",
+					"status": "content"
+				},
+				"lib/tools.d.ts": {
+					"diff": "--- published/lib/tools.d.ts\n+++ rebuilt/lib/tools.d.ts\n@@ -75,7 +75,7 @@\n     value: unknown;\n     errors: Array<string> | true;\n };\n-declare type FnValidatedArgument<T extends [] | [AnyStrictValidator, ...AnyStrictValidator[]]> = T extends [AnyStrictValidator, ...AnyStrictValidator[]] ? {\n+type FnValidatedArgument<T extends [] | [AnyStrictValidator, ...AnyStrictValidator[]]> = T extends [AnyStrictValidator, ...AnyStrictValidator[]] ? {\n     [K in keyof T]: InferType<T[K]>;\n } : [];\n interface FnValidatedFunction<T extends [] | [AnyStrictValidator, ...AnyStrictValidator[]], Ret> {\n",
+					"match": false,
+					"packageHash": "9b4b572caf9a82cd34b62baacdf31ff030c6fa307f174810240216d9cfcf8580",
+					"size": 3512,
+					"sourceHash": "07d0d35b06f5d278c45b3999baf535169377918284390f7b7e611ff6890d950d",
+					"status": "content"
+				},
+				"lib/types.d.ts": {
+					"diff": "--- published/lib/types.d.ts\n+++ rebuilt/lib/types.d.ts\n@@ -1,20 +1,20 @@\n-export declare type BoundCoercionFn = () => BoundCoercionFn;\n-export declare type CoercionFn = (v: any) => BoundCoercionFn;\n-export declare type Coercion = [string, BoundCoercionFn];\n+export type BoundCoercionFn = () => BoundCoercionFn;\n+export type CoercionFn = (v: any) => BoundCoercionFn;\n+export type Coercion = [string, BoundCoercionFn];\n /**\n  * Given a Typanion validator, return the type the validator guarantees if it\n  * matches.\n  */\n-export declare type InferType<U> = U extends Trait<infer V> ? V : never;\n-export declare type Trait<Type> = {\n+export type InferType<U> = U extends Trait<infer V> ? V : never;\n+export type Trait<Type> = {\n     __trait: Type;\n };\n-export declare type LooseTest<U> = (value: U, test?: ValidationState) => boolean;\n-export declare type StrictTest<U, V extends U> = (value: U, test?: ValidationState) => value is V;\n-export declare type LooseValidator<U, V> = LooseTest<U> & Trait<V>;\n-export declare type StrictValidator<U, V extends U> = StrictTest<U, V> & Trait<V>;\n-export declare type AnyStrictValidator = StrictValidator<any, any>;\n-export declare type ValidationState = {\n+export type LooseTest<U> = (value: U, test?: ValidationState) => boolean;\n+export type StrictTest<U, V extends U> = (value: U, test?: ValidationState) => value is V;\n+export type LooseValidator<U, V> = LooseTest<U> & Trait<V>;\n+export type StrictValidator<U, V extends U> = StrictTest<U, V> & Trait<V>;\n+export type AnyStrictValidator = StrictValidator<any, any>;\n+export type ValidationState = {\n     p?: string;\n     errors?: string[];\n     coercions?: Coercion[];\n",
+					"match": false,
+					"packageHash": "7fe869c60b17b972a0eb9423e8a50bd9796508be7cc7181758ecd649be30f56c",
+					"size": 947,
+					"sourceHash": "912c4539407b516b278ae83801936454f71a497419bd0dd8d5f896eb95585cb9",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -3,7 +3,7 @@\n   \"description\": \"Simple runtime TypeScript validator library\",\n   \"homepage\": \"https://mael.dev/typanion/\",\n   \"version\": \"3.14.0\",\n-  \"main\": \"lib/index\",\n+  \"main\": \"sources/index\",\n   \"license\": \"MIT\",\n   \"sideEffects\": false,\n   \"repository\": {\n@@ -37,4 +37,4 @@\n     \"lib\"\n   ],\n   \"packageManager\": \"yarn@4.0.0-rc.2\"\n-}\n\\ No newline at end of file\n+}\n",
+					"match": false,
+					"packageHash": "4a0b32ea93ce4962c601174be542619b4a0e1dd222096b94cb2b499e57e306fd",
+					"size": 988,
+					"sourceHash": "f03ebd77ec583a13bcb401df83493784cb70bf2d0697c0388981ff63ac4c49fb",
+					"status": "content"
+				}
+			},
+			"summary": {
+				"differentFiles": 6,
+				"matchingFiles": 7,
+				"missingInPackage": 0,
+				"missingInSource": 0,
+				"score": 0.5384615384615384,
+				"totalFiles": 13
+			}
+		},
+		"prodDependencies": []
+	}
+]
