@@ -104,7 +104,7 @@ async function applyRecords(checkout, {
 		/** @type {T[]} */
 		const existing = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : [];
 		const merged = merge(existing, contents);
-		await writeFile(file, `${JSON.stringify(merged, null, '\t')}\n`);
+		await writeFile(file, `${JSON.stringify(merged)}\n`);
 		return /** @type {const} */ ([`${name}@${version}`, merged]);
 	})));
 }

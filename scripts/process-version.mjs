@@ -13,9 +13,10 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 
-import { compareDirectories, filterNonMatching } from './compare.mjs';
+import { compareDirectories } from './compare.mjs';
 import COMPARISON_HASH from './comparison-hash.mjs';
 import reproduce from './reproduce.mjs';
+import { storedComparison } from './stored-comparison.mjs';
 
 /**
  * @typedef {{ name: string, version: string }} DepInfo
@@ -141,7 +142,7 @@ async function saveDeps(deps, depsPath) {
 /** @typedef {import('./compare.mjs').ComparisonResult} ComparisonResult */
 
 /**
- * @typedef {ReproduceResult & { comparisonHash?: string, diff?: { files: Record<string, import('./compare.mjs').FileComparison>, summary: import('./compare.mjs').ComparisonSummary }, prodDependencies?: DepInfo[] }} EnhancedResult
+ * @typedef {ReproduceResult & { comparisonHash?: string, diff?: import('./stored-comparison.mjs').StoredComparison, prodDependencies?: DepInfo[] }} EnhancedResult
  */
 
 /**
@@ -149,24 +150,6 @@ async function saveDeps(deps, depsPath) {
  */
 
 /** @typedef {import('./reproduce.mjs').BuiltSource} BuiltSource */
-
-/**
- * A comparison as it is stored: each differing file's status, hashes, and size, without the text of its diff,
- * which was most of each result's size, and with millions of results would not fit in the `data` branch.
- *
- * @param {ComparisonResult} comparison
- * @returns {ComparisonResult}
- */
-export function withoutDiffText({ files, summary }) {
-	return {
-		files: Object.fromEntries(Object.entries(files).map(([file, fileComparison]) => {
-			const stored = { ...fileComparison };
-			delete stored.diff;
-			return [file, stored];
-		})),
-		summary,
-	};
-}
 
 /**
  * Download a file from a URL to a local path.
@@ -223,12 +206,8 @@ async function performComparison(result, built, depsPath) {
 		await extractTarball(publishedTarball, publishedDir);
 		await extractTarball(built.tarball, rebuiltDir);
 
-		// Compare directories
-		const comparison = await compareDirectories(publishedDir, rebuiltDir);
-
-		// Only store non-matching files to save space
 		return {
-			comparison: filterNonMatching(comparison),
+			comparison: await compareDirectories(publishedDir, rebuiltDir),
 			prodDependencies,
 		};
 	} finally {
@@ -295,7 +274,7 @@ export default async function processVersion(name, version, outDir) {
 		...result,
 		comparisonHash: COMPARISON_HASH,
 		...comparisonWithDeps && {
-			diff: withoutDiffText(comparisonWithDeps.comparison),
+			diff: storedComparison(comparisonWithDeps.comparison),
 			prodDependencies: comparisonWithDeps.prodDependencies,
 		},
 	};

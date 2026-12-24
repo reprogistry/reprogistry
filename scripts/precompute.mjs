@@ -4,6 +4,8 @@ import { execSync } from 'child_process';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 
+import { comparisonSummary } from './stored-comparison.mjs';
+
 const OUTPUT_DIR = process.argv[2] || 'precompute-output/packages';
 
 // Ensure output directory exists
@@ -102,8 +104,7 @@ const processVersion = function (safePkg, vDir) {
 			return null;
 		}
 
-		// Get score from diff summary
-		const score = latest.diff && latest.diff.summary ? latest.diff.summary.score : null;
+		const score = latest.diff ? comparisonSummary(latest.diff).score : null;
 
 		return {
 			reproduced: latest.reproduced,
