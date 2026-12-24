@@ -1,0 +1,126 @@
+[
+	{
+		"reproduceVersion": "0.0.0-local",
+		"timestamp": "2026-12-24T00:59:06.730Z",
+		"os": "linux",
+		"arch": "x64",
+		"strategy": "npm:3.10.10",
+		"reproduced": false,
+		"attested": false,
+		"package": {
+			"spec": "eslint-plugin-local@1.0.0",
+			"name": "eslint-plugin-local",
+			"version": "1.0.0",
+			"location": "https://registry.npmjs.org/eslint-plugin-local/-/eslint-plugin-local-1.0.0.tgz",
+			"integrity": "sha512-bcwcQnKL/Iw5Vi/F2lG1he5oKD2OGjhsLmrcctkWrWq5TujgiaYb0cj3pZgr3XI54inNVnneOFdAx1daLoYLJQ==",
+			"publishedAt": "2017-06-30T07:55:29.951Z",
+			"publishedWith": {
+				"node": "6.9.4",
+				"npm": "3.10.10"
+			},
+			"dependencies": {}
+		},
+		"source": {
+			"integrity": null,
+			"location": "git+https://github.com/taskworld/eslint-plugin-local.git",
+			"spec": "github:taskworld/eslint-plugin-local#25ac6685a4b955ea4c9bd6ba800877a50ae69f5c"
+		},
+		"comparisonHash": "9ef46a5bd31291e57cbab41e2f17c57bd6da0b5b",
+		"diff": {
+			"files": {
+				".npmignore": {
+					"match": false,
+					"packageHash": "0baee384d3ed44c2e523b0cdd21b878702cc10967f169a9607371b68588d8e35",
+					"size": 884,
+					"status": "missing-in-source"
+				},
+				"LICENSE": {
+					"diff": "--- published/LICENSE\n+++ rebuilt/LICENSE\n@@ -1,6 +1,6 @@\n MIT License\n \n-Copyright (c) 2017 Taskworld\n+Copyright (c) 2024 Taskworld\n \n Permission is hereby granted, free of charge, to any person obtaining a copy\n of this software and associated documentation files (the \"Software\"), to deal\n",
+					"match": false,
+					"packageHash": "6635bbf6bc019e52ac3d39cf487d34f7b8ed0620364348741e74924a1b99f734",
+					"size": 1066,
+					"sourceHash": "753ff796693a6dec9b0817d97ef1531b43991f731ccd12cb527d9611b6e7975f",
+					"status": "content"
+				},
+				"README.md": {
+					"diff": "--- published/README.md\n+++ rebuilt/README.md\n@@ -1,2 +1,79 @@\n-# eslint-plugin-local\n-module.exports = require('../../.eslintplugin')\n+This ESLint plugin allows you to implement a custom ESLint plugin including custom rules in your repository without installing them as a dependency.\n+\n+Originally inspired by [cletusw/eslint-plugin-local-rules](https://github.com/cletusw/eslint-plugin-local-rules).\n+\n+## Installation\n+\n+```sh\n+npm install --save-dev eslint-plugin-local\n+```\n+\n+## Usage\n+\n+The JavaScript file named _eslint.local.js_ or _eslint-plugin-local.js_ or _.eslint-plugin-local/index.js_ must be created at the root of your repository, which the file has the content of an [ESLint plugin](https://eslint.org/docs/latest/extend/plugins). The extension _.cjs_ can be used in place of _.js_ in case ES module is not supported. For example:\n+\n+```js\n+module.exports = {\n+  rules: {\n+    sample: {\n+      // Optional\n+      meta: {\n+        // See https://eslint.org/docs/latest/extend/custom-rules#rule-structure\n+      },\n+\n+      // Mandatory\n+      create: function (context) {\n+        // Implementation goes here\n+        // See https://eslint.org/docs/latest/extend/custom-rules\n+      },\n+\n+      // Optional\n+      // Unit test can be triggered by `eslint-plugin-local test` command\n+      // See https://eslint.org/docs/latest/integrate/nodejs-api#ruletester\n+      tests: {\n+        valid: [...],\n+        invalid: [...],\n+      }\n+    }\n+  }\n+}\n+```\n+\n+Then add the plugin to your _eslint.config.js_ file:\n+\n+```js\n+const local = require('eslint-plugin-local')\n+\n+module.exports = [{\n+  plugins: {\n+    local\n+  },\n+  rules: {\n+    'local/sample': 'error'\n+  }\n+}]\n+```\n+\n+Additionally, this package provides `eslint-plugin-local test` command out of the box, which it scans for `tests: { valid: [], invalid: [] }` field in each rule and runs [`RuleTester`](https://eslint.org/docs/latest/extend/custom-rules#rule-unit-tests) internally.\n+\n+To make it easy to debug your test cases, wrap one or more test objects inside the global `only()` function. Given the example below, **only the first test case and every invalid case** will be run.\n+\n+```js\n+module.exports = {\n+  rules: {\n+    sample: {\n+      tests: {\n+        valid: [\n+          only({\n+            code: 'var foo = 1',\n+          }),\n+          {\n+            code: 'var foo = 2',\n+          }\n+        ],\n+        invalid: only([...]),\n+      }\n+    }\n+  }\n+}\n+```\n\\ No newline at end of file\n",
+					"match": false,
+					"packageHash": "c92fab6558aa84f5a87f1912591f3e23b5075fc06f3bc51c7d12a49d0f92f336",
+					"size": 70,
+					"sourceHash": "04bcd663d8ae8df6e316158f6c111595f6a1c4970d9977d5a9ff7c987008e683",
+					"status": "content"
+				},
+				"index.js": {
+					"diff": "--- published/index.js\n+++ rebuilt/index.js\n@@ -1 +1,61 @@\n-module.exports = require('../../.eslintplugin')\n+// @ts-check\n+\n+const fs = require('fs')\n+const path = require('path')\n+\n+const rulePath = findRulePath(__dirname)\n+if (!rulePath) {\n+\tthrow new Error('Expected \".eslint-plugin-local\" file or directory.')\n+}\n+\n+const { name, version } = require('./package.json')\n+\n+/**\n+ * @type {import('./types').Plugin}\n+ */\n+module.exports = {\n+\tmeta: {\n+\t\tname,\n+\t\tversion,\n+\t},\n+\trules: {},\n+\t...require(rulePath),\n+}\n+\n+/**\n+ * Returns the file path representing `.eslint-plugin-local` or `null` if not found.\n+ * @param {string} workPath\n+ * @returns {string | null}\n+ */\n+function findRulePath(workPath) {\n+\tif (workPath === path.dirname(workPath)) {\n+\t\treturn null\n+\t}\n+\n+\tconst item = fs.readdirSync(workPath, { withFileTypes: true })\n+\t\t.find(item =>\n+\t\t\titem.isFile() && (\n+\t\t\t\t/^\\eslint.local\\.c?js$/.test(item.name) ||\n+\t\t\t\t/^\\.eslint-plugin-local\\.c?js$/.test(item.name)\n+\t\t\t) ||\n+\t\t\titem.isDirectory() && item.name === '.eslint-plugin-local'\n+\t\t)\n+\n+\tif (item?.isFile()) {\n+\t\t// Do not write `item.path` as it is only available starting from Node.js v18.17.0 but VSCode uses v18.15.0 as of writing\n+\t\treturn path.join(workPath, item.name)\n+\t}\n+\n+\tif (item?.isDirectory()) {\n+\t\tfor (const file of ['index.cjs', 'index.js']) {\n+\t\t\tconst testPath = path.join(workPath, item.name, file)\n+\t\t\tif (fs.existsSync(testPath)) {\n+\t\t\t\treturn testPath\n+\t\t\t}\n+\t\t}\n+\n+\t\treturn null\n+\t}\n+\n+\treturn findRulePath(path.dirname(workPath))\n+}\n",
+					"match": false,
+					"packageHash": "9310893b979211b2b7b1aeb9b8364ad8fad5fb6d637b3de8844ce3fbaaac17c6",
+					"size": 48,
+					"sourceHash": "28dbd34de892a0e3ccbf9fd1e842b5c8c39b907a1692e85fa7def8f3a959f87e",
+					"status": "content"
+				},
+				"package.json": {
+					"diff": "--- published/package.json\n+++ rebuilt/package.json\n@@ -1,19 +1,42 @@\n {\n   \"name\": \"eslint-plugin-local\",\n-  \"version\": \"1.0.0\",\n-  \"description\": \"A hack to enable project-specific ESLint plugin\",\n-  \"main\": \"index.js\",\n-  \"scripts\": {\n-    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"\n-  },\n+  \"version\": \"6.0.0\",\n   \"repository\": {\n     \"type\": \"git\",\n     \"url\": \"git+https://github.com/taskworld/eslint-plugin-local.git\"\n   },\n-  \"author\": \"\",\n+  \"author\": \"Taskworld\",\n   \"license\": \"MIT\",\n-  \"bugs\": {\n-    \"url\": \"https://github.com/taskworld/eslint-plugin-local/issues\"\n+  \"main\": \"index.js\",\n+  \"types\": \"types.d.ts\",\n+  \"bin\": {\n+    \"eslint-plugin-local\": \"executable.js\"\n+  },\n+  \"files\": [\n+    \"index.js\",\n+    \"executable.js\",\n+    \"testRunner.js\",\n+    \"types.d.ts\"\n+  ],\n+  \"volta\": {\n+    \"node\": \"20.13.1\"\n+  },\n+  \"scripts\": {\n+    \"test\": \"jest --injectGlobals=false\",\n+    \"version\": \"npm publish\"\n+  },\n+  \"peerDependencies\": {\n+    \"eslint\": \">=9.0.0\"\n+  },\n+  \"devDependencies\": {\n+    \"@thisismanta/semantic-version\": \"^8.0.1\",\n+    \"@types/node\": \"<=20.13.1\",\n+    \"eslint\": \"^9.5.0\",\n+    \"jest\": \"^29.7.0\",\n+    \"lefthook\": \"^1.6.18\"\n   },\n-  \"homepage\": \"https://github.com/taskworld/eslint-plugin-local#readme\"\n+  \"dependencies\": {\n+    \"@thisismanta/pessimist\": \"^1.2.0\",\n+    \"chalk\": \"^4.0.0\"\n+  }\n }\n",
+					"match": false,
+					"packageHash": "38b78900483135141ca5003e74d8c43415e8be13ba0c5cdc5f19564707d9d160",
+					"size": 533,
+					"sourceHash": "ac62e0fdb52d36b84b6e4756298a818528951d251f69782231ce0638134f079f",
+					"status": "content"
+				},
+				"executable.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"testRunner.js": {
+					"match": false,
+					"status": "missing-in-package"
+				},
+				"types.d.ts": {
+					"match": false,
+					"status": "missing-in-package"
+				}
+			},
+			"summary": {
+				"differentFiles": 4,
+				"matchingFiles": 0,
+				"missingInPackage": 3,
+				"missingInSource": 1,
+				"score": 0,
+				"totalFiles": 8
+			}
+		},
+		"prodDependencies": [
+			{
+				"name": "@thisismanta/pessimist",
+				"version": "1.2.0"
+			},
+			{
+				"name": "ansi-styles",
+				"version": "4.3.0"
+			},
+			{
+				"name": "chalk",
+				"version": "4.1.2"
+			},
+			{
+				"name": "color-convert",
+				"version": "2.0.1"
+			},
+			{
+				"name": "color-name",
+				"version": "1.1.4"
+			},
+			{
+				"name": "has-flag",
+				"version": "4.0.0"
+			},
+			{
+				"name": "lodash",
+				"version": "4.17.21"
+			},
+			{
+				"name": "supports-color",
+				"version": "7.2.0"
+			}
+		]
+	}
+]
