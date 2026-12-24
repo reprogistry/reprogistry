@@ -95,7 +95,8 @@ const processVersion = function (safePkg, vDir) {
 	try {
 		const resultRaw = execSync(`git show origin/data:results/${safePkg}/${vDir}`, { encoding: 'utf8' });
 		const results = JSON.parse(resultRaw);
-		const latest = results[0];
+		// results are sorted oldest-first (see `merge-results.mjs`)
+		const latest = results.at(-1);
 
 		if (!latest) {
 			return null;
