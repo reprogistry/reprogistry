@@ -1,0 +1,99 @@
+name: "queue: remove versions that are not published"
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'how many jobs to look the queued packages up in (default 16)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reconcile-queue
+  cancel-in-progress: false
+
+jobs:
+  shards:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.shards }}
+      count: ${{ steps.shards.outputs.count }}
+    steps:
+      - name: list the shards
+        id: shards
+        run: |
+          case "${SHARDS}" in
+            ''|*[!0-9]*) echo "::error::shards must be a number"; exit 1 ;;
+          esac
+          # a matrix can have at most 256 jobs
+          if [ "${SHARDS}" -lt 1 ] || [ "${SHARDS}" -gt 256 ]; then
+            echo "::error::shards must be from 1 to 256"
+            exit 1
+          fi
+          echo "count=${SHARDS}" >> "${GITHUB_OUTPUT}"
+          echo "shards=$(jq -c -n --argjson n "${SHARDS}" '[range(0; $n)]')" >> "${GITHUB_OUTPUT}"
+        env:
+          SHARDS: ${{ inputs.shards || '16' }}
+
+  find:
+    name: shard ${{ matrix.shard }}
+    needs: shards
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.shards.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - name: find the queued versions that are not published
+        run: node scripts/reconcile-queue.mjs find "${RUNNER_TEMP}/remove/${SHARD}.json"
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.shards.outputs.count }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remove-${{ matrix.shard }}
+          path: ${{ runner.temp }}/remove
+          retention-days: 1
+
+  # a shard that failed removes nothing; running this again looks its packages up again
+  remove:
+    needs: [shards, find]
+    if: always() && needs.shards.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: remove-*
+          path: ${{ runner.temp }}/remove
+          merge-multiple: true
+
+      - name: combine the shards' findings
+        run: cat "${RUNNER_TEMP}"/remove/*.json 2>/dev/null | jq -s 'add // []' > "${RUNNER_TEMP}/remove.json"
+
+      - name: remove them from the queue
+        run: node scripts/reconcile-queue.mjs remove "${RUNNER_TEMP}/remove.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
