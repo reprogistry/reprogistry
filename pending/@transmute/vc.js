@@ -23,7 +23,6 @@
 0.1.1-unstable.12
 0.1.1-unstable.13
 0.1.1-unstable.14
-0.2.0
 0.2.1-unstable.0
 0.2.1-unstable.1
 0.2.1-unstable.2

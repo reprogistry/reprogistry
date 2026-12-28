@@ -1,7 +1,6 @@
 0.0.1-alpha.26
 0.0.1-alpha.32
 0.1.0
-0.2.0
 0.2.1-unstable.0
 0.2.1-unstable.1
 0.2.1-unstable.2
