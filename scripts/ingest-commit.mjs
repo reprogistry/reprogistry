@@ -227,6 +227,37 @@ function commitMessage(names, results, skips) {
 }
 
 /**
+ * Count queue entries' versions.
+ *
+ * @param {QueueEntry[]} entries
+ * @returns {number}
+ */
+function countVersions(entries) {
+	return entries.reduce((sum, entry) => sum + entry.versions.length, 0);
+}
+
+/**
+ * Describe what a batch did, counting each version once: a version whose build failed has both a result and a skip record.
+ * "Compared" versions have comparison data, which may still show differences; "reproduced" ones packed to exactly the published tarball.
+ *
+ * @param {{ entries: QueueEntry[], outcomes: { contents: { outcome: string } }[], results: { contents: MergeableResult & { reproduced?: boolean } }[], unfinished: QueueEntry[] }} batch
+ * @returns {string}
+ */
+export function describeBatch({
+	entries, outcomes, results, unfinished,
+}) {
+	/** @type {Map<string, number>} */
+	const byOutcome = new Map();
+	for (const { contents: { outcome } } of outcomes) {
+		const label = outcome === 'reproduced' ? 'compared' : outcome;
+		byOutcome.set(label, (byOutcome.get(label) ?? 0) + 1);
+	}
+	const counts = [...byOutcome].sort(([a], [b]) => (a < b ? -1 : Number(a > b))).map(([label, count]) => `${count} ${label}`);
+	const reproduced = results.filter(({ contents }) => contents.reproduced).length;
+	return `attempted ${outcomes.length} versions (${counts.join(', ') || 'none'}; ${reproduced} reproduced exactly); putting ${countVersions(unfinished)} unfinished versions back on the queue; ${countVersions(entries)} dependency versions of ${entries.length} packages have no records`;
+}
+
+/**
  * Commit a batch's results and skip records, and find what to put back on the queue:
  * its dependencies' versions that have neither, and the batch's versions that were never attempted (eg, not started before the deadline, or in a job that failed),
  * or that are not yet processed (see `isProcessed`) but have attempts left.
@@ -280,7 +311,9 @@ export async function commitOutput(inDir, tasks = []) {
 	/** @type {{ name: string, version: string, contents: { outcome: string } }[]} */
 	const outcomes = await readOutput(path.join(inDir, 'outcomes'));
 	const unfinished = unfinishedTasks(outcomes, tasks, merged);
-	console.log(`committed ${results.length} results and ${skips.length} skip records for ${names.length} packages; ${entries.length} dependency packages have versions without either; ${unfinished.length} packages have versions to put back on the queue`);
+	console.log(describeBatch({
+		entries, outcomes, results, unfinished,
+	}));
 	return { attempted: outcomes.length, entries: [...unfinished, ...entries] };
 }
 

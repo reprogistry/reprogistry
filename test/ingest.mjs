@@ -15,6 +15,7 @@ import test from 'tape';
 import COMPARISON_HASH from '../scripts/comparison-hash.mjs';
 import {
 	commitOutput,
+	describeBatch,
 	mergeSkips,
 	readOutput,
 	unrecordedDeps,
@@ -252,4 +253,38 @@ test('readOutput', async (t) => {
 	writeFileSync(path.join(out, 'a/v2.0.0.json'), '{"trunc');
 	writeFileSync(path.join(out, 'a/v3.0.0.json.123.tmp'), '{}');
 	t.deepEqual(await readOutput(out), [{ contents: { ok: true }, name: 'a', version: '1.0.0' }], 'skips unreadable files and leftover temporary files');
+});
+
+test('describeBatch', (t) => {
+	/** @type {(outcome: string) => { contents: { outcome: string } }} */
+	const outcome = (o) => ({ contents: { outcome: o } });
+	/** @type {(reproduced: boolean) => { contents: { reproduceVersion: string, timestamp: string, reproduced: boolean } }} */
+	const result = (reproduced) => ({ contents: { reproduceVersion: REPRODUCE_VERSION, reproduced, timestamp: '1' } });
+	t.equal(
+		describeBatch({
+			entries: [{ package: 'dep', versions: ['1.0.0', '2.0.0'] }],
+			outcomes: [
+				outcome('reproduced'),
+				outcome('reproduced'),
+				outcome('build failed'),
+				outcome('no-source'),
+			],
+			results: [
+				result(true),
+				result(false),
+				result(false),
+			],
+			unfinished: [{ package: 'a', versions: ['1.0.0'] }, { package: 'b', versions: ['1.0.0', '2.0.0'] }],
+		}),
+		'attempted 4 versions (1 build failed, 2 compared, 1 no-source; 1 reproduced exactly); putting 3 unfinished versions back on the queue; 2 dependency versions of 1 packages have no records',
+		'counts each version once, by outcome, and the versions to put back and to add separately',
+	);
+	t.equal(
+		describeBatch({
+			entries: [], outcomes: [], results: [], unfinished: [],
+		}),
+		'attempted 0 versions (none; 0 reproduced exactly); putting 0 unfinished versions back on the queue; 0 dependency versions of 0 packages have no records',
+		'an empty batch',
+	);
+	t.end();
 });

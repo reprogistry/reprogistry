@@ -272,7 +272,8 @@ async function main() {
 	if (unstarted > 0) {
 		byOutcome['not started before the deadline'] = tasks.slice(-unstarted).map((task) => `${task.package}@${task.version}`);
 	}
-	const summary = Object.entries(byOutcome).map(([outcome, specs]) => `- ${outcome}: ${specs.length}${outcome === 'reproduced' ? '' : ` (${specs.join(', ')})`}`);
+	// a version that exited cleanly has comparison data, but that comparison can still show differences
+	const summary = Object.entries(byOutcome).map(([outcome, specs]) => `- ${outcome === 'reproduced' ? 'compared' : outcome}: ${specs.length}${outcome === 'reproduced' ? '' : ` (${specs.join(', ')})`}`);
 	console.log(summary.join('\n'));
 	if (GITHUB_STEP_SUMMARY) {
 		appendFileSync(GITHUB_STEP_SUMMARY, `### ${tasks.length} versions\n\n${summary.join('\n')}\n`);
