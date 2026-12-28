@@ -418,6 +418,36 @@ export function versionTag(lsRemoteOutput, name, version) {
 	return versionTags(name, version).find((tag) => refs.has(`refs/tags/${tag}`)) ?? null;
 }
 
+/** git's errors for a ref or commit the remote does not have: a branch or tag name, or a commit no longer reachable (eg, after a force push). */
+const MISSING_REF = /couldn't find remote ref|not our ref/;
+
+/**
+ * Check out a commit or tag of a clone's `origin`, fetching only it.
+ * The commit checked out is the one asked for, or there is none: a commit that cannot be fetched is never stood in for by another.
+ *
+ * @param {string} dir - the clone
+ * @param {string} ref - a commit's full sha, or a tag
+ * @returns {boolean} whether it was checked out; `false` when `origin` does not have it
+ * @throws {Error} when it cannot be fetched for any other reason (eg, a network error), which may not happen again
+ */
+export function checkoutRef(dir, ref) {
+	try {
+		exec(`git fetch --quiet --depth 1 origin "${ref}"`, { cwd: dir });
+	} catch (e) {
+		if (MISSING_REF.test(String(/** @type {{ stderr?: Buffer }} */ (e).stderr ?? ''))) {
+			return false;
+		}
+		throw e;
+	}
+	exec('git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD', { cwd: dir });
+	const head = exec('git rev-parse HEAD', { cwd: dir });
+	const expected = (/^[\da-f]{40}$/i).test(ref) ? ref.toLowerCase() : exec('git rev-parse "FETCH_HEAD^{commit}"', { cwd: dir });
+	if (head !== expected) {
+		throw new Error(`checked out ${head}, not ${ref}`);
+	}
+	return true;
+}
+
 /**
  * @typedef {Object} BuiltSource
  * @property {string} packageDir - the package's directory in the cloned source, with its dependencies installed as of its publish time
@@ -445,7 +475,7 @@ export function versionTag(lsRemoteOutput, name, version) {
  * @property {boolean} attested
  * @property {{ spec: string, name: string, version: string, location: string, integrity: string, publishedAt: string | null, publishedWith: { node: string | null, npm: string | null }, dependencies: Record<string, string> }} package
  * @property {{ integrity: string | null, location: string, spec: string }} source
- * @property {string} [unsupported] - why the source was not built at all, when that will not change on another attempt
+ * @property {string} [unsupported] - why the source was not built, when that will not change on another attempt
  */
 
 /**
@@ -583,12 +613,20 @@ export default async function reproduce(spec, opts) {
 			console.error(`  -> Not building: ${unsupported}`);
 		} else {
 			try {
+				const repoURL = `https://github.com/${location}.git`;
 				if (!existsSync(repoCacheDir)) {
-					await cloneWithFallback(`https://github.com/${location}.git`, repoCacheDir, mani.name);
+					await cloneWithFallback(repoURL, repoCacheDir, mani.name);
 				}
+				// `cloneWithFallback` may have cloned another version's repository instead (eg, when this one could not be reached): what that one lacks says nothing about this version's
+				const isOwnRepo = exec('git remote get-url origin', { cwd: repoCacheDir }) === repoURL;
 
-				exec(`cd "${repoCacheDir}" && git fetch --depth 1 origin "${ref}" 2>/dev/null || git fetch origin 2>/dev/null || true`);
-				exec(`cd "${repoCacheDir}" && git checkout "${ref}" 2>/dev/null || git checkout FETCH_HEAD 2>/dev/null`);
+				if (!checkoutRef(repoCacheDir, /** @type {string} */ (ref))) {
+					const missing = `its repository does not have ${ref}`;
+					if (isOwnRepo) {
+						unsupported = missing;
+					}
+					throw new Error(missing);
+				}
 
 				const packageDir = effectiveDirectory ? pathJoin(repoCacheDir, effectiveDirectory) : repoCacheDir;
 
@@ -607,7 +645,7 @@ export default async function reproduce(spec, opts) {
 					mergedOpts.onBuilt?.({ packageDir, tarball: pathJoin(packageDir, packed.filename) });
 				}
 			} catch (e) {
-				// the result is still recorded, with no source integrity, so a build that never succeeds shows as not reproduced; `isProcessed` retries it until then
+				// the result is still recorded, with no source integrity, so a build that never succeeds shows as not reproduced; `isProcessed` retries it until then, unless `unsupported` says why it never will
 				console.error(`  -> Reproduce error: ${/** @type {Error} */ (e).message}`);
 			}
 		}
