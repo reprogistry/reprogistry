@@ -157,3 +157,19 @@ test('updateQueue: add and take', async (t) => {
 	t.deepEqual(rest.map((task) => `${task.package}@${task.version}`), ['a@1.1.0', 'd@4.0.0'], 'takes what is left');
 	t.deepEqual(readBranch(remote, 'queue'), { 'README.md': README, 'stats.json': stats([0, 0]) }, 'the queue is empty');
 });
+
+test('chunk deals tasks out in turn', (t) => {
+	const tasks = [
+		'a@3', 'a@2', 'a@1', 'b@1', 'c@1',
+	].map((spec) => ({ package: spec.split('@')[0], version: spec.split('@')[1] }));
+	t.deepEqual(
+		chunk(tasks, 2).map((c) => c.map((task) => `${task.package}@${task.version}`)),
+		[
+			['a@3', 'b@1'],
+			['a@2', 'c@1'],
+			['a@1'],
+		],
+		'so a package’s versions are spread across the chunks, in order',
+	);
+	t.end();
+});

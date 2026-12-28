@@ -35,18 +35,20 @@ export function batchSize(jobs, perJob) {
 }
 
 /**
- * Split tasks into chunks of at most `size`, keeping each package's versions together where possible.
+ * Split tasks into as few chunks of at most `size` as there can be, dealing them out in turn.
+ * Neighboring tasks tend to take about as long as each other (eg, a monorepo's versions, which are taken together), so contiguous slices would leave some jobs done in minutes while others ran out of time;
+ * dealt out, every chunk gets about the same mix, and the jobs finish at about the same time.
  *
- * @param {Task[]} tasks - grouped by package
+ * @param {Task[]} tasks
  * @param {number} size
  * @returns {Task[][]}
  */
 export function chunk(tasks, size) {
 	/** @type {Task[][]} */
-	const chunks = [];
-	for (let i = 0; i < tasks.length; i += size) {
-		chunks.push(tasks.slice(i, i + size));
-	}
+	const chunks = Array.from({ length: Math.ceil(tasks.length / size) }, () => []);
+	tasks.forEach((task, i) => {
+		chunks[i % chunks.length].push(task);
+	});
 	return chunks;
 }
 
