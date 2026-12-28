@@ -97,8 +97,8 @@ const processVersion = function (safePkg, vDir) {
 	try {
 		const resultRaw = execSync(`git show origin/data:results/${safePkg}/${vDir}`, { encoding: 'utf8' });
 		const results = JSON.parse(resultRaw);
-		// results are sorted oldest-first (see `merge-results.mjs`)
-		const latest = results.at(-1);
+		// results are sorted oldest-first (see `merge-results.mjs`); one found to be built from the wrong source (its `invalidated` says why) does not count
+		const latest = results.findLast((/** @type {{ invalidated?: string }} */ r) => !r.invalidated);
 
 		if (!latest) {
 			return null;

@@ -6,17 +6,18 @@
 
 import { compare as semverCompare } from 'semver';
 
-/** @typedef {{ reproduceVersion: string, timestamp: string, diff?: object, source?: { integrity?: string | null } }} MergeableResult */
+/** @typedef {{ reproduceVersion: string, timestamp: string, diff?: object, source?: { integrity?: string | null }, invalidated?: string }} MergeableResult */
 
 /**
  * How complete a result is: whether its source was built (no `source.integrity` of `null`), then whether it has comparison data of that build.
  * Older results could have comparison data from a separate build even when this one failed, so that only counts for a built source.
+ * A result found to be built from the wrong source (its `invalidated` says why) counts as neither, so any new result replaces it.
  *
  * @param {MergeableResult} result
  * @returns {[boolean, boolean]}
  */
 function completeness(result) {
-	const built = result.source?.integrity !== null;
+	const built = !result.invalidated && result.source?.integrity !== null;
 	return [built, built && !!result.diff];
 }
 

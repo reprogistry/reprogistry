@@ -85,3 +85,15 @@ test('mergeResults', (t) => {
 
 	t.end();
 });
+
+test('mergeResults: invalidated results', (t) => {
+	const invalidated = {
+		diff, invalidated: 'built from HEAD', reproduceVersion: '0.0.0-local', timestamp: '2026-01-01T00:00:00Z',
+	};
+	const built = { diff, reproduceVersion: '0.0.0-local', timestamp: '2026-02-01T00:00:00Z' };
+	const unbuilt = { reproduceVersion: '0.0.0-local', source: { integrity: null }, timestamp: '2026-02-01T00:00:00Z' };
+	t.deepEqual(mergeResults([invalidated], built), [built], 'a new result replaces one found to be built from the wrong source');
+	t.deepEqual(mergeResults([invalidated], unbuilt), [unbuilt], 'even one whose source was not built');
+	t.deepEqual(mergeResults([built], invalidated), [built], 'and is kept over it');
+	t.end();
+});

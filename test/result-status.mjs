@@ -145,3 +145,12 @@ test('isProcessed', (t) => {
 	);
 	t.end();
 });
+
+test('invalidated results', (t) => {
+	const invalidated = {
+		comparisonHash: COMPARISON_HASH, diff, invalidated: 'built from HEAD', reproduceVersion: REPRODUCE_VERSION,
+	};
+	t.equal(hasCurrentResult([invalidated]), false, 'a result found to be built from the wrong source is not current');
+	t.equal(isProcessed([invalidated], []), false, 'so its version needs processing again');
+	t.end();
+});

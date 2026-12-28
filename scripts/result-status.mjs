@@ -7,7 +7,7 @@
 import COMPARISON_HASH from './comparison-hash.mjs';
 import REPRODUCE_VERSION from './reproduce-version.mjs';
 
-/** @typedef {{ reproduceVersion: string, comparisonHash?: string, diff?: object, source?: { integrity?: string | null } }} RecordedResult */
+/** @typedef {{ reproduceVersion: string, comparisonHash?: string, diff?: object, source?: { integrity?: string | null }, invalidated?: string }} RecordedResult */
 /** @typedef {'no-source' | 'failed' | 'timed out' | 'comparison failed' | 'build failed' | 'unsupported'} SkipReason */
 /** @typedef {{ reason: SkipReason, reproduceVersion: string, timestamp: string, comparisonHash?: string, attempts?: number }} SkipRecord */
 
@@ -16,7 +16,8 @@ export const MAX_ATTEMPTS = 3;
 
 /**
  * Whether the results recorded for a version include a complete one from the current reproduce and comparison logic:
- * one with comparison data, from source that was built, since a build can fail for reasons (eg, a registry or GitHub outage) that may not happen again.
+ * one with comparison data, from source that was built, since a build can fail for reasons (eg, a registry or GitHub outage) that may not happen again,
+ * and that has not since been found to be built from the wrong source (its `invalidated` says why).
  *
  * @param {RecordedResult[]} results - the version's recorded results, sorted oldest-first
  * @returns {boolean}
@@ -24,7 +25,7 @@ export const MAX_ATTEMPTS = 3;
 export function hasCurrentResult(results) {
 	// sorted oldest-first, so the last match is the most recent
 	const latest = results.findLast((r) => r.reproduceVersion === REPRODUCE_VERSION);
-	return !!latest && latest.comparisonHash === COMPARISON_HASH && !!latest.diff && latest.source?.integrity !== null;
+	return !!latest && !latest.invalidated && latest.comparisonHash === COMPARISON_HASH && !!latest.diff && latest.source?.integrity !== null;
 }
 
 /**
