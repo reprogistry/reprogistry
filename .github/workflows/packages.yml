@@ -19,9 +19,16 @@ jobs:
           persist-credentials: true
           ref: data
 
+      # the scripts are not on the `data` branch
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: .reprogistry
+          sparse-checkout: scripts
+
       - run: curl --remote-name-all https://raw.githubusercontent.com/herodevs/hd-critical-packages/refs/heads/main/npm.json
 
-      - run: jq -r '.[].Name' npm.json > packages.txt
+      - run: node .reprogistry/scripts/package-list.mjs npm.json > packages.txt
       - run: rm npm.json
 
       - run: git diff && git status
@@ -53,7 +60,7 @@ jobs:
               git reset --hard origin/data
               # Re-apply our changes
               curl --remote-name-all https://raw.githubusercontent.com/herodevs/hd-critical-packages/refs/heads/main/npm.json
-              jq -r '.[].Name' npm.json > packages.txt
+              node .reprogistry/scripts/package-list.mjs npm.json > packages.txt
               rm npm.json
               if git diff --quiet packages.txt; then
                 echo "::notice::No changes after merge"
