@@ -389,6 +389,36 @@ function npmPack(dir, options = {}) {
 }
 
 /**
+ * The tags a version's source may be tagged with: in monorepos (eg, with lerna or changesets), `name@1.2.3` and `name@v1.2.3`, and otherwise `1.2.3` and `v1.2.3`.
+ * A tag naming the package comes first, since a repository's plain version tags can be another of its packages'.
+ *
+ * @param {string} name - package name
+ * @param {string} version
+ * @returns {string[]} most preferred first
+ */
+export function versionTags(name, version) {
+	return [
+		`${name}@${version}`,
+		`${name}@v${version}`,
+		version,
+		`v${version}`,
+	];
+}
+
+/**
+ * The most preferred of a version's tags (see `versionTags`) that `git ls-remote --tags` listed.
+ *
+ * @param {string} lsRemoteOutput - `<sha>\t<ref>` lines
+ * @param {string} name - package name
+ * @param {string} version
+ * @returns {string | null}
+ */
+export function versionTag(lsRemoteOutput, name, version) {
+	const refs = new Set(lsRemoteOutput.split('\n').map((line) => line.split('\t')[1]?.trim()).filter(Boolean));
+	return versionTags(name, version).find((tag) => refs.has(`refs/tags/${tag}`)) ?? null;
+}
+
+/**
  * @typedef {Object} BuiltSource
  * @property {string} packageDir - the package's directory in the cloned source, with its dependencies installed as of its publish time
  * @property {string} tarball - the tarball packed from it
@@ -495,38 +525,17 @@ export default async function reproduce(spec, opts) {
 		const effectiveDirectory = repo.directory || extractedSubdir;
 		const repoPath = effectiveDirectory ? `::path:${effectiveDirectory}` : '';
 
-		// Determine git ref: prefer gitHead, then try version tags, finally fallback to HEAD
+		// the commit the version was published from: its gitHead, or else a tag for its version; never the repo's current HEAD, which is not that version's source
 		let ref = mani.gitHead;
 		if (!ref) {
-			// Try to find a matching tag (v1.2.3 or 1.2.3)
-			const tagRef = `v${mani.version}`;
-			try {
-				const tagCheck = exec(`git ls-remote --tags "https://github.com/${location}.git" "${tagRef}" "${mani.version}" 2>/dev/null || true`);
-				if (tagCheck) {
-					const lines = tagCheck.split('\n').filter(Boolean);
-					if (lines.length > 0) {
-						// Prefer exact version tag over v-prefixed
-						const exactMatch = lines.find((l) => l.endsWith(`refs/tags/${mani.version}`));
-						const vMatch = lines.find((l) => l.endsWith(`refs/tags/v${mani.version}`));
-						if (exactMatch) {
-							ref = mani.version;
-							console.log(`  -> Using git tag: ${ref}`);
-						} else if (vMatch) {
-							ref = `v${mani.version}`;
-							console.log(`  -> Using git tag: ${ref}`);
-						}
-					}
-				}
-			} catch {
-				// Ignore tag lookup failures
+			// a failure to list the tags (eg, a network error) throws, so the version is tried again, rather than recorded as having no tag
+			ref = versionTag(exec(`git ls-remote --tags "https://github.com/${location}.git" ${versionTags(mani.name, mani.version).map((tag) => `"${tag}"`).join(' ')}`), mani.name, mani.version) ?? undefined;
+			if (ref) {
+				console.log(`  -> Using git tag: ${ref}`);
 			}
 		}
-		if (!ref) {
-			ref = 'HEAD';
-			console.log('  -> Warning: No gitHead or version tag found, using HEAD');
-		}
 
-		const source = `github:${location}#${ref}${repoPath}`;
+		const source = `github:${location}${ref ? `#${ref}` : ''}${repoPath}`;
 
 		/** @type {{ integrity?: string, filename?: string }} */
 		let packed = {};
@@ -543,7 +552,9 @@ export default async function reproduce(spec, opts) {
 			originalNodeVersion = MIN_NODE_VERSION;
 		}
 
-		if (originalNodeVersion && isNvmAvailable()) {
+		let unsupported = ref ? undefined : `it has no gitHead, and its repository has none of the tags ${versionTags(mani.name, mani.version).join(', ')}`;
+
+		if (!unsupported && originalNodeVersion && isNvmAvailable()) {
 			installedNodeVersion = ensureNodeVersion(originalNodeVersion);
 			if (installedNodeVersion) {
 				const versionNote = installedNodeVersion === originalNodeVersion ? '' : ` (requested ${originalNodeVersion})`;
@@ -567,7 +578,7 @@ export default async function reproduce(spec, opts) {
 			throw new Error(`Could not determine publish time for ${spec} - required for --before`);
 		}
 
-		const unsupported = gte(npmVersion, NPM_BEFORE_VERSION) ? undefined : `npm ${npmVersion} cannot install dependencies as of the publish time (\`--before\` needs npm ${NPM_BEFORE_VERSION} or later)`;
+		unsupported ??= gte(npmVersion, NPM_BEFORE_VERSION) ? undefined : `npm ${npmVersion} cannot install dependencies as of the publish time (\`--before\` needs npm ${NPM_BEFORE_VERSION} or later)`;
 		if (unsupported) {
 			console.error(`  -> Not building: ${unsupported}`);
 		} else {
