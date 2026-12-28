@@ -1,4 +1,3 @@
-0.3.15-alph
 0.3.15-alpha
 0.3.16-alpha
 0.3.21-alpha

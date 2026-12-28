@@ -1,4 +1,3 @@
-3.0.13-alph
 3.0.13-alpha
 3.0.14-alpha
 3.0.19-alpha

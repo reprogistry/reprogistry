@@ -178,7 +178,6 @@
 2.1.0-beta.7
 2.1.0
 2.1.1
-2.1.2-iterable-coin
 2.1.2-iterable-coins
 2.1.2
 2.1.3
