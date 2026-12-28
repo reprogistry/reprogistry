@@ -25,6 +25,7 @@ import {
 	writeJSON,
 } from './batch.mjs';
 import { countStats, STATS_FILE, updateStats } from './queue-stats.mjs';
+import { seedOrder, takeOrder } from './take-order.mjs';
 import {
 	git,
 	listFiles,
@@ -261,35 +262,28 @@ export class Queue {
 	}
 
 	/**
-	 * Take up to `limit` versions off the queue: priority ones first, then by package name, newest versions first.
+	 * Take up to `limit` versions off the queue, in the order `takeOrder` gives.
 	 *
 	 * @param {number} limit
+	 * @param {import('./take-order.mjs').OrderContext} [context] - see `seedOrder`
 	 * @returns {Task[]}
 	 */
-	take(limit) {
-		const files = [...new Set([...this.oids.keys(), ...this.versions.keys()])]
-			.filter((file) => file.startsWith(PRIORITY) || file.startsWith(PENDING))
-			.sort((a, b) => Number(b.startsWith(PRIORITY)) - Number(a.startsWith(PRIORITY)) || (a < b ? -1 : Number(a > b)));
-
-		/** @type {Task[]} */
-		const tasks = [];
-		for (let i = 0; i < files.length && tasks.length < limit; i += READ_BATCH) {
-			const batch = files.slice(i, i + READ_BATCH);
-			this.load(batch);
-			for (const file of batch) {
-				const versions = this.get(file);
-				const name = file.slice(file.startsWith(PRIORITY) ? PRIORITY.length : PENDING.length);
-				const taken = [...versions].sort(semver.compareBuild).reverse().slice(0, Math.max(0, limit - tasks.length));
-				for (const version of taken) {
-					versions.delete(version);
-					tasks.push({ package: name, version });
-				}
-				if (taken.length > 0) {
-					this.changed.add(file);
-				}
-			}
-		}
-		return tasks;
+	take(limit, context = { rank: new Map(), recorded: new Map() }) {
+		const files = [...new Set([...this.oids.keys(), ...this.versions.keys()])].filter((file) => file.startsWith(PRIORITY) || file.startsWith(PENDING));
+		this.load(files);
+		const ordered = takeOrder(files.map((file) => ({
+			key: file,
+			name: file.slice(file.startsWith(PRIORITY) ? PRIORITY.length : PENDING.length),
+			priority: file.startsWith(PRIORITY),
+			versions: this.get(file),
+		})), context, limit);
+		return ordered.map(({
+			key, package: name, version,
+		}) => {
+			this.get(key).delete(version);
+			this.changed.add(key);
+			return { package: name, version };
+		});
 	}
 
 	/**
@@ -425,8 +419,9 @@ async function main() {
 
 	if (command === 'take') {
 		const { jobs, perJob } = batchSize(process.env.JOBS, process.env.VERSIONS_PER_JOB);
+		const context = await seedOrder();
 		const tasks = await updateQueue('take versions off the queue', (queue) => {
-			const taken = queue.take(jobs * perJob);
+			const taken = queue.take(jobs * perJob, context);
 			return { message: `queue: take ${summarize(taken)}`, result: taken };
 		});
 		const chunks = chunk(tasks, perJob);

@@ -139,13 +139,12 @@ test('updateQueue: add and take', async (t) => {
 		{ package: 'c', version: '3.1.0' },
 		{ package: 'c', version: '3.0.0' },
 		{ package: 'a', version: '1.10.0' },
-		{ package: 'a', version: '1.2.0' },
-	], 'takes priority versions first, then by package, newest first');
+		{ package: 'd', version: '4.0.0' },
+	], 'takes priority versions first, then each package’s newest version');
 	t.deepEqual(readBranch(remote, 'queue'), {
 		'README.md': README,
-		'pending/a': '1.1.0\n',
-		'pending/d': '4.0.0\n',
-		'stats.json': stats([2, 2]),
+		'pending/a': '1.1.0\n1.2.0\n',
+		'stats.json': stats([1, 2]),
 	}, 'taken versions are removed, and emptied files deleted');
 
 	const before = git(remote, ['rev-parse', 'queue']).trim();
@@ -154,7 +153,7 @@ test('updateQueue: add and take', async (t) => {
 	t.equal(git(remote, ['rev-parse', 'queue']).trim(), before, 'no commit when nothing changes');
 
 	const rest = await updateQueue('test', (queue) => ({ message: 'queue: take', result: queue.take(10) }));
-	t.deepEqual(rest.map((task) => `${task.package}@${task.version}`), ['a@1.1.0', 'd@4.0.0'], 'takes what is left');
+	t.deepEqual(rest.map((task) => `${task.package}@${task.version}`), ['a@1.2.0', 'a@1.1.0'], 'takes what is left');
 	t.deepEqual(readBranch(remote, 'queue'), { 'README.md': README, 'stats.json': stats([0, 0]) }, 'the queue is empty');
 });
 
