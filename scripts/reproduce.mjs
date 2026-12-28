@@ -69,22 +69,41 @@ async function rewriteWorkspaceDeps(packageDir) {
  *
  * @param {string} packageDir - Directory containing package.json
  * @param {string} depName - Name of the dependency to remove
+ * @returns {Promise<boolean>} whether package.json declared it, and so was changed
  */
-async function removeDep(packageDir, depName) {
+export async function removeDep(packageDir, depName) {
 	const pkgPath = pathJoin(packageDir, 'package.json');
 	const pkgJson = JSON.parse(await readFile(pkgPath, 'utf8'));
 
+	let declared = false;
 	for (const depType of depTypes) {
-		if (pkgJson[depType]) {
+		if (pkgJson[depType] && Object.hasOwn(pkgJson[depType], depName)) {
 			delete pkgJson[depType][depName];
+			declared = true;
 		}
 	}
 
-	await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
+	if (declared) {
+		await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
+	}
+	return declared;
 }
 
-/** npm's error for a dependency with no published version matching its range; captures the dependency's name, scoped or not. */
-const NO_MATCHING_VERSION = /No matching version found for (?<depName>@?[^@\s]+)@/;
+/**
+ * npm's error for a dependency with no published version matching its range; captures the dependency's name, scoped or not.
+ * Only an error line: npm also warns this way about a lockfile's dependencies (eg, "npm warn old lockfile Could not fetch metadata for …"), which is not why an install failed.
+ */
+const NO_MATCHING_VERSION = /^npm (?:ERR!|error) .*No matching version found for (?<depName>@?[^@\s]+)@/m;
+
+/**
+ * The dependency that made an install fail because no published version matches its range, if that is why.
+ *
+ * @param {string} output - the install's stderr and stdout
+ * @returns {string | undefined}
+ */
+export function unmatchedDependency(output) {
+	return output.match(NO_MATCHING_VERSION)?.groups?.depName;
+}
 /** How many such dependencies to remove before giving up on an install. */
 const MAX_REMOVED_DEPS = 5;
 
@@ -323,12 +342,12 @@ async function npmInstall(dir, options = {}) {
 			return;
 		} catch (e) {
 			const { stderr, stdout } = /** @type {Error & { stderr?: Buffer, stdout?: Buffer }} */ (e);
-			const depName = removed < MAX_REMOVED_DEPS ? `${stderr ?? ''}${stdout ?? ''}`.match(NO_MATCHING_VERSION)?.groups?.depName : undefined;
-			if (!depName) {
+			const depName = removed < MAX_REMOVED_DEPS ? unmatchedDependency(`${stderr ?? ''}\n${stdout ?? ''}`) : undefined;
+			// a dependency package.json does not declare (eg, a transitive one, or one declared by a monorepo's root) cannot be removed, so another install would fail the same way
+			if (!depName || !await removeDep(dir, depName)) { // eslint-disable-line no-await-in-loop
 				throw e;
 			}
-			console.log(`  -> Removing dependency with no matching published version: ${depName}`);
-			await removeDep(dir, depName); // eslint-disable-line no-await-in-loop
+			console.log(`  -> Removed dependency with no matching published version: ${depName}`);
 		}
 	}
 }

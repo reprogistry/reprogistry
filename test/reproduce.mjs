@@ -2,6 +2,7 @@ import { execFileSync } from 'child_process';
 import {
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	writeFileSync,
 } from 'fs';
@@ -15,7 +16,9 @@ import {
 	checkoutRef,
 	findPackageDir,
 	packedFilename,
+	removeDep,
 	selectPackageDir,
+	unmatchedDependency,
 	versionTag,
 	versionTags,
 } from '../scripts/reproduce.mjs';
@@ -154,4 +157,30 @@ test('findPackageDir', (t) => {
 	t.deepEqual(findPackageDir(dir, { name: '@s/c', version: '1.0.0' }), { missing: 'its repository has no package.json named @s/c' }, 'ignores installed dependencies');
 	t.deepEqual(findPackageDir(dir, { name: '@s/d', version: '1.0.0' }), { missing: 'its repository has no package.json named @s/d' }, 'and files the repository does not have');
 	t.end();
+});
+
+test('unmatchedDependency', (t) => {
+	t.equal(unmatchedDependency('npm ERR! code ETARGET\nnpm ERR! notarget No matching version found for @s/a@^1.0.0.\n'), '@s/a', 'npm 6 and earlier');
+	t.equal(unmatchedDependency('npm error code ETARGET\nnpm error notarget No matching version found for a@^1.0.0.\n'), 'a', 'npm 7 and later');
+	t.equal(
+		unmatchedDependency('npm warn old lockfile Could not fetch metadata for b@1.0.0 No matching version found for b@1.0.0.\nnpm error code ENOTFOUND\n'),
+		undefined,
+		'not a warning, when the install failed for another reason',
+	);
+	t.equal(unmatchedDependency(''), undefined, 'no output');
+	t.end();
+});
+
+test('removeDep', async (t) => {
+	const dir = mkdtempSync(path.join(tmpdir(), 'reprogistry-test-remove-dep-'));
+	t.teardown(() => rmSync(dir, { force: true, recursive: true }));
+	const file = path.join(dir, 'package.json');
+	writeFileSync(file, JSON.stringify({ dependencies: { a: '^1', b: '^1' }, devDependencies: { a: '^1' } }));
+
+	t.equal(await removeDep(dir, 'a'), true, 'a declared dependency');
+	t.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { dependencies: { b: '^1' }, devDependencies: {} }, 'is removed, of every type');
+	const before = readFileSync(file, 'utf8');
+	t.equal(await removeDep(dir, 'a'), false, 'one already removed is not declared');
+	t.equal(await removeDep(dir, 'c'), false, 'nor is one never declared');
+	t.equal(readFileSync(file, 'utf8'), before, 'and package.json is unchanged');
 });
