@@ -1,5 +1,10 @@
 import { execFileSync } from 'child_process';
-import { mkdtempSync, rmSync } from 'fs';
+import {
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
@@ -8,7 +13,9 @@ import test from 'tape';
 
 import {
 	checkoutRef,
+	findPackageDir,
 	packedFilename,
+	selectPackageDir,
 	versionTag,
 	versionTags,
 } from '../scripts/reproduce.mjs';
@@ -95,5 +102,56 @@ test('checkoutRef', (t) => {
 
 	git(clone, ['remote', 'set-url', 'origin', path.join(dir, 'nowhere')]);
 	t.throws(() => checkoutRef(clone, first), 'when the remote cannot be reached, it throws, so the version is tried again');
+	t.end();
+});
+
+test('selectPackageDir', (t) => {
+	const candidates = [
+		{ dir: '', name: 'root' },
+		{ dir: 'packages/a', name: 'a', version: '1.0.0' },
+		{ dir: 'packages/b', name: 'b', version: '2.0.0' },
+		{ dir: 'test/fixtures/b', name: 'b', version: '0.0.0' },
+		{ dir: 'broken' },
+	];
+	t.equal(selectPackageDir(candidates, 'a', '1.0.0'), 'packages/a', 'the one with the package’s name');
+	t.equal(selectPackageDir(candidates, 'a', '9.9.9'), 'packages/a', 'whatever its version, when it is the only one');
+	t.equal(selectPackageDir(candidates, 'b', '2.0.0'), 'packages/b', 'of several with the name, the one with the version');
+	t.deepEqual(
+		selectPackageDir(candidates, 'b', '3.0.0'),
+		{ missing: 'its repository has 2 package.json files named b, and 0 of them have version 3.0.0' },
+		'several with the name, and none with the version',
+	);
+	t.deepEqual(selectPackageDir(candidates, 'c', '1.0.0'), { missing: 'its repository has no package.json named c' }, 'none with the name');
+	t.end();
+});
+
+test('findPackageDir', (t) => {
+	const dir = mkdtempSync(path.join(tmpdir(), 'reprogistry-test-package-dir-'));
+	t.teardown(() => rmSync(dir, { force: true, recursive: true }));
+	/** @type {(file: string, contents: string) => void} */
+	const write = (file, contents) => {
+		mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+		writeFileSync(path.join(dir, file), contents);
+	};
+	write('package.json', JSON.stringify({ name: 'monorepo', private: true }));
+	write('packages/a/package.json', JSON.stringify({ name: '@s/a', version: '1.0.0' }));
+	write('packages/b/package.json', '{ not json');
+	write('node_modules/@s/c/package.json', JSON.stringify({ name: '@s/c', version: '1.0.0' }));
+	write('packages/untracked/package.json', JSON.stringify({ name: '@s/d', version: '1.0.0' }));
+	execFileSync('git', ['init', '--quiet'], { cwd: dir });
+	execFileSync('git', [
+		'add', 'package.json', 'packages/a', 'packages/b', '-f', 'node_modules',
+	], { cwd: dir });
+
+	t.equal(findPackageDir(dir, { name: '@s/a', version: '1.0.0' }), 'packages/a', 'finds a monorepo package’s directory by its name');
+	t.equal(findPackageDir(dir, { name: 'monorepo', version: '1.0.0' }), '', 'the root, when it is the package');
+	t.equal(findPackageDir(dir, { name: '@s/a', version: '1.0.0' }, 'packages/b'), 'packages/b', 'the directory the manifest says, if it has a package.json');
+	t.deepEqual(
+		findPackageDir(dir, { name: '@s/a', version: '1.0.0' }, 'packages/gone'),
+		{ missing: 'its repository has no package.json in packages/gone' },
+		'not a directory the manifest says, if it has none',
+	);
+	t.deepEqual(findPackageDir(dir, { name: '@s/c', version: '1.0.0' }), { missing: 'its repository has no package.json named @s/c' }, 'ignores installed dependencies');
+	t.deepEqual(findPackageDir(dir, { name: '@s/d', version: '1.0.0' }), { missing: 'its repository has no package.json named @s/d' }, 'and files the repository does not have');
 	t.end();
 });

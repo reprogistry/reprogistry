@@ -448,6 +448,66 @@ export function checkoutRef(dir, ref) {
 	return true;
 }
 
+/** @typedef {{ dir: string, name?: unknown, version?: unknown }} PackageJSONLocation */
+
+/**
+ * Which of a repository's `package.json` files is the package's: the one with its name, or, if several have it (eg, fixtures), the one of those with its version too.
+ *
+ * @param {PackageJSONLocation[]} candidates - each `package.json`'s directory, relative to the repository's root (`''` for the root), and its name and version
+ * @param {string} name
+ * @param {string} version
+ * @returns {string | { missing: string }} the directory, or why there is none
+ */
+export function selectPackageDir(candidates, name, version) {
+	const named = candidates.filter((candidate) => candidate.name === name);
+	const matches = named.length > 1 ? named.filter((candidate) => candidate.version === version) : named;
+	if (matches.length === 1) {
+		return matches[0].dir;
+	}
+	if (named.length === 0) {
+		return { missing: `its repository has no package.json named ${name}` };
+	}
+	return { missing: `its repository has ${named.length} package.json files named ${name}, and ${matches.length} of them have version ${version}` };
+}
+
+/**
+ * Find a package's directory in a checkout of its repository.
+ * A monorepo's packages often do not say which directory they are in (`repository.directory`), and its root is then usually not the package at all:
+ * packing it would compare a different package's files.
+ *
+ * @param {string} repoDir - the checkout
+ * @param {{ name: string, version: string }} pkg - the package's name and version
+ * @param {string | null | undefined} directory - the directory its manifest says it is in, if any
+ * @returns {string | { missing: string }} the directory, relative to the checkout's root (`''` for the root), or why there is none
+ */
+export function findPackageDir(repoDir, { name, version }, directory) {
+	if (directory) {
+		return existsSync(pathJoin(repoDir, directory, 'package.json')) ? directory : { missing: `its repository has no package.json in ${directory}` };
+	}
+	/** @type {(dir: string) => PackageJSONLocation} */
+	const read = (dir) => {
+		try {
+			const pkgJSON = JSON.parse(readFileSync(pathJoin(repoDir, dir, 'package.json'), 'utf8'));
+			return {
+				dir,
+				name: pkgJSON?.name,
+				version: pkgJSON?.version,
+			};
+		} catch {
+			return { dir };
+		}
+	};
+	const root = read('');
+	if (root.name === name) {
+		return '';
+	}
+	const dirs = exec('git ls-files -z', { cwd: repoDir })
+		.split('\0')
+		.filter((file) => file.endsWith('/package.json') && !file.split('/').includes('node_modules'))
+		.map((file) => file.slice(0, -'/package.json'.length));
+	return selectPackageDir(dirs.map(read), name, version);
+}
+
 /**
  * @typedef {Object} BuiltSource
  * @property {string} packageDir - the package's directory in the cloned source, with its dependencies installed as of its publish time
@@ -553,7 +613,8 @@ export default async function reproduce(spec, opts) {
 		const location = pathname;
 		// Use repo.directory if provided, otherwise use extracted subdir from URL
 		const effectiveDirectory = repo.directory || extractedSubdir;
-		const repoPath = effectiveDirectory ? `::path:${effectiveDirectory}` : '';
+		/** the package's directory in its repository, relative to the root; found after checking out, when its manifest does not say */
+		let packageSubdir = effectiveDirectory || null;
 
 		// the commit the version was published from: its gitHead, or else a tag for its version; never the repo's current HEAD, which is not that version's source
 		let ref = mani.gitHead;
@@ -564,8 +625,6 @@ export default async function reproduce(spec, opts) {
 				console.log(`  -> Using git tag: ${ref}`);
 			}
 		}
-
-		const source = `github:${location}${ref ? `#${ref}` : ''}${repoPath}`;
 
 		/** @type {{ integrity?: string, filename?: string }} */
 		let packed = {};
@@ -628,7 +687,16 @@ export default async function reproduce(spec, opts) {
 					throw new Error(missing);
 				}
 
-				const packageDir = effectiveDirectory ? pathJoin(repoCacheDir, effectiveDirectory) : repoCacheDir;
+				const found = findPackageDir(repoCacheDir, mani, effectiveDirectory);
+				if (typeof found !== 'string') {
+					const missing = `${found.missing} at ${ref}`;
+					if (isOwnRepo) {
+						unsupported = missing;
+					}
+					throw new Error(missing);
+				}
+				packageSubdir = found || null;
+				const packageDir = pathJoin(repoCacheDir, found);
 
 				await rewriteWorkspaceDeps(packageDir);
 				await npmInstall(packageDir, {
@@ -675,7 +743,7 @@ export default async function reproduce(spec, opts) {
 			source: {
 				integrity: packed?.integrity ?? null,
 				location: /** @type {string} */ (repo.url),
-				spec: source,
+				spec: `github:${location}${ref ? `#${ref}` : ''}${packageSubdir ? `::path:${packageSubdir}` : ''}`,
 			},
 			...unsupported && { unsupported },
 		};
