@@ -14,7 +14,9 @@ import test from 'tape';
 
 import {
 	checkoutRef,
+	finalFailure,
 	findPackageDir,
+	notFoundDependency,
 	packedFilename,
 	removeDep,
 	selectPackageDir,
@@ -183,4 +185,54 @@ test('removeDep', async (t) => {
 	t.equal(await removeDep(dir, 'a'), false, 'one already removed is not declared');
 	t.equal(await removeDep(dir, 'c'), false, 'nor is one never declared');
 	t.equal(readFileSync(file, 'utf8'), before, 'and package.json is unchanged');
+});
+
+test('finalFailure', (t) => {
+	t.equal(
+		finalFailure('Command failed: npm install\nnpm ERR! code EUNSUPPORTEDPROTOCOL\nnpm ERR! Unsupported URL Type "workspace:": workspace:*\n'),
+		'npm cannot install one of its dependencies’ specifiers (eg, `workspace:`)',
+		'an unsupported specifier',
+	);
+	t.equal(
+		finalFailure('npm error code ETARGET\nnpm error notarget No matching version found for a@^2.0.0.\n'),
+		'one of its dependencies had no version matching its range as of its publish time',
+		'no matching version',
+	);
+	t.equal(
+		finalFailure('npm ERR! code ENOVERSIONS\nnpm ERR! No versions available for cdk-build-tools\n'),
+		'one of its dependencies had no versions as of its publish time',
+		'no versions',
+	);
+	t.equal(finalFailure('`npm pack` printed no tarball name: hi'), '`npm pack` did not make a tarball', 'no tarball');
+	t.equal(
+		finalFailure('npm ERR! code E404\nnpm ERR! 404 Not Found - GET https://registry.npmjs.org/pkglint - Not found\n'),
+		null,
+		'a dependency that is not found has to be confirmed first',
+	);
+	t.equal(
+		finalFailure('npm warn old lockfile Could not fetch metadata for b@1.0.0 notarget No matching version found for b@1.0.0\nnpm error code ELIFECYCLE\n'),
+		null,
+		'a warning is not why an install failed',
+	);
+	t.equal(finalFailure('npm ERR! code ECONNRESET\nnpm ERR! network aborted\n'), null, 'a network error may not happen again');
+	t.equal(finalFailure('npm ERR! code E503\nnpm ERR! 503 Service Unavailable - GET https://registry.npmjs.org/a\n'), null, 'nor may a server error');
+	t.equal(finalFailure('npm ERR! code ETARGET\nnpm ERR! code ETIMEDOUT\n'), null, 'nor anything with a network error in it');
+	t.equal(
+		finalFailure('npm error code ETARGET\nfatal: unable to access \'https://github.com/a/b.git/\': Could not resolve host: github.com\n'),
+		null,
+		'including git’s',
+	);
+	t.equal(finalFailure('npm ERR! code ETARGET\nnpm ERR! 429 Too Many Requests\n'), null, 'or a rate limit');
+	t.equal(finalFailure('npm ERR! code ELIFECYCLE\n'), null, 'other failures are tried again');
+	t.end();
+});
+
+test('notFoundDependency', (t) => {
+	t.equal(notFoundDependency('npm ERR! code E404\nnpm ERR! 404 Not Found - GET https://registry.npmjs.org/pkglint - Not found\n'), 'pkglint', 'npm 6');
+	t.equal(notFoundDependency('npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@s%2fa - Not found\n'), '@s/a', 'a scoped one, with npm 7 and later');
+	t.equal(notFoundDependency('npm error 404 Not Found - GET https://registry.npmjs.org/a/-/a-1.0.0.tgz - Not found\n'), 'a', 'a version’s tarball, which is confirmed by looking up its package');
+	t.equal(notFoundDependency('npm warn old lockfile Could not fetch metadata for a@1.0.0 HttpErrorGeneral: 404 Not Found - GET https://registry.npmjs.org/a\nnpm error code ELIFECYCLE\n'), null, 'not from a warning');
+	t.equal(notFoundDependency('npm error 404 Not Found - GET https://registry.npmjs.org/a - Not found\nnpm error code ECONNRESET\n'), null, 'nor alongside a network error');
+	t.equal(notFoundDependency(''), null, 'no output');
+	t.end();
 });

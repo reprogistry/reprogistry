@@ -29,7 +29,8 @@ export function hasCurrentResult(results) {
 
 /**
  * Whether a skip record's reason will not change on another attempt with the same reproduce logic:
- * there is no source to reproduce from, or the source cannot be built (eg, the npm the version was published with cannot install dependencies as of its publish time).
+ * there is no source to reproduce from (eg, the version is not published), or the source cannot be built, for a reason `reproduce` recorded
+ * (eg, the npm the version was published with cannot install dependencies as of its publish time, the repository has no commit or tag for it, or a dependency had no matching version as of its publish time).
  *
  * @param {SkipRecord} skip
  * @returns {boolean}

@@ -467,6 +467,91 @@ export function checkoutRef(dir, ref) {
 	return true;
 }
 
+/** Errors that may not happen on another attempt: network failures, and the registry's or GitHub's server errors and rate limits. */
+const TRANSIENT_FAILURE = /\b(?:ECONNRESET|ECONNREFUSED|ECONNABORTED|ETIMEDOUT|ESOCKETTIMEDOUT|ERR_SOCKET_TIMEOUT|EAI_AGAIN|EAI_FAIL|ENOTFOUND|ENETUNREACH|EHOSTUNREACH|EPIPE|ENOSPC|ENOMEM|EINTEGRITY|Z_BUF_ERROR|E429|E5\d\d|429 Too Many Requests|5\d\d (?:Internal Server Error|Bad Gateway|Service Unavailable|Gateway Time-?out))\b|Could not resolve host|returned error: (?:429|5\d\d)|RPC failed|early EOF|unexpected end of file|socket hang up|network timeout|rate limit/i;
+
+/** npm's error lines, as opposed to its warnings (eg, "npm warn old lockfile Could not fetch metadata for …", which npm prints even when an install fails for another reason). */
+const NPM_ERROR = '^npm (?:ERR!|error) ';
+
+/** Build failures that the same reproduce logic will hit on every attempt, and why. */
+const FINAL_FAILURES = /** @type {const} */ ([
+	[new RegExp(`${NPM_ERROR}code EUNSUPPORTEDPROTOCOL`, 'm'), 'npm cannot install one of its dependencies’ specifiers (eg, `workspace:`)'],
+	[new RegExp(`${NPM_ERROR}(?:code ETARGET|notarget)`, 'm'), 'one of its dependencies had no version matching its range as of its publish time'],
+	[new RegExp(`${NPM_ERROR}(?:code ENOVERSIONS|No versions available for)`, 'm'), 'one of its dependencies had no versions as of its publish time'],
+	[/^`npm pack` printed no tarball name/m, '`npm pack` did not make a tarball'],
+]);
+
+/**
+ * Why a build failed, if the same reproduce logic would fail the same way on every attempt.
+ * Anything that looks like a network or server error may not happen again, so it is never final.
+ *
+ * @param {string} output - the failure's message and output
+ * @returns {string | null}
+ */
+export function finalFailure(output) {
+	if (TRANSIENT_FAILURE.test(output)) {
+		return null;
+	}
+	return FINAL_FAILURES.find(([pattern]) => pattern.test(output))?.[1] ?? null;
+}
+
+/** npm's error for a dependency the registry says does not exist; captures the dependency's name, as it appears in the URL. */
+const NOT_FOUND = new RegExp(`${NPM_ERROR}404 Not Found - GET https://registry\\.npmjs\\.org/(?<name>[^\\s/]+)`, 'm');
+
+/**
+ * The dependency an install failed on because the registry said it does not exist, if that is why, and no network or server error also happened.
+ * The registry's 404s are occasionally wrong, so this has to be confirmed (see `isMissingPackage`) before it counts as final.
+ *
+ * @param {string} output - the failure's message and output
+ * @returns {string | null}
+ */
+export function notFoundDependency(output) {
+	const name = TRANSIENT_FAILURE.test(output) ? null : output.match(NOT_FOUND)?.groups?.name;
+	return name ? decodeURIComponent(name) : null;
+}
+
+/**
+ * A package's abbreviated packument, from the registry.
+ *
+ * @param {string} name
+ * @returns {Promise<Response>}
+ */
+function fetchPackument(name) {
+	return fetch(`https://registry.npmjs.org/${encodeURIComponent(name).replace('%40', '@')}`, {
+		headers: { accept: 'application/vnd.npm.install-v1+json' },
+	});
+}
+
+/**
+ * Whether the registry confirms that a package does not exist: it says so twice, since its 404s are occasionally wrong.
+ *
+ * @param {string} name
+ * @returns {Promise<boolean>}
+ */
+async function isMissingPackage(name) {
+	return (await fetchPackument(name)).status === 404 && (await fetchPackument(name)).status === 404;
+}
+
+/**
+ * Whether the registry confirms that a version is not published: the package does not exist, or does not have the version.
+ *
+ * @param {string} spec - `<name>@<version>`
+ * @returns {Promise<boolean>}
+ */
+async function isUnpublished(spec) {
+	const at = spec.lastIndexOf('@');
+	const name = spec.slice(0, at);
+	const response = await fetchPackument(name);
+	if (response.status === 404) {
+		return isMissingPackage(name);
+	}
+	if (!response.ok) {
+		return false;
+	}
+	const { versions } = /** @type {{ versions?: Record<string, unknown> }} */ (await response.json());
+	return !!versions && !Object.hasOwn(versions, spec.slice(at + 1));
+}
+
 /** @typedef {{ dir: string, name?: unknown, version?: unknown }} PackageJSONLocation */
 
 /**
@@ -587,7 +672,18 @@ export default async function reproduce(spec, opts) {
 	}
 
 	try {
-		const mani = await manifest(spec, { fullMetadata: true });
+		let mani;
+		try {
+			mani = await manifest(spec, { fullMetadata: true });
+		} catch (e) {
+			const { code } = /** @type {{ code?: string }} */ (e);
+			// eg, a version since unpublished: there is nothing to reproduce. pacote's 404s are occasionally wrong, so the registry has to confirm it
+			if ((code === 'E404' || code === 'ETARGET') && await isUnpublished(spec)) {
+				console.log(`  -> ${spec} is not published`);
+				return false;
+			}
+			throw e;
+		}
 
 		if (!mani || !mani.repository || !mani.repository.url) {
 			return false;
@@ -733,7 +829,16 @@ export default async function reproduce(spec, opts) {
 				}
 			} catch (e) {
 				// the result is still recorded, with no source integrity, so a build that never succeeds shows as not reproduced; `isProcessed` retries it until then, unless `unsupported` says why it never will
-				console.error(`  -> Reproduce error: ${/** @type {Error} */ (e).message}`);
+				const {
+					message, stderr, stdout,
+				} = /** @type {Error & { stderr?: Buffer, stdout?: Buffer }} */ (e);
+				const output = `${message}\n${stderr ?? ''}\n${stdout ?? ''}`;
+				unsupported ??= finalFailure(output) ?? undefined;
+				const notFound = unsupported ? null : notFoundDependency(output);
+				if (notFound && await isMissingPackage(notFound).catch(() => false)) {
+					unsupported = `one of its dependencies, ${notFound}, is not published`;
+				}
+				console.error(`  -> Reproduce error: ${message}`);
 			}
 		}
 
