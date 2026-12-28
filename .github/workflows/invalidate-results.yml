@@ -1,0 +1,39 @@
+name: "results: invalidate those built from the wrong source"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: invalidate-results
+  cancel-in-progress: false
+
+jobs:
+  invalidate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ljharb/actions/node/install@main
+        with:
+          node-version: node
+
+      - name: find the results built from the wrong source
+        run: node scripts/invalidate-results.mjs find "${RUNNER_TEMP}/invalidate/list.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invalidate
+          path: ${{ runner.temp }}/invalidate
+          retention-days: 7
+
+      - name: invalidate them, and queue their versions again
+        run: node scripts/invalidate-results.mjs apply "${RUNNER_TEMP}/invalidate/list.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
