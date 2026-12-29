@@ -6,7 +6,6 @@
 0.0.2
 0.0.3-unstable.0
 0.0.3-unstable.1
-0.0.3
 0.1.1-unstable.0
 0.1.1-unstable.1
 0.1.1-unstable.2
