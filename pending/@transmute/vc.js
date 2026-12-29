@@ -106,4 +106,3 @@
 0.7.0-unstable.79
 0.7.0-unstable.80
 0.7.0-unstable.81
-0.7.0-unstable.82
