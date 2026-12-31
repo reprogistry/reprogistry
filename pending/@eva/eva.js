@@ -88,7 +88,6 @@
 1.1.7-alpha.1
 1.1.7-alpha.2
 1.1.7-alpha.3
-1.1.7
 1.1.8-alpha.0
 1.1.8-alpha.2
 1.1.8-alpha.3
