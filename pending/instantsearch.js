@@ -58,7 +58,6 @@
 4.12.0-experimental-typescript.0
 4.13.0-experimental-typescript.0
 4.13.1-experimental-typescript.0
-4.13.1
 4.13.2-experimental-typescript.0
 4.14.0-experimental-typescript.0
 4.14.1-experimental-typescript.0
@@ -82,7 +81,5 @@
 4.25.2-experimental-typescript.0
 4.25.3-experimental-typescript.0
 4.26.0-experimental-typescript.0
-4.38.1
-4.56.5
 5.0.0-beta.0
 5.0.0-beta.1
