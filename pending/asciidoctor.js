@@ -1,4 +1,5 @@
 1.5.0-rc.2
+1.5.1
 1.5.3-preview.1
 1.5.3-preview.2
 1.5.3-preview.3
