@@ -17,7 +17,6 @@
 1.0.1-alpha.1
 1.0.1-alpha.2
 1.0.1-alpha.3
-1.0.1
 1.0.2-alpha
 1.0.3-alpha
 1.0.3-mini.1
